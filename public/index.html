@@ -106,9 +106,109 @@ pre{background:#141414;color:#b6f2c0;border:3px solid #141414;border-radius:14px
 .tab.on{background:#ffd21f}
 .copybtn{background:#1d9bf0;color:#fff;border:2.5px solid #141414;border-radius:10px;padding:7px 15px;font:inherit;font-weight:800;cursor:pointer;box-shadow:2.5px 2.5px 0 #141414;margin-left:auto}
 @media(max-width:560px){.cats{grid-template-columns:repeat(2,1fr);gap:10px}.cat{padding:10px 7px}.meta{grid-template-columns:repeat(3,1fr);gap:7px}.meta div{padding:8px}.bubble{font-size:12.5px;padding:8px 11px;margin-top:12px}.mascotbox{width:34%}}
+body.loading{overflow:hidden}
+#cloudLoading{position:fixed;inset:0;z-index:200;background:#fff8e7;background-image:radial-gradient(#f3d98b 1.6px,transparent 1.7px),radial-gradient(#f6c6d8 1.4px,transparent 1.5px);background-size:22px 22px,30px 30px;background-position:0 0,11px 15px;overflow:hidden;transition:opacity .45s ease,transform .45s ease}
+#cloudLoading.done{opacity:0;transform:scale(1.04);pointer-events:none}
+.cloud-inner{position:relative;max-width:430px;height:100dvh;margin:0 auto;padding:18px 18px 14px;display:flex;flex-direction:column;align-items:center}
+.cloud-pill{background:#fff;border:3px solid #141414;border-radius:999px;box-shadow:3px 3px 0 #1d9bf0;padding:5px 18px;font-weight:800;font-size:13px;letter-spacing:.5px;z-index:3}
+.cloud-pill i{color:#1d9bf0;font-style:normal}
+.cloud-stage{position:relative;width:100%;margin-top:6px;flex-shrink:0}
+.cloud-svg{width:100%;display:block;filter:drop-shadow(7px 8px 0 #1d9bf0)}
+.cloud-logo{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-top:8px}
+.cloud-name{font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-style:italic;font-size:clamp(54px,16vw,76px);line-height:.9;letter-spacing:-3px;transform:rotate(-3deg) skewX(-4deg)}
+.cloud-name .rey{color:#141414;text-shadow:3px 3px 0 #fff,6px 6px 0 rgba(20,20,20,.18)}
+.cloud-name .code{color:#1d9bf0;-webkit-text-stroke:2.5px #141414;text-shadow:4px 4px 0 #ff5d8f}
+.cloud-api{align-self:flex-end;margin:-6px 12% 0 0;background:#ffd21f;border:3px solid #141414;border-radius:8px;box-shadow:3px 3px 0 #141414;padding:1px 16px;font-family:Bangers,cursive;font-size:26px;letter-spacing:3px;transform:rotate(-3deg)}
+.cloud-tag{margin-top:12px;padding-left:34px;font-weight:800;font-size:11px;letter-spacing:2.2px}
+.burst{position:absolute;font-family:Bangers,cursive;display:grid;place-items:center;color:#fff;-webkit-text-stroke:1.5px #141414;text-shadow:2px 2px 0 #141414;clip-path:polygon(50% 0,60% 14%,76% 4%,78% 20%,95% 16%,90% 32%,100% 42%,88% 52%,98% 66%,82% 70%,86% 88%,70% 82%,62% 100%,50% 86%,36% 100%,30% 83%,13% 90%,16% 72%,0 64%,12% 52%,2% 38%,18% 32%,14% 15%,30% 20%,38% 4%)}
+.burst.pow{top:-4px;right:-2px;width:104px;height:78px;background:#ff5d8f;font-size:34px;transform:rotate(10deg)}
+.burst.bam{bottom:-30px;left:-2px;width:92px;height:70px;background:#ffd21f;color:#141414;-webkit-text-stroke:0;text-shadow:none;font-size:30px;transform:rotate(-9deg);z-index:3}
+.code-tile{position:absolute;left:-2px;bottom:8%;background:#fff;border:3px solid #141414;border-radius:14px;box-shadow:4px 4px 0 #ff5d8f;padding:8px 12px;font-weight:800;font-size:24px;transform:rotate(-8deg);z-index:3}
+.code-tile b{color:#1d9bf0}
+.spark{position:absolute;font-size:26px;color:#1d9bf0;z-index:2}
+.cloud-title{margin-top:20px;font-size:clamp(25px,7vw,32px);font-weight:800;text-align:center}
+.cloud-title .b{color:#1d9bf0}
+.cloud-title .p{color:#ff5d8f}
+.cloud-title .dots i{font-style:normal}
+.cloud-title .dots i:nth-child(1){color:#ffd21f}
+.cloud-title .dots i:nth-child(2){color:#ff5d8f}
+.cloud-title .dots i:nth-child(3){color:#1d9bf0}
+.cloud-sub{margin-top:4px;font-weight:600;color:#444;font-size:14px;text-align:center}
+.cloud-progress-wrap{width:100%;margin-top:16px}
+.cloud-progress-top{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:6px}
+.bolt{background:#fff;border:2.5px solid #141414;border-radius:9px;box-shadow:2.5px 2.5px 0 #141414;padding:1px 9px;font-size:17px}
+.cloud-wait{font-weight:700;font-size:12.5px}
+.cloud-bar{position:relative;height:44px;background:#fff;border:3.5px solid #141414;border-radius:999px;box-shadow:4px 4px 0 #141414}
+.cloud-fill{position:absolute;left:4px;top:4px;bottom:4px;width:0;max-width:calc(100% - 8px);border-radius:999px;background:repeating-linear-gradient(45deg,#ffd21f 0 16px,#ffbf00 16px 32px);background-size:45px 45px;animation:cloudStripes .7s linear infinite}
+@keyframes cloudStripes{to{background-position:45px 0}}
+.cloud-pct{position:absolute;top:50%;left:0;width:58px;height:58px;transform:translate(0,-50%);background:#141414;color:#fff;border:3.5px solid #141414;border-radius:50%;box-shadow:0 0 0 3px #fff,3px 3px 0 rgba(20,20,20,.35);display:grid;place-items:center;font-weight:800;font-size:18px;z-index:2}
+.cloud-status{width:100%;margin-top:16px;background:#fffdf4;border:3px solid #141414;border-radius:20px;box-shadow:6px 6px 0 #1d9bf0,6px 6px 0 3px #141414;padding:14px 16px}
+.cloud-status-head{display:flex;align-items:center;gap:10px}
+.cloud-status-head .term{background:#141414;color:#fff;border-radius:8px;padding:3px 8px;font-weight:800}
+.cloud-status-head b{letter-spacing:1.5px}
+.cloud-status-head b u{text-decoration-color:#ff5d8f;text-decoration-thickness:3px;text-underline-offset:4px}
+.connecting{margin-left:auto;background:#e8f6ff;border:2.5px solid #141414;border-radius:999px;box-shadow:2.5px 2.5px 0 #141414;padding:3px 13px;font-weight:700;font-size:13px}
+.connecting i{color:#17bf63;font-style:normal}
+.cloud-row{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:2px solid #f0e6cf;opacity:.45;transition:opacity .3s}
+.cloud-row.on{opacity:1}
+.cloud-row .check{width:38px;height:38px;flex-shrink:0;border:3px solid #141414;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:17px}
+.check.blue{background:#1d9bf0}
+.check.pink{background:#ff5d8f}
+.check.yellow{background:#ffd21f;color:#141414}
+.cloud-row b{display:block;font-size:15px}
+.cloud-row span{display:block;font-size:12.5px;font-weight:600;color:#666}
+.cloud-row .ok{margin-left:auto;border:2.5px solid #141414;border-radius:9px;box-shadow:2.5px 2.5px 0 #141414;padding:3px 18px;font-weight:800;color:#fff}
+.ok.blue{background:#1d9bf0}
+.ok.pink{background:#ff5d8f}
+.ok.yellow{background:#ffd21f;color:#141414}
+.cloud-get{display:flex;align-items:center;gap:8px;margin-top:12px;background:#fff;border:2.5px solid #141414;border-radius:999px;padding:7px 14px;font-weight:700;font-size:13.5px}
+.cloud-get .d{width:11px;height:11px;border-radius:50%;border:2px solid #141414}
+.d.r{background:#ff5d8f}.d.y{background:#ffd21f}.d.g{background:#17bf63}
+.cloud-get .get{color:#1d9bf0;font-weight:800}
+.cloud-get .code200{margin-left:auto;background:#e9fbe9;border:2px solid #128a2e;color:#128a2e;border-radius:999px;padding:1px 11px;font-weight:800;font-size:12.5px}
+.cloud-chips{display:flex;gap:8px;width:100%;margin-top:14px}
+.cloud-chips span{flex:1;background:#fff;border:2.5px solid #141414;border-radius:12px;box-shadow:3px 3px 0 #141414;padding:8px 4px;text-align:center;font-weight:800;font-size:12.5px;white-space:nowrap}
+.cloud-foot{margin-top:auto;padding-top:10px;font-weight:700;font-size:13px;color:#444;text-align:center}
+.cloud-foot b{color:#1d9bf0}
+.cloud-foot i{color:#ff5d8f;font-style:normal}
+@media(max-height:760px){.cloud-inner{padding-top:10px}.cloud-stage{width:88%}.cloud-title{margin-top:12px;font-size:24px}.cloud-status{padding:10px 14px;margin-top:12px}.cloud-row{padding:7px 0}.cloud-chips{display:none}.cloud-bar{height:38px}.cloud-pct{width:50px;height:50px;font-size:16px}}
 </style>
 </head>
 <body>
+<div id="cloudLoading" role="status" aria-label="Memuat ReyCode API">
+<div class="cloud-inner">
+<span class="cloud-pill"><i>●</i> v2.0 • API DEVELOPER</span>
+<div class="cloud-stage">
+<svg class="cloud-svg" viewBox="0 0 420 250" aria-hidden="true"><path d="M96 224 C52 224 20 198 24 164 C27 138 44 122 66 114 C68 80 96 52 132 54 C146 22 186 6 222 20 C246 -2 288 2 310 26 C348 14 384 40 388 76 C412 90 420 118 408 146 C398 170 376 182 352 184 C342 212 314 228 282 222 L112 224 Z" fill="#ffffff" stroke="#141414" stroke-width="6" stroke-linejoin="round"/></svg>
+<div class="cloud-logo">
+<div class="cloud-name"><span class="rey">Rey</span><span class="code">Code</span></div>
+<span class="cloud-api">API</span>
+<div class="cloud-tag">FAST • RELIABLE • SECURE</div>
+</div>
+<span class="burst pow">POW!</span>
+<span class="burst bam">BAM!</span>
+<span class="code-tile">&lt;<b>/</b>&gt;</span>
+<span class="spark" style="top:6px;left:8px">✦</span>
+<span class="spark" style="top:34%;right:16px;color:#ffd21f">✦</span>
+</div>
+<div class="cloud-title">Memuat <span class="b">ReyCode</span> <span class="p">API</span> <span class="dots"><i>.</i><i>.</i><i>.</i></span></div>
+<p class="cloud-sub">Menyiapkan pengalaman terbaik untukmu...</p>
+<div class="cloud-progress-wrap">
+<div class="cloud-progress-top"><span class="bolt">⚡</span><span class="cloud-wait">Mohon tunggu sebentar...</span></div>
+<div class="cloud-bar"><div class="cloud-fill" id="cloudFill"></div><div class="cloud-pct" id="cloudPct">0%</div></div>
+</div>
+<div class="cloud-status">
+<div class="cloud-status-head"><span class="term">&gt;_</span><b><u>STATUS</u></b><span class="connecting"><i>●</i> Connecting...</span></div>
+<div class="cloud-row" id="cloudRow1"><span class="check blue">✓</span><div><b>Menghubungkan ke server</b><span>ReyCode API • Jakarta, ID</span></div><span class="ok blue">OK</span></div>
+<div class="cloud-row" id="cloudRow2"><span class="check pink">✓</span><div><b>Memuat dokumentasi API</b><span>Endpoints &amp; response format</span></div><span class="ok pink">OK</span></div>
+<div class="cloud-row" id="cloudRow3"><span class="check yellow">•••</span><div><b>Menyiapkan endpoint</b><span>Menyusun layanan untukmu...</span></div><span class="ok yellow">•••</span></div>
+<div class="cloud-get"><span class="d r"></span><span class="d y"></span><span class="d g"></span><span class="get">GET</span><span>/status</span><span class="code200">● 200 OK</span></div>
+</div>
+<div class="cloud-chips"><span>⚡ Super Cepat</span><span>🛡 Aman &amp; Stabil</span><span>&lt;/&gt; Mudah Digunakan</span></div>
+<div class="cloud-foot">© 2026 <b>ReyCode</b> <i>●</i> API for Developers</div>
+</div>
+</div>
+<noscript><style>#cloudLoading{display:none}</style></noscript>
 <header><div class="head">
 <div class="logo">R<b>/&gt;</b></div>
 <div class="brand">ReyCode</div><span class="apibadge">API</span>
@@ -192,6 +292,32 @@ pre{background:#141414;color:#b6f2c0;border:3px solid #141414;border-radius:14px
 </div>
 
 <script>
+document.body.classList.add('loading');
+(function(){
+  var total=10000;
+  var start=performance.now();
+  var box=document.getElementById('cloudLoading');
+  var fill=document.getElementById('cloudFill');
+  var pct=document.getElementById('cloudPct');
+  var rows=[document.getElementById('cloudRow1'),document.getElementById('cloudRow2'),document.getElementById('cloudRow3')];
+  function frame(now){
+    var p=Math.min(1,(now-start)/total);
+    var value=Math.round(p*100);
+    fill.style.width='calc('+(p*100)+'% - '+(p*8)+'px)';
+    pct.textContent=value+'%';
+    pct.style.left='calc('+(p*100)+'% - '+(p*58)+'px)';
+    if(p>=0.08)rows[0].classList.add('on');
+    if(p>=0.42)rows[1].classList.add('on');
+    if(p>=0.74)rows[2].classList.add('on');
+    if(p<1){requestAnimationFrame(frame);return;}
+    setTimeout(function(){
+      box.classList.add('done');
+      document.body.classList.remove('loading');
+      setTimeout(function(){box.remove();},500);
+    },250);
+  }
+  requestAnimationFrame(frame);
+})();
 var currentTab='curl';
 function endpointUrl(){
   var u=document.getElementById('urlInput').value.trim()||'https://vt.tiktok.com/xxxx';

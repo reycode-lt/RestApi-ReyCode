@@ -74,7 +74,8 @@ Buka `http://localhost:2006/docs`. Host, port, dan baseUrl diatur di `config.js`
 - `config.js` — host, port, baseUrl
 - `index.js` — server dan routing
 - `package.json` — npm start
-- `public/index.html` — dokumentasi comic UI
+- `public/index.html` — halaman loading awan, redirect ke /docs
+- `public/dokumen.html` — dokumentasi comic UI
 - `scrape/tiktok.js` — scrape TikTok download
 - `scrape/amfinder.js` — AM Finder preset Alight Motion
 - `scrape/lyricdev.js` — antrean render lyricdev

@@ -10,6 +10,7 @@ const startTime = Date.now();
 const hits = new Map();
 const faviconSVG = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect x='4' y='4' width='56' height='56' rx='14' fill='#ffd21f' stroke='#141414' stroke-width='5'/><text x='32' y='45' font-family='Arial Black,Arial' font-size='36' font-weight='900' text-anchor='middle' fill='#141414'>R</text></svg>";
 const indexHTML = fs.readFileSync(path.join(__dirname, "public", "index.html"), "utf8");
+const dokumenHTML = fs.readFileSync(path.join(__dirname, "public", "dokumen.html"), "utf8");
 
 function allow(ip, max, windowMs) {
   const now = Date.now();
@@ -48,9 +49,13 @@ function fail(res, code, message) {
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, config.baseUrl);
   try {
-    if (url.pathname === "/" || url.pathname === "/docs") {
+    if (url.pathname === "/") {
       res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
       return res.end(indexHTML);
+    }
+    if (url.pathname === "/docs") {
+      res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
+      return res.end(dokumenHTML);
     }
     if (url.pathname === "/favicon.ico" || url.pathname === "/favicon.svg" || url.pathname === "/apple-touch-icon.png") {
       res.writeHead(200, { "Content-Type": "image/svg+xml", "Cache-Control": "public, max-age=86400" });

@@ -124,6 +124,26 @@ textarea.field{resize:vertical;min-height:84px}
 .preset span{display:block;font-size:12.5px;font-weight:700;color:#555;margin-top:2px}
 .preset .go{margin-left:auto;background:#ffd21f;border:2.5px solid #141414;border-radius:10px;box-shadow:2.5px 2.5px 0 #141414;padding:6px 12px;font-weight:800;font-size:13px;white-space:nowrap}
 .opt{white-space:nowrap;background:#e8f6ff;color:#0b6fa4;border:2px solid #141414;border-radius:8px;padding:2px 10px;font-weight:800;font-size:12.5px}
+
+.cat-sec{display:flex;align-items:center;gap:10px;margin:34px 0 2px}
+.cat-sec .ic{font-size:22px;width:46px;height:46px;display:grid;place-items:center;background:#ffd21f;border:3px solid #141414;border-radius:14px;box-shadow:3px 3px 0 #141414;flex-shrink:0}
+.cat-sec.blue .ic{background:#1d9bf0}
+.cat-sec.pink .ic{background:#ff8fb3}
+.cat-sec h2{font-family:Bangers,cursive;font-weight:400;font-size:34px;letter-spacing:2px;line-height:1}
+.cat-sec .count{margin-left:auto;background:#fff;border:2.5px solid #141414;border-radius:999px;box-shadow:2.5px 2.5px 0 #141414;padding:4px 14px;font-size:12.5px;font-weight:800;white-space:nowrap}
+.riwayat-total{background:#ffd21f;border:3px solid #141414;border-radius:20px;box-shadow:6px 6px 0 #141414;padding:18px;display:flex;align-items:center;gap:14px;margin-top:14px}
+.riwayat-total .big{font-family:Bangers,cursive;font-size:52px;line-height:1}
+.riwayat-total b{font-size:16px;display:block}
+.riwayat-total span{font-size:13px;font-weight:700;color:#444}
+.riwayat-list{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.riwayat-row{background:#fffdf4;border:3px solid #141414;border-radius:16px;box-shadow:4px 4px 0 #1d9bf0;padding:13px 15px;display:flex;align-items:center;gap:12px}
+.riwayat-row .info{flex:1;min-width:0}
+.riwayat-row .rpath{font-weight:800;font-size:15.5px;word-break:break-all}
+.riwayat-row .rmeta{font-size:12.5px;font-weight:700;color:#555;margin-top:3px}
+.riwayat-row .hits{background:#ff5d8f;color:#fff;border:2.5px solid #141414;border-radius:999px;box-shadow:2.5px 2.5px 0 #141414;padding:5px 14px;font-weight:800;font-size:13px;white-space:nowrap;text-align:center}
+.riwayat-empty{background:#fff;border:3px dashed #141414;border-radius:16px;padding:18px;font-weight:700;text-align:center;margin-top:14px}
+.refreshbtn{width:100%;margin-top:14px;background:#fff;border:3px solid #141414;border-radius:14px;box-shadow:4px 4px 0 #141414;padding:13px;font:inherit;font-weight:800;cursor:pointer}
+.refreshbtn:active{transform:translate(2px,2px);box-shadow:2px 2px 0 #141414}
 </style>
 </head>
 <body>
@@ -132,7 +152,7 @@ textarea.field{resize:vertical;min-height:84px}
 <div class="brand">ReyCode</div><span class="apibadge">API</span>
 <div class="sp"></div>
 <button class="iconbtn" onclick="document.getElementById('search').focus()" aria-label="Cari">🔍</button>
-<button class="iconbtn yellow" onclick="document.getElementById('kategori').scrollIntoView({behavior:'smooth'})" aria-label="Menu">☰</button>
+<button class="iconbtn yellow" onclick="document.getElementById('endpoint').scrollIntoView({behavior:'smooth'})" aria-label="Menu">☰</button>
 </div></header>
 <main class="wrap">
 <section class="hero">
@@ -147,16 +167,8 @@ textarea.field{resize:vertical;min-height:84px}
 <div class="searchbar"><input id="search" placeholder="Cari endpoint... misal: tiktok, amfinder, tempmail, lyricdev, cardisplay, stalker" oninput="filterCards()"><button onclick="filterCards()">Cari ✨</button></div>
 </section>
 
-<div class="sec-head" id="kategori"><h2>⚡ KATEGORI</h2><a href="#" onclick="setCat('all',this);return false">Lihat Semua &gt;</a></div>
-<div class="cats">
-<button class="cat" data-catbtn="download" onclick="setCat('download',this)"><span class="ic">📁</span><b>Download</b><span class="count">1 Endpoint</span></button>
-<button class="cat" data-catbtn="tools" onclick="setCat('tools',this)"><span class="ic">🧰</span><b>Tools</b><span class="count">2 Endpoint</span></button>
-<button class="cat" data-catbtn="canvas" onclick="setCat('canvas',this)"><span class="ic">🎨</span><b>Canvas</b><span class="count">2 Endpoint</span></button>
-<button class="cat" data-catbtn="stalker" onclick="setCat('stalker',this)"><span class="ic">🕵️</span><b>Stalker</b><span class="count">1 Endpoint</span></button>
-<button class="cat" data-catbtn="system" onclick="setCat('system',this)"><span class="ic">⚙️</span><b>System</b><span class="count">1 Endpoint</span></button>
-</div>
-
 <div id="cards">
+<div class="cat-sec" id="endpoint" data-cathead="download"><span class="ic">📁</span><h2>Download</h2><span class="count">1 Endpoint</span></div>
 <article class="card" data-cat="download" data-name="tiktok download video foto audio">
 <div class="card-top"><span class="method">GET</span><span class="path">/download/<em>tiktok</em></span><span class="active-badge">● Active</span></div>
 <p class="desc">Download video TikTok tanpa watermark dalam kualitas terbaik. Support video, foto slide &amp; audio.</p>
@@ -165,6 +177,7 @@ textarea.field{resize:vertical;min-height:84px}
 </article>
 
 
+<div class="cat-sec blue" data-cathead="tools"><span class="ic">🧰</span><h2>Tools</h2><span class="count">2 Endpoint</span></div>
 <article class="card" data-cat="tools" data-name="amfinder preset alight motion xml zip drive tools">
 <div class="card-top"><span class="method blue">GET</span><span class="path">/tools/<em>amfinder</em></span><span class="active-badge">● Active</span></div>
 <p class="desc">Cari link preset Alight Motion dari video TikTok atau YouTube. Hasilnya JSON berisi preset XML/ZIP/Drive dari komentar creator.</p>
@@ -180,6 +193,7 @@ textarea.field{resize:vertical;min-height:84px}
 <div class="card-actions"><button class="try" onclick="openTmSheet()">Coba Endpoint →</button><button class="jsonbtn" onclick="openTmSheet()">&lt;/&gt; JSON</button></div>
 </article>
 
+<div class="cat-sec pink" data-cathead="canvas"><span class="ic">🎨</span><h2>Canvas</h2><span class="count">2 Endpoint</span></div>
 <article class="card" data-cat="canvas" data-name="lyricdev lirik video lagu canvas">
 <div class="card-top"><span class="method pink">GET</span><span class="path">/canvas/<em>lyricdev</em></span><span class="active-badge">● Active</span></div>
 <p class="desc">Buat video lirik gaya code editor dari judul lagu. Hasilnya JSON + video yang bisa langsung diputar.</p>
@@ -194,6 +208,7 @@ textarea.field{resize:vertical;min-height:84px}
 <div class="card-actions"><button class="try" onclick="openCarSheet()">Coba Endpoint →</button><button class="jsonbtn" onclick="openCarSheet()">&lt;/&gt; JSON</button></div>
 </article>
 
+<div class="cat-sec pink" data-cathead="stalker"><span class="ic">🕵️</span><h2>Stalker</h2><span class="count">1 Endpoint</span></div>
 <article class="card" data-cat="stalker" data-name="tiktok stalker stalk profil username followers">
 <div class="card-top"><span class="method pink">GET</span><span class="path">/stalker/<em>tiktok</em></span><span class="active-badge">● Active</span></div>
 <p class="desc">Lihat profil TikTok lengkap dari username: nama, bio, avatar, followers, following, likes, dan jumlah video.</p>
@@ -201,6 +216,7 @@ textarea.field{resize:vertical;min-height:84px}
 <div class="card-actions"><button class="try" onclick="openStalkSheet()">Coba Endpoint →</button><button class="jsonbtn" onclick="openStalkSheet()">&lt;/&gt; JSON</button></div>
 </article>
 
+<div class="cat-sec blue" data-cathead="system"><span class="ic">⚙️</span><h2>System</h2><span class="count">1 Endpoint</span></div>
 <article class="card" data-cat="system" data-name="status system health">
 <div class="card-top"><span class="method blue">GET</span><span class="path">/status</span><span class="active-badge">● Active</span></div>
 <p class="desc">Cek status server ReyCode API, versi, dan daftar endpoint yang aktif.</p>
@@ -211,13 +227,20 @@ textarea.field{resize:vertical;min-height:84px}
 
 </div>
 
+<section id="riwayat">
+<div class="cat-sec"><span class="ic">🕐</span><h2>Riwayat</h2><span class="count" id="riwayatCount">Memuat...</span></div>
+<div class="riwayat-total"><div class="big" id="riwayatTotal">0</div><div><b>Total Hit Semua Endpoint</b><span id="riwayatNote">Memuat riwayat...</span></div></div>
+<div class="riwayat-list" id="riwayatList"></div>
+<button class="refreshbtn" onclick="loadRiwayat()">🔄 Muat Ulang Riwayat</button>
+</section>
+
 <footer>ReyCode API • restapi.reycode.loc.cc</footer>
 </main>
 
 <nav class="bottomnav">
 <a href="#" class="on" onclick="window.scrollTo({top:0,behavior:'smooth'});return false"><span class="ic">🏠</span>Home</a>
-<a href="#kategori" onclick="document.getElementById('kategori').scrollIntoView({behavior:'smooth'});return false"><span class="ic">&lt;/&gt;</span>Endpoint</a>
-<a href="#kategori" onclick="document.getElementById('kategori').scrollIntoView({behavior:'smooth'});return false"><span class="ic">🕐</span>Riwayat</a>
+<a href="#kategori" onclick="document.getElementById('endpoint').scrollIntoView({behavior:'smooth'});return false"><span class="ic">&lt;/&gt;</span>Endpoint</a>
+<a href="#kategori" onclick="document.getElementById('endpoint').scrollIntoView({behavior:'smooth'});return false"><span class="ic">🕐</span>Riwayat</a>
 <a href="#" onclick="window.scrollTo({top:0,behavior:'smooth'});return false"><span class="ic">👤</span>Tentang</a>
 </nav>
 
@@ -498,20 +521,72 @@ function tryStatus(){
     .then(function(data){out.textContent=JSON.stringify(data,null,2);})
     .catch(function(e){out.textContent=String(e);});
 }
-var currentCat='all';
-function setCat(cat,btn){
-  currentCat=cat;
-  document.querySelectorAll('[data-catbtn]').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-catbtn')===cat)});
-  filterCards();
-}
 function filterCards(){
   var q=document.getElementById('search').value.trim().toLowerCase();
   document.querySelectorAll('#cards .card').forEach(function(card){
-    var okCat=currentCat==='all'||card.getAttribute('data-cat')===currentCat;
     var okQ=!q||card.getAttribute('data-name').indexOf(q)>-1||card.textContent.toLowerCase().indexOf(q)>-1;
-    card.classList.toggle('hidden',!(okCat&&okQ));
+    card.classList.toggle('hidden',!okQ);
+  });
+  document.querySelectorAll('[data-cathead]').forEach(function(head){
+    var cat=head.getAttribute('data-cathead');
+    var any=false;
+    document.querySelectorAll('#cards .card[data-cat="'+cat+'"]').forEach(function(card){
+      if(!card.classList.contains('hidden'))any=true;
+    });
+    head.classList.toggle('hidden',!any);
   });
 }
+function fmtWaktu(iso){
+  if(!iso)return 'Belum pernah di-hit';
+  var d=new Date(iso);
+  if(isNaN(d.getTime()))return 'Belum pernah di-hit';
+  return 'Terakhir '+d.toLocaleString('id-ID',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+}
+function loadRiwayat(){
+  var list=document.getElementById('riwayatList');
+  var totalEl=document.getElementById('riwayatTotal');
+  var note=document.getElementById('riwayatNote');
+  var count=document.getElementById('riwayatCount');
+  fetch('/riwayat').then(function(res){return res.json()}).then(function(data){
+    var result=(data&&data.result)||{};
+    var endpoints=result.endpoints||[];
+    totalEl.textContent=Number(result.total||0).toLocaleString('id-ID');
+    count.textContent=endpoints.length+' Endpoint';
+    note.textContent='Endpoint yang pernah di-hit dan total hit-nya.';
+    list.innerHTML='';
+    if(!endpoints.length){
+      var empty=document.createElement('div');
+      empty.className='riwayat-empty';
+      empty.textContent='Belum ada riwayat hit.';
+      list.appendChild(empty);
+      return;
+    }
+    endpoints.forEach(function(item){
+      var row=document.createElement('div');
+      row.className='riwayat-row';
+      var info=document.createElement('div');
+      info.className='info';
+      var rp=document.createElement('div');
+      rp.className='rpath';
+      rp.textContent=item.method+' '+item.path;
+      var rm=document.createElement('div');
+      rm.className='rmeta';
+      rm.textContent=item.category+' • '+item.name+' • '+fmtWaktu(item.lastHit);
+      info.appendChild(rp);
+      info.appendChild(rm);
+      var hits=document.createElement('div');
+      hits.className='hits';
+      hits.textContent=Number(item.total||0).toLocaleString('id-ID')+' Hit';
+      row.appendChild(info);
+      row.appendChild(hits);
+      list.appendChild(row);
+    });
+  }).catch(function(){
+    note.textContent='Riwayat gagal dimuat, coba muat ulang.';
+    count.textContent='Gagal';
+  });
+}
+loadRiwayat();
 document.getElementById('urlInput').addEventListener('input',renderCode);
 
 var lyricTab='curl';

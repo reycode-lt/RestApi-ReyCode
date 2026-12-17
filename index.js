@@ -14,6 +14,46 @@ const hits = new Map();
 const faviconSVG = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect x='4' y='4' width='56' height='56' rx='14' fill='#ffd21f' stroke='#141414' stroke-width='5'/><text x='32' y='45' font-family='Arial Black,Arial' font-size='36' font-weight='900' text-anchor='middle' fill='#141414'>R</text></svg>";
 const indexHTML = fs.readFileSync(path.join(__dirname, "public", "index.html"), "utf8");
 const dokumenHTML = fs.readFileSync(path.join(__dirname, "public", "dokumen.html"), "utf8");
+const trackedEndpoints = [
+  { method: "GET", path: "/download/tiktok", category: "Download", name: "TikTok Download" },
+  { method: "GET", path: "/tools/amfinder", category: "Tools", name: "AM Finder" },
+  { method: "GET", path: "/tools/tempmail", category: "Tools", name: "TempMail" },
+  { method: "GET", path: "/canvas/lyricdev", category: "Canvas", name: "Lyricdev" },
+  { method: "GET", path: "/canvas/cardisplay", category: "Canvas", name: "Car Display" },
+  { method: "GET", path: "/stalker/tiktok", category: "Stalker", name: "TikTok Stalker" },
+  { method: "GET", path: "/status", category: "System", name: "Status" }
+];
+const hitsFile = path.join(__dirname, "database", "hits.json");
+let hitStats = {};
+try {
+  hitStats = JSON.parse(fs.readFileSync(hitsFile, "utf8")) || {};
+} catch {
+  hitStats = {};
+}
+function saveHits() {
+  try {
+    fs.mkdirSync(path.dirname(hitsFile), { recursive: true });
+    const tmp = hitsFile + ".tmp";
+    fs.writeFileSync(tmp, JSON.stringify(hitStats, null, 2));
+    fs.renameSync(tmp, hitsFile);
+  } catch {}
+}
+function recordHit(pathname) {
+  const key = pathname === "/tools/lyricdev" ? "/canvas/lyricdev" : pathname;
+  if (!trackedEndpoints.some((item) => item.path === key)) return;
+  const current = hitStats[key] || { total: 0, lastHit: null };
+  current.total = Number(current.total || 0) + 1;
+  current.lastHit = new Date().toISOString();
+  hitStats[key] = current;
+  saveHits();
+}
+function riwayatData() {
+  const endpoints = trackedEndpoints.map((item) => {
+    const stat = hitStats[item.path] || {};
+    return { method: item.method, path: item.path, category: item.category, name: item.name, total: Number(stat.total || 0), lastHit: stat.lastHit || null };
+  }).sort((a, b) => b.total - a.total || a.path.localeCompare(b.path));
+  return { total: endpoints.reduce((sum, item) => sum + item.total, 0), endpoints };
+}
 
 function allow(ip, max, windowMs) {
   const now = Date.now();
@@ -51,6 +91,7 @@ function fail(res, code, message) {
 
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, config.baseUrl);
+  recordHit(url.pathname);
   try {
     if (url.pathname === "/") {
       res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
@@ -64,6 +105,9 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(200, { "Content-Type": "image/svg+xml", "Cache-Control": "public, max-age=86400" });
       return res.end(faviconSVG);
     }
+    if (url.pathname === "/riwayat") {
+      return ok(res, riwayatData());
+    }
     if (url.pathname === "/status") {
       return ok(res, {
         name: "ReyCode API",
@@ -71,7 +115,7 @@ const server = http.createServer(async (req, res) => {
         uptime: Math.floor((Date.now() - startTime) / 1000),
         baseUrl: config.baseUrl,
         docs: config.baseUrl + "/docs",
-        endpoints: ["GET /download/tiktok?url=", "GET /tools/amfinder?url=", "GET /tools/tempmail?action=create|inbox|mail|domains", "GET /canvas/lyricdev?judul=&start=&end=", "GET /canvas/lyricdev/:id", "GET /canvas/cardisplay?text=", "GET /stalker/tiktok?username=", "GET /status"]
+        endpoints: ["GET /download/tiktok?url=", "GET /tools/amfinder?url=", "GET /tools/tempmail?action=create|inbox|mail|domains", "GET /canvas/lyricdev?judul=&start=&end=", "GET /canvas/lyricdev/:id", "GET /canvas/cardisplay?text=", "GET /stalker/tiktok?username=", "GET /status", "GET /riwayat"]
       });
     }
     if (url.pathname === "/download/tiktok") {

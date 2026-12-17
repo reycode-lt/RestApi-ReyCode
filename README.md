@@ -17,9 +17,10 @@ REST API by ReyCode, ditulis pakai Node.js. Dokumentasi comic UI, endpoint bisa 
 | GET | `/canvas/cardisplay?text=` | Gambar teks di layar display mobil, response JSON + URL gambar PNG |
 | GET | `/stalker/tiktok?username=` | Profil TikTok lengkap dari username, response JSON + avatar |
 | GET | `/status` | Status server dan daftar endpoint |
+| GET | `/riwayat` | Riwayat hit tiap endpoint dan total hit |
 | GET | `/docs` | Dokumentasi interaktif |
 
-Kategori di halaman docs: Download, Tools, Canvas, dan System.
+Kategori di halaman docs: Download, Tools, Canvas, Stalker, dan System. Tiap kategori tampil sebagai section berisi endpoint-nya, plus section Riwayat berisi total hit tiap endpoint.
 
 ## Contoh
 

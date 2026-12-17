@@ -114,6 +114,7 @@ body.loading{overflow:hidden}
 .copyrow button:first-child{background:#ffd21f}
 .copyrow button:last-child{background:#1d9bf0;color:#fff}
 .lyricvideo{width:100%;max-height:520px;background:#141414;border:3px solid #141414;border-radius:16px;box-shadow:5px 5px 0 #ff5d8f;margin-top:14px}
+.stalkavatar{width:128px;height:128px;object-fit:cover;border:3px solid #141414;border-radius:50%;box-shadow:5px 5px 0 #ff5d8f;margin-top:14px;background:#fff}
 .carimage{width:100%;background:#141414;border:3px solid #141414;border-radius:16px;box-shadow:5px 5px 0 #ffd21f;margin-top:14px}
 textarea.field{resize:vertical;min-height:84px}
 .presetlist{display:flex;flex-direction:column;gap:10px;margin-top:14px}
@@ -143,7 +144,7 @@ textarea.field{resize:vertical;min-height:84px}
 <div class="bubble">Semua endpoint siap dipakai!</div>
 <p class="sub">Dokumentasi lengkap, <u>cepat &amp; mudah</u> untuk developer Indonesia.</p>
 <span class="ver">v1.0.0 • STABLE</span>
-<div class="searchbar"><input id="search" placeholder="Cari endpoint... misal: tiktok, amfinder, tempmail, lyricdev, cardisplay" oninput="filterCards()"><button onclick="filterCards()">Cari ✨</button></div>
+<div class="searchbar"><input id="search" placeholder="Cari endpoint... misal: tiktok, amfinder, tempmail, lyricdev, cardisplay, stalker" oninput="filterCards()"><button onclick="filterCards()">Cari ✨</button></div>
 </section>
 
 <div class="sec-head" id="kategori"><h2>⚡ KATEGORI</h2><a href="#" onclick="setCat('all',this);return false">Lihat Semua &gt;</a></div>
@@ -151,6 +152,7 @@ textarea.field{resize:vertical;min-height:84px}
 <button class="cat" data-catbtn="download" onclick="setCat('download',this)"><span class="ic">📁</span><b>Download</b><span class="count">1 Endpoint</span></button>
 <button class="cat" data-catbtn="tools" onclick="setCat('tools',this)"><span class="ic">🧰</span><b>Tools</b><span class="count">2 Endpoint</span></button>
 <button class="cat" data-catbtn="canvas" onclick="setCat('canvas',this)"><span class="ic">🎨</span><b>Canvas</b><span class="count">2 Endpoint</span></button>
+<button class="cat" data-catbtn="stalker" onclick="setCat('stalker',this)"><span class="ic">🕵️</span><b>Stalker</b><span class="count">1 Endpoint</span></button>
 <button class="cat" data-catbtn="system" onclick="setCat('system',this)"><span class="ic">⚙️</span><b>System</b><span class="count">1 Endpoint</span></button>
 </div>
 
@@ -190,6 +192,13 @@ textarea.field{resize:vertical;min-height:84px}
 <p class="desc">Buat gambar teks menyala di layar display mobil. Hasilnya JSON + gambar PNG yang bisa langsung dilihat.</p>
 <div class="meta"><div><b>1</b><span>Parameter</span></div><div><b>🚗 Gambar</b><span>Response JSON</span></div><div><b>Tanpa Auth</b><span>Gratis ★</span></div></div>
 <div class="card-actions"><button class="try" onclick="openCarSheet()">Coba Endpoint →</button><button class="jsonbtn" onclick="openCarSheet()">&lt;/&gt; JSON</button></div>
+</article>
+
+<article class="card" data-cat="stalker" data-name="tiktok stalker stalk profil username followers">
+<div class="card-top"><span class="method pink">GET</span><span class="path">/stalker/<em>tiktok</em></span><span class="active-badge">● Active</span></div>
+<p class="desc">Lihat profil TikTok lengkap dari username: nama, bio, avatar, followers, following, likes, dan jumlah video.</p>
+<div class="meta"><div><b>1</b><span>Parameter</span></div><div><b>🕵️ Profil</b><span>Response JSON</span></div><div><b>Tanpa Auth</b><span>Gratis ★</span></div></div>
+<div class="card-actions"><button class="try" onclick="openStalkSheet()">Coba Endpoint →</button><button class="jsonbtn" onclick="openStalkSheet()">&lt;/&gt; JSON</button></div>
 </article>
 
 <article class="card" data-cat="system" data-name="status system health">
@@ -392,6 +401,39 @@ textarea.field{resize:vertical;min-height:84px}
 <button class="copybtn" onclick="copyTmCode(this)">Salin</button>
 </div>
 <pre id="tmCodeOut"></pre>
+</div>
+</div>
+
+<div class="overlay" id="stalkOverlay" onclick="if(event.target===this)closeStalkSheet()">
+<div class="sheet">
+<div class="grab"></div>
+<div class="sheet-head"><span class="method pink">GET</span><span class="path">/stalker/<em>tiktok</em></span><button class="close" onclick="closeStalkSheet()">✕</button></div>
+<h3><u>Parameter</u> Request</h3>
+<table>
+<tr><th class="y">Parameter</th><th class="b">Contoh</th><th class="p">Wajib</th></tr>
+<tr><td><code>username</code></td><td>gann_4u</td><td><span class="req">Wajib*</span></td></tr>
+</table>
+<label class="flabel" for="stalkUsername">Username TikTok <i>*</i></label>
+<input class="field" id="stalkUsername" placeholder="gann_4u">
+<p class="hint">Tulis username-nya saja, pakai @ atau link profil juga bisa.</p>
+<div class="sheet-actions">
+<button class="reset" onclick="resetStalkSheet()">↻ Reset</button>
+<button class="send" id="stalkSendBtn" onclick="sendStalkRequest()">✈ Kirim Request ★</button>
+</div>
+<div class="copyrow">
+<button onclick="copyStalkEndpoint(this)">📋 Copy Endpoint</button>
+<button onclick="copyStalkJson(this)">📋 Copy JSON</button>
+</div>
+<p class="resp-note">⚡ Response JSON + Avatar • Tanpa Auth</p>
+<img class="stalkavatar hidden" id="stalkAvatar" alt="Avatar TikTok">
+<pre class="hidden" id="stalkResult"></pre>
+<div class="tabs">
+<button class="tab on" data-stab="curl" onclick="setStalkTab('curl',this)">cURL</button>
+<button class="tab" data-stab="node" onclick="setStalkTab('node',this)">Node.js</button>
+<button class="tab" data-stab="fetch" onclick="setStalkTab('fetch',this)">Fetch</button>
+<button class="copybtn" onclick="copyStalkCode(this)">Salin</button>
+</div>
+<pre id="stalkCodeOut"></pre>
 </div>
 </div>
 
@@ -833,6 +875,81 @@ renderTmCode();
 
 if(location.hash==='#tiktok')openSheet();
 renderCode();
+
+var stalkTab='curl';
+var stalkLastJson=null;
+function stalkEndpointUrl(){
+  var u=document.getElementById('stalkUsername').value.trim()||'gann_4u';
+  return location.origin+'/stalker/tiktok?username='+encodeURIComponent(u);
+}
+function stalkCodeText(){
+  var url=stalkEndpointUrl();
+  if(stalkTab==='curl')return 'curl "'+url+'"';
+  if(stalkTab==='node')return 'const axios = require("axios");\n\nconst { data } = await axios.get("'+url+'");\nconsole.log(data.result);';
+  return 'const res = await fetch("'+url+'");\nconst data = await res.json();\nconsole.log(data.result);';
+}
+function renderStalkCode(){document.getElementById('stalkCodeOut').textContent=stalkCodeText();}
+function setStalkTab(name,btn){
+  stalkTab=name;
+  document.querySelectorAll('[data-stab]').forEach(function(t){t.classList.remove('on')});
+  btn.classList.add('on');
+  renderStalkCode();
+}
+function copyStalkCode(btn){copyText(stalkCodeText(),btn,'Salin');}
+function copyStalkEndpoint(btn){copyText(stalkEndpointUrl(),btn,'📋 Copy Endpoint');}
+function copyStalkJson(btn){
+  var text=stalkLastJson?JSON.stringify(stalkLastJson,null,2):document.getElementById('stalkResult').textContent;
+  if(!text){text=JSON.stringify({status:true,creator:'ReyCode',result:{username:'gann_4u',nickname:'',followers:0}},null,2);}
+  copyText(text,btn,'📋 Copy JSON');
+}
+function openStalkSheet(){
+  document.getElementById('stalkOverlay').classList.add('open');
+  document.body.style.overflow='hidden';
+  renderStalkCode();
+}
+function closeStalkSheet(){
+  document.getElementById('stalkOverlay').classList.remove('open');
+  document.body.style.overflow='';
+}
+function resetStalkSheet(){
+  document.getElementById('stalkUsername').value='';
+  stalkLastJson=null;
+  var r=document.getElementById('stalkResult');
+  r.classList.add('hidden');r.textContent='';
+  var img=document.getElementById('stalkAvatar');
+  img.classList.add('hidden');img.removeAttribute('src');
+  renderStalkCode();
+}
+function showStalkData(data){
+  stalkLastJson=data;
+  var r=document.getElementById('stalkResult');
+  r.classList.remove('hidden');
+  r.textContent=JSON.stringify(data,null,2);
+  var avatar=data&&data.result&&(data.result.avatar||data.result.avatarMedium);
+  var img=document.getElementById('stalkAvatar');
+  if(avatar){
+    if(img.getAttribute('src')!==avatar)img.src=avatar;
+    img.classList.remove('hidden');
+  }
+  renderStalkCode();
+}
+function sendStalkRequest(){
+  var u=document.getElementById('stalkUsername').value.trim();
+  var btn=document.getElementById('stalkSendBtn');
+  var r=document.getElementById('stalkResult');
+  r.classList.remove('hidden');
+  if(!u){showStalkData({status:false,creator:'ReyCode',message:'Parameter username wajib diisi.'});return;}
+  btn.disabled=true;btn.textContent='Mencari profil...';
+  r.textContent='Loading...';
+  fetch('/stalker/tiktok?username='+encodeURIComponent(u))
+    .then(function(res){return res.json()})
+    .then(function(data){showStalkData(data);})
+    .catch(function(e){showStalkData({status:false,creator:'ReyCode',message:String(e)});})
+    .finally(function(){btn.disabled=false;btn.textContent='✈ Kirim Request ★';});
+}
+document.getElementById('stalkUsername').addEventListener('input',renderStalkCode);
+if(location.hash==='#tiktokstalker'||location.hash==='#stalker')openStalkSheet();
+renderStalkCode();
 </script>
 </body>
 </html>

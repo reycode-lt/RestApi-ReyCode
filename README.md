@@ -15,6 +15,7 @@ REST API by ReyCode, ditulis pakai Node.js. Dokumentasi comic UI, endpoint bisa 
 | GET | `/canvas/lyricdev?judul=&start=&end=` | Video lirik gaya code editor, response JSON + URL video |
 | GET | `/canvas/lyricdev/:id` | Status render lyricdev |
 | GET | `/canvas/cardisplay?text=` | Gambar teks di layar display mobil, response JSON + URL gambar PNG |
+| GET | `/stalker/tiktok?username=` | Profil TikTok lengkap dari username, response JSON + avatar |
 | GET | `/status` | Status server dan daftar endpoint |
 | GET | `/docs` | Dokumentasi interaktif |
 
@@ -83,6 +84,7 @@ Buka `http://localhost:2006/docs`. Host, port, dan baseUrl diatur di `config.js`
 - `scrape/tempmail.js` — TempMail ReyCode pakai action
 - `scrape/lyricdev.js` — antrean render lyricdev
 - `scrape/cardisplay.js` — canvas car display
+- `scrape/tiktokstalker.js` — profil TikTok dari username
 - `scrape/lyricsmotion.js` — mesin Lyrics Motion (credit Jeselynn, recode Kyuu)
 
 Supported By Muse • By ReyCodeDGTL

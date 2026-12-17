@@ -7,6 +7,7 @@ const lyricdev = require("./scrape/lyricdev");
 const amfinder = require("./scrape/amfinder");
 const tempmail = require("./scrape/tempmail");
 const cardisplay = require("./scrape/cardisplay");
+const tiktokstalker = require("./scrape/tiktokstalker");
 
 const startTime = Date.now();
 const hits = new Map();
@@ -70,7 +71,7 @@ const server = http.createServer(async (req, res) => {
         uptime: Math.floor((Date.now() - startTime) / 1000),
         baseUrl: config.baseUrl,
         docs: config.baseUrl + "/docs",
-        endpoints: ["GET /download/tiktok?url=", "GET /tools/amfinder?url=", "GET /tools/tempmail?action=create|inbox|mail|domains", "GET /canvas/lyricdev?judul=&start=&end=", "GET /canvas/lyricdev/:id", "GET /canvas/cardisplay?text=", "GET /status"]
+        endpoints: ["GET /download/tiktok?url=", "GET /tools/amfinder?url=", "GET /tools/tempmail?action=create|inbox|mail|domains", "GET /canvas/lyricdev?judul=&start=&end=", "GET /canvas/lyricdev/:id", "GET /canvas/cardisplay?text=", "GET /stalker/tiktok?username=", "GET /status"]
       });
     }
     if (url.pathname === "/download/tiktok") {
@@ -131,6 +132,18 @@ const server = http.createServer(async (req, res) => {
       if (!text) return fail(res, 400, "Parameter text wajib diisi.");
       try {
         return ok(res, await cardisplay.create(text));
+      } catch (err) {
+        return fail(res, err.statusCode || 500, err.message || "Terjadi kesalahan di server.");
+      }
+    }
+    if (url.pathname === "/stalker/tiktok") {
+      if (!allow(clientIP(req), 30, 60000)) {
+        return fail(res, 429, "Terlalu banyak request, coba lagi sebentar lagi.");
+      }
+      const username = String(url.searchParams.get("username") || url.searchParams.get("user") || "").trim();
+      if (!username) return fail(res, 400, "Parameter username wajib diisi.");
+      try {
+        return ok(res, await tiktokstalker(username));
       } catch (err) {
         return fail(res, err.statusCode || 500, err.message || "Terjadi kesalahan di server.");
       }

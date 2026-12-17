@@ -1,6 +1,6 @@
 # RestApi ReyCode
 
-REST API by ReyCode, ditulis pakai Golang. Dokumentasi comic UI, endpoint bisa dicoba langsung dari halaman docs.
+REST API by ReyCode, ditulis pakai Node.js. Dokumentasi comic UI, endpoint bisa dicoba langsung dari halaman docs.
 
 **Live:** https://restapi.reycode.loc.cc/docs
 
@@ -61,17 +61,17 @@ Response:
 ## Jalanin Sendiri
 
 ```bash
-go build -o server .
-PORT=2006 ./server
+npm start
 ```
 
-Buka `http://localhost:2006/docs`.
+Buka `http://localhost:2006/docs`. Host, port, dan baseUrl diatur di `config.js`.
 
 ## Struktur
 
-- `main.go` — server, routing, endpoint TikTok, rate limit
-- `docs.go` — halaman dokumentasi comic UI
-- `assets.go` — maskot dan font Bangers (base64)
+- `index.js` — server, routing, endpoint TikTok, rate limit
+- `config.js` — host, port, baseUrl
+- `docs.js` — halaman dokumentasi comic UI
+- `assets.js` — maskot dan font Bangers (base64)
 - `mascot.webp`, `bangers.ttf` — aset asli
 
 Supported By Muse • By ReyCodeDGTL

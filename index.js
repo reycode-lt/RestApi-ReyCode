@@ -4,6 +4,7 @@ const path = require("path");
 const config = require("./config");
 const tiktok = require("./scrape/tiktok");
 const lyricdev = require("./scrape/lyricdev");
+const amfinder = require("./scrape/amfinder");
 
 const startTime = Date.now();
 const hits = new Map();
@@ -62,7 +63,7 @@ const server = http.createServer(async (req, res) => {
         uptime: Math.floor((Date.now() - startTime) / 1000),
         baseUrl: config.baseUrl,
         docs: config.baseUrl + "/docs",
-        endpoints: ["GET /download/tiktok?url=", "GET /canvas/lyricdev?judul=&start=&end=", "GET /canvas/lyricdev/:id", "GET /status"]
+        endpoints: ["GET /download/tiktok?url=", "GET /tools/amfinder?url=", "GET /canvas/lyricdev?judul=&start=&end=", "GET /canvas/lyricdev/:id", "GET /status"]
       });
     }
     if (url.pathname === "/download/tiktok") {
@@ -73,6 +74,18 @@ const server = http.createServer(async (req, res) => {
       if (!raw) return fail(res, 400, "Parameter url wajib diisi.");
       try {
         return ok(res, await tiktok(raw));
+      } catch (err) {
+        return fail(res, err.statusCode || 500, err.message || "Terjadi kesalahan di server.");
+      }
+    }
+    if (url.pathname === "/tools/amfinder") {
+      if (!allow(clientIP(req), 15, 60000)) {
+        return fail(res, 429, "Terlalu banyak request, coba lagi sebentar lagi.");
+      }
+      const raw = String(url.searchParams.get("url") || "").trim();
+      if (!raw) return fail(res, 400, "Parameter url wajib diisi.");
+      try {
+        return ok(res, await amfinder(raw));
       } catch (err) {
         return fail(res, err.statusCode || 500, err.message || "Terjadi kesalahan di server.");
       }

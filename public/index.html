@@ -46,12 +46,14 @@ h1 .l2{display:block;font-size:clamp(52px,13.5vw,96px);color:#fff;-webkit-text-s
 .sec-head{display:flex;align-items:center;justify-content:space-between;margin:30px 0 14px}
 .sec-head h2{font-family:Bangers,cursive;font-weight:400;font-size:30px;letter-spacing:2px}
 .sec-head a{font-weight:800;color:#141414;text-decoration:none;font-size:14px}
-.cats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-.cat{background:#fff;border:3px solid #141414;border-radius:16px;box-shadow:4px 4px 0 #141414;padding:13px 12px;cursor:pointer;text-align:left;font:inherit;transition:transform .12s}
+.cats{display:flex;flex-direction:column;gap:10px}
+.cat{display:flex;align-items:center;gap:12px;width:100%;background:#fff;border:3px solid #141414;border-radius:16px;box-shadow:4px 4px 0 #141414;padding:10px 14px;cursor:pointer;text-align:left;font:inherit;transition:transform .12s}
 .cat:active{transform:translate(2px,2px);box-shadow:2px 2px 0 #141414}
-.cat .ic{font-size:24px;display:block;margin-bottom:5px}
-.cat b{font-size:15px;display:block}
-.cat span{font-size:11.5px;font-weight:700;color:#555}
+.cat .ic{font-size:21px;width:42px;height:42px;display:grid;place-items:center;background:#fff8e7;border:2.5px solid #141414;border-radius:12px;flex-shrink:0}
+.cat b{font-size:16px;flex:1}
+.cat .count{background:#e8f6ff;border:2.5px solid #141414;border-radius:999px;box-shadow:2.5px 2.5px 0 #141414;padding:3px 13px;font-size:12.5px;font-weight:800;white-space:nowrap}
+.cat.active .ic{background:#fff}
+.cat.active .count{background:#fff}
 .cat.active{background:#ffd21f}
 .card{background:#fffdf4;border:3px solid #141414;border-radius:20px;box-shadow:6px 6px 0 #1d9bf0,6px 6px 0 3px #141414;padding:18px;margin-top:18px}
 .card-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
@@ -106,13 +108,19 @@ pre{background:#141414;color:#b6f2c0;border:3px solid #141414;border-radius:14px
 .tab{background:#fff;border:2.5px solid #141414;border-radius:10px;padding:7px 15px;font:inherit;font-weight:800;cursor:pointer;box-shadow:2.5px 2.5px 0 #141414}
 .tab.on{background:#ffd21f}
 .copybtn{background:#1d9bf0;color:#fff;border:2.5px solid #141414;border-radius:10px;padding:7px 15px;font:inherit;font-weight:800;cursor:pointer;box-shadow:2.5px 2.5px 0 #141414;margin-left:auto}
-@media(max-width:560px){.cats{grid-template-columns:repeat(2,1fr);gap:10px}.cat{padding:10px 7px}.meta{grid-template-columns:repeat(3,1fr);gap:7px}.meta div{padding:8px}.bubble{font-size:12.5px;padding:8px 11px;margin-top:12px}.mascotbox{width:34%}}
+@media(max-width:560px){.cat{padding:9px 12px}.meta{grid-template-columns:repeat(3,1fr);gap:7px}.meta div{padding:8px}.bubble{font-size:12.5px;padding:8px 11px;margin-top:12px}.mascotbox{width:34%}}
 body.loading{overflow:hidden}
 .copyrow{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
 .copyrow button{flex:1;min-width:140px;background:#fff;border:3px solid #141414;border-radius:14px;box-shadow:4px 4px 0 #141414;padding:12px;font:inherit;font-weight:800;cursor:pointer}
 .copyrow button:first-child{background:#ffd21f}
 .copyrow button:last-child{background:#1d9bf0;color:#fff}
 .lyricvideo{width:100%;max-height:520px;background:#141414;border:3px solid #141414;border-radius:16px;box-shadow:5px 5px 0 #ff5d8f;margin-top:14px}
+.presetlist{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.preset{display:flex;gap:12px;align-items:center;background:#fff;border:3px solid #141414;border-radius:16px;box-shadow:4px 4px 0 #1d9bf0;padding:10px 12px;text-decoration:none;color:#141414}
+.preset img{width:52px;height:64px;object-fit:cover;border:2.5px solid #141414;border-radius:10px;flex-shrink:0;background:#fff8e7}
+.preset b{display:block;font-size:14px;word-break:break-all}
+.preset span{display:block;font-size:12.5px;font-weight:700;color:#555;margin-top:2px}
+.preset .go{margin-left:auto;background:#ffd21f;border:2.5px solid #141414;border-radius:10px;box-shadow:2.5px 2.5px 0 #141414;padding:6px 12px;font-weight:800;font-size:13px;white-space:nowrap}
 .opt{background:#e8f6ff;color:#0b6fa4;border:2px solid #141414;border-radius:8px;padding:2px 10px;font-weight:800;font-size:12.5px}
 #cloudLoading{position:fixed;inset:0;z-index:200;background:#fff8e7;background-image:radial-gradient(#f3d98b 1.6px,transparent 1.7px),radial-gradient(#f6c6d8 1.4px,transparent 1.5px);background-size:22px 22px,30px 30px;background-position:0 0,11px 15px;overflow:hidden;transition:opacity .45s ease,transform .45s ease}
 #cloudLoading.done{opacity:0;transform:scale(1.04);pointer-events:none}
@@ -292,14 +300,15 @@ html.cloud-seen #cloudLoading{display:none!important}
 <div class="bubble">Semua endpoint siap dipakai!</div>
 <p class="sub">Dokumentasi lengkap, <u>cepat &amp; mudah</u> untuk developer Indonesia.</p>
 <span class="ver">v1.0.0 • STABLE</span>
-<div class="searchbar"><input id="search" placeholder="Cari endpoint... misal: tiktok, lyricdev, status" oninput="filterCards()"><button onclick="filterCards()">Cari ✨</button></div>
+<div class="searchbar"><input id="search" placeholder="Cari endpoint... misal: tiktok, amfinder, lyricdev" oninput="filterCards()"><button onclick="filterCards()">Cari ✨</button></div>
 </section>
 
 <div class="sec-head" id="kategori"><h2>⚡ KATEGORI</h2><a href="#" onclick="setCat('all',this);return false">Lihat Semua &gt;</a></div>
 <div class="cats">
-<button class="cat active" data-catbtn="download" onclick="setCat('download',this)"><span class="ic">📁</span><b>Download</b><span>1 Endpoint ●</span></button>
-<button class="cat" data-catbtn="canvas" onclick="setCat('canvas',this)"><span class="ic">🎨</span><b>Canvas</b><span>1 Endpoint ●</span></button>
-<button class="cat" data-catbtn="system" onclick="setCat('system',this)"><span class="ic">⚙️</span><b>System</b><span>1 Endpoint ●</span></button>
+<button class="cat" data-catbtn="download" onclick="setCat('download',this)"><span class="ic">📁</span><b>Download</b><span class="count">1 Endpoint</span></button>
+<button class="cat" data-catbtn="tools" onclick="setCat('tools',this)"><span class="ic">🧰</span><b>Tools</b><span class="count">1 Endpoint</span></button>
+<button class="cat" data-catbtn="canvas" onclick="setCat('canvas',this)"><span class="ic">🎨</span><b>Canvas</b><span class="count">1 Endpoint</span></button>
+<button class="cat" data-catbtn="system" onclick="setCat('system',this)"><span class="ic">⚙️</span><b>System</b><span class="count">1 Endpoint</span></button>
 </div>
 
 <div id="cards">
@@ -310,6 +319,13 @@ html.cloud-seen #cloudLoading{display:none!important}
 <div class="card-actions"><button class="try" onclick="openSheet()">Coba Endpoint →</button><button class="jsonbtn" onclick="openSheet()">&lt;/&gt; JSON</button></div>
 </article>
 
+
+<article class="card" data-cat="tools" data-name="amfinder preset alight motion xml zip drive tools">
+<div class="card-top"><span class="method blue">GET</span><span class="path">/tools/<em>amfinder</em></span><span class="active-badge">● Active</span></div>
+<p class="desc">Cari link preset Alight Motion dari video TikTok atau YouTube. Hasilnya JSON berisi preset XML/ZIP/Drive dari komentar creator.</p>
+<div class="meta"><div><b>1</b><span>Parameter</span></div><div><b>🎬 Preset</b><span>Response JSON</span></div><div><b>Tanpa Auth</b><span>Gratis ★</span></div></div>
+<div class="card-actions"><button class="try" onclick="openAmSheet()">Coba Endpoint →</button><button class="jsonbtn" onclick="openAmSheet()">&lt;/&gt; JSON</button></div>
+</article>
 
 <article class="card" data-cat="canvas" data-name="lyricdev lirik video lagu canvas">
 <div class="card-top"><span class="method pink">GET</span><span class="path">/canvas/<em>lyricdev</em></span><span class="active-badge">● Active</span></div>
@@ -406,6 +422,39 @@ html.cloud-seen #cloudLoading{display:none!important}
 </div>
 </div>
 
+<div class="overlay" id="amOverlay" onclick="if(event.target===this)closeAmSheet()">
+<div class="sheet">
+<div class="grab"></div>
+<div class="sheet-head"><span class="method blue">GET</span><span class="path">/tools/<em>amfinder</em></span><button class="close" onclick="closeAmSheet()">✕</button></div>
+<h3><u>Parameter</u> Request</h3>
+<table>
+<tr><th class="y">Parameter</th><th class="b">Contoh</th><th class="p">Wajib</th></tr>
+<tr><td><code>url</code></td><td>https://vt.tiktok.com/xxxx</td><td><span class="req">Wajib*</span></td></tr>
+</table>
+<label class="flabel" for="amUrl">URL TikTok / YouTube <i>*</i></label>
+<input class="field" id="amUrl" placeholder="https://vt.tiktok.com/ZSGadhkmr/">
+<p class="hint">Tempel link video yang presetnya mau dicari.</p>
+<div class="sheet-actions">
+<button class="reset" onclick="resetAmSheet()">↻ Reset</button>
+<button class="send" id="amSendBtn" onclick="sendAmRequest()">✈ Kirim Request ★</button>
+</div>
+<div class="copyrow">
+<button onclick="copyAmEndpoint(this)">📋 Copy Endpoint</button>
+<button onclick="copyAmJson(this)">📋 Copy JSON</button>
+</div>
+<p class="resp-note">⚡ Response JSON • Tanpa Auth</p>
+<div class="presetlist hidden" id="amPresets"></div>
+<pre class="hidden" id="amResult"></pre>
+<div class="tabs">
+<button class="tab on" data-atab="curl" onclick="setAmTab('curl',this)">cURL</button>
+<button class="tab" data-atab="node" onclick="setAmTab('node',this)">Node.js</button>
+<button class="tab" data-atab="fetch" onclick="setAmTab('fetch',this)">Fetch</button>
+<button class="copybtn" onclick="copyAmCode(this)">Salin</button>
+</div>
+<pre id="amCodeOut"></pre>
+</div>
+</div>
+
 <script>
 (function(){
   var box0=document.getElementById('cloudLoading');
@@ -450,7 +499,7 @@ function codeText(){
 function renderCode(){document.getElementById('codeOut').textContent=codeText();}
 function setTab(name,btn){
   currentTab=name;
-  document.querySelectorAll('.tab').forEach(function(t){t.classList.remove('on')});
+  document.querySelectorAll('[data-tab]').forEach(function(t){t.classList.remove('on')});
   btn.classList.add('on');
   renderCode();
 }
@@ -628,6 +677,88 @@ function sendLyricRequest(){
 ['lyricJudul','lyricStart','lyricEnd'].forEach(function(id){document.getElementById(id).addEventListener('input',renderLyricCode);});
 if(location.hash==='#lyricdev')openLyricSheet();
 renderLyricCode();
+
+
+var amTab='curl';
+var amLastJson=null;
+function amEndpointUrl(){
+  var u=document.getElementById('amUrl').value.trim()||'https://vt.tiktok.com/ZSGadhkmr/';
+  return location.origin+'/tools/amfinder?url='+encodeURIComponent(u);
+}
+function amCodeText(){
+  var url=amEndpointUrl();
+  if(amTab==='curl')return 'curl "'+url+'"';
+  if(amTab==='node')return 'const axios = require("axios");\n\nconst { data } = await axios.get("'+url+'");\nconsole.log(data.result.presetLinks);';
+  return 'const res = await fetch("'+url+'");\nconst data = await res.json();\nconsole.log(data.result.presetLinks);';
+}
+function renderAmCode(){document.getElementById('amCodeOut').textContent=amCodeText();}
+function setAmTab(name,btn){
+  amTab=name;
+  document.querySelectorAll('[data-atab]').forEach(function(t){t.classList.remove('on')});
+  btn.classList.add('on');
+  renderAmCode();
+}
+function copyAmCode(btn){copyText(amCodeText(),btn,'Salin');}
+function copyAmEndpoint(btn){copyText(amEndpointUrl(),btn,'📋 Copy Endpoint');}
+function copyAmJson(btn){
+  var text=amLastJson?JSON.stringify(amLastJson,null,2):document.getElementById('amResult').textContent;
+  if(!text){text=JSON.stringify({status:true,creator:'ReyCode',result:{presetLinks:[{title:'preset.zip',url:'https://drive.google.com/file/d/xxxx'}]}},null,2);}
+  copyText(text,btn,'📋 Copy JSON');
+}
+function openAmSheet(){
+  document.getElementById('amOverlay').classList.add('open');
+  document.body.style.overflow='hidden';
+  renderAmCode();
+}
+function closeAmSheet(){
+  document.getElementById('amOverlay').classList.remove('open');
+  document.body.style.overflow='';
+}
+function resetAmSheet(){
+  document.getElementById('amUrl').value='';
+  amLastJson=null;
+  var r=document.getElementById('amResult');
+  r.classList.add('hidden');r.textContent='';
+  var p=document.getElementById('amPresets');
+  p.classList.add('hidden');p.innerHTML='';
+  renderAmCode();
+}
+function escHtml(s){return String(s||'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]});}
+function showAmData(data){
+  amLastJson=data;
+  var r=document.getElementById('amResult');
+  r.classList.remove('hidden');
+  r.textContent=JSON.stringify(data,null,2);
+  var list=data&&data.result&&data.result.presetLinks;
+  var p=document.getElementById('amPresets');
+  if(list&&list.length){
+    p.innerHTML=list.map(function(x){
+      return '<a class="preset" href="'+escHtml(x.url)+'" target="_blank" rel="noopener">'+(x.thumb?'<img src="'+escHtml(x.thumb)+'" alt="">':'')+'<div><b>'+escHtml(x.title)+'</b><span>'+escHtml(x.type)+(x.size?' • '+escHtml(x.size):'')+' • '+escHtml(x.source)+' • @'+escHtml(x.username)+'</span></div><span class="go">Buka ↗</span></a>';
+    }).join('');
+    p.classList.remove('hidden');
+  }else{
+    p.innerHTML='';
+    p.classList.add('hidden');
+  }
+  renderAmCode();
+}
+function sendAmRequest(){
+  var u=document.getElementById('amUrl').value.trim();
+  var r=document.getElementById('amResult');
+  var btn=document.getElementById('amSendBtn');
+  r.classList.remove('hidden');
+  if(!u){showAmData({status:false,creator:'ReyCode',message:'Parameter url wajib diisi.'});return;}
+  btn.disabled=true;btn.textContent='Mencari preset...';
+  r.textContent='Loading...';
+  fetch('/tools/amfinder?url='+encodeURIComponent(u))
+    .then(function(res){return res.json()})
+    .then(function(data){showAmData(data);})
+    .catch(function(e){showAmData({status:false,creator:'ReyCode',message:String(e)});})
+    .finally(function(){btn.disabled=false;btn.textContent='✈ Kirim Request ★';});
+}
+document.getElementById('amUrl').addEventListener('input',renderAmCode);
+if(location.hash==='#amfinder')openAmSheet();
+renderAmCode();
 
 if(location.hash==='#tiktok')openSheet();
 renderCode();

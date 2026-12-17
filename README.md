@@ -19,8 +19,9 @@ REST API by ReyCode, ditulis pakai Node.js. Dokumentasi comic UI, endpoint bisa 
 | GET | `/status` | Status server dan daftar endpoint |
 | GET | `/riwayat` | Riwayat hit tiap endpoint dan total hit |
 | GET | `/docs` | Dokumentasi interaktif |
+| GET | `/system` | Halaman System: status server, uptime, total endpoint, total hit, daftar endpoint lengkap |
 
-Kategori di halaman docs: Download, Tools, Canvas, Stalker, dan System. Tiap kategori tampil sebagai section berisi endpoint-nya, plus section Riwayat berisi total hit tiap endpoint.
+Kategori di halaman docs: Download, Tools, Canvas, dan Stalker. Tiap kategori tampil sebagai section berisi endpoint-nya, plus section Riwayat berisi total hit tiap endpoint. Menu garis tiga di docs berisi Dokumen, System, Riwayat, dan kategori. Endpoint System tidak tampil di docs, pindah ke halaman `/system` (`public/system.html`).
 
 ## Contoh
 

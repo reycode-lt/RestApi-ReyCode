@@ -14,6 +14,7 @@ const hits = new Map();
 const faviconSVG = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect x='4' y='4' width='56' height='56' rx='14' fill='#ffd21f' stroke='#141414' stroke-width='5'/><text x='32' y='45' font-family='Arial Black,Arial' font-size='36' font-weight='900' text-anchor='middle' fill='#141414'>R</text></svg>";
 const indexHTML = fs.readFileSync(path.join(__dirname, "public", "index.html"), "utf8");
 const dokumenHTML = fs.readFileSync(path.join(__dirname, "public", "dokumen.html"), "utf8");
+const systemHTML = fs.readFileSync(path.join(__dirname, "public", "system.html"), "utf8");
 const trackedEndpoints = [
   { method: "GET", path: "/download/tiktok", category: "Download", name: "TikTok Download" },
   { method: "GET", path: "/tools/amfinder", category: "Tools", name: "AM Finder" },
@@ -47,6 +48,16 @@ function recordHit(pathname) {
   hitStats[key] = current;
   saveHits();
 }
+const detailEndpoints = [
+  { method: "GET", path: "/download/tiktok", category: "Download", name: "TikTok Download" },
+  { method: "GET", path: "/tools/amfinder", category: "Tools", name: "AM Finder" },
+  { method: "GET", path: "/tools/tempmail", category: "Tools", name: "TempMail" },
+  { method: "GET", path: "/canvas/lyricdev", category: "Canvas", name: "Lyricdev" },
+  { method: "GET", path: "/canvas/cardisplay", category: "Canvas", name: "Car Display" },
+  { method: "GET", path: "/stalker/tiktok", category: "Stalker", name: "TikTok Stalker" },
+  { method: "GET", path: "/status", category: "System", name: "Status Server" },
+  { method: "GET", path: "/riwayat", category: "System", name: "Riwayat Hit" }
+];
 function riwayatData() {
   const endpoints = trackedEndpoints.map((item) => {
     const stat = hitStats[item.path] || {};
@@ -101,6 +112,10 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
       return res.end(dokumenHTML);
     }
+    if (url.pathname === "/system") {
+      res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
+      return res.end(systemHTML);
+    }
     if (url.pathname === "/favicon.ico" || url.pathname === "/favicon.svg" || url.pathname === "/apple-touch-icon.png") {
       res.writeHead(200, { "Content-Type": "image/svg+xml", "Cache-Control": "public, max-age=86400" });
       return res.end(faviconSVG);
@@ -109,12 +124,24 @@ const server = http.createServer(async (req, res) => {
       return ok(res, riwayatData());
     }
     if (url.pathname === "/status") {
+      const riwayat = riwayatData();
       return ok(res, {
         name: "ReyCode API",
         version: "1.0.0",
+        status: "Online",
         uptime: Math.floor((Date.now() - startTime) / 1000),
+        serverTime: new Date().toISOString(),
+        nodeVersion: process.version,
+        memoryMB: Math.round(process.memoryUsage().rss / 1024 / 1024),
+        totalEndpoints: detailEndpoints.length,
+        totalHits: riwayat.total,
         baseUrl: config.baseUrl,
         docs: config.baseUrl + "/docs",
+        system: config.baseUrl + "/system",
+        detailEndpoints: detailEndpoints.map((item) => {
+          const stat = hitStats[item.path];
+          return { method: item.method, path: item.path, category: item.category, name: item.name, status: "Active", total: stat ? Number(stat.total || 0) : (item.path === "/riwayat" ? null : 0), lastHit: stat ? stat.lastHit || null : null };
+        }),
         endpoints: ["GET /download/tiktok?url=", "GET /tools/amfinder?url=", "GET /tools/tempmail?action=create|inbox|mail|domains", "GET /canvas/lyricdev?judul=&start=&end=", "GET /canvas/lyricdev/:id", "GET /canvas/cardisplay?text=", "GET /stalker/tiktok?username=", "GET /status", "GET /riwayat"]
       });
     }

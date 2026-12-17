@@ -140,6 +140,23 @@ textarea.field{resize:vertical;min-height:84px}
 .riwayat-empty{background:#fff;border:3px dashed #141414;border-radius:16px;padding:18px;font-weight:700;text-align:center;margin-top:14px}
 .refreshbtn{width:100%;margin-top:14px;background:#fff;border:3px solid #141414;border-radius:14px;box-shadow:4px 4px 0 #141414;padding:13px;font:inherit;font-weight:800;cursor:pointer}
 .refreshbtn:active{transform:translate(2px,2px);box-shadow:2px 2px 0 #141414}
+
+.drawer-dim{position:fixed;inset:0;background:rgba(20,20,20,.45);z-index:70;opacity:0;pointer-events:none;transition:opacity .25s}
+.drawer-dim.open{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;height:100dvh;width:min(320px,86vw);background:#fff8e7;background-image:radial-gradient(#f3d98b 1.6px,transparent 1.7px);background-size:22px 22px;border-left:3px solid #141414;z-index:71;transform:translateX(105%);transition:transform .28s cubic-bezier(.2,.9,.3,1.2);padding:16px;overflow:auto;box-shadow:-6px 0 0 rgba(20,20,20,.15)}
+.drawer.open{transform:translateX(0)}
+.drawer-head{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.drawer-head .brand{font-size:22px}
+.drawer h4{font-family:Bangers,cursive;font-weight:400;font-size:22px;letter-spacing:2px;margin:18px 2px 10px}
+.menu-item{display:flex;align-items:center;gap:12px;width:100%;background:#fff;border:3px solid #141414;border-radius:16px;box-shadow:4px 4px 0 #141414;padding:12px 14px;margin-bottom:10px;cursor:pointer;text-align:left;font:inherit;text-decoration:none;color:#141414}
+.menu-item:active{transform:translate(2px,2px);box-shadow:2px 2px 0 #141414}
+.menu-item .ic{font-size:20px;width:42px;height:42px;display:grid;place-items:center;background:#fff8e7;border:2.5px solid #141414;border-radius:12px;flex-shrink:0}
+.menu-item b{font-size:16px;flex:1}
+.menu-item .count{background:#e8f6ff;border:2.5px solid #141414;border-radius:999px;box-shadow:2.5px 2.5px 0 #141414;padding:3px 12px;font-size:12.5px;font-weight:800;white-space:nowrap}
+.menu-item.active{background:#ffd21f}
+.menu-item.active .ic{background:#fff}
+.menu-item.active .count{background:#fff}
+.cat-sec,#riwayat{scroll-margin-top:86px}
 </style>
 </head>
 <body>
@@ -148,7 +165,7 @@ textarea.field{resize:vertical;min-height:84px}
 <div class="brand">ReyCode</div><span class="apibadge">API</span>
 <div class="sp"></div>
 <button class="iconbtn" onclick="document.getElementById('search').focus()" aria-label="Cari">🔍</button>
-<button class="iconbtn yellow" onclick="document.getElementById('endpoint').scrollIntoView({behavior:'smooth'})" aria-label="Menu">☰</button>
+<button class="iconbtn yellow" onclick="openDrawer()" aria-label="Menu">☰</button>
 </div></header>
 <main class="wrap">
 <section class="hero">
@@ -164,7 +181,7 @@ textarea.field{resize:vertical;min-height:84px}
 </section>
 
 <div id="cards">
-<div class="cat-sec" id="endpoint" data-cathead="download"><span class="ic">📁</span><h2>Download</h2><span class="count">1 Endpoint</span></div>
+<div class="cat-sec" id="cat-download" data-cathead="download"><span class="ic">📁</span><h2>Download</h2><span class="count">1 Endpoint</span></div>
 <article class="card" data-cat="download" data-name="tiktok download video foto audio">
 <div class="card-top"><span class="method">GET</span><span class="path">/download/<em>tiktok</em></span><span class="active-badge">● Active</span></div>
 <p class="desc">Download video TikTok tanpa watermark dalam kualitas terbaik. Support video, foto slide &amp; audio.</p>
@@ -173,7 +190,7 @@ textarea.field{resize:vertical;min-height:84px}
 </article>
 
 
-<div class="cat-sec blue" data-cathead="tools"><span class="ic">🧰</span><h2>Tools</h2><span class="count">2 Endpoint</span></div>
+<div class="cat-sec blue" id="cat-tools" data-cathead="tools"><span class="ic">🧰</span><h2>Tools</h2><span class="count">2 Endpoint</span></div>
 <article class="card" data-cat="tools" data-name="amfinder preset alight motion xml zip drive tools">
 <div class="card-top"><span class="method blue">GET</span><span class="path">/tools/<em>amfinder</em></span><span class="active-badge">● Active</span></div>
 <p class="desc">Cari link preset Alight Motion dari video TikTok atau YouTube. Hasilnya JSON berisi preset XML/ZIP/Drive dari komentar creator.</p>
@@ -189,7 +206,7 @@ textarea.field{resize:vertical;min-height:84px}
 <div class="card-actions"><button class="try" onclick="openTmSheet()">Coba Endpoint →</button><button class="jsonbtn" onclick="openTmSheet()">&lt;/&gt; JSON</button></div>
 </article>
 
-<div class="cat-sec pink" data-cathead="canvas"><span class="ic">🎨</span><h2>Canvas</h2><span class="count">2 Endpoint</span></div>
+<div class="cat-sec pink" id="cat-canvas" data-cathead="canvas"><span class="ic">🎨</span><h2>Canvas</h2><span class="count">2 Endpoint</span></div>
 <article class="card" data-cat="canvas" data-name="lyricdev lirik video lagu canvas">
 <div class="card-top"><span class="method pink">GET</span><span class="path">/canvas/<em>lyricdev</em></span><span class="active-badge">● Active</span></div>
 <p class="desc">Buat video lirik gaya code editor dari judul lagu. Hasilnya JSON + video yang bisa langsung diputar.</p>
@@ -204,21 +221,12 @@ textarea.field{resize:vertical;min-height:84px}
 <div class="card-actions"><button class="try" onclick="openCarSheet()">Coba Endpoint →</button><button class="jsonbtn" onclick="openCarSheet()">&lt;/&gt; JSON</button></div>
 </article>
 
-<div class="cat-sec pink" data-cathead="stalker"><span class="ic">🕵️</span><h2>Stalker</h2><span class="count">1 Endpoint</span></div>
+<div class="cat-sec pink" id="cat-stalker" data-cathead="stalker"><span class="ic">🕵️</span><h2>Stalker</h2><span class="count">1 Endpoint</span></div>
 <article class="card" data-cat="stalker" data-name="tiktok stalker stalk profil username followers">
 <div class="card-top"><span class="method pink">GET</span><span class="path">/stalker/<em>tiktok</em></span><span class="active-badge">● Active</span></div>
 <p class="desc">Lihat profil TikTok lengkap dari username: nama, bio, avatar, followers, following, likes, dan jumlah video.</p>
 <div class="meta"><div><b>1</b><span>Parameter</span></div><div><b>🕵️ Profil</b><span>Response JSON</span></div><div><b>Tanpa Auth</b><span>Gratis ★</span></div></div>
 <div class="card-actions"><button class="try" onclick="openStalkSheet()">Coba Endpoint →</button><button class="jsonbtn" onclick="openStalkSheet()">&lt;/&gt; JSON</button></div>
-</article>
-
-<div class="cat-sec blue" data-cathead="system"><span class="ic">⚙️</span><h2>System</h2><span class="count">1 Endpoint</span></div>
-<article class="card" data-cat="system" data-name="status system health">
-<div class="card-top"><span class="method blue">GET</span><span class="path">/status</span><span class="active-badge">● Active</span></div>
-<p class="desc">Cek status server ReyCode API, versi, dan daftar endpoint yang aktif.</p>
-<div class="meta"><div><b>0</b><span>Parameter</span></div><div><b>⚡ Cepat</b><span>Response JSON</span></div><div><b>Tanpa Auth</b><span>Gratis ★</span></div></div>
-<div class="card-actions"><button class="try" onclick="tryStatus(this)">Coba Endpoint →</button><button class="jsonbtn" onclick="tryStatus(this)">&lt;/&gt; JSON</button></div>
-<pre class="hidden" id="statusOut"></pre>
 </article>
 
 </div>
@@ -232,6 +240,20 @@ textarea.field{resize:vertical;min-height:84px}
 
 <footer>ReyCode API • restapi.reycode.loc.cc</footer>
 </main>
+<div class="drawer-dim" id="drawerDim" onclick="closeDrawer()"></div>
+<aside class="drawer" id="drawer" aria-label="Menu">
+<div class="drawer-head"><div class="logo">R<b>/&gt;</b></div><div class="brand">ReyCode</div><span class="apibadge">API</span><div class="sp" style="flex:1"></div><button class="close" onclick="closeDrawer()" aria-label="Tutup menu">✕</button></div>
+<h4>Menu</h4>
+<a class="menu-item active" href="/docs" onclick="closeDrawer();window.scrollTo({top:0,behavior:'smooth'});return false"><span class="ic">📚</span><b>Dokumen</b><span class="count">Docs</span></a>
+<a class="menu-item" href="/system"><span class="ic">⚙️</span><b>System</b><span class="count">Baru</span></a>
+<a class="menu-item" href="#riwayat" onclick="closeDrawer()"><span class="ic">🕐</span><b>Riwayat</b><span class="count">Hit</span></a>
+<h4>Kategori</h4>
+<a class="menu-item" href="#cat-download" onclick="closeDrawer()"><span class="ic">📁</span><b>Download</b><span class="count">1 Endpoint</span></a>
+<a class="menu-item" href="#cat-tools" onclick="closeDrawer()"><span class="ic">🧰</span><b>Tools</b><span class="count">2 Endpoint</span></a>
+<a class="menu-item" href="#cat-canvas" onclick="closeDrawer()"><span class="ic">🎨</span><b>Canvas</b><span class="count">2 Endpoint</span></a>
+<a class="menu-item" href="#cat-stalker" onclick="closeDrawer()"><span class="ic">🕵️</span><b>Stalker</b><span class="count">1 Endpoint</span></a>
+</aside>
+
 
 
 <div class="overlay" id="overlay" onclick="if(event.target===this)closeSheet()">
@@ -451,6 +473,10 @@ textarea.field{resize:vertical;min-height:84px}
 </div>
 
 <script>
+function openDrawer(){document.getElementById('drawer').classList.add('open');document.getElementById('drawerDim').classList.add('open');document.body.style.overflow='hidden';}
+function closeDrawer(){document.getElementById('drawer').classList.remove('open');document.getElementById('drawerDim').classList.remove('open');document.body.style.overflow='';}
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeDrawer();});
+
 var currentTab='curl';
 function endpointUrl(){
   var u=document.getElementById('urlInput').value.trim()||'https://vt.tiktok.com/xxxx';

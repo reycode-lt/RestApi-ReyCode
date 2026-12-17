@@ -13,7 +13,7 @@ REST API by ReyCode, ditulis pakai Node.js. Dokumentasi comic UI, endpoint bisa 
 | GET | `/status` | Status server dan daftar endpoint |
 | GET | `/docs` | Dokumentasi interaktif |
 
-Kategori Download, Tools, Search, AI, dan System disiapkan di halaman docs. Endpoint yang belum jadi tampil sebagai Coming Soon.
+Kategori di halaman docs: Download dan System.
 
 ## Contoh
 
@@ -68,10 +68,10 @@ Buka `http://localhost:2006/docs`. Host, port, dan baseUrl diatur di `config.js`
 
 ## Struktur
 
-- `index.js` — server, routing, endpoint TikTok, rate limit
 - `config.js` — host, port, baseUrl
-- `docs.js` — halaman dokumentasi comic UI
-- `assets.js` — maskot dan font Bangers (base64)
-- `mascot.webp`, `bangers.ttf` — aset asli
+- `index.js` — server dan routing
+- `package.json` — npm start
+- `public/index.html` — dokumentasi comic UI
+- `scrape/tiktok.js` — scrape TikTok download
 
 Supported By Muse • By ReyCodeDGTL

@@ -114,6 +114,8 @@ body.loading{overflow:hidden}
 .copyrow button:first-child{background:#ffd21f}
 .copyrow button:last-child{background:#1d9bf0;color:#fff}
 .lyricvideo{width:100%;max-height:520px;background:#141414;border:3px solid #141414;border-radius:16px;box-shadow:5px 5px 0 #ff5d8f;margin-top:14px}
+.carimage{width:100%;background:#141414;border:3px solid #141414;border-radius:16px;box-shadow:5px 5px 0 #ffd21f;margin-top:14px}
+textarea.field{resize:vertical;min-height:84px}
 .presetlist{display:flex;flex-direction:column;gap:10px;margin-top:14px}
 .preset{display:flex;gap:12px;align-items:center;background:#fff;border:3px solid #141414;border-radius:16px;box-shadow:4px 4px 0 #1d9bf0;padding:10px 12px;text-decoration:none;color:#141414}
 .preset img{width:52px;height:64px;object-fit:cover;border:2.5px solid #141414;border-radius:10px;flex-shrink:0;background:#fff8e7}
@@ -141,14 +143,14 @@ body.loading{overflow:hidden}
 <div class="bubble">Semua endpoint siap dipakai!</div>
 <p class="sub">Dokumentasi lengkap, <u>cepat &amp; mudah</u> untuk developer Indonesia.</p>
 <span class="ver">v1.0.0 • STABLE</span>
-<div class="searchbar"><input id="search" placeholder="Cari endpoint... misal: tiktok, amfinder, tempmail, lyricdev" oninput="filterCards()"><button onclick="filterCards()">Cari ✨</button></div>
+<div class="searchbar"><input id="search" placeholder="Cari endpoint... misal: tiktok, amfinder, tempmail, lyricdev, cardisplay" oninput="filterCards()"><button onclick="filterCards()">Cari ✨</button></div>
 </section>
 
 <div class="sec-head" id="kategori"><h2>⚡ KATEGORI</h2><a href="#" onclick="setCat('all',this);return false">Lihat Semua &gt;</a></div>
 <div class="cats">
 <button class="cat" data-catbtn="download" onclick="setCat('download',this)"><span class="ic">📁</span><b>Download</b><span class="count">1 Endpoint</span></button>
 <button class="cat" data-catbtn="tools" onclick="setCat('tools',this)"><span class="ic">🧰</span><b>Tools</b><span class="count">2 Endpoint</span></button>
-<button class="cat" data-catbtn="canvas" onclick="setCat('canvas',this)"><span class="ic">🎨</span><b>Canvas</b><span class="count">1 Endpoint</span></button>
+<button class="cat" data-catbtn="canvas" onclick="setCat('canvas',this)"><span class="ic">🎨</span><b>Canvas</b><span class="count">2 Endpoint</span></button>
 <button class="cat" data-catbtn="system" onclick="setCat('system',this)"><span class="ic">⚙️</span><b>System</b><span class="count">1 Endpoint</span></button>
 </div>
 
@@ -181,6 +183,13 @@ body.loading{overflow:hidden}
 <p class="desc">Buat video lirik gaya code editor dari judul lagu. Hasilnya JSON + video yang bisa langsung diputar.</p>
 <div class="meta"><div><b>3</b><span>Parameter</span></div><div><b>🎬 Video</b><span>Response JSON</span></div><div><b>Tanpa Auth</b><span>Gratis ★</span></div></div>
 <div class="card-actions"><button class="try" onclick="openLyricSheet()">Coba Endpoint →</button><button class="jsonbtn" onclick="openLyricSheet()">&lt;/&gt; JSON</button></div>
+</article>
+
+<article class="card" data-cat="canvas" data-name="cardisplay car display mobil canvas gambar teks">
+<div class="card-top"><span class="method pink">GET</span><span class="path">/canvas/<em>cardisplay</em></span><span class="active-badge">● Active</span></div>
+<p class="desc">Buat gambar teks menyala di layar display mobil. Hasilnya JSON + gambar PNG yang bisa langsung dilihat.</p>
+<div class="meta"><div><b>1</b><span>Parameter</span></div><div><b>🚗 Gambar</b><span>Response JSON</span></div><div><b>Tanpa Auth</b><span>Gratis ★</span></div></div>
+<div class="card-actions"><button class="try" onclick="openCarSheet()">Coba Endpoint →</button><button class="jsonbtn" onclick="openCarSheet()">&lt;/&gt; JSON</button></div>
 </article>
 
 <article class="card" data-cat="system" data-name="status system health">
@@ -268,6 +277,39 @@ body.loading{overflow:hidden}
 <button class="copybtn" onclick="copyLyricCode(this)">Salin</button>
 </div>
 <pre id="lyricCodeOut"></pre>
+</div>
+</div>
+
+<div class="overlay" id="carOverlay" onclick="if(event.target===this)closeCarSheet()">
+<div class="sheet">
+<div class="grab"></div>
+<div class="sheet-head"><span class="method pink">GET</span><span class="path">/canvas/<em>cardisplay</em></span><button class="close" onclick="closeCarSheet()">✕</button></div>
+<h3><u>Parameter</u> Request</h3>
+<table>
+<tr><th class="y">Parameter</th><th class="b">Contoh</th><th class="p">Wajib</th></tr>
+<tr><td><code>text</code></td><td>ReyCode API</td><td><span class="req">Wajib*</span></td></tr>
+</table>
+<label class="flabel" for="carText">Text <i>*</i></label>
+<textarea class="field" id="carText" placeholder="ReyCode API"></textarea>
+<p class="hint">Tulis teksnya, enter atau tanda | buat baris baru. Maksimal 200 karakter.</p>
+<div class="sheet-actions">
+<button class="reset" onclick="resetCarSheet()">↻ Reset</button>
+<button class="send" id="carSendBtn" onclick="sendCarRequest()">✈ Kirim Request ★</button>
+</div>
+<div class="copyrow">
+<button onclick="copyCarEndpoint(this)">📋 Copy Endpoint</button>
+<button onclick="copyCarJson(this)">📋 Copy JSON</button>
+</div>
+<p class="resp-note">⚡ Response JSON + Gambar • Tanpa Auth</p>
+<img class="carimage hidden" id="carImage" alt="Hasil cardisplay">
+<pre class="hidden" id="carResult"></pre>
+<div class="tabs">
+<button class="tab on" data-ctab="curl" onclick="setCarTab('curl',this)">cURL</button>
+<button class="tab" data-ctab="node" onclick="setCarTab('node',this)">Node.js</button>
+<button class="tab" data-ctab="fetch" onclick="setCarTab('fetch',this)">Fetch</button>
+<button class="copybtn" onclick="copyCarCode(this)">Salin</button>
+</div>
+<pre id="carCodeOut"></pre>
 </div>
 </div>
 
@@ -546,6 +588,82 @@ function sendLyricRequest(){
 ['lyricJudul','lyricStart','lyricEnd'].forEach(function(id){document.getElementById(id).addEventListener('input',renderLyricCode);});
 if(location.hash==='#lyricdev')openLyricSheet();
 renderLyricCode();
+
+
+var carTab='curl';
+var carLastJson=null;
+function carEndpointUrl(){
+  var text=document.getElementById('carText').value.trim()||'ReyCode API';
+  return location.origin+'/canvas/cardisplay?text='+encodeURIComponent(text);
+}
+function carCodeText(){
+  var url=carEndpointUrl();
+  if(carTab==='curl')return 'curl "'+url+'"';
+  if(carTab==='node')return 'const axios = require("axios");\n\nconst { data } = await axios.get("'+url+'");\nconsole.log(data.result.image);';
+  return 'const res = await fetch("'+url+'");\nconst data = await res.json();\nconsole.log(data.result.image);';
+}
+function renderCarCode(){document.getElementById('carCodeOut').textContent=carCodeText();}
+function setCarTab(name,btn){
+  carTab=name;
+  document.querySelectorAll('[data-ctab]').forEach(function(t){t.classList.remove('on')});
+  btn.classList.add('on');
+  renderCarCode();
+}
+function copyCarCode(btn){copyText(carCodeText(),btn,'Salin');}
+function copyCarEndpoint(btn){copyText(carEndpointUrl(),btn,'📋 Copy Endpoint');}
+function copyCarJson(btn){
+  var text=carLastJson?JSON.stringify(carLastJson,null,2):document.getElementById('carResult').textContent;
+  if(!text){text=JSON.stringify({status:true,creator:'ReyCode',result:{text:'ReyCode API',image:location.origin+'/canvas/cardisplay/image/xxxx.png'}},null,2);}
+  copyText(text,btn,'📋 Copy JSON');
+}
+function openCarSheet(){
+  document.getElementById('carOverlay').classList.add('open');
+  document.body.style.overflow='hidden';
+  renderCarCode();
+}
+function closeCarSheet(){
+  document.getElementById('carOverlay').classList.remove('open');
+  document.body.style.overflow='';
+}
+function resetCarSheet(){
+  document.getElementById('carText').value='';
+  carLastJson=null;
+  var r=document.getElementById('carResult');
+  r.classList.add('hidden');r.textContent='';
+  var img=document.getElementById('carImage');
+  img.classList.add('hidden');img.removeAttribute('src');
+  renderCarCode();
+}
+function showCarData(data){
+  carLastJson=data;
+  var r=document.getElementById('carResult');
+  r.classList.remove('hidden');
+  r.textContent=JSON.stringify(data,null,2);
+  var image=data&&data.result&&data.result.image;
+  var img=document.getElementById('carImage');
+  if(image){
+    if(img.getAttribute('src')!==image)img.src=image;
+    img.classList.remove('hidden');
+  }
+  renderCarCode();
+}
+function sendCarRequest(){
+  var text=document.getElementById('carText').value.trim();
+  var btn=document.getElementById('carSendBtn');
+  var r=document.getElementById('carResult');
+  r.classList.remove('hidden');
+  if(!text){showCarData({status:false,creator:'ReyCode',message:'Parameter text wajib diisi.'});return;}
+  btn.disabled=true;btn.textContent='Membuat gambar...';
+  r.textContent='Loading...';
+  fetch('/canvas/cardisplay?text='+encodeURIComponent(text))
+    .then(function(res){return res.json()})
+    .then(function(data){showCarData(data);})
+    .catch(function(e){showCarData({status:false,creator:'ReyCode',message:String(e)});})
+    .finally(function(){btn.disabled=false;btn.textContent='✈ Kirim Request ★';});
+}
+document.getElementById('carText').addEventListener('input',renderCarCode);
+if(location.hash==='#cardisplay')openCarSheet();
+renderCarCode();
 
 
 var amTab='curl';

@@ -14,10 +14,11 @@ REST API by ReyCode, ditulis pakai Node.js. Dokumentasi comic UI, endpoint bisa 
 | GET | `/tools/tempmail?action=create\|inbox\|mail\|domains` | Email sementara ReyCode, satu endpoint pakai action |
 | GET | `/canvas/lyricdev?judul=&start=&end=` | Video lirik gaya code editor, response JSON + URL video |
 | GET | `/canvas/lyricdev/:id` | Status render lyricdev |
+| GET | `/canvas/cardisplay?text=` | Gambar teks di layar display mobil, response JSON + URL gambar PNG |
 | GET | `/status` | Status server dan daftar endpoint |
 | GET | `/docs` | Dokumentasi interaktif |
 
-Kategori di halaman docs: Download, Canvas, dan System.
+Kategori di halaman docs: Download, Tools, Canvas, dan System.
 
 ## Contoh
 
@@ -81,6 +82,7 @@ Buka `http://localhost:2006/docs`. Host, port, dan baseUrl diatur di `config.js`
 - `scrape/amfinder.js` — AM Finder preset Alight Motion
 - `scrape/tempmail.js` — TempMail ReyCode pakai action
 - `scrape/lyricdev.js` — antrean render lyricdev
+- `scrape/cardisplay.js` — canvas car display
 - `scrape/lyricsmotion.js` — mesin Lyrics Motion (credit Jeselynn, recode Kyuu)
 
 Supported By Muse • By ReyCodeDGTL

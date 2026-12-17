@@ -287,6 +287,6 @@ func main() {
 		WriteTimeout: 60 * time.Second,
 		IdleTimeout:  60 * time.Second,
 	}
-	fmt.Println("ReyCode API jalan di port " + port)
+	fmt.Println("REYCODE_GO_READY ReyCode API jalan di port " + port)
 	log.Fatal(server.ListenAndServe())
 }

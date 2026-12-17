@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<script>try{if(sessionStorage.getItem('reycodeCloudSeen')==='1')document.documentElement.classList.add('cloud-seen')}catch(e){}</script>
+<script>if(location.pathname!=='/')document.documentElement.classList.add('cloud-seen')</script>
 <title>ReyCode API — Dokumentasi REST API</title>
 <meta name="description" content="Dokumentasi ReyCode API. Download TikTok tanpa watermark, cepat dan mudah untuk developer Indonesia.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='4' width='56' height='56' rx='14' fill='%23ffd21f' stroke='%23141414' stroke-width='5'/%3E%3Ctext x='32' y='45' font-family='Arial Black,Arial' font-size='36' font-weight='900' text-anchor='middle' fill='%23141414'%3ER%3C/text%3E%3C/svg%3E">
@@ -411,7 +411,6 @@ html.cloud-seen #cloudLoading{display:none!important}
   var box0=document.getElementById('cloudLoading');
   if(document.documentElement.classList.contains('cloud-seen')||window.__reycodeCloudStarted){if(box0)box0.remove();return;}
   window.__reycodeCloudStarted=true;
-  try{sessionStorage.setItem('reycodeCloudSeen','1')}catch(e){}
   document.body.classList.add('loading');
   var total=10000;
   var start=performance.now();
@@ -432,8 +431,8 @@ html.cloud-seen #cloudLoading{display:none!important}
     setTimeout(function(){
       box.classList.add('done');
       document.body.classList.remove('loading');
-      setTimeout(function(){box.remove();},500);
-    },250);
+      setTimeout(function(){location.replace('/docs');},350);
+    },150);
   }
   requestAnimationFrame(frame);
 })();

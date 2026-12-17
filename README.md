@@ -11,6 +11,7 @@ REST API by ReyCode, ditulis pakai Node.js. Dokumentasi comic UI, endpoint bisa 
 | --- | --- | --- |
 | GET | `/download/tiktok?url=` | Download video TikTok tanpa watermark (FHD/HD/SD), foto slide, dan audio |
 | GET | `/tools/amfinder?url=` | Cari preset Alight Motion dari link TikTok/YouTube |
+| GET | `/tools/tempmail?action=create\|inbox\|mail\|domains` | Email sementara ReyCode, satu endpoint pakai action |
 | GET | `/canvas/lyricdev?judul=&start=&end=` | Video lirik gaya code editor, response JSON + URL video |
 | GET | `/canvas/lyricdev/:id` | Status render lyricdev |
 | GET | `/status` | Status server dan daftar endpoint |
@@ -78,6 +79,7 @@ Buka `http://localhost:2006/docs`. Host, port, dan baseUrl diatur di `config.js`
 - `public/dokumen.html` — dokumentasi comic UI
 - `scrape/tiktok.js` — scrape TikTok download
 - `scrape/amfinder.js` — AM Finder preset Alight Motion
+- `scrape/tempmail.js` — TempMail ReyCode pakai action
 - `scrape/lyricdev.js` — antrean render lyricdev
 - `scrape/lyricsmotion.js` — mesin Lyrics Motion (credit Jeselynn, recode Kyuu)
 

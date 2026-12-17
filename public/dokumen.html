@@ -92,7 +92,7 @@ th,td{padding:11px 12px;text-align:left;font-size:14px;border-bottom:2px solid #
 tr:last-child td{border-bottom:0}
 th.y{background:#ffd21f}th.b{background:#1d9bf0;color:#fff}th.p{background:#ff8fb3}
 code{background:#ffe3ee;border:2px solid #141414;border-radius:8px;padding:2px 9px;font-weight:800;font-family:inherit}
-.req{background:#ff5d8f;color:#fff;border:2px solid #141414;border-radius:8px;padding:2px 10px;font-weight:800;font-size:12.5px}
+.req{white-space:nowrap;background:#ff5d8f;color:#fff;border:2px solid #141414;border-radius:8px;padding:2px 10px;font-weight:800;font-size:12.5px}
 label.flabel{display:block;font-weight:800;margin:20px 0 8px}
 label.flabel i{color:#ff5d8f;font-style:normal}
 .field{width:100%;border:3px solid #141414;border-radius:14px;padding:14px 15px;font:inherit;font-size:15px;background:#fff;outline:none;box-shadow:3px 3px 0 #ffd21f}
@@ -120,7 +120,7 @@ body.loading{overflow:hidden}
 .preset b{display:block;font-size:14px;word-break:break-all}
 .preset span{display:block;font-size:12.5px;font-weight:700;color:#555;margin-top:2px}
 .preset .go{margin-left:auto;background:#ffd21f;border:2.5px solid #141414;border-radius:10px;box-shadow:2.5px 2.5px 0 #141414;padding:6px 12px;font-weight:800;font-size:13px;white-space:nowrap}
-.opt{background:#e8f6ff;color:#0b6fa4;border:2px solid #141414;border-radius:8px;padding:2px 10px;font-weight:800;font-size:12.5px}
+.opt{white-space:nowrap;background:#e8f6ff;color:#0b6fa4;border:2px solid #141414;border-radius:8px;padding:2px 10px;font-weight:800;font-size:12.5px}
 </style>
 </head>
 <body>
@@ -141,13 +141,13 @@ body.loading{overflow:hidden}
 <div class="bubble">Semua endpoint siap dipakai!</div>
 <p class="sub">Dokumentasi lengkap, <u>cepat &amp; mudah</u> untuk developer Indonesia.</p>
 <span class="ver">v1.0.0 • STABLE</span>
-<div class="searchbar"><input id="search" placeholder="Cari endpoint... misal: tiktok, amfinder, lyricdev" oninput="filterCards()"><button onclick="filterCards()">Cari ✨</button></div>
+<div class="searchbar"><input id="search" placeholder="Cari endpoint... misal: tiktok, amfinder, tempmail, lyricdev" oninput="filterCards()"><button onclick="filterCards()">Cari ✨</button></div>
 </section>
 
 <div class="sec-head" id="kategori"><h2>⚡ KATEGORI</h2><a href="#" onclick="setCat('all',this);return false">Lihat Semua &gt;</a></div>
 <div class="cats">
 <button class="cat" data-catbtn="download" onclick="setCat('download',this)"><span class="ic">📁</span><b>Download</b><span class="count">1 Endpoint</span></button>
-<button class="cat" data-catbtn="tools" onclick="setCat('tools',this)"><span class="ic">🧰</span><b>Tools</b><span class="count">1 Endpoint</span></button>
+<button class="cat" data-catbtn="tools" onclick="setCat('tools',this)"><span class="ic">🧰</span><b>Tools</b><span class="count">2 Endpoint</span></button>
 <button class="cat" data-catbtn="canvas" onclick="setCat('canvas',this)"><span class="ic">🎨</span><b>Canvas</b><span class="count">1 Endpoint</span></button>
 <button class="cat" data-catbtn="system" onclick="setCat('system',this)"><span class="ic">⚙️</span><b>System</b><span class="count">1 Endpoint</span></button>
 </div>
@@ -166,6 +166,14 @@ body.loading{overflow:hidden}
 <p class="desc">Cari link preset Alight Motion dari video TikTok atau YouTube. Hasilnya JSON berisi preset XML/ZIP/Drive dari komentar creator.</p>
 <div class="meta"><div><b>1</b><span>Parameter</span></div><div><b>🎬 Preset</b><span>Response JSON</span></div><div><b>Tanpa Auth</b><span>Gratis ★</span></div></div>
 <div class="card-actions"><button class="try" onclick="openAmSheet()">Coba Endpoint →</button><button class="jsonbtn" onclick="openAmSheet()">&lt;/&gt; JSON</button></div>
+</article>
+
+
+<article class="card" data-cat="tools" data-name="tempmail email sementara inbox otp tools">
+<div class="card-top"><span class="method blue">GET</span><span class="path">/tools/<em>tempmail</em></span><span class="active-badge">● Active</span></div>
+<p class="desc">Email sementara ReyCode dalam satu endpoint pakai action: buat alamat, cek inbox, baca email, dan daftar domain.</p>
+<div class="meta"><div><b>1</b><span>Action</span></div><div><b>📩 Inbox</b><span>Response JSON</span></div><div><b>Tanpa Auth</b><span>Gratis ★</span></div></div>
+<div class="card-actions"><button class="try" onclick="openTmSheet()">Coba Endpoint →</button><button class="jsonbtn" onclick="openTmSheet()">&lt;/&gt; JSON</button></div>
 </article>
 
 <article class="card" data-cat="canvas" data-name="lyricdev lirik video lagu canvas">
@@ -293,6 +301,55 @@ body.loading{overflow:hidden}
 <button class="copybtn" onclick="copyAmCode(this)">Salin</button>
 </div>
 <pre id="amCodeOut"></pre>
+</div>
+</div>
+
+<div class="overlay" id="tmOverlay" onclick="if(event.target===this)closeTmSheet()">
+<div class="sheet">
+<div class="grab"></div>
+<div class="sheet-head"><span class="method blue">GET</span><span class="path">/tools/<em>tempmail</em></span><button class="close" onclick="closeTmSheet()">✕</button></div>
+<h3><u>Parameter</u> Request</h3>
+<table>
+<tr><th class="y">Parameter</th><th class="b">Contoh</th><th class="p">Wajib</th></tr>
+<tr><td><code>action</code></td><td>create / inbox / mail / domains</td><td><span class="req">Wajib*</span></td></tr>
+<tr><td><code>address</code></td><td>nama@reycode.loc.cc</td><td><span class="opt">inbox &amp; mail</span></td></tr>
+<tr><td><code>id</code></td><td>id email dari inbox</td><td><span class="opt">mail</span></td></tr>
+<tr><td><code>name</code></td><td>nama alamat</td><td><span class="opt">Opsional</span></td></tr>
+<tr><td><code>domain</code></td><td>reycode.loc.cc</td><td><span class="opt">Opsional</span></td></tr>
+</table>
+<label class="flabel" for="tmAction">Action <i>*</i></label>
+<select class="field" id="tmAction" onchange="renderTmCode()">
+<option value="create">create — buat alamat</option>
+<option value="inbox">inbox — cek inbox</option>
+<option value="mail">mail — baca email</option>
+<option value="domains">domains — daftar domain</option>
+</select>
+<label class="flabel" for="tmAddress">Address</label>
+<input class="field" id="tmAddress" placeholder="nama@reycode.loc.cc">
+<label class="flabel" for="tmId">ID Email</label>
+<input class="field" id="tmId" placeholder="id dari hasil inbox">
+<label class="flabel" for="tmName">Name</label>
+<input class="field" id="tmName" placeholder="kosongkan untuk acak">
+<label class="flabel" for="tmDomain">Domain</label>
+<input class="field" id="tmDomain" placeholder="reycode.loc.cc">
+<p class="hint">Satu endpoint, ganti action-nya saja. Hasil create alamatnya langsung terisi buat cek inbox.</p>
+<div class="sheet-actions">
+<button class="reset" onclick="resetTmSheet()">↻ Reset</button>
+<button class="send" id="tmSendBtn" onclick="sendTmRequest()">✈ Kirim Request ★</button>
+</div>
+<div class="copyrow">
+<button onclick="copyTmEndpoint(this)">📋 Copy Endpoint</button>
+<button onclick="copyTmJson(this)">📋 Copy JSON</button>
+</div>
+<p class="resp-note">⚡ Response JSON • Tanpa Auth</p>
+<pre class="hidden" id="tmResult"></pre>
+<div class="tabs">
+<button class="tab on" data-ttab="curl" onclick="setTmTab('curl',this)">cURL</button>
+<button class="tab" data-ttab="node" onclick="setTmTab('node',this)">Node.js</button>
+<button class="tab" data-ttab="fetch" onclick="setTmTab('fetch',this)">Fetch</button>
+<button class="copybtn" onclick="copyTmCode(this)">Salin</button>
+</div>
+<pre id="tmCodeOut"></pre>
 </div>
 </div>
 
@@ -571,6 +628,90 @@ function sendAmRequest(){
 document.getElementById('amUrl').addEventListener('input',renderAmCode);
 if(location.hash==='#amfinder')openAmSheet();
 renderAmCode();
+
+
+var tmTab='curl';
+var tmLastJson=null;
+function tmParams(){
+  var action=document.getElementById('tmAction').value;
+  var q=new URLSearchParams();
+  q.set('action',action);
+  var address=document.getElementById('tmAddress').value.trim();
+  var id=document.getElementById('tmId').value.trim();
+  var name=document.getElementById('tmName').value.trim();
+  var domain=document.getElementById('tmDomain').value.trim();
+  if((action==='inbox'||action==='mail')&&address)q.set('address',address);
+  if(action==='mail'&&id)q.set('id',id);
+  if(action==='create'&&name)q.set('name',name);
+  if(action==='create'&&domain)q.set('domain',domain);
+  return q;
+}
+function tmEndpointUrl(){return location.origin+'/tools/tempmail?'+tmParams().toString();}
+function tmCodeText(){
+  var url=tmEndpointUrl();
+  if(tmTab==='curl')return 'curl "'+url+'"';
+  if(tmTab==='node')return 'const axios = require("axios");\n\nconst { data } = await axios.get("'+url+'");\nconsole.log(data.result);';
+  return 'const res = await fetch("'+url+'");\nconst data = await res.json();\nconsole.log(data.result);';
+}
+function renderTmCode(){document.getElementById('tmCodeOut').textContent=tmCodeText();}
+function setTmTab(name,btn){
+  tmTab=name;
+  document.querySelectorAll('[data-ttab]').forEach(function(t){t.classList.remove('on')});
+  btn.classList.add('on');
+  renderTmCode();
+}
+function copyTmCode(btn){copyText(tmCodeText(),btn,'Salin');}
+function copyTmEndpoint(btn){copyText(tmEndpointUrl(),btn,'📋 Copy Endpoint');}
+function copyTmJson(btn){
+  var text=tmLastJson?JSON.stringify(tmLastJson,null,2):document.getElementById('tmResult').textContent;
+  if(!text){text=JSON.stringify({status:true,creator:'ReyCode',result:{action:'create',address:'nama@reycode.loc.cc'}},null,2);}
+  copyText(text,btn,'📋 Copy JSON');
+}
+function openTmSheet(){
+  document.getElementById('tmOverlay').classList.add('open');
+  document.body.style.overflow='hidden';
+  renderTmCode();
+}
+function closeTmSheet(){
+  document.getElementById('tmOverlay').classList.remove('open');
+  document.body.style.overflow='';
+}
+function resetTmSheet(){
+  document.getElementById('tmAction').value='create';
+  ['tmAddress','tmId','tmName','tmDomain'].forEach(function(id){document.getElementById(id).value='';});
+  tmLastJson=null;
+  var r=document.getElementById('tmResult');
+  r.classList.add('hidden');r.textContent='';
+  renderTmCode();
+}
+function showTmData(data){
+  tmLastJson=data;
+  var r=document.getElementById('tmResult');
+  r.classList.remove('hidden');
+  r.textContent=JSON.stringify(data,null,2);
+  var addr=data&&data.result&&data.result.address;
+  if(addr)document.getElementById('tmAddress').value=addr;
+  renderTmCode();
+}
+function sendTmRequest(){
+  var action=document.getElementById('tmAction').value;
+  var address=document.getElementById('tmAddress').value.trim();
+  var id=document.getElementById('tmId').value.trim();
+  var btn=document.getElementById('tmSendBtn');
+  var r=document.getElementById('tmResult');
+  if((action==='inbox'||action==='mail')&&!address){showTmData({status:false,creator:'ReyCode',message:'Parameter address wajib diisi.'});return;}
+  if(action==='mail'&&!id){showTmData({status:false,creator:'ReyCode',message:'Parameter id wajib diisi.'});return;}
+  btn.disabled=true;btn.textContent='Mengirim...';
+  r.classList.remove('hidden');r.textContent='Loading...';
+  fetch('/tools/tempmail?'+tmParams().toString())
+    .then(function(res){return res.json()})
+    .then(function(data){showTmData(data);})
+    .catch(function(e){showTmData({status:false,creator:'ReyCode',message:String(e)});})
+    .finally(function(){btn.disabled=false;btn.textContent='✈ Kirim Request ★';});
+}
+['tmAddress','tmId','tmName','tmDomain'].forEach(function(id){document.getElementById(id).addEventListener('input',renderTmCode);});
+if(location.hash==='#tempmail')openTmSheet();
+renderTmCode();
 
 if(location.hash==='#tiktok')openSheet();
 renderCode();

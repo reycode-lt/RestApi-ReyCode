@@ -107,6 +107,12 @@ pre{background:#141414;color:#b6f2c0;border:3px solid #141414;border-radius:14px
 .copybtn{background:#1d9bf0;color:#fff;border:2.5px solid #141414;border-radius:10px;padding:7px 15px;font:inherit;font-weight:800;cursor:pointer;box-shadow:2.5px 2.5px 0 #141414;margin-left:auto}
 @media(max-width:560px){.cats{grid-template-columns:repeat(2,1fr);gap:10px}.cat{padding:10px 7px}.meta{grid-template-columns:repeat(3,1fr);gap:7px}.meta div{padding:8px}.bubble{font-size:12.5px;padding:8px 11px;margin-top:12px}.mascotbox{width:34%}}
 body.loading{overflow:hidden}
+.copyrow{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.copyrow button{flex:1;min-width:140px;background:#fff;border:3px solid #141414;border-radius:14px;box-shadow:4px 4px 0 #141414;padding:12px;font:inherit;font-weight:800;cursor:pointer}
+.copyrow button:first-child{background:#ffd21f}
+.copyrow button:last-child{background:#1d9bf0;color:#fff}
+.lyricvideo{width:100%;max-height:520px;background:#141414;border:3px solid #141414;border-radius:16px;box-shadow:5px 5px 0 #ff5d8f;margin-top:14px}
+.opt{background:#e8f6ff;color:#0b6fa4;border:2px solid #141414;border-radius:8px;padding:2px 10px;font-weight:800;font-size:12.5px}
 #cloudLoading{position:fixed;inset:0;z-index:200;background:#fff8e7;background-image:radial-gradient(#f3d98b 1.6px,transparent 1.7px),radial-gradient(#f6c6d8 1.4px,transparent 1.5px);background-size:22px 22px,30px 30px;background-position:0 0,11px 15px;overflow:hidden;transition:opacity .45s ease,transform .45s ease}
 #cloudLoading.done{opacity:0;transform:scale(1.04);pointer-events:none}
 .cloud-inner{position:relative;max-width:430px;height:100dvh;margin:0 auto;padding:18px 18px 14px;display:flex;flex-direction:column;align-items:center}
@@ -284,12 +290,13 @@ body.loading{overflow:hidden}
 <div class="bubble">Semua endpoint siap dipakai!</div>
 <p class="sub">Dokumentasi lengkap, <u>cepat &amp; mudah</u> untuk developer Indonesia.</p>
 <span class="ver">v1.0.0 • STABLE</span>
-<div class="searchbar"><input id="search" placeholder="Cari endpoint... misal: tiktok, status" oninput="filterCards()"><button onclick="filterCards()">Cari ✨</button></div>
+<div class="searchbar"><input id="search" placeholder="Cari endpoint... misal: tiktok, lyricdev, status" oninput="filterCards()"><button onclick="filterCards()">Cari ✨</button></div>
 </section>
 
 <div class="sec-head" id="kategori"><h2>⚡ KATEGORI</h2><a href="#" onclick="setCat('all',this);return false">Lihat Semua &gt;</a></div>
 <div class="cats">
 <button class="cat active" data-catbtn="download" onclick="setCat('download',this)"><span class="ic">📁</span><b>Download</b><span>1 Endpoint ●</span></button>
+<button class="cat" data-catbtn="canvas" onclick="setCat('canvas',this)"><span class="ic">🎨</span><b>Canvas</b><span>1 Endpoint ●</span></button>
 <button class="cat" data-catbtn="system" onclick="setCat('system',this)"><span class="ic">⚙️</span><b>System</b><span>1 Endpoint ●</span></button>
 </div>
 
@@ -299,6 +306,14 @@ body.loading{overflow:hidden}
 <p class="desc">Download video TikTok tanpa watermark dalam kualitas terbaik. Support video, foto slide &amp; audio.</p>
 <div class="meta"><div><b>1</b><span>Parameter</span></div><div><b>⚡ Cepat</b><span>Response JSON</span></div><div><b>Tanpa Auth</b><span>Gratis ★</span></div></div>
 <div class="card-actions"><button class="try" onclick="openSheet()">Coba Endpoint →</button><button class="jsonbtn" onclick="openSheet()">&lt;/&gt; JSON</button></div>
+</article>
+
+
+<article class="card" data-cat="canvas" data-name="lyricdev lirik video lagu canvas">
+<div class="card-top"><span class="method pink">GET</span><span class="path">/canvas/<em>lyricdev</em></span><span class="active-badge">● Active</span></div>
+<p class="desc">Buat video lirik gaya code editor dari judul lagu. Hasilnya JSON + video yang bisa langsung diputar.</p>
+<div class="meta"><div><b>3</b><span>Parameter</span></div><div><b>🎬 Video</b><span>Response JSON</span></div><div><b>Tanpa Auth</b><span>Gratis ★</span></div></div>
+<div class="card-actions"><button class="try" onclick="openLyricSheet()">Coba Endpoint →</button><button class="jsonbtn" onclick="openLyricSheet()">&lt;/&gt; JSON</button></div>
 </article>
 
 <article class="card" data-cat="system" data-name="status system health">
@@ -346,6 +361,46 @@ body.loading{overflow:hidden}
 <button class="copybtn" onclick="copyCode(this)">Salin</button>
 </div>
 <pre id="codeOut"></pre>
+</div>
+</div>
+
+
+<div class="overlay" id="lyricOverlay" onclick="if(event.target===this)closeLyricSheet()">
+<div class="sheet">
+<div class="grab"></div>
+<div class="sheet-head"><span class="method pink">GET</span><span class="path">/canvas/<em>lyricdev</em></span><button class="close" onclick="closeLyricSheet()">✕</button></div>
+<h3><u>Parameter</u> Request</h3>
+<table>
+<tr><th class="y">Parameter</th><th class="b">Contoh</th><th class="p">Wajib</th></tr>
+<tr><td><code>judul</code></td><td>rindu aku rindu kamu doel sumbang</td><td><span class="req">Wajib*</span></td></tr>
+<tr><td><code>start</code></td><td>0:25</td><td><span class="opt">Opsional</span></td></tr>
+<tr><td><code>end</code></td><td>0:35</td><td><span class="opt">Opsional</span></td></tr>
+</table>
+<label class="flabel" for="lyricJudul">Judul Lagu <i>*</i></label>
+<input class="field" id="lyricJudul" placeholder="rindu aku rindu kamu doel sumbang">
+<label class="flabel" for="lyricStart">Start</label>
+<input class="field" id="lyricStart" placeholder="0:25">
+<label class="flabel" for="lyricEnd">End</label>
+<input class="field" id="lyricEnd" placeholder="0:35">
+<p class="hint">Start dan end kosongkan kalau mau 30 detik pertama liriknya. Rentang 5–60 detik.</p>
+<div class="sheet-actions">
+<button class="reset" onclick="resetLyricSheet()">↻ Reset</button>
+<button class="send" id="lyricSendBtn" onclick="sendLyricRequest()">✈ Kirim Request ★</button>
+</div>
+<div class="copyrow">
+<button onclick="copyLyricEndpoint(this)">📋 Copy Endpoint</button>
+<button onclick="copyLyricJson(this)">📋 Copy JSON</button>
+</div>
+<p class="resp-note">⚡ Response JSON + Video • Tanpa Auth</p>
+<video class="lyricvideo hidden" id="lyricVideo" controls playsinline></video>
+<pre class="hidden" id="lyricResult"></pre>
+<div class="tabs">
+<button class="tab on" data-ltab="curl" onclick="setLyricTab('curl',this)">cURL</button>
+<button class="tab" data-ltab="node" onclick="setLyricTab('node',this)">Node.js</button>
+<button class="tab" data-ltab="fetch" onclick="setLyricTab('fetch',this)">Fetch</button>
+<button class="copybtn" onclick="copyLyricCode(this)">Salin</button>
+</div>
+<pre id="lyricCodeOut"></pre>
 </div>
 </div>
 
@@ -451,6 +506,124 @@ function filterCards(){
   });
 }
 document.getElementById('urlInput').addEventListener('input',renderCode);
+
+var lyricTab='curl';
+var lyricLastJson=null;
+var lyricPoll=null;
+function lyricEndpointUrl(){
+  var judul=document.getElementById('lyricJudul').value.trim()||'rindu aku rindu kamu doel sumbang';
+  var start=document.getElementById('lyricStart').value.trim();
+  var end=document.getElementById('lyricEnd').value.trim();
+  var url=location.origin+'/canvas/lyricdev?judul='+encodeURIComponent(judul);
+  if(start&&end)url+='&start='+encodeURIComponent(start)+'&end='+encodeURIComponent(end);
+  return url;
+}
+function lyricCodeText(){
+  var url=lyricEndpointUrl();
+  if(lyricTab==='curl')return 'curl "'+url+'"';
+  if(lyricTab==='node')return 'const axios = require("axios");\n\nconst { data } = await axios.get("'+url+'");\nconsole.log(data.result);';
+  return 'const res = await fetch("'+url+'");\nconst data = await res.json();\nconsole.log(data.result);';
+}
+function renderLyricCode(){document.getElementById('lyricCodeOut').textContent=lyricCodeText();}
+function setLyricTab(name,btn){
+  lyricTab=name;
+  document.querySelectorAll('[data-ltab]').forEach(function(t){t.classList.remove('on')});
+  btn.classList.add('on');
+  renderLyricCode();
+}
+function copyText(text,btn,label){
+  navigator.clipboard.writeText(text).then(function(){
+    var old=btn.textContent;
+    btn.textContent='Tersalin ✓';
+    setTimeout(function(){btn.textContent=label||old},1500);
+  });
+}
+function copyLyricCode(btn){copyText(lyricCodeText(),btn,'Salin');}
+function copyLyricEndpoint(btn){copyText(lyricEndpointUrl(),btn,'📋 Copy Endpoint');}
+function copyLyricJson(btn){
+  var text=lyricLastJson?JSON.stringify(lyricLastJson,null,2):document.getElementById('lyricResult').textContent;
+  if(!text){text=JSON.stringify({status:true,creator:'ReyCode',result:{status:'done',video:location.origin+'/canvas/lyricdev/video/xxxx.mp4'}},null,2);}
+  copyText(text,btn,'📋 Copy JSON');
+}
+function openLyricSheet(){
+  document.getElementById('lyricOverlay').classList.add('open');
+  document.body.style.overflow='hidden';
+  renderLyricCode();
+}
+function closeLyricSheet(){
+  document.getElementById('lyricOverlay').classList.remove('open');
+  document.body.style.overflow='';
+}
+function resetLyricSheet(){
+  document.getElementById('lyricJudul').value='';
+  document.getElementById('lyricStart').value='';
+  document.getElementById('lyricEnd').value='';
+  lyricLastJson=null;
+  if(lyricPoll)clearTimeout(lyricPoll);
+  var r=document.getElementById('lyricResult');
+  r.classList.add('hidden');r.textContent='';
+  var v=document.getElementById('lyricVideo');
+  v.classList.add('hidden');v.removeAttribute('src');v.load();
+  renderLyricCode();
+}
+function showLyricData(data){
+  lyricLastJson=data;
+  var r=document.getElementById('lyricResult');
+  r.classList.remove('hidden');
+  r.textContent=JSON.stringify(data,null,2);
+  var video=data&&data.result&&data.result.video;
+  var v=document.getElementById('lyricVideo');
+  if(video){
+    if(v.getAttribute('src')!==video)v.src=video;
+    v.classList.remove('hidden');
+  }
+  renderLyricCode();
+}
+function pollLyric(id,btn){
+  fetch('/canvas/lyricdev/'+id)
+    .then(function(res){return res.json()})
+    .then(function(data){
+      showLyricData(data);
+      var st=data&&data.result&&data.result.status;
+      if(st==='queued'||st==='rendering'){
+        btn.textContent=st==='queued'?'Antre render...':'Lagi render...';
+        lyricPoll=setTimeout(function(){pollLyric(id,btn)},3000);
+        return;
+      }
+      btn.disabled=false;btn.textContent='✈ Kirim Request ★';
+    })
+    .catch(function(e){
+      showLyricData({status:false,creator:'ReyCode',message:String(e)});
+      btn.disabled=false;btn.textContent='✈ Kirim Request ★';
+    });
+}
+function sendLyricRequest(){
+  var judul=document.getElementById('lyricJudul').value.trim();
+  var r=document.getElementById('lyricResult');
+  var btn=document.getElementById('lyricSendBtn');
+  r.classList.remove('hidden');
+  if(!judul){showLyricData({status:false,creator:'ReyCode',message:'Parameter judul wajib diisi.'});return;}
+  if(lyricPoll)clearTimeout(lyricPoll);
+  btn.disabled=true;btn.textContent='Mengirim...';
+  r.textContent='Loading...';
+  fetch(lyricEndpointUrl())
+    .then(function(res){return res.json()})
+    .then(function(data){
+      showLyricData(data);
+      var id=data&&data.result&&data.result.id;
+      var st=data&&data.result&&data.result.status;
+      if(id&&(st==='queued'||st==='rendering')){pollLyric(id,btn);return;}
+      btn.disabled=false;btn.textContent='✈ Kirim Request ★';
+    })
+    .catch(function(e){
+      showLyricData({status:false,creator:'ReyCode',message:String(e)});
+      btn.disabled=false;btn.textContent='✈ Kirim Request ★';
+    });
+}
+['lyricJudul','lyricStart','lyricEnd'].forEach(function(id){document.getElementById(id).addEventListener('input',renderLyricCode);});
+if(location.hash==='#lyricdev')openLyricSheet();
+renderLyricCode();
+
 if(location.hash==='#tiktok')openSheet();
 renderCode();
 </script>

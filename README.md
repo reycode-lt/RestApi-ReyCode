@@ -10,10 +10,12 @@ REST API by ReyCode, ditulis pakai Node.js. Dokumentasi comic UI, endpoint bisa 
 | Method | Endpoint | Keterangan |
 | --- | --- | --- |
 | GET | `/download/tiktok?url=` | Download video TikTok tanpa watermark (FHD/HD/SD), foto slide, dan audio |
+| GET | `/canvas/lyricdev?judul=&start=&end=` | Video lirik gaya code editor, response JSON + URL video |
+| GET | `/canvas/lyricdev/:id` | Status render lyricdev |
 | GET | `/status` | Status server dan daftar endpoint |
 | GET | `/docs` | Dokumentasi interaktif |
 
-Kategori di halaman docs: Download dan System.
+Kategori di halaman docs: Download, Canvas, dan System.
 
 ## Contoh
 
@@ -73,5 +75,7 @@ Buka `http://localhost:2006/docs`. Host, port, dan baseUrl diatur di `config.js`
 - `package.json` — npm start
 - `public/index.html` — dokumentasi comic UI
 - `scrape/tiktok.js` — scrape TikTok download
+- `scrape/lyricdev.js` — antrean render lyricdev
+- `scrape/lyricsmotion.js` — mesin Lyrics Motion (credit Jeselynn, recode Kyuu)
 
 Supported By Muse • By ReyCodeDGTL

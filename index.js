@@ -3,6 +3,7 @@ const fs = require("fs");
 const path = require("path");
 const config = require("./config");
 const tiktok = require("./scrape/tiktok");
+const lyricdev = require("./scrape/lyricdev");
 
 const startTime = Date.now();
 const hits = new Map();
@@ -61,7 +62,7 @@ const server = http.createServer(async (req, res) => {
         uptime: Math.floor((Date.now() - startTime) / 1000),
         baseUrl: config.baseUrl,
         docs: config.baseUrl + "/docs",
-        endpoints: ["GET /download/tiktok?url=", "GET /status"]
+        endpoints: ["GET /download/tiktok?url=", "GET /canvas/lyricdev?judul=&start=&end=", "GET /canvas/lyricdev/:id", "GET /status"]
       });
     }
     if (url.pathname === "/download/tiktok") {
@@ -75,6 +76,60 @@ const server = http.createServer(async (req, res) => {
       } catch (err) {
         return fail(res, err.statusCode || 500, err.message || "Terjadi kesalahan di server.");
       }
+    }
+    if (url.pathname === "/canvas/lyricdev" || url.pathname === "/tools/lyricdev") {
+      if (!allow(clientIP(req), 10, 60000)) {
+        return fail(res, 429, "Terlalu banyak request, coba lagi sebentar lagi.");
+      }
+      const started = lyricdev.startRender(clientIP(req), url.searchParams.get("judul") || url.searchParams.get("title") || url.searchParams.get("q"), url.searchParams.get("start"), url.searchParams.get("end"));
+      if (!started.ok) {
+        if (started.data) return sendJSON(res, started.statusCode || 400, { status: false, creator: "ReyCode", message: started.message, result: started.data });
+        return fail(res, started.statusCode || 400, started.message);
+      }
+      if (url.searchParams.get("wait") === "1") {
+        const done = await lyricdev.waitJob(started.data.id, 5 * 60 * 1000);
+        if (done && done.status === "error") return sendJSON(res, 502, { status: false, creator: "ReyCode", message: done.message, result: done });
+        return ok(res, done || started.data);
+      }
+      return ok(res, started.data);
+    }
+    const lyricVideo = url.pathname.match(/^\/(?:canvas|tools)\/lyricdev\/video\/([a-f0-9]+)\.mp4$/);
+    if (lyricVideo) {
+      const file = lyricdev.outputFile(lyricVideo[1]);
+      if (!file) return fail(res, 404, "Video lyricdev tidak ditemukan atau sudah kedaluwarsa.");
+      const stat = fs.statSync(file);
+      const range = req.headers.range;
+      const match = range && range.match(/bytes=(\d*)-(\d*)/);
+      if (match) {
+        const start = match[1] ? Number(match[1]) : 0;
+        const end = match[2] ? Math.min(Number(match[2]), stat.size - 1) : stat.size - 1;
+        if (start > end || start >= stat.size) {
+          res.writeHead(416, { "Content-Range": "bytes */" + stat.size });
+          return res.end();
+        }
+        res.writeHead(206, {
+          "Content-Type": "video/mp4",
+          "Content-Length": end - start + 1,
+          "Content-Range": "bytes " + start + "-" + end + "/" + stat.size,
+          "Accept-Ranges": "bytes",
+          "Access-Control-Allow-Origin": "*"
+        });
+        return fs.createReadStream(file, { start, end }).pipe(res);
+      }
+      res.writeHead(200, {
+        "Content-Type": "video/mp4",
+        "Content-Length": stat.size,
+        "Accept-Ranges": "bytes",
+        "Access-Control-Allow-Origin": "*"
+      });
+      return fs.createReadStream(file).pipe(res);
+    }
+    const lyricJob = url.pathname.match(/^\/(?:canvas|tools)\/lyricdev\/([a-f0-9]+)$/);
+    if (lyricJob) {
+      const job = lyricdev.getJob(lyricJob[1]);
+      if (!job) return fail(res, 404, "Job lyricdev tidak ditemukan atau sudah kedaluwarsa.");
+      if (job.status === "error") return sendJSON(res, 502, { status: false, creator: "ReyCode", message: job.message, result: job });
+      return ok(res, job);
     }
     return fail(res, 404, "Endpoint tidak ditemukan. Buka /docs untuk dokumentasi.");
   } catch {

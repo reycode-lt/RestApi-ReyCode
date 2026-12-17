@@ -1,1 +1,1 @@
-{"description":"RestApi ReyCode - Supported By Muse","license":"MIT","main":"index.js","name":"restapi-reycode","scripts":{"start":"node index.js"},"version":"1.0.0"}
+{"dependencies": {"@ffmpeg-installer/ffmpeg": "^1.1.0", "@napi-rs/canvas": "^0.1.68", "axios": "^1.7.9"}, "description": "RestApi ReyCode - Supported By Muse", "license": "MIT", "main": "index.js", "name": "restapi-reycode", "scripts": {"start": "node index.js"}, "version": "1.0.0"}

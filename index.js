@@ -3,6 +3,7 @@ const fs = require("fs");
 const path = require("path");
 const config = require("./config");
 const tiktok = require("./scrape/tiktok");
+const instagram = require("./scrape/instagram");
 const lyricdev = require("./scrape/lyricdev");
 const amfinder = require("./scrape/amfinder");
 const tempmail = require("./scrape/tempmail");
@@ -17,6 +18,7 @@ const dokumenHTML = fs.readFileSync(path.join(__dirname, "public", "dokumen.html
 const systemHTML = fs.readFileSync(path.join(__dirname, "public", "system.html"), "utf8");
 const trackedEndpoints = [
   { method: "GET", path: "/download/tiktok", category: "Download", name: "TikTok Download" },
+  { method: "GET", path: "/download/instagram", category: "Download", name: "Instagram Download" },
   { method: "GET", path: "/tools/amfinder", category: "Tools", name: "AM Finder" },
   { method: "GET", path: "/tools/tempmail", category: "Tools", name: "TempMail" },
   { method: "GET", path: "/canvas/lyricdev", category: "Canvas", name: "Lyricdev" },
@@ -50,6 +52,7 @@ function recordHit(pathname) {
 }
 const detailEndpoints = [
   { method: "GET", path: "/download/tiktok", category: "Download", name: "TikTok Download" },
+  { method: "GET", path: "/download/instagram", category: "Download", name: "Instagram Download" },
   { method: "GET", path: "/tools/amfinder", category: "Tools", name: "AM Finder" },
   { method: "GET", path: "/tools/tempmail", category: "Tools", name: "TempMail" },
   { method: "GET", path: "/canvas/lyricdev", category: "Canvas", name: "Lyricdev" },
@@ -142,7 +145,7 @@ const server = http.createServer(async (req, res) => {
           const stat = hitStats[item.path];
           return { method: item.method, path: item.path, category: item.category, name: item.name, status: "Active", total: stat ? Number(stat.total || 0) : (item.path === "/riwayat" ? null : 0), lastHit: stat ? stat.lastHit || null : null };
         }),
-        endpoints: ["GET /download/tiktok?url=", "GET /tools/amfinder?url=", "GET /tools/tempmail?action=create|inbox|mail|domains", "GET /canvas/lyricdev?judul=&start=&end=", "GET /canvas/lyricdev/:id", "GET /canvas/cardisplay?text=", "GET /stalker/tiktok?username=", "GET /status", "GET /riwayat"]
+        endpoints: ["GET /download/tiktok?url=", "GET /download/instagram?url=", "GET /tools/amfinder?url=", "GET /tools/tempmail?action=create|inbox|mail|domains", "GET /canvas/lyricdev?judul=&start=&end=", "GET /canvas/lyricdev/:id", "GET /canvas/cardisplay?text=", "GET /stalker/tiktok?username=", "GET /status", "GET /riwayat"]
       });
     }
     if (url.pathname === "/download/tiktok") {
@@ -153,6 +156,18 @@ const server = http.createServer(async (req, res) => {
       if (!raw) return fail(res, 400, "Parameter url wajib diisi.");
       try {
         return ok(res, await tiktok(raw));
+      } catch (err) {
+        return fail(res, err.statusCode || 500, err.message || "Terjadi kesalahan di server.");
+      }
+    }
+    if (url.pathname === "/download/instagram") {
+      if (!allow(clientIP(req), 30, 60000)) {
+        return fail(res, 429, "Terlalu banyak request, coba lagi sebentar lagi.");
+      }
+      const raw = String(url.searchParams.get("url") || "").trim();
+      if (!raw) return fail(res, 400, "Parameter url wajib diisi.");
+      try {
+        return ok(res, await instagram(raw));
       } catch (err) {
         return fail(res, err.statusCode || 500, err.message || "Terjadi kesalahan di server.");
       }

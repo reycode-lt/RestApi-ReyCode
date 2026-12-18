@@ -177,11 +177,11 @@ textarea.field{resize:vertical;min-height:84px}
 <div class="bubble">Semua endpoint siap dipakai!</div>
 <p class="sub">Dokumentasi lengkap, <u>cepat &amp; mudah</u> untuk developer Indonesia.</p>
 <span class="ver">v1.0.0 • STABLE</span>
-<div class="searchbar"><input id="search" placeholder="Cari endpoint... misal: tiktok, amfinder, tempmail, lyricdev, cardisplay, stalker" oninput="filterCards()"><button onclick="filterCards()">Cari ✨</button></div>
+<div class="searchbar"><input id="search" placeholder="Cari endpoint... misal: tiktok, instagram, amfinder, tempmail, lyricdev, cardisplay, stalker" oninput="filterCards()"><button onclick="filterCards()">Cari ✨</button></div>
 </section>
 
 <div id="cards">
-<div class="cat-sec" id="cat-download" data-cathead="download"><span class="ic">📁</span><h2>Download</h2><span class="count">1 Endpoint</span></div>
+<div class="cat-sec" id="cat-download" data-cathead="download"><span class="ic">📁</span><h2>Download</h2><span class="count">2 Endpoint</span></div>
 <article class="card" data-cat="download" data-name="tiktok download video foto audio">
 <div class="card-top"><span class="method">GET</span><span class="path">/download/<em>tiktok</em></span><span class="active-badge">● Active</span></div>
 <p class="desc">Download video TikTok tanpa watermark dalam kualitas terbaik. Support video, foto slide &amp; audio.</p>
@@ -189,6 +189,13 @@ textarea.field{resize:vertical;min-height:84px}
 <div class="card-actions"><button class="try" onclick="openSheet()">Coba Endpoint →</button><button class="jsonbtn" onclick="openSheet()">&lt;/&gt; JSON</button></div>
 </article>
 
+
+<article class="card" data-cat="download" data-name="instagram download reel foto carousel video">
+<div class="card-top"><span class="method">GET</span><span class="path">/download/<em>instagram</em></span><span class="active-badge">● Active</span></div>
+<p class="desc">Download reel, foto, dan carousel Instagram publik. Hasilnya JSON berisi media, thumbnail, caption, dan username.</p>
+<div class="meta"><div><b>1</b><span>Parameter</span></div><div><b>📸 Media</b><span>Response JSON</span></div><div><b>Tanpa Auth</b><span>Gratis ★</span></div></div>
+<div class="card-actions"><button class="try" onclick="openIgSheet()">Coba Endpoint →</button><button class="jsonbtn" onclick="openIgSheet()">&lt;/&gt; JSON</button></div>
+</article>
 
 <div class="cat-sec blue" id="cat-tools" data-cathead="tools"><span class="ic">🧰</span><h2>Tools</h2><span class="count">2 Endpoint</span></div>
 <article class="card" data-cat="tools" data-name="amfinder preset alight motion xml zip drive tools">
@@ -248,7 +255,7 @@ textarea.field{resize:vertical;min-height:84px}
 <a class="menu-item" href="/system"><span class="ic">⚙️</span><b>System</b><span class="count">Baru</span></a>
 <a class="menu-item" href="#riwayat" onclick="closeDrawer()"><span class="ic">🕐</span><b>Riwayat</b><span class="count">Hit</span></a>
 <h4>Kategori</h4>
-<a class="menu-item" href="#cat-download" onclick="closeDrawer()"><span class="ic">📁</span><b>Download</b><span class="count">1 Endpoint</span></a>
+<a class="menu-item" href="#cat-download" onclick="closeDrawer()"><span class="ic">📁</span><b>Download</b><span class="count">2 Endpoint</span></a>
 <a class="menu-item" href="#cat-tools" onclick="closeDrawer()"><span class="ic">🧰</span><b>Tools</b><span class="count">2 Endpoint</span></a>
 <a class="menu-item" href="#cat-canvas" onclick="closeDrawer()"><span class="ic">🎨</span><b>Canvas</b><span class="count">2 Endpoint</span></a>
 <a class="menu-item" href="#cat-stalker" onclick="closeDrawer()"><span class="ic">🕵️</span><b>Stalker</b><span class="count">1 Endpoint</span></a>
@@ -284,6 +291,38 @@ textarea.field{resize:vertical;min-height:84px}
 </div>
 </div>
 
+
+<div class="overlay" id="igOverlay" onclick="if(event.target===this)closeIgSheet()">
+<div class="sheet">
+<div class="grab"></div>
+<div class="sheet-head"><span class="method">GET</span><span class="path">/download/<em>instagram</em></span><button class="close" onclick="closeIgSheet()">✕</button></div>
+<h3><u>Parameter</u> Request</h3>
+<table>
+<tr><th class="y">Parameter</th><th class="b">URL</th><th class="p">Wajib</th></tr>
+<tr><td><code>url</code></td><td>https://www.instagram.com/reel/...</td><td><span class="req">Wajib*</span></td></tr>
+</table>
+<label class="flabel" for="igUrl">URL <i>*</i></label>
+<input class="field" id="igUrl" placeholder="https://www.instagram.com/reel/xxxx/">
+<p class="hint">Masukkan URL post, reel, atau tv Instagram publik yang ingin di-download.</p>
+<div class="sheet-actions">
+<button class="reset" onclick="resetIgSheet()">↻ Reset</button>
+<button class="send" id="igSendBtn" onclick="sendIgRequest()">✈ Kirim Request ★</button>
+</div>
+<div class="copyrow">
+<button onclick="copyIgEndpoint(this)">📋 Copy Endpoint</button>
+<button onclick="copyIgJson(this)">📋 Copy JSON</button>
+</div>
+<p class="resp-note">⚡ Response JSON • Tanpa Auth</p>
+<pre class="hidden" id="igResult"></pre>
+<div class="tabs">
+<button class="tab on" data-itab="curl" onclick="setIgTab('curl',this)">cURL</button>
+<button class="tab" data-itab="node" onclick="setIgTab('node',this)">Node.js</button>
+<button class="tab" data-itab="fetch" onclick="setIgTab('fetch',this)">Fetch</button>
+<button class="copybtn" onclick="copyIgCode(this)">Salin</button>
+</div>
+<pre id="igCodeOut"></pre>
+</div>
+</div>
 
 <div class="overlay" id="lyricOverlay" onclick="if(event.target===this)closeLyricSheet()">
 <div class="sheet">
@@ -965,6 +1004,41 @@ if(location.hash==='#tempmail')openTmSheet();
 renderTmCode();
 
 if(location.hash==='#tiktok')openSheet();
+var igTab='curl';
+function igEndpointUrl(){
+  var u=document.getElementById('igUrl').value.trim()||'https://www.instagram.com/reel/xxxx/';
+  return location.origin+'/download/instagram?url='+encodeURIComponent(u);
+}
+function igCodeText(){
+  var url=igEndpointUrl();
+  if(igTab==='curl')return 'curl "'+url+'"';
+  if(igTab==='node')return 'const axios = require("axios");\n\nconst { data } = await axios.get("'+url+'");\nconsole.log(data.result);';
+  return 'const res = await fetch("'+url+'");\nconst data = await res.json();\nconsole.log(data.result);';
+}
+function renderIgCode(){document.getElementById('igCodeOut').textContent=igCodeText();}
+function setIgTab(name,btn){igTab=name;document.querySelectorAll('[data-itab]').forEach(function(t){t.classList.remove('on')});btn.classList.add('on');renderIgCode();}
+function copyIgCode(btn){navigator.clipboard.writeText(igCodeText()).then(function(){btn.textContent='Tersalin ✓';setTimeout(function(){btn.textContent='Salin'},1500);});}
+function copyIgEndpoint(btn){navigator.clipboard.writeText(igEndpointUrl()).then(function(){btn.textContent='📋 Tersalin ✓';setTimeout(function(){btn.textContent='📋 Copy Endpoint'},1500);});}
+function copyIgJson(btn){var r=document.getElementById('igResult');navigator.clipboard.writeText(r.textContent||'').then(function(){btn.textContent='📋 Tersalin ✓';setTimeout(function(){btn.textContent='📋 Copy JSON'},1500);});}
+function openIgSheet(){document.getElementById('igOverlay').classList.add('open');document.body.style.overflow='hidden';renderIgCode();}
+function closeIgSheet(){document.getElementById('igOverlay').classList.remove('open');document.body.style.overflow='';}
+function resetIgSheet(){document.getElementById('igUrl').value='';var r=document.getElementById('igResult');r.classList.add('hidden');r.textContent='';renderIgCode();}
+function sendIgRequest(){
+  var u=document.getElementById('igUrl').value.trim();
+  var r=document.getElementById('igResult');
+  var btn=document.getElementById('igSendBtn');
+  r.classList.remove('hidden');
+  if(!u){r.textContent=JSON.stringify({status:false,creator:'ReyCode',message:'Parameter url wajib diisi.'},null,2);return;}
+  btn.disabled=true;btn.textContent='Mengirim...';
+  r.textContent='Loading...';
+  fetch('/download/instagram?url='+encodeURIComponent(u))
+    .then(function(res){return res.json()})
+    .then(function(data){r.textContent=JSON.stringify(data,null,2);renderIgCode();})
+    .catch(function(e){r.textContent=JSON.stringify({status:false,creator:'ReyCode',message:String(e)},null,2);})
+    .finally(function(){btn.disabled=false;btn.textContent='✈ Kirim Request ★';});
+}
+if(location.hash==='#instagram')openIgSheet();
+
 renderCode();
 
 var stalkTab='curl';

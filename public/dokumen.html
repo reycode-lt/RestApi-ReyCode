@@ -669,7 +669,7 @@ function showLyricData(data){
   var r=document.getElementById('lyricResult');
   r.classList.remove('hidden');
   r.textContent=JSON.stringify(data,null,2);
-  var video=data&&data.result&&data.result.video;
+  var video=data&&data.result&&data.result.status==='done'&&data.result.video;
   var v=document.getElementById('lyricVideo');
   if(video){
     if(v.getAttribute('src')!==video)v.src=video;

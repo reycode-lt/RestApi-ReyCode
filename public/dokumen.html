@@ -177,7 +177,7 @@ textarea.field{resize:vertical;min-height:84px}
 <div class="bubble">Semua endpoint siap dipakai!</div>
 <p class="sub">Dokumentasi lengkap, <u>cepat &amp; mudah</u> untuk developer Indonesia.</p>
 <span class="ver">v1.0.0 • STABLE</span>
-<div class="searchbar"><input id="search" placeholder="Cari endpoint... misal: tiktok, instagram, amfinder, tempmail, lyricdev, cardisplay, stalker" oninput="filterCards()"><button onclick="filterCards()">Cari ✨</button></div>
+<div class="searchbar"><input id="search" placeholder="Cari endpoint... misal: tiktok, instagram, amfinder, tempmail, lyricdev, cardisplay, fakeff, stalker" oninput="filterCards()"><button onclick="filterCards()">Cari ✨</button></div>
 </section>
 
 <div id="cards">
@@ -213,7 +213,7 @@ textarea.field{resize:vertical;min-height:84px}
 <div class="card-actions"><button class="try" onclick="openTmSheet()">Coba Endpoint →</button><button class="jsonbtn" onclick="openTmSheet()">&lt;/&gt; JSON</button></div>
 </article>
 
-<div class="cat-sec pink" id="cat-canvas" data-cathead="canvas"><span class="ic">🎨</span><h2>Canvas</h2><span class="count">2 Endpoint</span></div>
+<div class="cat-sec pink" id="cat-canvas" data-cathead="canvas"><span class="ic">🎨</span><h2>Canvas</h2><span class="count">3 Endpoint</span></div>
 <article class="card" data-cat="canvas" data-name="lyricdev lirik video lagu canvas">
 <div class="card-top"><span class="method pink">GET</span><span class="path">/canvas/<em>lyricdev</em></span><span class="active-badge">● Active</span></div>
 <p class="desc">Buat video lirik gaya code editor dari judul lagu. Hasilnya JSON + video yang bisa langsung diputar.</p>
@@ -226,6 +226,13 @@ textarea.field{resize:vertical;min-height:84px}
 <p class="desc">Buat gambar teks menyala di layar display mobil. Hasilnya JSON + gambar PNG yang bisa langsung dilihat.</p>
 <div class="meta"><div><b>1</b><span>Parameter</span></div><div><b>🚗 Gambar</b><span>Response JSON</span></div><div><b>Tanpa Auth</b><span>Gratis ★</span></div></div>
 <div class="card-actions"><button class="try" onclick="openCarSheet()">Coba Endpoint →</button><button class="jsonbtn" onclick="openCarSheet()">&lt;/&gt; JSON</button></div>
+</article>
+
+<article class="card" data-cat="canvas" data-name="fakeff fake ff lobby free fire squad duo solo canvas gambar">
+<div class="card-top"><span class="method pink">GET</span><span class="path">/canvas/<em>fakeff</em></span><span class="active-badge">● Active</span></div>
+<p class="desc">Buat gambar lobby Free Fire palsu mode solo, duo, squad 4, atau squad 5. Hasilnya JSON + gambar PNG yang bisa langsung dilihat.</p>
+<div class="meta"><div><b>3</b><span>Parameter</span></div><div><b>🎮 Gambar</b><span>Response JSON</span></div><div><b>Tanpa Auth</b><span>Gratis ★</span></div></div>
+<div class="card-actions"><button class="try" onclick="openFfSheet()">Coba Endpoint →</button><button class="jsonbtn" onclick="openFfSheet()">&lt;/&gt; JSON</button></div>
 </article>
 
 <div class="cat-sec pink" id="cat-stalker" data-cathead="stalker"><span class="ic">🕵️</span><h2>Stalker</h2><span class="count">1 Endpoint</span></div>
@@ -257,7 +264,7 @@ textarea.field{resize:vertical;min-height:84px}
 <h4>Kategori</h4>
 <a class="menu-item" href="#cat-download" onclick="closeDrawer()"><span class="ic">📁</span><b>Download</b><span class="count">2 Endpoint</span></a>
 <a class="menu-item" href="#cat-tools" onclick="closeDrawer()"><span class="ic">🧰</span><b>Tools</b><span class="count">2 Endpoint</span></a>
-<a class="menu-item" href="#cat-canvas" onclick="closeDrawer()"><span class="ic">🎨</span><b>Canvas</b><span class="count">2 Endpoint</span></a>
+<a class="menu-item" href="#cat-canvas" onclick="closeDrawer()"><span class="ic">🎨</span><b>Canvas</b><span class="count">3 Endpoint</span></a>
 <a class="menu-item" href="#cat-stalker" onclick="closeDrawer()"><span class="ic">🕵️</span><b>Stalker</b><span class="count">1 Endpoint</span></a>
 </aside>
 
@@ -396,6 +403,50 @@ textarea.field{resize:vertical;min-height:84px}
 </div>
 </div>
 
+<div class="overlay" id="ffOverlay" onclick="if(event.target===this)closeFfSheet()">
+<div class="sheet">
+<div class="grab"></div>
+<div class="sheet-head"><span class="method pink">GET</span><span class="path">/canvas/<em>fakeff</em></span><button class="close" onclick="closeFfSheet()">✕</button></div>
+<h3><u>Parameter</u> Request</h3>
+<table>
+<tr><th class="y">Parameter</th><th class="b">Contoh</th><th class="p">Wajib</th></tr>
+<tr><td><code>mode</code></td><td>solo / duo / squad4 / squad5</td><td><span class="opt">Opsional</span></td></tr>
+<tbody id="ffParamRows"></tbody>
+<tr><td><code>lobby</code></td><td>5</td><td><span class="opt">Opsional</span></td></tr>
+</table>
+<label class="flabel" for="ffMode">Mode</label>
+<select class="field" id="ffMode" onchange="renderFfFields()">
+<option value="solo">👤 Solo — 1 nama, lobby 1-30</option>
+<option value="duo">👥 Duo — 2 nama, lobby 1-37</option>
+<option value="squad4">🎮 Squad 4 — 4 nama, lobby 1-17</option>
+<option value="squad5">🔥 Squad 5 — 5 nama, lobby 1-24</option>
+</select>
+<div id="ffNameFields"></div>
+<p class="hint">Jumlah nama mengikuti mode yang dipilih. Maksimal 20 karakter per nama.</p>
+<label class="flabel" for="ffLobby">Lobby</label>
+<select class="field" id="ffLobby" onchange="renderFfCode()"></select>
+<p class="hint" id="ffLobbyHint">Pilihan lobby mengikuti mode. Pilih acak kalau mau dipilihkan.</p>
+<div class="sheet-actions">
+<button class="reset" onclick="resetFfSheet()">↻ Reset</button>
+<button class="send" id="ffSendBtn" onclick="sendFfRequest()">✈ Kirim Request ★</button>
+</div>
+<div class="copyrow">
+<button onclick="copyFfEndpoint(this)">📋 Copy Endpoint</button>
+<button onclick="copyFfJson(this)">📋 Copy JSON</button>
+</div>
+<p class="resp-note">⚡ Response JSON + Gambar • Tanpa Auth</p>
+<img class="carimage hidden" id="ffImage" alt="Hasil fakeff">
+<pre class="hidden" id="ffResult"></pre>
+<div class="tabs">
+<button class="tab on" data-fftab="curl" onclick="setFfTab('curl',this)">cURL</button>
+<button class="tab" data-fftab="node" onclick="setFfTab('node',this)">Node.js</button>
+<button class="tab" data-fftab="fetch" onclick="setFfTab('fetch',this)">Fetch</button>
+<button class="copybtn" onclick="copyFfCode(this)">Salin</button>
+</div>
+<pre id="ffCodeOut"></pre>
+</div>
+</div>
+
 <div class="overlay" id="amOverlay" onclick="if(event.target===this)closeAmSheet()">
 <div class="sheet">
 <div class="grab"></div>
@@ -437,10 +488,10 @@ textarea.field{resize:vertical;min-height:84px}
 <table>
 <tr><th class="y">Parameter</th><th class="b">Contoh</th><th class="p">Wajib</th></tr>
 <tr><td><code>action</code></td><td>create / inbox / mail / domains</td><td><span class="req">Wajib*</span></td></tr>
-<tr><td><code>address</code></td><td>nama@reycode.loc.cc</td><td><span class="opt">inbox &amp; mail</span></td></tr>
-<tr><td><code>id</code></td><td>id email dari inbox</td><td><span class="opt">mail</span></td></tr>
-<tr><td><code>name</code></td><td>nama alamat</td><td><span class="opt">Opsional</span></td></tr>
-<tr><td><code>domain</code></td><td>reycode.loc.cc</td><td><span class="opt">Opsional</span></td></tr>
+<tr id="tmRowAddress"><td><code>address</code></td><td>nama@reycode.loc.cc</td><td><span class="opt">inbox &amp; mail</span></td></tr>
+<tr id="tmRowId"><td><code>id</code></td><td>id email dari inbox</td><td><span class="opt">mail</span></td></tr>
+<tr id="tmRowName"><td><code>name</code></td><td>nama alamat</td><td><span class="opt">Opsional</span></td></tr>
+<tr id="tmRowDomain"><td><code>domain</code></td><td>reycode.loc.cc</td><td><span class="opt">Opsional</span></td></tr>
 </table>
 <label class="flabel" for="tmAction">Action <i>*</i></label>
 <select class="field" id="tmAction" onchange="renderTmCode()">
@@ -449,15 +500,15 @@ textarea.field{resize:vertical;min-height:84px}
 <option value="mail">mail — baca email</option>
 <option value="domains">domains — daftar domain</option>
 </select>
-<label class="flabel" for="tmAddress">Address</label>
-<input class="field" id="tmAddress" placeholder="nama@reycode.loc.cc">
-<label class="flabel" for="tmId">ID Email</label>
-<input class="field" id="tmId" placeholder="id dari hasil inbox">
-<label class="flabel" for="tmName">Name</label>
-<input class="field" id="tmName" placeholder="kosongkan untuk acak">
-<label class="flabel" for="tmDomain">Domain</label>
-<input class="field" id="tmDomain" placeholder="reycode.loc.cc">
-<p class="hint">Satu endpoint, ganti action-nya saja. Hasil create alamatnya langsung terisi buat cek inbox.</p>
+<div id="tmAddressField"><label class="flabel" for="tmAddress">Address</label>
+<input class="field" id="tmAddress" placeholder="nama@reycode.loc.cc"></div>
+<div id="tmIdField"><label class="flabel" for="tmId">ID Email</label>
+<input class="field" id="tmId" placeholder="id dari hasil inbox"></div>
+<div id="tmNameField"><label class="flabel" for="tmName">Name</label>
+<input class="field" id="tmName" placeholder="kosongkan untuk acak"></div>
+<div id="tmDomainField"><label class="flabel" for="tmDomain">Domain</label>
+<input class="field" id="tmDomain" placeholder="reycode.loc.cc"></div>
+<p class="hint" id="tmHint">Satu endpoint, ganti action-nya saja. Hasil create alamatnya langsung terisi buat cek inbox.</p>
 <div class="sheet-actions">
 <button class="reset" onclick="resetTmSheet()">↻ Reset</button>
 <button class="send" id="tmSendBtn" onclick="sendTmRequest()">✈ Kirim Request ★</button>
@@ -838,6 +889,121 @@ if(location.hash==='#cardisplay')openCarSheet();
 renderCarCode();
 
 
+var ffTab='curl';
+var ffLastJson=null;
+var ffModes={solo:{count:1,maxLobby:30},duo:{count:2,maxLobby:37},squad4:{count:4,maxLobby:17},squad5:{count:5,maxLobby:24}};
+function ffMode(){return ffModes[document.getElementById('ffMode').value]||ffModes.solo;}
+function renderFfFields(){
+  var mode=ffMode();
+  var oldNames=[];
+  for(var i=1;i<=5;i++){var el=document.getElementById('ffNama'+i);oldNames.push(el?el.value:'');}
+  var oldLobby=document.getElementById('ffLobby').value;
+  var rows='';
+  var fields='';
+  for(var n=1;n<=mode.count;n++){
+    rows+='<tr><td><code>nama'+n+'</code></td><td>Nama'+n+'</td><td><span class="req">Wajib*</span></td></tr>';
+    fields+='<label class="flabel" for="ffNama'+n+'">Nama '+n+' <i>*</i></label><input class="field" id="ffNama'+n+'" placeholder="Nama'+n+'" maxlength="20" oninput="renderFfCode()">';
+  }
+  document.getElementById('ffParamRows').innerHTML=rows;
+  document.getElementById('ffNameFields').innerHTML=fields;
+  for(var k=1;k<=mode.count;k++)document.getElementById('ffNama'+k).value=oldNames[k-1]||'';
+  var lobby=document.getElementById('ffLobby');
+  var opts='<option value="">🎲 Acak</option>';
+  for(var l=1;l<=mode.maxLobby;l++)opts+='<option value="'+l+'">Lobby '+l+'</option>';
+  lobby.innerHTML=opts;
+  lobby.value=(oldLobby&&Number(oldLobby)<=mode.maxLobby)?oldLobby:'';
+  document.getElementById('ffLobbyHint').textContent='Lobby 1-'+mode.maxLobby+' untuk mode ini. Pilih acak kalau mau dipilihkan.';
+  renderFfCode();
+}
+function ffEndpointUrl(){
+  var mode=document.getElementById('ffMode').value;
+  var cfg=ffMode();
+  var q=new URLSearchParams();
+  q.set('mode',mode);
+  for(var i=1;i<=cfg.count;i++){
+    var el=document.getElementById('ffNama'+i);
+    q.set('nama'+i,(el&&el.value.trim())||('Nama'+i));
+  }
+  var lobby=document.getElementById('ffLobby').value;
+  if(lobby)q.set('lobby',lobby);
+  return location.origin+'/canvas/fakeff?'+q.toString();
+}
+function ffCodeText(){
+  var url=ffEndpointUrl();
+  if(ffTab==='curl')return 'curl "'+url+'"';
+  if(ffTab==='node')return 'const axios = require("axios");\n\nconst { data } = await axios.get("'+url+'");\nconsole.log(data.result.image);';
+  return 'const res = await fetch("'+url+'");\nconst data = await res.json();\nconsole.log(data.result.image);';
+}
+function renderFfCode(){document.getElementById('ffCodeOut').textContent=ffCodeText();}
+function setFfTab(name,btn){
+  ffTab=name;
+  document.querySelectorAll('[data-fftab]').forEach(function(t){t.classList.remove('on')});
+  btn.classList.add('on');
+  renderFfCode();
+}
+function copyFfCode(btn){copyText(ffCodeText(),btn,'Salin');}
+function copyFfEndpoint(btn){copyText(ffEndpointUrl(),btn,'📋 Copy Endpoint');}
+function copyFfJson(btn){
+  var text=ffLastJson?JSON.stringify(ffLastJson,null,2):document.getElementById('ffResult').textContent;
+  if(!text){text=JSON.stringify({status:true,creator:'ReyCode',result:{mode:'solo',names:['ReyCode'],lobby:5,image:location.origin+'/canvas/fakeff/image/xxxx.png'}},null,2);}
+  copyText(text,btn,'📋 Copy JSON');
+}
+function openFfSheet(){
+  document.getElementById('ffOverlay').classList.add('open');
+  document.body.style.overflow='hidden';
+  renderFfFields();
+}
+function closeFfSheet(){
+  document.getElementById('ffOverlay').classList.remove('open');
+  document.body.style.overflow='';
+}
+function resetFfSheet(){
+  document.getElementById('ffMode').value='solo';
+  ffLastJson=null;
+  var r=document.getElementById('ffResult');
+  r.classList.add('hidden');r.textContent='';
+  var img=document.getElementById('ffImage');
+  img.classList.add('hidden');img.removeAttribute('src');
+  renderFfFields();
+  document.getElementById('ffNama1').value='';
+  document.getElementById('ffLobby').value='';
+  renderFfCode();
+}
+function showFfData(data){
+  ffLastJson=data;
+  var r=document.getElementById('ffResult');
+  r.classList.remove('hidden');
+  r.textContent=JSON.stringify(data,null,2);
+  var image=data&&data.result&&data.result.image;
+  var img=document.getElementById('ffImage');
+  if(image){
+    if(img.getAttribute('src')!==image)img.src=image;
+    img.classList.remove('hidden');
+  }
+  renderFfCode();
+}
+function sendFfRequest(){
+  var cfg=ffMode();
+  var btn=document.getElementById('ffSendBtn');
+  var r=document.getElementById('ffResult');
+  r.classList.remove('hidden');
+  for(var i=1;i<=cfg.count;i++){
+    if(!document.getElementById('ffNama'+i).value.trim()){
+      showFfData({status:false,creator:'ReyCode',message:'Parameter nama'+i+' wajib diisi.'});
+      return;
+    }
+  }
+  btn.disabled=true;btn.textContent='Membuat gambar...';
+  r.textContent='Loading...';
+  fetch(ffEndpointUrl())
+    .then(function(res){return res.json()})
+    .then(function(data){showFfData(data);})
+    .catch(function(e){showFfData({status:false,creator:'ReyCode',message:String(e)});})
+    .finally(function(){btn.disabled=false;btn.textContent='✈ Kirim Request ★';});
+}
+if(location.hash==='#fakeff')openFfSheet();
+renderFfFields();
+
 var amTab='curl';
 var amLastJson=null;
 function amEndpointUrl(){
@@ -943,7 +1109,17 @@ function tmCodeText(){
   if(tmTab==='node')return 'const axios = require("axios");\n\nconst { data } = await axios.get("'+url+'");\nconsole.log(data.result);';
   return 'const res = await fetch("'+url+'");\nconst data = await res.json();\nconsole.log(data.result);';
 }
-function renderTmCode(){document.getElementById('tmCodeOut').textContent=tmCodeText();}
+function updateTmFields(){
+  var action=document.getElementById('tmAction').value;
+  var show={tmAddress:action==='inbox'||action==='mail',tmId:action==='mail',tmName:action==='create',tmDomain:action==='create'};
+  Object.keys(show).forEach(function(id){
+    document.getElementById(id+'Field').style.display=show[id]?'':'none';
+    document.getElementById('tmRow'+id.slice(2)).style.display=show[id]?'':'none';
+  });
+  var hints={create:'Buat alamat baru. Name dan domain boleh kosong buat acak.',inbox:'Cek inbox dari address yang sudah dibuat.',mail:'Baca satu email pakai address dan id dari hasil inbox.',domains:'Lihat daftar domain yang tersedia, tanpa parameter tambahan.'};
+  document.getElementById('tmHint').textContent=hints[action]||'';
+}
+function renderTmCode(){updateTmFields();document.getElementById('tmCodeOut').textContent=tmCodeText();}
 function setTmTab(name,btn){
   tmTab=name;
   document.querySelectorAll('[data-ttab]').forEach(function(t){t.classList.remove('on')});

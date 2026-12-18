@@ -8,6 +8,7 @@ const lyricdev = require("./scrape/lyricdev");
 const amfinder = require("./scrape/amfinder");
 const tempmail = require("./scrape/tempmail");
 const cardisplay = require("./scrape/cardisplay");
+const fakeff = require("./scrape/fakeff");
 const tiktokstalker = require("./scrape/tiktokstalker");
 
 const startTime = Date.now();
@@ -23,6 +24,7 @@ const trackedEndpoints = [
   { method: "GET", path: "/tools/tempmail", category: "Tools", name: "TempMail" },
   { method: "GET", path: "/canvas/lyricdev", category: "Canvas", name: "Lyricdev" },
   { method: "GET", path: "/canvas/cardisplay", category: "Canvas", name: "Car Display" },
+  { method: "GET", path: "/canvas/fakeff", category: "Canvas", name: "Fake FF Lobby" },
   { method: "GET", path: "/stalker/tiktok", category: "Stalker", name: "TikTok Stalker" },
   { method: "GET", path: "/status", category: "System", name: "Status" }
 ];
@@ -57,6 +59,7 @@ const detailEndpoints = [
   { method: "GET", path: "/tools/tempmail", category: "Tools", name: "TempMail" },
   { method: "GET", path: "/canvas/lyricdev", category: "Canvas", name: "Lyricdev" },
   { method: "GET", path: "/canvas/cardisplay", category: "Canvas", name: "Car Display" },
+  { method: "GET", path: "/canvas/fakeff", category: "Canvas", name: "Fake FF Lobby" },
   { method: "GET", path: "/stalker/tiktok", category: "Stalker", name: "TikTok Stalker" },
   { method: "GET", path: "/status", category: "System", name: "Status Server" },
   { method: "GET", path: "/riwayat", category: "System", name: "Riwayat Hit" }
@@ -145,7 +148,7 @@ const server = http.createServer(async (req, res) => {
           const stat = hitStats[item.path];
           return { method: item.method, path: item.path, category: item.category, name: item.name, status: "Active", total: stat ? Number(stat.total || 0) : (item.path === "/riwayat" ? null : 0), lastHit: stat ? stat.lastHit || null : null };
         }),
-        endpoints: ["GET /download/tiktok?url=", "GET /download/instagram?url=", "GET /tools/amfinder?url=", "GET /tools/tempmail?action=create|inbox|mail|domains", "GET /canvas/lyricdev?judul=&start=&end=", "GET /canvas/lyricdev/:id", "GET /canvas/cardisplay?text=", "GET /stalker/tiktok?username=", "GET /status", "GET /riwayat"]
+        endpoints: ["GET /download/tiktok?url=", "GET /download/instagram?url=", "GET /tools/amfinder?url=", "GET /tools/tempmail?action=create|inbox|mail|domains", "GET /canvas/lyricdev?judul=&start=&end=", "GET /canvas/lyricdev/:id", "GET /canvas/cardisplay?text=", "GET /canvas/fakeff?mode=&nama1=&nama2=&lobby=", "GET /stalker/tiktok?username=", "GET /status", "GET /riwayat"]
       });
     }
     if (url.pathname === "/download/tiktok") {
@@ -222,6 +225,16 @@ const server = http.createServer(async (req, res) => {
         return fail(res, err.statusCode || 500, err.message || "Terjadi kesalahan di server.");
       }
     }
+    if (url.pathname === "/canvas/fakeff") {
+      if (!allow(clientIP(req), 10, 60000)) {
+        return fail(res, 429, "Terlalu banyak request, coba lagi sebentar lagi.");
+      }
+      try {
+        return ok(res, await fakeff.create(url.searchParams));
+      } catch (err) {
+        return fail(res, err.statusCode || 500, err.message || "Terjadi kesalahan di server.");
+      }
+    }
     if (url.pathname === "/stalker/tiktok") {
       if (!allow(clientIP(req), 30, 60000)) {
         return fail(res, 429, "Terlalu banyak request, coba lagi sebentar lagi.");
@@ -238,6 +251,19 @@ const server = http.createServer(async (req, res) => {
     if (carImage) {
       const file = cardisplay.outputFile(carImage[1]);
       if (!file) return fail(res, 404, "Gambar cardisplay tidak ditemukan atau sudah kedaluwarsa.");
+      const stat = fs.statSync(file);
+      res.writeHead(200, {
+        "Content-Type": "image/png",
+        "Content-Length": stat.size,
+        "Cache-Control": "public, max-age=86400",
+        "Access-Control-Allow-Origin": "*"
+      });
+      return fs.createReadStream(file).pipe(res);
+    }
+    const ffImage = url.pathname.match(/^\/canvas\/fakeff\/image\/([a-f0-9]+)\.png$/);
+    if (ffImage) {
+      const file = fakeff.outputFile(ffImage[1]);
+      if (!file) return fail(res, 404, "Gambar fakeff tidak ditemukan atau sudah kedaluwarsa.");
       const stat = fs.statSync(file);
       res.writeHead(200, {
         "Content-Type": "image/png",

@@ -57,7 +57,7 @@ function publicJob(job) {
     start: formatClock(job.clipStart),
     end: formatClock(job.clipEnd),
     duration: job.duration || null,
-    video: done ? config.baseUrl + "/canvas/lyricdev/video/" + job.id + ".mp4" : null,
+    video: done ? config.baseUrl + "/canvas/lyricdev/video/" + job.id + "/hasil.mp4" : null,
     statusUrl: config.baseUrl + "/canvas/lyricdev/" + job.id,
     message: job.message || null,
     createdAt: job.createdAt,
@@ -70,17 +70,16 @@ function cleanup() {
   const now = Date.now();
   for (const [id, job] of jobs) {
     if ((job.status === "done" || job.status === "error") && now - Date.parse(job.finishedAt || job.createdAt) > KEEP_MS) {
-      if (job.file) fs.promises.unlink(job.file).catch(() => {});
+      if (job.file) fs.promises.rm(path.dirname(job.file), { recursive: true, force: true }).catch(() => {});
       jobs.delete(id);
     }
   }
-  fs.readdir(RESULT_DIR, (err, files) => {
+  fs.readdir(RESULT_DIR, { withFileTypes: true }, (err, entries) => {
     if (err) return;
-    for (const name of files) {
-      if (!name.endsWith(".mp4")) continue;
-      const file = path.join(RESULT_DIR, name);
+    for (const entry of entries) {
+      const file = path.join(RESULT_DIR, entry.name);
       fs.stat(file, (statErr, stat) => {
-        if (!statErr && now - stat.mtimeMs > KEEP_MS) fs.promises.unlink(file).catch(() => {});
+        if (!statErr && now - stat.mtimeMs > KEEP_MS) fs.promises.rm(file, { recursive: true, force: true }).catch(() => {});
       });
     }
   });
@@ -95,6 +94,7 @@ async function processQueue() {
   job.message = "Lagi cari lagu + lirik, terus render videonya.";
   try {
     ensureDir();
+    fs.mkdirSync(path.dirname(job.file), { recursive: true });
     const result = await require("./lyricsmotion").renderLyricDev(job.input, job.file);
     const stat = await fs.promises.stat(job.file);
     if (!stat.size) throw new Error("Hasil render kosong, coba lagi.");
@@ -138,7 +138,7 @@ function startRender(ip, title, startText, endText) {
     query: checked.query,
     status: "queued",
     message: "Masuk antrean render.",
-    file: path.join(RESULT_DIR, id + ".mp4"),
+    file: path.join(RESULT_DIR, id, "hasil.mp4"),
     createdAt: new Date().toISOString()
   };
   jobs.set(id, job);

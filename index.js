@@ -232,7 +232,7 @@ const server = http.createServer(async (req, res) => {
       });
       return fs.createReadStream(file).pipe(res);
     }
-    const lyricVideo = url.pathname.match(/^\/(?:canvas|tools)\/lyricdev\/video\/([a-f0-9]+)\.mp4$/);
+    const lyricVideo = url.pathname.match(/^\/(?:canvas|tools)\/lyricdev\/video\/([a-f0-9]+)(?:\/hasil\.mp4|\.mp4)$/);
     if (lyricVideo) {
       const file = lyricdev.outputFile(lyricVideo[1]);
       if (!file) return fail(res, 404, "Video lyricdev tidak ditemukan atau sudah kedaluwarsa.");
@@ -240,8 +240,9 @@ const server = http.createServer(async (req, res) => {
       const range = req.headers.range;
       const match = range && range.match(/bytes=(\d*)-(\d*)/);
       if (match) {
-        const start = match[1] ? Number(match[1]) : 0;
-        const end = match[2] ? Math.min(Number(match[2]), stat.size - 1) : stat.size - 1;
+        const start = match[1] ? Number(match[1]) : Math.max(0, stat.size - Number(match[2] || 0));
+        let end = match[2] && match[1] ? Math.min(Number(match[2]), stat.size - 1) : stat.size - 1;
+        if (match[1]) end = Math.min(end, start + 2 * 1024 * 1024 - 1);
         if (start > end || start >= stat.size) {
           res.writeHead(416, { "Content-Range": "bytes */" + stat.size });
           return res.end();
@@ -251,6 +252,9 @@ const server = http.createServer(async (req, res) => {
           "Content-Length": end - start + 1,
           "Content-Range": "bytes " + start + "-" + end + "/" + stat.size,
           "Accept-Ranges": "bytes",
+          "Cache-Control": "public, max-age=86400",
+          "Content-Disposition": 'inline; filename="hasil.mp4"',
+          "X-Accel-Buffering": "no",
           "Access-Control-Allow-Origin": "*"
         });
         return fs.createReadStream(file, { start, end }).pipe(res);
@@ -259,6 +263,9 @@ const server = http.createServer(async (req, res) => {
         "Content-Type": "video/mp4",
         "Content-Length": stat.size,
         "Accept-Ranges": "bytes",
+        "Cache-Control": "public, max-age=86400",
+        "Content-Disposition": 'inline; filename="hasil.mp4"',
+        "X-Accel-Buffering": "no",
         "Access-Control-Allow-Origin": "*"
       });
       return fs.createReadStream(file).pipe(res);

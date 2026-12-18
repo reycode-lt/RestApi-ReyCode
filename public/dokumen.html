@@ -312,7 +312,7 @@ textarea.field{resize:vertical;min-height:84px}
 <button onclick="copyLyricJson(this)">📋 Copy JSON</button>
 </div>
 <p class="resp-note">⚡ Response JSON + Video • Tanpa Auth</p>
-<video class="lyricvideo hidden" id="lyricVideo" controls playsinline></video>
+<video class="lyricvideo hidden" id="lyricVideo" controls playsinline preload="auto"></video>
 <pre class="hidden" id="lyricResult"></pre>
 <div class="tabs">
 <button class="tab on" data-ltab="curl" onclick="setLyricTab('curl',this)">cURL</button>
@@ -640,7 +640,7 @@ function copyLyricCode(btn){copyText(lyricCodeText(),btn,'Salin');}
 function copyLyricEndpoint(btn){copyText(lyricEndpointUrl(),btn,'📋 Copy Endpoint');}
 function copyLyricJson(btn){
   var text=lyricLastJson?JSON.stringify(lyricLastJson,null,2):document.getElementById('lyricResult').textContent;
-  if(!text){text=JSON.stringify({status:true,creator:'ReyCode',result:{status:'done',video:location.origin+'/canvas/lyricdev/video/xxxx.mp4'}},null,2);}
+  if(!text){text=JSON.stringify({status:true,creator:'ReyCode',result:{status:'done',video:location.origin+'/canvas/lyricdev/video/xxxx/hasil.mp4'}},null,2);}
   copyText(text,btn,'📋 Copy JSON');
 }
 function openLyricSheet(){

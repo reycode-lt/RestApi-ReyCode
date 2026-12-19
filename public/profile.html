@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Profile — ReyCode REST API</title>
+<meta name="description" content="Profile ReyCode REST API: ubah foto dan nama, cek masa aktif paket, kuota, dan API key.">
+<link rel="icon" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Plus+Jakarta+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:"Plus Jakarta Sans",system-ui,sans-serif;color:#141414;background:#fff6dc;background-image:radial-gradient(#14141414 1.4px,transparent 1.4px);background-size:22px 22px}
+a{color:inherit;text-decoration:none}button,input{font:inherit}
+.wrap{max-width:1180px;margin:auto;padding:18px}
+.topbar{position:sticky;top:12px;z-index:20;display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:linear-gradient(180deg,#26262e,#101014);color:#fff;border:3px solid #141414;border-radius:999px;padding:10px 18px;box-shadow:6px 6px 0 #141414}
+.logo{display:flex;align-items:center;gap:11px}.logoMark{width:44px;height:44px;display:grid;place-items:center;background:#ffd21f;color:#141414;border:3px solid #141414;border-radius:12px;font-family:Bangers;font-size:28px}
+.logo b{font-size:20px}.logo small{display:block;color:#ffd21f;font-weight:800;letter-spacing:.12em;font-size:10px}
+.nav{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}.pill{border:2px solid #ffffff33;background:#ffffff14;color:#fff;border-radius:999px;padding:8px 16px;font-weight:700;cursor:pointer}.pill.active{background:#ffd21f;color:#141414;border-color:#141414}
+.hero{margin:30px 0 18px}h1{font-size:clamp(38px,6vw,62px);line-height:1;margin:0 0 10px}.hero p{font-size:18px;color:#444;font-weight:600}
+.grid{display:grid;grid-template-columns:380px 1fr;gap:18px;align-items:start}.stack{display:grid;gap:18px}
+.card{background:#fff;border:3px solid #141414;border-radius:26px;padding:22px;box-shadow:6px 6px 0 #141414}
+.darkCard{background:linear-gradient(180deg,#23232b,#101014);color:#fff;border:3px solid #141414;border-radius:26px;padding:22px;box-shadow:6px 6px 0 #141414}
+h2{margin:0 0 16px;font-size:26px}.muted{color:#666;font-weight:600}.darkCard .muted{color:#cfcfd8}
+.photoWrap{position:relative;width:168px;height:168px;margin:4px auto 16px}
+.photo{width:168px;height:168px;border-radius:50%;object-fit:cover;background:#ff8fc7;border:4px solid #141414;display:grid;place-items:center;font-size:64px;font-weight:900;overflow:hidden}
+.photo img{width:100%;height:100%;object-fit:cover}
+.camera{position:absolute;right:2px;bottom:8px;width:48px;height:48px;border-radius:50%;border:3px solid #141414;background:#ffd21f;font-size:22px;cursor:pointer;box-shadow:3px 3px 0 #141414}
+.center{text-align:center}.badge{display:inline-block;background:#ff8fc7;border:2px solid #141414;border-radius:999px;padding:4px 13px;font-size:12px;font-weight:900}
+.badge.free{background:#6db9ff}.badge.premium{background:#ffd21f}.badge.vip{background:#ff8fc7}
+label{display:block;font-weight:800;margin:16px 0 7px}
+.field{width:100%;border:3px solid #141414;border-radius:14px;padding:12px 14px;background:#fff8e2;font-weight:700}
+.field:disabled{color:#555;background:#eee}
+.btn{display:inline-block;border:3px solid #141414;background:#ffd21f;color:#141414;border-radius:999px;padding:9px 18px;font-weight:800;cursor:pointer;box-shadow:3px 3px 0 #141414}.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #141414}.btn.white{background:#fff}.btn.dark{background:#17171d;color:#fff}.btn.pink{background:#ff8fc7}.btn:disabled{opacity:.55;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.row.center{justify-content:center}
+.info{display:grid;grid-template-columns:1fr 1fr;gap:12px}.infoBox{background:#fff8e2;border:3px solid #141414;border-radius:18px;padding:14px}.infoBox small{display:block;color:#666;font-weight:800;margin-bottom:5px}.infoBox b{font-size:18px;word-break:break-word}
+.darkCard .infoBox{background:#ffffff10;border-color:#ffffff33}.darkCard .infoBox small{color:#cfcfd8}
+.bar{height:20px;border:3px solid #141414;border-radius:999px;background:#fff;overflow:hidden;margin:12px 0}.bar i{display:block;height:100%;background:linear-gradient(90deg,#35d977,#ffd21f);border-radius:999px;transition:width .4s}
+.keyBox{background:#0b0b0f;color:#ffd21f;border:3px solid #141414;border-radius:16px;padding:15px;font-family:"JetBrains Mono",monospace;font-weight:700;word-break:break-all;margin-top:14px}.keyBox small{display:block;color:#cfcfd8;font-family:"Plus Jakarta Sans";margin-top:6px}
+.prefix{display:flex}.prefix span{background:#ffd21f;border:3px solid #141414;border-right:0;border-radius:14px 0 0 14px;padding:11px;font-family:"JetBrains Mono",monospace;font-weight:800}.prefix input{flex:1;min-width:0;border:3px solid #141414;border-radius:0 14px 14px 0;padding:11px;font-family:"JetBrains Mono",monospace}
+.plan{display:flex;align-items:center;gap:12px;background:#fff8e2;border:3px solid #141414;border-radius:18px;padding:14px;margin-bottom:12px}.plan.selected{background:#ffe98a}.plan i{width:18px;height:18px;border-radius:50%;border:3px solid #141414;flex:none}.plan small{display:block;color:#555}.plan strong{margin-left:auto}
+.googleBtn{display:flex;align-items:center;justify-content:center;gap:11px;width:100%;background:#fff;color:#141414;border:3px solid #141414;border-radius:999px;padding:13px;font-weight:900;box-shadow:4px 4px 0 #141414;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(90px);background:#141414;color:#fff;border:3px solid #141414;border-radius:999px;padding:12px 20px;font-weight:800;box-shadow:4px 4px 0 #ffd21f;transition:.25s;z-index:50;max-width:92vw;text-align:center}.toast.show{transform:translateX(-50%)}
+footer{text-align:center;color:#555;font-weight:700;padding:20px}
+@media(max-width:860px){.grid{grid-template-columns:1fr}.wrap{padding:12px}.topbar{border-radius:26px}.nav{margin-left:0}.info{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.info{grid-template-columns:1fr}.photoWrap,.photo{width:144px;height:144px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="topbar">
+<a class="logo" href="/"><span class="logoMark">R</span><span><b>ReyCode REST API</b><small>PROFILE</small></span></a>
+<nav class="nav"><a class="pill" href="/#docs">Docs</a><a class="pill" href="/#dashboard">Dashboard</a><a class="pill active" href="/profile">Profile</a><a class="pill" href="/system">System</a></nav>
+</header>
+<section class="hero"><h1>Profile Kamu</h1><p>Ubah foto dan nama, cek masa aktif paket, kuota hari ini, dan API key — semua di sini.</p></section>
+<main id="content"><section class="card center"><h2>Memuat profile...</h2><p class="muted">Sebentar yaa</p></section></main>
+<footer>ReyCode REST API • restapi.reycode.loc.cc</footer>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+let me=null,pendingPhoto="";
+const $=id=>document.getElementById(id);
+function esc(text){return String(text||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function toast(text){$("toast").textContent=text;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),3000)}
+async function copyText(text){try{await navigator.clipboard.writeText(text);toast("Berhasil dicopy")}catch{toast(text)}}
+function fmtDate(value){if(!value)return "-";return new Date(value).toLocaleString("id-ID",{timeZone:"Asia/Jakarta",day:"numeric",month:"long",year:"numeric",hour:"2-digit",minute:"2-digit"})+" WIB"}
+function fmtDay(value){if(!value)return "-";return new Date(value).toLocaleDateString("id-ID",{timeZone:"Asia/Jakarta",day:"numeric",month:"long",year:"numeric"})}
+function countdown(){
+ const el=$("resetCountdown");if(!el||!me||!me.user)return;
+ let diff=Math.max(0,Date.parse(me.user.quotaResetAt)-Date.now());
+ const h=Math.floor(diff/3600000),m=Math.floor(diff%3600000/60000),s=Math.floor(diff%60000/1000);
+ el.textContent=h+" jam "+m+" menit "+s+" detik";
+}
+async function loadMe(){
+ try{me=(await (await fetch("/api/me")).json()).result}catch{me=null}
+ render();
+}
+function render(){
+ if(!me||!me.loggedIn){
+  $("content").innerHTML='<section class="card center"><div class="photoWrap"><div class="photo">R</div></div><h2>Login dulu yaa</h2><p class="muted">'+(me&&!me.googleConfigured?"Login Google lagi disiapkan pemilik situs.":"Login Google sekali, profile dan API key gratis langsung jadi.")+'</p><div style="max-width:420px;margin:18px auto 0"><button class="googleBtn" onclick="location.href=\'/auth/google\'">Lanjut dengan Google</button></div><div class="row center"><a class="btn white" href="/">Balik ke Dashboard</a></div></section>';
+  return;
+ }
+ const u=me.user;
+ const pct=u.quota?Math.min(100,Math.round(u.quotaUsed/u.quota*100)):0;
+ const masaAktif=u.planExpiresAt?fmtDay(u.planExpiresAt)+" ("+u.planDaysLeft+" hari lagi)":"Selamanya";
+ $("content").innerHTML=
+ '<div class="grid"><div class="stack">'+
+ '<section class="card center"><div class="photoWrap"><div class="photo" id="photoBox">'+(u.picture?'<img src="'+esc(u.picture)+'" alt="Foto profile">':esc(u.name.slice(0,1).toUpperCase()))+'</div><button class="camera" title="Ubah foto profile" onclick="document.getElementById(\'photoInput\').click()">📷</button></div>'+
+ '<input type="file" id="photoInput" accept="image/jpeg,image/png,image/webp" hidden onchange="choosePhoto(event)">'+
+ '<h2 style="margin-bottom:6px">'+esc(u.name)+'</h2><span class="badge '+esc(u.plan)+'">'+esc(u.planName.toUpperCase())+'</span>'+
+ '<p class="muted">'+esc(u.email)+'<br>'+esc(u.accountId)+'</p>'+
+ '<div class="row center"><button class="btn" onclick="document.getElementById(\'photoInput\').click()">Ubah Foto</button>'+(u.customPicture?'<button class="btn white" onclick="deletePhoto()">Pakai Foto Google</button>':'')+'</div>'+
+ '<div id="photoActions"></div>'+
+ '<label style="text-align:left">Nama tampilan</label><input class="field" id="nameInput" maxlength="50" value="'+esc(u.name)+'">'+
+ '<div class="row"><button class="btn" onclick="saveName()">Simpan Nama</button>'+(u.customName?'<button class="btn white" onclick="resetName()">Pakai Nama Google</button>':'')+'</div>'+
+ '<label style="text-align:left">Email Google</label><input class="field" value="'+esc(u.email)+'" disabled>'+
+ '<p class="muted">Email tidak bisa diubah dari sini, ikut akun Google kamu.</p></section>'+
+ '<section class="card"><h2>Akun</h2><div class="info">'+
+ '<div class="infoBox"><small>Member sejak</small><b>'+fmtDay(u.createdAt)+'</b></div>'+
+ '<div class="infoBox"><small>Login terakhir</small><b>'+fmtDate(u.lastLoginAt)+'</b></div>'+
+ '<div class="infoBox"><small>Sesi login sampai</small><b>'+fmtDate(me.sessionExpiresAt)+'</b></div>'+
+ '<div class="infoBox"><small>Total request</small><b>'+Number(u.totalRequests||0).toLocaleString("id-ID")+'</b></div>'+
+ '</div><div class="row"><a class="btn dark" href="/auth/logout">Keluar</a><a class="btn white" href="/#dashboard">Dashboard</a></div></section>'+
+ '</div><div class="stack">'+
+ '<section class="darkCard"><h2>Masa Aktif Paket</h2><div class="info">'+
+ '<div class="infoBox"><small>Paket sekarang</small><b>'+esc(u.planName)+'</b></div>'+
+ '<div class="infoBox"><small>Status</small><b>'+esc(u.planStatus)+'</b></div>'+
+ '<div class="infoBox"><small>Aktif sejak</small><b>'+fmtDay(u.planStartedAt)+'</b></div>'+
+ '<div class="infoBox"><small>Berakhir</small><b>'+masaAktif+'</b></div>'+
+ '</div>'+(u.lastPlanExpiredAt?'<p class="muted">Paket sebelumnya berakhir '+fmtDay(u.lastPlanExpiredAt)+', sekarang kamu di paket Free.</p>':'')+
+ '<h2 style="margin-top:24px">Kuota Hari Ini</h2><p class="muted"><b style="color:#ffd21f">'+u.quotaLeft.toLocaleString("id-ID")+'</b> sisa dari '+u.quota.toLocaleString("id-ID")+' request • terpakai '+u.quotaUsed.toLocaleString("id-ID")+' ('+pct+'%)</p>'+
+ '<div class="bar"><i style="width:'+pct+'%"></i></div><p class="muted">Reset jam 00:00 WIB, dalam <b id="resetCountdown">-</b></p></section>'+
+ '<section class="card"><h2>API Key Kamu</h2><p class="muted">'+u.keys.length+' dari '+u.maxKeys+' key • '+(u.customKey?"bisa custom key":"key otomatis reycode_key + 8 karakter")+'</p>'+
+ u.keys.map(k=>'<div class="keyBox">'+esc(k.key)+'<small>'+esc(k.name)+' • '+(k.active?"Aktif":"Nonaktif")+' • dibuat '+fmtDay(k.createdAt)+(k.lastUsed?" • terakhir dipakai "+fmtDate(k.lastUsed):" • belum pernah dipakai")+'</small></div><div class="row"><button class="btn" onclick="copyText(\''+esc(k.key)+'\')">Copy Key</button>'+(k.custom?'<button class="btn white" onclick="deleteKey(\''+esc(k.key)+'\')">Hapus</button>':'<button class="btn white" onclick="regenerateKey(\''+esc(k.key)+'\')">Ganti Key</button>')+'</div>').join("")+
+ (u.customKey?'<label>Buat custom key</label><div class="prefix"><span>reycode_</span><input id="customName" placeholder="sayang123" maxlength="24"></div><p class="muted" id="customStatus">4–24 karakter huruf kecil, angka, atau _</p><div class="row"><button class="btn white" onclick="checkCustom()">Cek Tersedia</button><button class="btn" onclick="createCustom()">Buat Key</button></div>':'<div class="row"><a class="btn pink" href="https://wa.me/6281260512743?text=Halo%20ReyCode%2C%20mau%20upgrade%20REST%20API%20biar%20bisa%20custom%20key" target="_blank" rel="noopener">Upgrade buat Custom Key</a></div>')+
+ '</section>'+
+ '<section class="card"><h2>Pilih Paket</h2>'+
+ '<div class="plan '+(u.plan==="free"?"selected":"")+'"><i style="background:#6db9ff"></i><span><b>Free</b><small>250/hari • aktif selamanya</small></span><strong>Rp0</strong></div>'+
+ '<div class="plan '+(u.plan==="premium"?"selected":"")+'"><i style="background:#ffd21f"></i><span><b>Premium</b><small>1.000/hari • 3 custom key</small></span><strong>Rp10rb</strong></div>'+
+ '<div class="plan '+(u.plan==="vip"?"selected":"")+'"><i style="background:#ff8fc7"></i><span><b>VIP</b><small>10.000/hari • 10 custom key</small></span><strong>Rp25rb</strong></div>'+
+ '<div class="row"><a class="btn" href="https://wa.me/6281260512743?text=Halo%20ReyCode%2C%20mau%20upgrade%20REST%20API" target="_blank" rel="noopener">Upgrade via WhatsApp</a></div></section>'+
+ '</div></div>';
+ countdown();
+}
+function choosePhoto(event){
+ const file=event.target.files[0];if(!file)return;
+ if(!["image/jpeg","image/png","image/webp"].includes(file.type)){toast("Foto harus JPG, PNG, atau WebP");return}
+ const img=new Image();
+ img.onload=()=>{
+  const size=Math.min(img.width,img.height);
+  const canvas=document.createElement("canvas");canvas.width=512;canvas.height=512;
+  canvas.getContext("2d").drawImage(img,(img.width-size)/2,(img.height-size)/2,size,size,0,0,512,512);
+  pendingPhoto=canvas.toDataURL("image/jpeg",0.85);
+  $("photoBox").innerHTML='<img src="'+pendingPhoto+'" alt="Preview foto profile">';
+  $("photoActions").innerHTML='<div class="row center"><button class="btn" onclick="savePhoto()">Simpan Foto</button><button class="btn white" onclick="loadMe()">Batal</button></div><p class="muted">Foto dipotong kotak dan diperkecil otomatis biar ringan.</p>';
+  URL.revokeObjectURL(img.src);
+ };
+ img.onerror=()=>toast("Foto tidak bisa dibaca, coba foto lain");
+ img.src=URL.createObjectURL(file);
+}
+async function savePhoto(){
+ if(!pendingPhoto)return;
+ const response=await fetch("/api/profile/photo",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({image:pendingPhoto})});
+ const data=await response.json();toast(data.message||"Foto profile berhasil diubah");pendingPhoto="";loadMe();
+}
+async function deletePhoto(){
+ if(!confirm("Hapus foto custom dan pakai foto Google lagi?"))return;
+ await fetch("/api/profile/photo",{method:"DELETE"});toast("Foto Google dipakai lagi");loadMe();
+}
+async function saveName(){
+ const response=await fetch("/api/profile",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:$("nameInput").value})});
+ const data=await response.json();toast(data.message||"Nama berhasil disimpan");loadMe();
+}
+async function resetName(){
+ await fetch("/api/profile",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({resetName:true})});
+ toast("Nama Google dipakai lagi");loadMe();
+}
+async function checkCustom(){
+ const custom=$("customName").value.trim().toLowerCase();
+ const data=(await (await fetch("/api/keys/check?custom="+encodeURIComponent(custom))).json()).result;
+ $("customStatus").textContent=data.available?data.key+" tersedia":(data.message||"Sudah dipakai, pilih kata lain.");
+}
+async function createCustom(){
+ const response=await fetch("/api/keys",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({custom:$("customName").value.trim(),name:"Custom"})});
+ const data=await response.json();toast(data.message||"Custom key berhasil dibuat");loadMe();
+}
+async function deleteKey(key){if(!confirm("Hapus API key "+key+"?"))return;await fetch("/api/keys?key="+encodeURIComponent(key),{method:"DELETE"});loadMe()}
+async function regenerateKey(key){if(!confirm("Ganti API key lama? Key lama langsung tidak bisa dipakai."))return;await fetch("/api/keys/regenerate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({key})});loadMe()}
+setInterval(countdown,1000);
+loadMe();
+</script>
+</body>
+</html>

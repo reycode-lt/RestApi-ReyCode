@@ -77,18 +77,80 @@ function planForEmail(email) {
   if (premiums.includes(clean)) return "premium";
   return null;
 }
+function quotaResetAt() {
+  const parts = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date());
+  const value = Object.fromEntries(parts.map((part) => [part.type, Number(part.value)]));
+  return new Date(Date.UTC(value.year, value.month - 1, value.day + 1) - 7 * 60 * 60 * 1000).toISOString();
+}
+function avatarHash(user) {
+  return crypto.createHash("sha256").update(String(user.id)).digest("hex").slice(0, 32);
+}
+function avatarPath(user, ext) {
+  return path.join(__dirname, "database", "avatars", avatarHash(user) + "." + (ext || user.avatarExt || "jpg"));
+}
+function normalizeUser(user) {
+  if (!user) return user;
+  if (!plans[user.plan]) user.plan = "free";
+  if (!user.googleName) user.googleName = user.name || "";
+  if (!user.googlePicture) user.googlePicture = user.customPicture ? "" : user.picture || "";
+  if (!user.createdAt) user.createdAt = new Date().toISOString();
+  if (!user.planStartedAt) user.planStartedAt = user.createdAt;
+  if (user.planExpiresAt === undefined) user.planExpiresAt = null;
+  if (!Number.isFinite(user.totalRequests)) user.totalRequests = 0;
+  const forcedPlan = planForEmail(user.email);
+  if (forcedPlan && user.plan !== forcedPlan) {
+    user.plan = forcedPlan;
+    user.planStartedAt = new Date().toISOString();
+    user.planExpiresAt = null;
+  }
+  if (user.plan !== "free" && user.planExpiresAt && Date.parse(user.planExpiresAt) <= Date.now() && !forcedPlan) {
+    user.lastPlanExpiredAt = user.planExpiresAt;
+    user.plan = "free";
+    user.planStartedAt = new Date().toISOString();
+    user.planExpiresAt = null;
+    saveDb();
+  }
+  return user;
+}
+function pictureFor(user) {
+  if (user.customPicture) {
+    try {
+      const stat = fs.statSync(avatarPath(user));
+      return "/avatar/" + avatarHash(user) + "." + (user.avatarExt || "jpg") + "?v=" + Math.floor(stat.mtimeMs);
+    } catch {}
+  }
+  return user.googlePicture || user.picture || "";
+}
 function publicUser(user) {
+  normalizeUser(user);
   resetQuota(user);
   const plan = plans[user.plan] || plans.free;
+  const expiresAt = user.plan === "free" ? null : user.planExpiresAt || null;
+  const daysLeft = expiresAt ? Math.max(0, Math.ceil((Date.parse(expiresAt) - Date.now()) / 86400000)) : null;
   return {
+    accountId: "RC-" + avatarHash(user).slice(0, 8).toUpperCase(),
     name: user.name,
+    googleName: user.googleName || user.name,
+    customName: Boolean(user.customName),
     email: user.email,
-    picture: user.picture || "",
+    picture: pictureFor(user),
+    googlePicture: user.googlePicture || "",
+    customPicture: Boolean(user.customPicture),
     plan: user.plan,
     planName: plan.name,
+    planActive: true,
+    planStartedAt: user.planStartedAt,
+    planExpiresAt: expiresAt,
+    planDaysLeft: daysLeft,
+    planStatus: expiresAt ? "Aktif sampai " + new Date(expiresAt).toLocaleDateString("id-ID", { timeZone: "Asia/Jakarta", day: "numeric", month: "long", year: "numeric" }) : user.plan === "free" ? "Aktif selamanya" : "Aktif selamanya (owner/premium)",
+    lastPlanExpiredAt: user.lastPlanExpiredAt || null,
+    createdAt: user.createdAt,
+    lastLoginAt: user.lastLoginAt || null,
+    totalRequests: user.totalRequests || 0,
     quota: plan.quota,
     quotaUsed: user.quotaUsed || 0,
     quotaLeft: Math.max(0, plan.quota - (user.quotaUsed || 0)),
+    quotaResetAt: quotaResetAt(),
     maxKeys: plan.maxKeys,
     customKey: plan.custom,
     keys: (user.keys || []).map((item) => ({ key: item.key, name: item.name, active: item.active !== false, custom: Boolean(item.custom), createdAt: item.createdAt, lastUsed: item.lastUsed || null }))
@@ -121,12 +183,13 @@ function sessionUser(req) {
     return null;
   }
 }
-function readBody(req) {
+function readBody(req, limit) {
+  const max = limit || 65536;
   return new Promise((resolve) => {
     let text = "";
     req.on("data", (chunk) => {
       text += chunk;
-      if (text.length > 65536) req.destroy();
+      if (text.length > max) req.destroy();
     });
     req.on("end", () => {
       try { resolve(JSON.parse(text || "{}")); } catch { resolve({}); }
@@ -141,9 +204,83 @@ function redirect(res, location, cookies) {
   res.end();
 }
 async function handle(req, res, url, sendJSON, ok, fail) {
-  if (url.pathname === "/api/me") {
+  const avatarMatch = url.pathname.match(/^\/avatar\/([a-f0-9]{32})\.(jpg|png|webp)$/);
+  if (avatarMatch) {
+    const file = path.join(__dirname, "database", "avatars", avatarMatch[1] + "." + avatarMatch[2]);
+    try {
+      const stat = fs.statSync(file);
+      const type = avatarMatch[2] === "png" ? "image/png" : avatarMatch[2] === "webp" ? "image/webp" : "image/jpeg";
+      res.writeHead(200, { "Content-Type": type, "Content-Length": stat.size, "Cache-Control": "public, max-age=86400", "Access-Control-Allow-Origin": "*" });
+      return fs.createReadStream(file).pipe(res);
+    } catch {
+      return fail(res, 404, "Foto profile tidak ditemukan.");
+    }
+  }
+  if (url.pathname === "/api/me" || url.pathname === "/api/profile") {
     const user = sessionUser(req);
-    return ok(res, { googleConfigured: googleConfigured(), loggedIn: Boolean(user), user: user ? publicUser(user) : null, plans });
+    if (url.pathname === "/api/profile" && req.method === "POST") {
+      if (!user) return fail(res, 401, "Login Google dulu yaa.");
+      normalizeUser(user);
+      const body = await readBody(req);
+      if (body.resetName) {
+        user.name = user.googleName || user.name;
+        user.customName = false;
+      } else {
+        const name = String(body.name || "").trim().replace(/\s+/g, " ");
+        if (name.length < 2 || name.length > 50 || /[<>\u0000-\u001f]/.test(name)) return fail(res, 400, "Nama harus 2-50 karakter dan tidak boleh pakai < >.");
+        user.name = name;
+        user.customName = name !== user.googleName;
+      }
+      user.updatedAt = new Date().toISOString();
+      saveDb();
+      return ok(res, publicUser(user));
+    }
+    let sessionExpiresAt = null;
+    try {
+      const payload = (parseCookies(req).rc_session || "").split(".")[0];
+      if (payload) sessionExpiresAt = new Date(JSON.parse(Buffer.from(payload, "base64url").toString("utf8")).exp).toISOString();
+    } catch {}
+    return ok(res, { googleConfigured: googleConfigured(), loggedIn: Boolean(user), user: user ? publicUser(user) : null, plans, sessionExpiresAt: user ? sessionExpiresAt : null });
+  }
+  if (url.pathname === "/api/profile/photo" && req.method === "POST") {
+    const user = sessionUser(req);
+    if (!user) return fail(res, 401, "Login Google dulu yaa.");
+    normalizeUser(user);
+    const body = await readBody(req, 1200000);
+    const match = String(body.image || "").match(/^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/);
+    if (!match) return fail(res, 400, "Foto harus JPG, PNG, atau WebP.");
+    const buffer = Buffer.from(match[2], "base64");
+    if (!buffer.length || buffer.length > 600000) return fail(res, 400, "Ukuran foto maksimal 600 KB setelah diperkecil.");
+    const isJpeg = buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff;
+    const isPng = buffer.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
+    const isWebp = buffer.subarray(0, 4).toString() === "RIFF" && buffer.subarray(8, 12).toString() === "WEBP";
+    const ext = isJpeg ? "jpg" : isPng ? "png" : isWebp ? "webp" : "";
+    if (!ext) return fail(res, 400, "File itu bukan gambar JPG, PNG, atau WebP yang valid.");
+    fs.mkdirSync(path.join(__dirname, "database", "avatars"), { recursive: true });
+    for (const oldExt of ["jpg", "png", "webp"]) {
+      try { fs.unlinkSync(avatarPath(user, oldExt)); } catch {}
+    }
+    const tmp = avatarPath(user, ext) + ".tmp";
+    fs.writeFileSync(tmp, buffer);
+    fs.renameSync(tmp, avatarPath(user, ext));
+    user.avatarExt = ext;
+    user.customPicture = true;
+    user.updatedAt = new Date().toISOString();
+    saveDb();
+    return ok(res, publicUser(user));
+  }
+  if (url.pathname === "/api/profile/photo" && req.method === "DELETE") {
+    const user = sessionUser(req);
+    if (!user) return fail(res, 401, "Login Google dulu yaa.");
+    normalizeUser(user);
+    for (const ext of ["jpg", "png", "webp"]) {
+      try { fs.unlinkSync(avatarPath(user, ext)); } catch {}
+    }
+    user.customPicture = false;
+    delete user.avatarExt;
+    user.updatedAt = new Date().toISOString();
+    saveDb();
+    return ok(res, publicUser(user));
   }
   if (url.pathname === "/auth/google") {
     if (!googleConfigured()) return fail(res, 503, "Login Google belum dipasang pemilik situs. Isi GOOGLE_CLIENT_ID dan GOOGLE_CLIENT_SECRET di file .env lalu restart.");
@@ -185,9 +322,17 @@ async function handle(req, res, url, sendJSON, ok, fail) {
         user = {
           id: profile.sub,
           name: profile.name || profile.email,
+          googleName: profile.name || profile.email,
+          customName: false,
           email: profile.email,
           picture: profile.picture || "",
+          googlePicture: profile.picture || "",
+          customPicture: false,
           plan: planForEmail(profile.email) || "free",
+          planStartedAt: new Date().toISOString(),
+          planExpiresAt: null,
+          lastLoginAt: new Date().toISOString(),
+          totalRequests: 0,
           quotaDate: todayWIB(),
           quotaUsed: 0,
           keys: [{ key: freeKey(), name: "Default", active: true, custom: false, createdAt: new Date().toISOString(), lastUsed: null }],
@@ -195,11 +340,19 @@ async function handle(req, res, url, sendJSON, ok, fail) {
         };
         db.users.push(user);
       } else {
-        user.name = profile.name || user.name;
+        normalizeUser(user);
+        user.googleName = profile.name || user.googleName || user.name;
+        if (!user.customName) user.name = user.googleName;
         user.email = profile.email;
-        user.picture = profile.picture || user.picture;
+        user.googlePicture = profile.picture || user.googlePicture || "";
+        if (!user.customPicture) user.picture = user.googlePicture;
+        user.lastLoginAt = new Date().toISOString();
         const forcedPlan = planForEmail(profile.email);
-        if (forcedPlan) user.plan = forcedPlan;
+        if (forcedPlan && user.plan !== forcedPlan) {
+          user.plan = forcedPlan;
+          user.planStartedAt = new Date().toISOString();
+          user.planExpiresAt = null;
+        }
         if (!user.keys || !user.keys.length) user.keys = [{ key: freeKey(), name: "Default", active: true, custom: false, createdAt: new Date().toISOString(), lastUsed: null }];
       }
       resetQuota(user);
@@ -218,6 +371,7 @@ async function handle(req, res, url, sendJSON, ok, fail) {
   if (url.pathname === "/api/keys" && req.method === "POST") {
     const user = sessionUser(req);
     if (!user) return fail(res, 401, "Login Google dulu yaa.");
+    normalizeUser(user);
     const plan = plans[user.plan] || plans.free;
     if (!plan.custom) return fail(res, 403, "Custom API key khusus Premium/VIP. Paket Free dapat key otomatis reycode_key + 8 karakter.");
     if ((user.keys || []).length >= plan.maxKeys) return fail(res, 400, "Batas API key paket " + plan.name + " sudah penuh (" + plan.maxKeys + ").");
@@ -265,6 +419,7 @@ function requireApiKey(req, url) {
   for (const user of db.users) {
     const item = (user.keys || []).find((entry) => entry.key === key && entry.active !== false);
     if (!item) continue;
+    normalizeUser(user);
     resetQuota(user);
     const plan = plans[user.plan] || plans.free;
     if ((user.quotaUsed || 0) >= plan.quota) {
@@ -272,6 +427,7 @@ function requireApiKey(req, url) {
       return { ok: false, code: 429, message: "Kuota " + plan.name + " hari ini habis (" + plan.quota + "/hari). Reset jam 00:00 WIB." };
     }
     user.quotaUsed = (user.quotaUsed || 0) + 1;
+    user.totalRequests = (user.totalRequests || 0) + 1;
     item.lastUsed = new Date().toISOString();
     saveDb();
     return { ok: true, user, plan: user.plan, quota: plan.quota, quotaUsed: user.quotaUsed, quotaLeft: plan.quota - user.quotaUsed };

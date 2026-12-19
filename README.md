@@ -24,6 +24,8 @@ curl "https://restapi.reycode.loc.cc/download/tiktok?url=https://vt.tiktok.com/x
 curl -H "x-api-key: reycode_keyxxxxxxxx" "https://restapi.reycode.loc.cc/download/tiktok?url=https://vt.tiktok.com/xxxx"
 ```
 
+Klik foto/nama di kanan atas atau buka `/profile` buat ubah foto profile (dipotong kotak + diperkecil otomatis, bisa balik ke foto Google), ubah nama tampilan, cek masa aktif paket (Free aktif selamanya; Premium/VIP tampil tanggal berakhir + sisa hari kalau ada masa aktifnya), sisa kuota + hitung mundur reset, total request, member sejak, login terakhir, sesi login, dan kelola API key. Foto custom dan nama custom tidak tertimpa saat login Google lagi.
+
 Setup pemilik: buat OAuth Client ID tipe Web application di Google Cloud Console, Authorized redirect URI `https://restapi.reycode.loc.cc/auth/google/callback`, lalu isi file `.env` (contoh di `.env.example`): `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `OWNER_EMAILS` (otomatis VIP), `PREMIUM_EMAILS` (otomatis Premium). Restart server setelah isi `.env`.
 
 ## Endpoint
@@ -104,6 +106,7 @@ Buka `http://localhost:2006/docs`. Host, port, dan baseUrl diatur di `config.js`
 - `package.json` — npm start
 - `auth.js` — login Google, API key, kuota harian
 - `public/app.html` — dashboard Over Power Edition
+- `public/profile.html` — halaman profile, foto, masa aktif, kuota, API key
 - `public/system.html` — halaman System
 - `scrape/tiktok.js` — scrape TikTok download
 - `scrape/amfinder.js` — AM Finder preset Alight Motion

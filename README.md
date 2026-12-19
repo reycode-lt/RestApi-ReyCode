@@ -15,7 +15,7 @@ Login pakai akun Google di halaman utama, API key langsung dibuat otomatis.
 | Premium | 1.000 request/hari | 3 key, bisa custom `reycode_kata_bebas` |
 | VIP | 10.000 request/hari | 10 key, bisa custom `reycode_kata_bebas` |
 
-Kuota reset jam 00:00 WIB. Key salah/kosong balas `401`, kuota habis balas `429`. `/status` dan `/riwayat` tetap publik.
+Kuota reset jam 00:00 WIB dan berkurang tiap hit API, termasuk owner/VIP. Response endpoint berapikey membawa header `X-Quota-Limit`, `X-Quota-Used`, dan `X-Quota-Left`. Key salah/kosong balas `401`, kuota habis balas `429`. `/status` dan `/riwayat` tetap publik.
 
 Pakai key di URL atau header:
 
@@ -46,7 +46,7 @@ Setup pemilik: buat OAuth Client ID tipe Web application di Google Cloud Console
 | GET | `/docs` | Dokumentasi interaktif |
 | GET | `/system` | Halaman System: status server, uptime, total endpoint, total hit, daftar endpoint lengkap |
 
-Kategori di halaman docs: Download, Tools, Canvas, dan Stalker. Tiap kategori tampil sebagai section berisi endpoint-nya, plus section Riwayat berisi total hit tiap endpoint. Menu garis tiga di docs berisi Dokumen, System, Riwayat, dan kategori. Endpoint System tidak tampil di docs, pindah ke halaman `/system` (`public/system.html`).
+Dashboard menampilkan endpoint per kategori (Download, Tools, Canvas, Stalker, System) lewat tab kategori, jadi daftarnya pendek tanpa scroll panjang. Tiap endpoint dan panel Coba Endpoint punya Copy Endpoint, Copy cURL, Copy Node.js, Copy Fetch, dan Copy Python; response punya tombol Salin Response.
 
 ## Contoh
 

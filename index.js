@@ -161,6 +161,9 @@ const server = http.createServer(async (req, res) => {
     if (protectedPaths.includes(url.pathname)) {
       const keyCheck = auth.requireApiKey(req, url);
       if (!keyCheck.ok) return fail(res, keyCheck.code, keyCheck.message);
+      res.setHeader("X-Quota-Limit", String(keyCheck.quota));
+      res.setHeader("X-Quota-Used", String(keyCheck.quotaUsed));
+      res.setHeader("X-Quota-Left", String(keyCheck.quotaLeft));
     }
     if (url.pathname === "/download/tiktok") {
       if (!allow(clientIP(req), 30, 60000)) {

@@ -319,6 +319,21 @@ textarea.field{min-height:72px}
 .copyendpoint{border-radius:12px;box-shadow:3px 3px 0 #141414;padding:11px 13px;font-size:14px}
 @media(max-width:620px){.account-stats{gap:6px}.account-stats div{padding:7px}.account-stats b{font-size:14.5px}.brand{font-size:18px}.accountbtn{max-width:118px}.accountbtn span{font-size:12px}.iconbtn{width:38px;height:38px}.head{gap:6px;padding:8px 11px}.logo{width:41px;height:36px}.mascotbox{width:31%}.bubble{font-size:12px;padding:7px 10px}.meta{gap:6px}.meta div{padding:7px}}
 
+.drawer{width:min(400px,94vw)}
+.drawer .account-card,.drawer .pricing-card{margin-top:14px;padding:13px;box-shadow:4px 4px 0 #ff5d8f,4px 4px 0 3px #141414;scroll-margin-top:12px}
+.drawer .account-head{gap:8px}
+.drawer .account-head h2,.drawer .pricing-card h2{font-size:25px}
+.drawer .account-head .ic{width:38px!important;height:38px!important;font-size:18px!important}
+.drawer .account-stats{gap:6px;margin-top:10px}
+.drawer .account-stats div{padding:7px}
+.drawer .account-stats b{font-size:15px}
+.drawer .plans{grid-template-columns:1fr;gap:9px;margin-top:10px}
+.drawer .plan{padding:11px}
+.drawer .account-actions{gap:7px;margin-top:10px}
+.drawer .account-actions .comicbtn{flex:1 1 42%;padding:9px 8px;font-size:13.5px}
+.drawer .keybox{font-size:13px;padding:10px;margin-top:10px}
+.drawer .prefix span{padding:10px 8px;font-size:13.5px}
+.drawer .prefix input{padding:10px 8px;font-size:13.5px}
 </style>
 </head>
 <body>
@@ -342,27 +357,6 @@ textarea.field{min-height:72px}
 <div class="searchbar"><input id="search" placeholder="Cari endpoint... misal: tiktok, instagram, amfinder, tempmail, lyricdev, cardisplay, fakeff, stalker" oninput="filterCards()"><button onclick="filterCards()">Cari ✨</button></div>
 </section>
 
-<section class="account-card" id="dashboard">
-<div class="account-head"><span class="ic" style="font-size:22px;width:46px;height:46px;display:grid;place-items:center;background:#ffd21f;border:3px solid #141414;border-radius:14px;box-shadow:3px 3px 0 #141414">🔑</span><h2>Dashboard API Key</h2><span class="planbadge" id="planBadge">FREE</span></div>
-<div class="account-stats"><div><b id="quotaLeft">250</b><span>Sisa limit hari ini</span></div><div><b id="quotaPlan">Free</b><span>Paket kamu</span></div><div><b>00:00</b><span>Reset WIB</span></div></div>
-<div id="keyArea"><p class="hint">Memuat akun...</p></div>
-<div class="custombox" id="customBox">
-<h3>Custom API Key</h3>
-<p class="hint" id="customStatus">Premium/VIP bisa bikin key pakai nama sendiri: reycode_ + kata bebas.</p>
-<div class="prefix"><span>reycode_</span><input id="customName" placeholder="sayang123" maxlength="24"></div>
-<div class="account-actions"><button class="comicbtn white" onclick="checkCustomKey()">Cek Tersedia</button><button class="comicbtn" id="createCustomBtn" onclick="createCustomKey()">Buat Key</button></div>
-</div>
-</section>
-<section class="pricing-card" id="harga">
-<div class="account-head"><span style="font-size:22px;width:46px;height:46px;display:grid;place-items:center;background:#ff8fb3;border:3px solid #141414;border-radius:14px;box-shadow:3px 3px 0 #141414">⭐</span><h2>Pilih Paket</h2></div>
-<div class="plans">
-<div class="plan selected" data-plan="free"><h3>Free</h3><div class="price">Rp0</div><p>250 request/hari<br>1 key otomatis<br>reycode_key + 8 karakter</p></div>
-<div class="plan" data-plan="premium"><h3>Premium</h3><div class="price">Rp10rb</div><p>1.000 request/hari<br>3 API key<br>Custom reycode_kata_bebas</p></div>
-<div class="plan" data-plan="vip"><h3>VIP</h3><div class="price">Rp25rb</div><p>10.000 request/hari<br>10 API key<br>Custom reycode_kata_bebas</p></div>
-</div>
-<div class="account-actions"><a class="comicbtn pink" href="https://wa.me/6281260512743?text=Halo%20ReyCode%2C%20mau%20upgrade%20REST%20API" target="_blank" rel="noopener">Upgrade via WhatsApp</a></div>
-<p class="hint">Limit berkurang tiap hit API yang berhasil, termasuk owner. Request gagal tidak mengurangi limit.</p>
-</section>
 <nav class="cattabs" aria-label="Kategori endpoint">
 <button class="cattab on" data-cattab="all" onclick="setCategory('all',this)">Semua</button>
 <button class="cattab" data-cattab="download" onclick="setCategory('download',this)">📁 Download</button>
@@ -450,11 +444,32 @@ textarea.field{min-height:72px}
 <div class="drawer-head"><div class="logo">R<b>/&gt;</b></div><div class="brand">ReyCode</div><span class="apibadge">API</span><div class="sp" style="flex:1"></div><button class="close" onclick="closeDrawer()" aria-label="Tutup menu">✕</button></div>
 <h4>Menu</h4>
 <a class="menu-item active" href="/docs" onclick="closeDrawer();window.scrollTo({top:0,behavior:'smooth'});return false"><span class="ic">📚</span><b>Dokumen</b><span class="count">Docs</span></a>
-<a class="menu-item" href="#dashboard" onclick="closeDrawer()"><span class="ic">🔑</span><b>Dashboard</b><span class="count">API Key</span></a>
-<a class="menu-item" href="#harga" onclick="closeDrawer()"><span class="ic">⭐</span><b>Harga</b><span class="count">Paket</span></a>
+<a class="menu-item" href="#dashboard" onclick="scrollDrawerTo('dashboard');return false"><span class="ic">🔑</span><b>Dashboard</b><span class="count">API Key</span></a>
+<a class="menu-item" href="#harga" onclick="scrollDrawerTo('harga');return false"><span class="ic">⭐</span><b>Harga</b><span class="count">Paket</span></a>
 <a class="menu-item" href="/profile"><span class="ic">👤</span><b>Profile</b><span class="count">Akun</span></a>
 <a class="menu-item" href="/system"><span class="ic">⚙️</span><b>System</b><span class="count">Baru</span></a>
 <a class="menu-item" href="#riwayat" onclick="closeDrawer()"><span class="ic">🕐</span><b>Riwayat</b><span class="count">Hit</span></a>
+<section class="account-card" id="dashboard">
+<div class="account-head"><span class="ic" style="font-size:22px;width:46px;height:46px;display:grid;place-items:center;background:#ffd21f;border:3px solid #141414;border-radius:14px;box-shadow:3px 3px 0 #141414">🔑</span><h2>Dashboard API Key</h2><span class="planbadge" id="planBadge">FREE</span></div>
+<div class="account-stats"><div><b id="quotaLeft">250</b><span>Sisa limit hari ini</span></div><div><b id="quotaPlan">Free</b><span>Paket kamu</span></div><div><b>00:00</b><span>Reset WIB</span></div></div>
+<div id="keyArea"><p class="hint">Memuat akun...</p></div>
+<div class="custombox" id="customBox">
+<h3>Custom API Key</h3>
+<p class="hint" id="customStatus">Premium/VIP bisa bikin key pakai nama sendiri: reycode_ + kata bebas.</p>
+<div class="prefix"><span>reycode_</span><input id="customName" placeholder="sayang123" maxlength="24"></div>
+<div class="account-actions"><button class="comicbtn white" onclick="checkCustomKey()">Cek Tersedia</button><button class="comicbtn" id="createCustomBtn" onclick="createCustomKey()">Buat Key</button></div>
+</div>
+</section>
+<section class="pricing-card" id="harga">
+<div class="account-head"><span style="font-size:22px;width:46px;height:46px;display:grid;place-items:center;background:#ff8fb3;border:3px solid #141414;border-radius:14px;box-shadow:3px 3px 0 #141414">⭐</span><h2>Pilih Paket</h2></div>
+<div class="plans">
+<div class="plan selected" data-plan="free"><h3>Free</h3><div class="price">Rp0</div><p>250 request/hari<br>1 key otomatis<br>reycode_key + 8 karakter</p></div>
+<div class="plan" data-plan="premium"><h3>Premium</h3><div class="price">Rp10rb</div><p>1.000 request/hari<br>3 API key<br>Custom reycode_kata_bebas</p></div>
+<div class="plan" data-plan="vip"><h3>VIP</h3><div class="price">Rp25rb</div><p>10.000 request/hari<br>10 API key<br>Custom reycode_kata_bebas</p></div>
+</div>
+<div class="account-actions"><a class="comicbtn pink" href="https://wa.me/6281260512743?text=Halo%20ReyCode%2C%20mau%20upgrade%20REST%20API" target="_blank" rel="noopener">Upgrade via WhatsApp</a></div>
+<p class="hint">Limit berkurang tiap hit API yang berhasil, termasuk owner. Request gagal tidak mengurangi limit.</p>
+</section>
 <h4>Kategori</h4>
 <a class="menu-item" href="#cat-download" onclick="closeDrawer();setCategory('download')"><span class="ic">📁</span><b>Download</b><span class="count">2 Endpoint</span></a>
 <a class="menu-item" href="#cat-tools" onclick="closeDrawer();setCategory('tools')"><span class="ic">🧰</span><b>Tools</b><span class="count">2 Endpoint</span></a>
@@ -771,6 +786,7 @@ textarea.field{min-height:72px}
 <script>
 function openDrawer(){document.getElementById('drawer').classList.add('open');document.getElementById('drawerDim').classList.add('open');document.body.style.overflow='hidden';}
 function closeDrawer(){document.getElementById('drawer').classList.remove('open');document.getElementById('drawerDim').classList.remove('open');document.body.style.overflow='';}
+function scrollDrawerTo(id){openDrawer();setTimeout(function(){var el=document.getElementById(id);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});},60);}
 document.addEventListener('keydown',function(e){if(e.key==='Escape')closeDrawer();});
 
 var currentMe=null;
@@ -1574,8 +1590,8 @@ renderStalkCode();
 
 setupApiKeyFields();
 loadMe();
-if(location.pathname==='/dashboard'||location.pathname==='/login')setTimeout(function(){document.getElementById('dashboard').scrollIntoView({behavior:'smooth'});},100);
-if(location.pathname==='/harga')setTimeout(function(){document.getElementById('harga').scrollIntoView({behavior:'smooth'});},100);
+if(location.pathname==='/dashboard'||location.pathname==='/login'||location.hash==='#dashboard')setTimeout(function(){scrollDrawerTo('dashboard');},100);
+if(location.pathname==='/harga'||location.hash==='#harga')setTimeout(function(){scrollDrawerTo('harga');},100);
 </script>
 </body>
 </html>

@@ -7,7 +7,7 @@ REST API by ReyCode, ditulis pakai Node.js. Desain comic cream manga ReyCode, lo
 
 ## Login Google & API Key
 
-Login pakai akun Google di halaman utama, API key langsung dibuat otomatis.
+Login pakai akun Google, API key langsung dibuat otomatis. Dashboard API Key dan Pilih Paket ada di menu hamburger (☰) di dokumentasi, biar halaman docs tetap rapi; `/dashboard`, `/login`, dan `/harga` membuka menu itu langsung ke bagiannya.
 
 | Paket | Kuota | API Key |
 | --- | --- | --- |
@@ -106,7 +106,7 @@ Buka `http://localhost:2006/docs`. Host, port, dan baseUrl diatur di `config.js`
 - `package.json` — npm start
 - `auth.js` — login Google, API key, kuota harian
 - `public/index.html` — loading comic awal, lanjut ke `/docs`
-- `public/dokumen.html` — dokumentasi comic cream manga, dashboard API key, kategori, harga
+- `public/dokumen.html` — dokumentasi comic cream manga, kategori, dashboard API key + pilih paket di menu hamburger
 - `public/profile.html` — halaman profile, foto, masa aktif, kuota, API key
 - `public/system.html` — halaman System
 - `scrape/tiktok.js` — scrape TikTok download

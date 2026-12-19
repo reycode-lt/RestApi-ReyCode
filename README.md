@@ -1,14 +1,36 @@
 # RestApi ReyCode
 
-REST API by ReyCode, ditulis pakai Node.js. Dokumentasi comic UI, endpoint bisa dicoba langsung dari halaman docs.
+REST API by ReyCode, ditulis pakai Node.js. Desain Over Power Edition (liquid glass + cream manga), login Google, API key + kuota harian, endpoint bisa dicoba langsung dari dashboard.
 
-**Live:** https://restapi.reycode.loc.cc/docs
+**Live:** https://restapi.reycode.loc.cc
 
+
+## Login Google & API Key
+
+Login pakai akun Google di halaman utama, API key langsung dibuat otomatis.
+
+| Paket | Kuota | API Key |
+| --- | --- | --- |
+| Free | 250 request/hari | Otomatis `reycode_key` + 8 karakter |
+| Premium | 1.000 request/hari | 3 key, bisa custom `reycode_kata_bebas` |
+| VIP | 10.000 request/hari | 10 key, bisa custom `reycode_kata_bebas` |
+
+Kuota reset jam 00:00 WIB. Key salah/kosong balas `401`, kuota habis balas `429`. `/status` dan `/riwayat` tetap publik.
+
+Pakai key di URL atau header:
+
+```bash
+curl "https://restapi.reycode.loc.cc/download/tiktok?url=https://vt.tiktok.com/xxxx&apikey=reycode_keyxxxxxxxx"
+curl -H "x-api-key: reycode_keyxxxxxxxx" "https://restapi.reycode.loc.cc/download/tiktok?url=https://vt.tiktok.com/xxxx"
+```
+
+Setup pemilik: buat OAuth Client ID tipe Web application di Google Cloud Console, Authorized redirect URI `https://restapi.reycode.loc.cc/auth/google/callback`, lalu isi file `.env` (contoh di `.env.example`): `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `OWNER_EMAILS` (otomatis VIP), `PREMIUM_EMAILS` (otomatis Premium). Restart server setelah isi `.env`.
 
 ## Endpoint
 
 | Method | Endpoint | Keterangan |
 | --- | --- | --- |
+| GET | `/download/instagram?url=` | Download reel/foto Instagram + stats |
 | GET | `/download/tiktok?url=` | Download video TikTok tanpa watermark (FHD/HD/SD), foto slide, dan audio |
 | GET | `/tools/amfinder?url=` | Cari preset Alight Motion dari link TikTok/YouTube |
 | GET | `/tools/tempmail?action=create\|inbox\|mail\|domains` | Email sementara ReyCode, satu endpoint pakai action |
@@ -27,7 +49,7 @@ Kategori di halaman docs: Download, Tools, Canvas, dan Stalker. Tiap kategori ta
 ## Contoh
 
 ```bash
-curl "https://restapi.reycode.loc.cc/download/tiktok?url=https://vt.tiktok.com/xxxx"
+curl "https://restapi.reycode.loc.cc/download/tiktok?url=https://vt.tiktok.com/xxxx&apikey=reycode_keyxxxxxxxx"
 ```
 
 ```js
@@ -80,8 +102,9 @@ Buka `http://localhost:2006/docs`. Host, port, dan baseUrl diatur di `config.js`
 - `config.js` — host, port, baseUrl
 - `index.js` — server dan routing
 - `package.json` — npm start
-- `public/index.html` — halaman loading awan, redirect ke /docs
-- `public/dokumen.html` — dokumentasi comic UI
+- `auth.js` — login Google, API key, kuota harian
+- `public/app.html` — dashboard Over Power Edition
+- `public/system.html` — halaman System
 - `scrape/tiktok.js` — scrape TikTok download
 - `scrape/amfinder.js` — AM Finder preset Alight Motion
 - `scrape/tempmail.js` — TempMail ReyCode pakai action

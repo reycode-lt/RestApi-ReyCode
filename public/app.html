@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ReyCode REST API — Over Power Edition</title>
+<meta name="description" content="ReyCode REST API: Download TikTok & Instagram, AM Finder, TempMail, Lyricdev, Fake FF, Stalker. Login Google, API key gratis 250 request/hari.">
+<link rel="icon" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Plus+Jakarta+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:"Plus Jakarta Sans",system-ui,sans-serif;color:#141414;background:radial-gradient(900px 500px at 8% 0,#ffe98a66,transparent),radial-gradient(800px 500px at 100% 0,#bfe0ff88,transparent),radial-gradient(700px 500px at 50% 110%,#ffc2dd88,transparent),#fff6dc;background-image:radial-gradient(#14141414 1.4px,transparent 1.4px);background-size:22px 22px}
+a{color:inherit;text-decoration:none}button,input{font:inherit}
+.wrap{max-width:1440px;margin:auto;padding:18px}
+.topbar{position:sticky;top:12px;z-index:20;display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:linear-gradient(180deg,#26262e,#101014);color:#fff;border:3px solid #141414;border-radius:999px;padding:10px 18px;box-shadow:6px 6px 0 #141414}
+.logo{display:flex;align-items:center;gap:11px}.logoMark{width:44px;height:44px;display:grid;place-items:center;background:#ffd21f;color:#141414;border:3px solid #141414;border-radius:12px;font-family:Bangers;font-size:28px}
+.logo b{font-size:20px}.logo small{display:block;color:#ffd21f;font-weight:800;letter-spacing:.12em;font-size:10px}
+.nav{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}.pill{border:2px solid #ffffff33;background:#ffffff14;color:#fff;border-radius:999px;padding:8px 16px;font-weight:700;cursor:pointer}.pill.active{background:#ffd21f;color:#141414;border-color:#141414}
+.search{border:2px solid #ffffff33;background:#ffffff14;color:#fff;border-radius:999px;padding:9px 16px;min-width:210px}.search::placeholder{color:#cfcfd8}
+.online{font-weight:800}.dot{display:inline-block;width:11px;height:11px;border-radius:50%;background:#35d977;border:2px solid #141414;margin-right:6px}
+.profile{display:flex;align-items:center;gap:9px;font-weight:800}.avatar{width:40px;height:40px;border-radius:50%;background:#ff8fc7;border:3px solid #141414;display:grid;place-items:center;color:#141414;overflow:hidden}.avatar img{width:100%;height:100%;object-fit:cover}.profile small{display:block;color:#ffd21f}
+.hero{display:grid;grid-template-columns:1.15fr 2fr;gap:18px;margin:26px 0 16px;align-items:start}
+h1{font-size:clamp(38px,5vw,62px);line-height:1.02;margin:4px 0 16px;letter-spacing:-.02em}
+.baseUrl{display:flex;align-items:center;gap:10px;background:#fff;border:3px solid #141414;border-radius:16px;padding:10px 12px;box-shadow:5px 5px 0 #141414;font-family:"JetBrains Mono",monospace;font-weight:700;flex-wrap:wrap}
+.btn{border:3px solid #141414;background:#ffd21f;color:#141414;border-radius:999px;padding:9px 18px;font-weight:800;cursor:pointer;box-shadow:3px 3px 0 #141414}.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #141414}.btn.white{background:#fff}.btn.dark{background:#17171d;color:#fff}.btn:disabled{opacity:.55;cursor:not-allowed}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.stat{background:#fff;border:3px solid #141414;border-radius:20px;padding:16px;box-shadow:5px 5px 0 #141414}.stat i{display:block;width:16px;height:16px;border-radius:50%;border:3px solid #141414;margin-bottom:22px}.stat b{font-size:34px}.stat span{float:right;color:#555;margin-top:14px;font-weight:700}
+.banner{grid-column:2;background:linear-gradient(180deg,#26262e,#101014);color:#fff;border:3px solid #141414;border-radius:18px;padding:15px 18px;box-shadow:5px 5px 0 #141414;font-weight:800;display:flex;gap:12px;align-items:center;flex-wrap:wrap}.badge{background:#ff8fc7;color:#141414;border:2px solid #141414;border-radius:999px;padding:4px 13px;font-size:12px;font-weight:900;margin-left:auto}
+.grid{display:grid;grid-template-columns:320px 1.5fr 1fr;gap:18px;align-items:start}
+.card{background:#fff;border:3px solid #141414;border-radius:26px;padding:20px;box-shadow:6px 6px 0 #141414;margin-bottom:18px}
+.darkCard{background:linear-gradient(180deg,#23232b,#101014);color:#fff;border:3px solid #141414;border-radius:26px;padding:20px;box-shadow:6px 6px 0 #141414;margin-bottom:18px}
+h2{margin:0 0 16px;font-size:26px}.cardHead{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.cat{display:flex;align-items:center;gap:11px;width:100%;text-align:left;background:#fff8e2;border:3px solid #141414;border-radius:16px;padding:13px 15px;margin:0 0 11px;font-weight:800;cursor:pointer}.cat.active{background:#ffe98a}.cat i{width:16px;height:16px;border-radius:50%;border:3px solid #141414}.cat span{margin-left:auto;color:#666}
+.keyBox{background:#0b0b0f;color:#ffd21f;border:3px solid #141414;border-radius:16px;padding:15px;font-family:"JetBrains Mono",monospace;font-weight:700;word-break:break-all}.keyBox small{display:block;color:#cfcfd8;font-family:"Plus Jakarta Sans";margin-top:6px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:13px}.note{background:#d9ecff;border:3px solid #141414;border-radius:16px;padding:14px;margin-top:16px}.note span{color:#444}
+.endpoint{display:flex;gap:14px;align-items:center;background:#ffffff10;border:2px solid #ffffff26;border-radius:18px;padding:15px;margin-bottom:13px}.endpoint:before{content:"";width:7px;align-self:stretch;border-radius:99px;background:var(--c)}
+.get{background:#35d977;color:#101014;border:2px solid #141414;border-radius:9px;padding:3px 9px;font-weight:900;font-size:12px}.endpoint h3{display:inline;margin:0 0 0 9px;font-size:20px}.path{font-family:"JetBrains Mono",monospace;color:var(--c);font-weight:700;margin:7px 0 3px;word-break:break-all}.desc{color:#d7d7df}.endpoint .btn{margin-left:auto;flex:none}
+label{display:block;font-weight:800;margin:14px 0 7px}.field{width:100%;background:#0b0b0f;color:#fff;border:2px solid #ffffff33;border-radius:14px;padding:13px 15px;font-family:"JetBrains Mono",monospace}.field::placeholder{color:#9a9aa6}
+.choices{display:flex;gap:8px;flex-wrap:wrap}.choice{border:2px solid #ffffff33;background:#ffffff14;color:#fff;border-radius:999px;padding:8px 14px;font-weight:800;cursor:pointer}.choice.active{background:#ffd21f;color:#141414;border-color:#141414}
+pre{background:#0b0b0f;border:2px solid #ffffff26;border-radius:16px;padding:15px;overflow:auto;max-height:420px;color:#7dffb0;font-family:"JetBrains Mono",monospace;font-size:13px;white-space:pre-wrap;word-break:break-word}
+.plan{display:flex;align-items:center;gap:12px;background:#fff8e2;border:3px solid #141414;border-radius:18px;padding:14px;margin-bottom:12px}.plan.selected{background:#ffe98a}.plan i{width:18px;height:18px;border-radius:50%;border:3px solid #141414;flex:none}.plan b{font-size:19px}.plan small{display:block;color:#555}.plan strong{margin-left:auto;font-size:18px}
+.googleBtn{display:flex;align-items:center;justify-content:center;gap:11px;width:100%;background:#fff;color:#141414;border:3px solid #141414;border-radius:999px;padding:13px;font-weight:900;box-shadow:4px 4px 0 #141414;cursor:pointer}
+.gLogo{font-weight:900;font-size:21px}.gLogo span:nth-child(1){color:#4285f4}.gLogo span:nth-child(2){color:#ea4335}.gLogo span:nth-child(3){color:#fbbc05}.gLogo span:nth-child(4){color:#4285f4}.gLogo span:nth-child(5){color:#34a853}.gLogo span:nth-child(6){color:#ea4335}
+.prefix{display:flex;align-items:stretch}.prefix span{background:#ffd21f;border:3px solid #141414;border-right:0;border-radius:14px 0 0 14px;padding:11px;font-family:"JetBrains Mono",monospace;font-weight:800}.prefix input{flex:1;min-width:0;border:3px solid #141414;border-radius:0 14px 14px 0;padding:11px;font-family:"JetBrains Mono",monospace}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(90px);background:#141414;color:#fff;border:3px solid #141414;border-radius:999px;padding:12px 20px;font-weight:800;box-shadow:4px 4px 0 #ffd21f;transition:.25s;z-index:50;max-width:92vw;text-align:center}.toast.show{transform:translateX(-50%)}
+footer{text-align:center;color:#555;font-weight:700;padding:18px}
+@media(max-width:1050px){.hero{grid-template-columns:1fr}.banner{grid-column:auto}.grid{grid-template-columns:1fr 1fr}.grid>*:first-child{grid-column:1/-1}}
+@media(max-width:680px){.wrap{padding:12px}.topbar{border-radius:26px}.nav{margin-left:0}.search{min-width:0;flex:1}.stats{grid-template-columns:1fr 1fr}.grid{grid-template-columns:1fr}.endpoint{align-items:flex-start}.endpoint .btn{padding:8px 13px}h1{font-size:40px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="topbar">
+<a class="logo" href="/"><span class="logoMark">R</span><span><b>ReyCode REST API</b><small>OVER POWER EDITION</small></span></a>
+<nav class="nav">
+<a class="pill" href="#docs">Docs</a><a class="pill active" href="#dashboard">Dashboard</a><a class="pill" href="#harga">Harga</a><a class="pill" href="/system">System</a>
+</nav>
+<input class="search" id="search" placeholder="Cari endpoint...">
+<span class="online"><span class="dot"></span>Online</span>
+<span class="profile" id="profileBox"><span class="avatar">R</span><span>Tamu<small>FREE 250/hari</small></span></span>
+</header>
+
+<section class="hero" id="dashboard">
+<div>
+<h1>API cepat, rapi,<br>enak dipakai.</h1>
+<div class="baseUrl"><span>restapi.reycode.loc.cc</span><button class="btn" onclick="copyText('https://restapi.reycode.loc.cc')">Copy</button></div>
+</div>
+<div class="stats">
+<div class="stat"><i style="background:#ffd21f"></i><b>9</b><span>Endpoint</span></div>
+<div class="stat"><i style="background:#6db9ff"></i><b>4</b><span>Kategori</span></div>
+<div class="stat"><i style="background:#ff8fc7"></i><b>24/7</b><span>Online</span></div>
+<div class="stat"><i style="background:#35d977"></i><b id="quotaStat">250</b><span>Kuota/hari</span></div>
+</div>
+<div class="banner"><span id="bannerText">Login Google sekali, API key gratis langsung jadi.</span><span class="badge" id="planBadge">FREE</span></div>
+</section>
+
+<main class="grid" id="docs">
+<div>
+<section class="card">
+<h2>Kategori</h2>
+<div id="categories"></div>
+<h2 style="margin-top:24px">API Key Kamu</h2>
+<div id="keyArea"></div>
+<div class="note"><b>Tanpa ribet</b><br><span>apikey di URL / header x-api-key</span></div>
+</section>
+<section class="card" id="customCard">
+<h2>Custom API Key</h2>
+<p><b>Premium/VIP</b> bisa bikin key pakai nama sendiri.</p>
+<label>Nama key</label>
+<div class="prefix"><span>reycode_</span><input id="customName" placeholder="sayang123" maxlength="24"></div>
+<p id="customStatus">4–24 karakter huruf kecil, angka, atau _</p>
+<div class="row"><button class="btn white" onclick="checkCustom()">Cek Tersedia</button><button class="btn" onclick="createCustom()">Buat Key</button></div>
+</section>
+</div>
+
+<section class="darkCard">
+<div class="cardHead"><h2>Endpoint Populer</h2><span class="get">GET semua</span></div>
+<div id="endpointList"></div>
+</section>
+
+<div>
+<section class="darkCard">
+<div class="cardHead"><h2>Coba Endpoint</h2><span class="get" id="tryStatus">Siap</span></div>
+<div id="tryForm"></div>
+<label>API Key</label>
+<input class="field" id="tryKey" placeholder="reycode_keyxxxxxxxx">
+<div class="row"><button class="btn" onclick="sendTry()">Kirim Request</button><button class="pill" onclick="copyCurl()">Copy cURL</button></div>
+<pre id="tryResult">{ "status": true, "result": { ... } }</pre>
+</section>
+<section class="card" id="harga">
+<h2>Pilih Paket</h2>
+<div class="plan selected"><i style="background:#6db9ff"></i><span><b>Free</b><small>250/hari • key reycode_key + 8</small></span><strong>Rp0</strong></div>
+<div class="plan"><i style="background:#ffd21f"></i><span><b>Premium</b><small>1.000/hari • 3 custom key</small></span><strong>Rp10rb</strong></div>
+<div class="plan"><i style="background:#ff8fc7"></i><span><b>VIP</b><small>10.000/hari • 10 custom key</small></span><strong>Rp25rb</strong></div>
+<div class="row"><a class="btn" href="https://wa.me/6281260512743?text=Halo%20ReyCode%2C%20mau%20upgrade%20REST%20API" target="_blank" rel="noopener">Upgrade via WhatsApp</a></div>
+<p>401 key salah &nbsp;•&nbsp; 429 kuota habis &nbsp;•&nbsp; reset 00:00 WIB</p>
+</section>
+</div>
+</main>
+<footer>ReyCode REST API • restapi.reycode.loc.cc</footer>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const endpoints=[
+{id:"tiktok",cat:"Download",name:"Download TikTok",path:"/download/tiktok",desc:"Video, audio, cover + stats",color:"#ffd21f",params:[["url","URL TikTok","https://vt.tiktok.com/..."]]},
+{id:"instagram",cat:"Download",name:"Download Instagram",path:"/download/instagram",desc:"Reel, foto, caption + stats",color:"#ff8fc7",params:[["url","URL Instagram","https://www.instagram.com/reel/..."]]},
+{id:"amfinder",cat:"Tools",name:"AM Finder",path:"/tools/amfinder",desc:"Cari preset dari link",color:"#6db9ff",params:[["url","URL TikTok / YouTube","https://vt.tiktok.com/..."]]},
+{id:"tempmail",cat:"Tools",name:"TempMail",path:"/tools/tempmail",desc:"Create, inbox, mail, domains",color:"#35d977",params:[["action","Action","create",["create","inbox","mail","domains"]],["name","Nama (create)","reycode"],["domain","Domain (create)","reycode.loc.cc"],["address","Address (inbox/mail)","nama@reycode.loc.cc"],["id","ID email (mail)",""]]},
+{id:"lyricdev",cat:"Canvas",name:"Lyricdev",path:"/canvas/lyricdev",desc:"Video lirik 5-60 detik",color:"#ffd21f",params:[["judul","Judul lagu","meu amor"],["start","Start","0:25"],["end","End","0:55"]]},
+{id:"cardisplay",cat:"Canvas",name:"Car Display",path:"/canvas/cardisplay",desc:"Canvas teks mobil",color:"#6db9ff",params:[["text","Teks","ReyCode"]]},
+{id:"fakeff",cat:"Canvas",name:"Fake FF",path:"/canvas/fakeff",desc:"Solo, duo, squad + lobby",color:"#ff8fc7",params:[["mode","Mode","solo",["solo","duo","squad4","squad5"]],["nama1","Nama 1","ReyCode"],["nama2","Nama 2",""],["nama3","Nama 3",""],["nama4","Nama 4",""],["nama5","Nama 5",""],["lobby","Lobby","5"]]},
+{id:"stalker",cat:"Stalker",name:"TikTok Stalker",path:"/stalker/tiktok",desc:"Profil TikTok lengkap",color:"#35d977",params:[["username","Username","gann_4u"]]},
+{id:"status",cat:"System",name:"Status",path:"/status",desc:"Status server + endpoint",color:"#6db9ff",params:[]}
+];
+let me=null,activeCat="Semua",current=endpoints[0],choiceValues={};
+const $=id=>document.getElementById(id);
+function toast(text){$("toast").textContent=text;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),2600)}
+async function copyText(text){try{await navigator.clipboard.writeText(text);toast("Berhasil dicopy")}catch{toast(text)}}
+function esc(text){return String(text||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function renderCategories(){
+ const cats=[["Semua",9,"#ffd21f"],["Download",2,"#6db9ff"],["Tools",2,"#ff8fc7"],["Canvas",3,"#35d977"],["Stalker",1,"#ffd21f"],["System",1,"#6db9ff"]];
+ $("categories").innerHTML=cats.map(c=>'<button class="cat '+(activeCat===c[0]?"active":"")+'" onclick="setCat(\''+c[0]+'\')"><i style="background:'+c[2]+'"></i>'+c[0]+'<span>'+c[1]+'</span></button>').join("");
+}
+function setCat(cat){activeCat=cat;renderCategories();renderEndpoints()}
+function renderEndpoints(){
+ const q=$("search").value.toLowerCase();
+ const list=endpoints.filter(e=>(activeCat==="Semua"||e.cat===activeCat)&&(e.name+" "+e.path+" "+e.desc).toLowerCase().includes(q));
+ $("endpointList").innerHTML=list.length?list.map(e=>'<article class="endpoint" style="--c:'+e.color+'"><div><span class="get">GET</span><h3>'+e.name+'</h3><div class="path">'+e.path+(e.params.length?"?"+e.params[0][0]+"=":"")+'</div><div class="desc">'+e.desc+'</div></div><button class="btn" onclick="pickEndpoint(\''+e.id+'\')">Coba</button></article>').join(""):'<p>Endpoint tidak ditemukan.</p>';
+}
+function pickEndpoint(id){current=endpoints.find(e=>e.id===id);choiceValues={};renderTry();document.querySelector("#tryForm").scrollIntoView({behavior:"smooth",block:"center"})}
+function renderTry(){
+ $("tryForm").innerHTML="<h3 style='margin:0'>"+current.name+"</h3>"+current.params.map(p=>{
+  if(p[3]){choiceValues[p[0]]=choiceValues[p[0]]||p[2];return "<label>"+p[1]+"</label><div class='choices'>"+p[3].map(v=>"<button class='choice "+(choiceValues[p[0]]===v?"active":"")+"' onclick=\"setChoice('"+p[0]+"','"+v+"')\">"+v+"</button>").join("")+"</div>"}
+  return "<label>"+p[1]+"</label><input class='field' id='param-"+p[0]+"' placeholder='"+esc(p[2])+"'>"
+ }).join("");
+}
+function setChoice(name,value){choiceValues[name]=value;renderTry()}
+function tryUrl(){
+ const params=new URLSearchParams();
+ for(const p of current.params){const value=p[3]?choiceValues[p[0]]:($("param-"+p[0])||{}).value;if(value)params.set(p[0],value)}
+ const key=$("tryKey").value.trim();if(key&&current.id!=="status")params.set("apikey",key);
+ return location.origin+current.path+(params.toString()?"?"+params.toString():"");
+}
+async function sendTry(){
+ $("tryStatus").textContent="Loading";
+ try{
+  const response=await fetch(tryUrl());
+  const text=await response.text();
+  let shown=text;try{shown=JSON.stringify(JSON.parse(text),null,2)}catch{}
+  $("tryResult").textContent=shown;
+  $("tryStatus").textContent=response.status+" "+(response.ok?"OK":"Error");
+  loadMe();
+ }catch(error){$("tryStatus").textContent="Error";$("tryResult").textContent=String(error)}
+}
+function copyCurl(){copyText('curl "'+tryUrl()+'"')}
+function renderMe(){
+ const area=$("keyArea");
+ if(!me||!me.loggedIn){
+  $("profileBox").innerHTML='<span class="avatar">R</span><span>Tamu<small>FREE 250/hari</small></span>';
+  $("bannerText").textContent=me&&!me.googleConfigured?"Login Google lagi disiapkan pemilik situs.":"Login Google sekali, API key gratis langsung jadi.";
+  $("planBadge").textContent="FREE";$("quotaStat").textContent="250";
+  area.innerHTML='<button class="googleBtn" onclick="location.href=\'/auth/google\'"><span class="gLogo"><span>G</span><span>o</span><span>o</span><span>g</span><span>l</span><span>e</span></span> Lanjut dengan Google</button><p>Habis login langsung dapat key <b>reycode_key + 8 karakter</b>, kuota 250/hari.</p>';
+  return;
+ }
+ const user=me.user;
+ $("profileBox").innerHTML='<span class="avatar">'+(user.picture?'<img src="'+esc(user.picture)+'" alt="">':esc(user.name.slice(0,1).toUpperCase()))+'</span><span>'+esc(user.name)+'<small>'+esc(user.planName.toUpperCase())+'</small></span>';
+ $("bannerText").textContent="Halo "+user.name+" • Paket "+user.planName+" aktif • Sisa kuota "+user.quotaLeft+" request hari ini";
+ $("planBadge").textContent=user.planName.toUpperCase();$("quotaStat").textContent=user.quota.toLocaleString("id-ID");
+ area.innerHTML=user.keys.map(k=>'<div class="keyBox">'+esc(k.key)+'<small>'+esc(k.name)+' • '+(k.active?"Aktif":"Nonaktif")+(k.lastUsed?" • terakhir "+new Date(k.lastUsed).toLocaleString("id-ID"):"")+'</small></div><div class="row"><button class="btn" onclick="copyText(\''+esc(k.key)+'\')">Copy Key</button>'+(k.custom?'<button class="btn white" onclick="deleteKey(\''+esc(k.key)+'\')">Hapus</button>':'<button class="btn white" onclick="regenerateKey(\''+esc(k.key)+'\')">Ganti</button>')+"</div>").join("")+'<div class="row"><a class="btn dark" href="/auth/logout">Keluar</a></div>';
+ if(user.keys[0])$("tryKey").value=user.keys[0].key;
+}
+async function loadMe(){try{me=(await (await fetch("/api/me")).json()).result}catch{me=null}renderMe()}
+async function checkCustom(){
+ const custom=$("customName").value.trim().toLowerCase();
+ const data=(await (await fetch("/api/keys/check?custom="+encodeURIComponent(custom))).json()).result;
+ $("customStatus").textContent=data.available?data.key+" tersedia":(data.message||"Sudah dipakai, pilih kata lain.");
+}
+async function createCustom(){
+ const response=await fetch("/api/keys",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({custom:$("customName").value.trim(),name:"Custom"})});
+ const data=await response.json();toast(data.message||"Custom key berhasil dibuat");loadMe();
+}
+async function deleteKey(key){if(!confirm("Hapus API key "+key+"?"))return;await fetch("/api/keys?key="+encodeURIComponent(key),{method:"DELETE"});loadMe()}
+async function regenerateKey(key){if(!confirm("Ganti API key lama? Key lama langsung tidak bisa dipakai."))return;await fetch("/api/keys/regenerate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({key})});loadMe()}
+$("search").addEventListener("input",renderEndpoints);
+document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();$("search").focus()}});
+renderCategories();renderEndpoints();renderTry();loadMe();
+</script>
+</body>
+</html>

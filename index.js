@@ -10,12 +10,12 @@ const tempmail = require("./scrape/tempmail");
 const cardisplay = require("./scrape/cardisplay");
 const fakeff = require("./scrape/fakeff");
 const tiktokstalker = require("./scrape/tiktokstalker");
+const auth = require("./auth");
 
 const startTime = Date.now();
 const hits = new Map();
 const faviconSVG = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect x='4' y='4' width='56' height='56' rx='14' fill='#ffd21f' stroke='#141414' stroke-width='5'/><text x='32' y='45' font-family='Arial Black,Arial' font-size='36' font-weight='900' text-anchor='middle' fill='#141414'>R</text></svg>";
-const indexHTML = fs.readFileSync(path.join(__dirname, "public", "index.html"), "utf8");
-const dokumenHTML = fs.readFileSync(path.join(__dirname, "public", "dokumen.html"), "utf8");
+const dokumenHTML = fs.readFileSync(path.join(__dirname, "public", "app.html"), "utf8");
 const systemHTML = fs.readFileSync(path.join(__dirname, "public", "system.html"), "utf8");
 const trackedEndpoints = [
   { method: "GET", path: "/download/tiktok", category: "Download", name: "TikTok Download" },
@@ -110,11 +110,7 @@ const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, config.baseUrl);
   recordHit(url.pathname);
   try {
-    if (url.pathname === "/") {
-      res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
-      return res.end(indexHTML);
-    }
-    if (url.pathname === "/docs") {
+    if (["/", "/docs", "/dashboard", "/login", "/harga"].includes(url.pathname)) {
       res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
       return res.end(dokumenHTML);
     }
@@ -142,6 +138,8 @@ const server = http.createServer(async (req, res) => {
         totalEndpoints: detailEndpoints.length,
         totalHits: riwayat.total,
         baseUrl: config.baseUrl,
+        googleLogin: auth.googleConfigured(),
+        plans: auth.plans,
         docs: config.baseUrl + "/docs",
         system: config.baseUrl + "/system",
         detailEndpoints: detailEndpoints.map((item) => {
@@ -150,6 +148,14 @@ const server = http.createServer(async (req, res) => {
         }),
         endpoints: ["GET /download/tiktok?url=", "GET /download/instagram?url=", "GET /tools/amfinder?url=", "GET /tools/tempmail?action=create|inbox|mail|domains", "GET /canvas/lyricdev?judul=&start=&end=", "GET /canvas/lyricdev/:id", "GET /canvas/cardisplay?text=", "GET /canvas/fakeff?mode=&nama1=&nama2=&lobby=", "GET /stalker/tiktok?username=", "GET /status", "GET /riwayat"]
       });
+    }
+    if (url.pathname.startsWith("/auth/") || url.pathname === "/api/me" || url.pathname.startsWith("/api/keys")) {
+      return auth.handle(req, res, url, sendJSON, ok, fail);
+    }
+    const protectedPaths = ["/download/tiktok", "/download/instagram", "/tools/amfinder", "/tools/tempmail", "/canvas/lyricdev", "/tools/lyricdev", "/canvas/cardisplay", "/canvas/fakeff", "/stalker/tiktok"];
+    if (protectedPaths.includes(url.pathname)) {
+      const keyCheck = auth.requireApiKey(req, url);
+      if (!keyCheck.ok) return fail(res, keyCheck.code, keyCheck.message);
     }
     if (url.pathname === "/download/tiktok") {
       if (!allow(clientIP(req), 30, 60000)) {

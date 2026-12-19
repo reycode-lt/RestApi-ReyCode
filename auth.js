@@ -165,7 +165,7 @@ function parseCookies(req) {
   const result = {};
   for (const part of String(req.headers.cookie || "").split(";")) {
     const index = part.indexOf("=");
-    if (index > 0) result[part.slice(0, index).trim()] = decodeURIComponent(part.slice(index + 1).trim());
+    if (index > 0) try { result[part.slice(0, index).trim()] = decodeURIComponent(part.slice(index + 1).trim()); } catch { result[part.slice(0, index).trim()] = part.slice(index + 1).trim(); }
   }
   return result;
 }
@@ -195,6 +195,7 @@ function readBody(req, limit) {
       try { resolve(JSON.parse(text || "{}")); } catch { resolve({}); }
     });
     req.on("error", () => resolve({}));
+    req.on("close", () => resolve({}));
   });
 }
 function redirect(res, location, cookies) {
@@ -388,6 +389,7 @@ async function handle(req, res, url, sendJSON, ok, fail) {
     const user = sessionUser(req);
     if (!user) return fail(res, 401, "Login Google dulu yaa.");
     const key = url.searchParams.get("key") || "";
+    if (!(user.keys || []).some((item) => item.key === key)) return fail(res, 404, "API key tidak ditemukan.");
     if ((user.keys || []).length <= 1) return fail(res, 400, "Minimal harus ada 1 API key aktif.");
     user.keys = user.keys.filter((item) => item.key !== key);
     saveDb();
@@ -413,7 +415,7 @@ async function handle(req, res, url, sendJSON, ok, fail) {
   }
   return null;
 }
-function requireApiKey(req, url) {
+function requireApiKey(req, url, charge) {
   const key = String(url.searchParams.get("apikey") || req.headers["x-api-key"] || "").trim();
   if (!key) return { ok: false, code: 401, message: "API key wajib diisi. Login Google di " + config.baseUrl + " buat dapat key gratis, lalu pakai ?apikey=KEY_KAMU atau header x-api-key." };
   for (const user of db.users) {
@@ -426,12 +428,27 @@ function requireApiKey(req, url) {
       saveDb();
       return { ok: false, code: 429, message: "Kuota " + plan.name + " hari ini habis (" + plan.quota + "/hari). Reset jam 00:00 WIB." };
     }
-    user.quotaUsed = (user.quotaUsed || 0) + 1;
-    user.totalRequests = (user.totalRequests || 0) + 1;
-    item.lastUsed = new Date().toISOString();
-    saveDb();
-    return { ok: true, user, plan: user.plan, quota: plan.quota, quotaUsed: user.quotaUsed, quotaLeft: plan.quota - user.quotaUsed };
+    if (charge !== false) {
+      user.quotaUsed = (user.quotaUsed || 0) + 1;
+      user.totalRequests = (user.totalRequests || 0) + 1;
+      item.lastUsed = new Date().toISOString();
+      saveDb();
+    }
+    return { ok: true, user, item, plan: user.plan, quota: plan.quota, quotaUsed: user.quotaUsed || 0, quotaLeft: Math.max(0, plan.quota - (user.quotaUsed || 0)) };
   }
   return { ok: false, code: 401, message: "API key tidak valid atau nonaktif." };
 }
-module.exports = { handle, requireApiKey, googleConfigured, plans };
+function chargeApiKey(check) {
+  if (!check || !check.ok || !check.user) return { ok: false, code: 401, message: "API key tidak valid atau nonaktif." };
+  const user = check.user;
+  normalizeUser(user);
+  resetQuota(user);
+  const plan = plans[user.plan] || plans.free;
+  if ((user.quotaUsed || 0) >= plan.quota) return { ok: false, code: 429, message: "Kuota " + plan.name + " hari ini habis (" + plan.quota + "/hari). Reset jam 00:00 WIB." };
+  user.quotaUsed = (user.quotaUsed || 0) + 1;
+  user.totalRequests = (user.totalRequests || 0) + 1;
+  if (check.item) check.item.lastUsed = new Date().toISOString();
+  saveDb();
+  return { ok: true, quota: plan.quota, quotaUsed: user.quotaUsed, quotaLeft: plan.quota - user.quotaUsed };
+}
+module.exports = { handle, requireApiKey, chargeApiKey, googleConfigured, plans };

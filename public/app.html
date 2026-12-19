@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Plus+Jakarta+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:"Plus Jakarta Sans",system-ui,sans-serif;color:#141414;background:radial-gradient(900px 500px at 8% 0,#ffe98a66,transparent),radial-gradient(800px 500px at 100% 0,#bfe0ff88,transparent),radial-gradient(700px 500px at 50% 110%,#ffc2dd88,transparent),#fff6dc;background-image:radial-gradient(#14141414 1.4px,transparent 1.4px);background-size:22px 22px}
+*{box-sizing:border-box}body{margin:0;font-family:"Plus Jakarta Sans",system-ui,sans-serif;color:#141414;background-color:#fff6dc;background-image:radial-gradient(#14141414 1.4px,transparent 1.4px),radial-gradient(900px 500px at 8% 0,#ffe98a66,transparent),radial-gradient(800px 500px at 100% 0,#bfe0ff88,transparent);background-size:22px 22px,auto,auto}
 a{color:inherit;text-decoration:none}button,input{font:inherit}
 .wrap{max-width:1620px;margin:auto;padding:14px 18px}
 .topbar{position:sticky;top:8px;z-index:20;display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:linear-gradient(180deg,#26262e,#101014);color:#fff;border:3px solid #141414;border-radius:24px;padding:8px 14px;box-shadow:5px 5px 0 #141414}
@@ -45,7 +45,7 @@ pre{background:#0b0b0f;border:2px solid #ffffff26;border-radius:15px;padding:12p
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(90px);background:#141414;color:#fff;border:3px solid #141414;border-radius:999px;padding:12px 20px;font-weight:800;box-shadow:4px 4px 0 #ffd21f;transition:.25s;z-index:50;max-width:92vw;text-align:center}.toast.show{transform:translateX(-50%)}
 footer{text-align:center;color:#555;font-weight:700;padding:18px}
 @media(max-width:1050px){.hero{grid-template-columns:1fr}.banner{grid-column:auto}.grid{grid-template-columns:1fr 1fr}.grid>*:first-child{grid-column:1/-1}}
-@media(max-width:680px){.wrap{padding:10px}.topbar{border-radius:20px;padding:8px 10px;gap:7px}.nav{margin-left:0}.pill{padding:6px 10px;font-size:13px}.search{min-width:0;flex:1;padding:7px 11px}.stats{grid-template-columns:1fr 1fr;gap:9px}.stat{padding:10px}.stat b{font-size:23px}.grid{grid-template-columns:1fr}.card,.darkCard{padding:14px;border-radius:19px}.endpoint{align-items:flex-start;padding:10px}.endpointActions{flex-direction:column}.endpoint .btn{padding:7px 12px}.catTabs{flex-wrap:nowrap;overflow-x:auto;padding-bottom:3px}.catTab{flex:none}h1{font-size:32px}h2{font-size:20px}}
+@media(max-width:680px){.wrap{padding:10px}.topbar{position:static;border-radius:20px;padding:8px 10px;gap:7px}.nav{margin-left:0}.pill{padding:6px 10px;font-size:13px}.search{min-width:0;flex:1;padding:7px 11px}.stats{grid-template-columns:1fr 1fr;gap:9px}.stat{padding:10px}.stat b{font-size:23px}.grid{grid-template-columns:1fr}.card,.darkCard{padding:14px;border-radius:19px}.endpoint{align-items:flex-start;padding:10px}.endpointActions{flex-direction:column}.endpoint .btn{padding:7px 12px}.catTabs{flex-wrap:nowrap;overflow-x:auto;padding-bottom:3px}.catTab{flex:none}h1{font-size:32px}h2{font-size:20px}}
 </style>
 </head>
 <body>
@@ -53,7 +53,7 @@ footer{text-align:center;color:#555;font-weight:700;padding:18px}
 <header class="topbar">
 <a class="logo" href="/"><span class="logoMark">R</span><span><b>ReyCode REST API</b><small>OVER POWER EDITION</small></span></a>
 <nav class="nav">
-<a class="pill" href="#docs">Docs</a><a class="pill active" href="#dashboard">Dashboard</a><a class="pill" href="#harga">Harga</a><a class="pill" href="/profile">Profile</a><a class="pill" href="/system">System</a>
+<a class="pill" data-nav="docs" href="#docs">Docs</a><a class="pill active" data-nav="dashboard" href="#dashboard">Dashboard</a><a class="pill" data-nav="harga" href="#harga">Harga</a><a class="pill" data-nav="riwayat" href="#riwayat">Riwayat</a><a class="pill" href="/profile">Profile</a><a class="pill" href="/system">System</a>
 </nav>
 <input class="search" id="search" placeholder="Cari endpoint...">
 <span class="online"><span class="dot"></span>Online</span>
@@ -67,7 +67,7 @@ footer{text-align:center;color:#555;font-weight:700;padding:18px}
 </div>
 <div class="stats">
 <div class="stat"><i style="background:#ffd21f"></i><b>9</b><span>Endpoint</span></div>
-<div class="stat"><i style="background:#6db9ff"></i><b>4</b><span>Kategori</span></div>
+<div class="stat"><i style="background:#6db9ff"></i><b>5</b><span>Kategori</span></div>
 <div class="stat"><i style="background:#ff8fc7"></i><b>24/7</b><span>Online</span></div>
 <div class="stat"><i style="background:#35d977"></i><b id="quotaStat">250</b><span>Sisa limit</span></div>
 </div>
@@ -89,7 +89,7 @@ footer{text-align:center;color:#555;font-weight:700;padding:18px}
 <label>Nama key</label>
 <div class="prefix"><span>reycode_</span><input id="customName" placeholder="sayang123" maxlength="24"></div>
 <p id="customStatus">4–24 karakter huruf kecil, angka, atau _</p>
-<div class="row"><button class="btn white" onclick="checkCustom()">Cek Tersedia</button><button class="btn" onclick="createCustom()">Buat Key</button></div>
+<div class="row"><button class="btn white" id="checkCustomBtn" onclick="checkCustom()">Cek Tersedia</button><button class="btn" id="createCustomBtn" onclick="createCustom()">Buat Key</button></div>
 </section>
 </div>
 
@@ -98,6 +98,10 @@ footer{text-align:center;color:#555;font-weight:700;padding:18px}
 <div class="catTabs" id="catTabs"></div>
 <div id="endpointList"></div>
 </section>
+<section class="card" id="riwayat">
+<div class="cardHead"><h2>Riwayat Hit</h2><button class="miniBtn" style="color:#141414;border-color:#141414;background:#ffe98a" onclick="loadRiwayat()">Muat Ulang</button></div>
+<div id="riwayatList">Memuat riwayat...</div>
+</section>
 
 <div>
 <section class="darkCard">
@@ -105,17 +109,17 @@ footer{text-align:center;color:#555;font-weight:700;padding:18px}
 <div id="tryForm"></div>
 <label>API Key</label>
 <input class="field" id="tryKey" placeholder="reycode_keyxxxxxxxx">
-<div class="row"><button class="btn" onclick="sendTry()">Kirim Request</button></div>
+<div class="row"><button class="btn" id="sendBtn" onclick="sendTry()">Kirim Request</button></div>
 <div class="copyRow"><button class="miniBtn" onclick="copyEndpoint()">Copy Endpoint</button><button class="miniBtn" onclick="copyCurl()">Copy cURL</button><button class="miniBtn" onclick="copyNode()">Copy Node.js</button><button class="miniBtn" onclick="copyFetch()">Copy Fetch</button><button class="miniBtn" onclick="copyPython()">Copy Python</button></div>
 <div class="quotaInfo" id="quotaInfo">Limit berkurang tiap hit API, termasuk owner.</div>
 <div class="cardHead" style="margin-top:14px"><h2 style="margin:0;font-size:18px">Response</h2><button class="miniBtn" onclick="copyResponse()">Salin Response</button></div>
-<pre id="tryResult">{ "status": true, "result": { ... } }</pre>
+<div id="tryPreview"></div><pre id="tryResult">{ "status": true, "result": { ... } }</pre>
 </section>
 <section class="card" id="harga">
 <h2>Pilih Paket</h2>
-<div class="plan selected"><i style="background:#6db9ff"></i><span><b>Free</b><small>250/hari • key reycode_key + 8</small></span><strong>Rp0</strong></div>
-<div class="plan"><i style="background:#ffd21f"></i><span><b>Premium</b><small>1.000/hari • 3 custom key</small></span><strong>Rp10rb</strong></div>
-<div class="plan"><i style="background:#ff8fc7"></i><span><b>VIP</b><small>10.000/hari • 10 custom key</small></span><strong>Rp25rb</strong></div>
+<div class="plan selected" data-plan="free"><i style="background:#6db9ff"></i><span><b>Free</b><small>250/hari • key reycode_key + 8</small></span><strong>Rp0</strong></div>
+<div class="plan" data-plan="premium"><i style="background:#ffd21f"></i><span><b>Premium</b><small>1.000/hari • 3 custom key</small></span><strong>Rp10rb</strong></div>
+<div class="plan" data-plan="vip"><i style="background:#ff8fc7"></i><span><b>VIP</b><small>10.000/hari • 10 custom key</small></span><strong>Rp25rb</strong></div>
 <div class="row"><a class="btn" href="https://wa.me/6281260512743?text=Halo%20ReyCode%2C%20mau%20upgrade%20REST%20API" target="_blank" rel="noopener">Upgrade via WhatsApp</a></div>
 <p>401 key salah &nbsp;•&nbsp; 429 kuota habis &nbsp;•&nbsp; reset 00:00 WIB</p>
 </section>
@@ -126,66 +130,123 @@ footer{text-align:center;color:#555;font-weight:700;padding:18px}
 <div class="toast" id="toast"></div>
 <script>
 const endpoints=[
-{id:"tiktok",cat:"Download",name:"Download TikTok",path:"/download/tiktok",desc:"Video, audio, cover + stats",color:"#ffd21f",params:[["url","URL TikTok","https://vt.tiktok.com/..."]]},
-{id:"instagram",cat:"Download",name:"Download Instagram",path:"/download/instagram",desc:"Reel, foto, caption + stats",color:"#ff8fc7",params:[["url","URL Instagram","https://www.instagram.com/reel/..."]]},
-{id:"amfinder",cat:"Tools",name:"AM Finder",path:"/tools/amfinder",desc:"Cari preset dari link",color:"#6db9ff",params:[["url","URL TikTok / YouTube","https://vt.tiktok.com/..."]]},
-{id:"tempmail",cat:"Tools",name:"TempMail",path:"/tools/tempmail",desc:"Create, inbox, mail, domains",color:"#35d977",params:[["action","Action","create",["create","inbox","mail","domains"]],["name","Nama (create)","reycode"],["domain","Domain (create)","reycode.loc.cc"],["address","Address (inbox/mail)","nama@reycode.loc.cc"],["id","ID email (mail)",""]]},
-{id:"lyricdev",cat:"Canvas",name:"Lyricdev",path:"/canvas/lyricdev",desc:"Video lirik 5-60 detik",color:"#ffd21f",params:[["judul","Judul lagu","meu amor"],["start","Start","0:25"],["end","End","0:55"]]},
-{id:"cardisplay",cat:"Canvas",name:"Car Display",path:"/canvas/cardisplay",desc:"Canvas teks mobil",color:"#6db9ff",params:[["text","Teks","ReyCode"]]},
-{id:"fakeff",cat:"Canvas",name:"Fake FF",path:"/canvas/fakeff",desc:"Solo, duo, squad + lobby",color:"#ff8fc7",params:[["mode","Mode","solo",["solo","duo","squad4","squad5"]],["nama1","Nama 1","ReyCode"],["nama2","Nama 2",""],["nama3","Nama 3",""],["nama4","Nama 4",""],["nama5","Nama 5",""],["lobby","Lobby","5"]]},
-{id:"stalker",cat:"Stalker",name:"TikTok Stalker",path:"/stalker/tiktok",desc:"Profil TikTok lengkap",color:"#35d977",params:[["username","Username","gann_4u"]]},
+{id:"tiktok",cat:"Download",name:"Download TikTok",path:"/download/tiktok",desc:"Video, audio, cover + stats",color:"#ffd21f",params:[["url","URL TikTok","https://vt.tiktok.com/...",null,1]]},
+{id:"instagram",cat:"Download",name:"Download Instagram",path:"/download/instagram",desc:"Reel, foto, caption + stats",color:"#ff8fc7",params:[["url","URL Instagram","https://www.instagram.com/reel/...",null,1]]},
+{id:"amfinder",cat:"Tools",name:"AM Finder",path:"/tools/amfinder",desc:"Cari preset dari link",color:"#6db9ff",params:[["url","URL TikTok / YouTube","https://vt.tiktok.com/...",null,1]]},
+{id:"tempmail",cat:"Tools",name:"TempMail",path:"/tools/tempmail",desc:"Create, inbox, mail, domains",color:"#35d977",params:[["action","Action","create",["create","inbox","mail","domains"],1],["name","Nama (opsional)","reycode"],["domain","Domain (opsional)","reycode.loc.cc"],["address","Address","nama@reycode.loc.cc",null,1],["id","ID email","",null,1]]},
+{id:"lyricdev",cat:"Canvas",name:"Lyricdev",path:"/canvas/lyricdev",desc:"Video lirik 5-60 detik",color:"#ffd21f",params:[["judul","Judul lagu","meu amor",null,1],["start","Start (opsional)","0:25"],["end","End (opsional)","0:55"]]},
+{id:"cardisplay",cat:"Canvas",name:"Car Display",path:"/canvas/cardisplay",desc:"Canvas teks mobil",color:"#6db9ff",params:[["text","Teks","ReyCode",null,1]]},
+{id:"fakeff",cat:"Canvas",name:"Fake FF",path:"/canvas/fakeff",desc:"Solo, duo, squad + lobby",color:"#ff8fc7",params:[["mode","Mode","solo",["solo","duo","squad4","squad5"],1],["nama1","Nama 1","ReyCode",null,1],["nama2","Nama 2","",null,1],["nama3","Nama 3","",null,1],["nama4","Nama 4","",null,1],["nama5","Nama 5","",null,1],["lobby","Lobby (opsional)","5"]]},
+{id:"stalker",cat:"Stalker",name:"TikTok Stalker",path:"/stalker/tiktok",desc:"Profil TikTok lengkap",color:"#35d977",params:[["username","Username","gann_4u",null,1]]},
 {id:"status",cat:"System",name:"Status",path:"/status",desc:"Status server + endpoint",color:"#6db9ff",params:[]}
 ];
-let me=null,activeCat="Download",current=endpoints[0],choiceValues={};
+let me=null,activeCat="Download",current=endpoints[0],choiceValues={},paramValues={},fullResponse="",autoKey="",pollTimer=null;
 const $=id=>document.getElementById(id);
-function toast(text){$("toast").textContent=text;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),2600)}
+function toast(text){$("toast").textContent=text;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),3000)}
 async function copyText(text){try{await navigator.clipboard.writeText(text);toast("Berhasil dicopy")}catch{toast(text)}}
 function esc(text){return String(text||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 const categoryList=[["Download","#6db9ff"],["Tools","#ff8fc7"],["Canvas","#35d977"],["Stalker","#ffd21f"],["System","#6db9ff"]];
 function renderCategories(){
- $("categories").innerHTML=categoryList.map(c=>'<button class="cat '+(activeCat===c[0]?"active":"")+'" onclick="setCat(\''+c[0]+'\')"><i style="background:'+c[1]+'"></i>'+c[0]+'<span>'+endpoints.filter(e=>e.cat===c[0]).length+'</span></button>').join("");
- $("catTabs").innerHTML=categoryList.map(c=>'<button class="catTab '+(activeCat===c[0]?"active":"")+'" onclick="setCat(\''+c[0]+'\')">'+c[0]+' ('+endpoints.filter(e=>e.cat===c[0]).length+')</button>').join("");
- $("endpointTitle").textContent="Endpoint "+activeCat;
+ const q=$("search").value.trim();
+ $("categories").innerHTML=categoryList.map(c=>'<button class="cat '+(!q&&activeCat===c[0]?"active":"")+'" onclick="setCat(\''+c[0]+'\')"><i style="background:'+c[1]+'"></i>'+c[0]+'<span>'+endpoints.filter(e=>e.cat===c[0]).length+'</span></button>').join("");
+ $("catTabs").innerHTML=categoryList.map(c=>'<button class="catTab '+(!q&&activeCat===c[0]?"active":"")+'" onclick="setCat(\''+c[0]+'\')">'+c[0]+' ('+endpoints.filter(e=>e.cat===c[0]).length+')</button>').join("");
+ $("endpointTitle").textContent=q?"Hasil Pencarian":"Endpoint "+activeCat;
 }
-function setCat(cat){activeCat=cat;renderCategories();renderEndpoints()}
+function setCat(cat){activeCat=cat;$("search").value="";renderCategories();renderEndpoints()}
 function renderEndpoints(){
- const q=$("search").value.toLowerCase();
- const list=endpoints.filter(e=>e.cat===activeCat&&(e.name+" "+e.path+" "+e.desc).toLowerCase().includes(q));
- $("endpointList").innerHTML=list.length?list.map(e=>'<article class="endpoint" style="--c:'+e.color+'"><div><span class="get">GET</span><h3>'+e.name+'</h3><div class="path">'+e.path+(e.params.length?"?"+e.params[0][0]+"=":"")+'</div><div class="desc">'+e.desc+'</div></div><div class="endpointActions"><button class="miniBtn" onclick="copyEndpointById(\''+e.id+'\')">Copy Endpoint</button><button class="btn" onclick="pickEndpoint(\''+e.id+'\')">Coba</button></div></article>').join(""):'<p>Endpoint tidak ditemukan di kategori ini.</p>';
+ const q=$("search").value.trim().toLowerCase();
+ const list=endpoints.filter(e=>(q||e.cat===activeCat)&&(e.name+" "+e.path+" "+e.desc+" "+e.cat).toLowerCase().includes(q));
+ renderCategories();
+ $("endpointList").innerHTML=list.length?list.map(e=>'<article class="endpoint" style="--c:'+e.color+'"><div><span class="get">GET</span><h3>'+e.name+'</h3><div class="path">'+e.path+(e.params.length?"?"+e.params[0][0]+"=":"")+'</div><div class="desc">'+e.desc+' • '+e.cat+'</div></div><div class="endpointActions"><button class="miniBtn" onclick="copyEndpointById(\''+e.id+'\')">Copy Endpoint</button><button class="btn" onclick="pickEndpoint(\''+e.id+'\')">Coba</button></div></article>').join(""):'<p>Endpoint tidak ditemukan. Coba kata lain yaa.</p>';
 }
-function pickEndpoint(id){current=endpoints.find(e=>e.id===id);choiceValues={};renderTry();document.querySelector("#tryForm").scrollIntoView({behavior:"smooth",block:"center"})}
+function visibleParams(){
+ if(current.id==="tempmail"){
+  const action=choiceValues.action||"create";
+  return current.params.filter(p=>p[0]==="action"||(action==="create"&&["name","domain"].includes(p[0]))||(action==="inbox"&&p[0]==="address")||(action==="mail"&&["address","id"].includes(p[0])));
+ }
+ if(current.id==="fakeff"){
+  const mode=choiceValues.mode||"solo";
+  const count={solo:1,duo:2,squad4:4,squad5:5}[mode]||1;
+  return current.params.filter(p=>p[0]==="mode"||p[0]==="lobby"||(/^nama\d$/.test(p[0])&&Number(p[0].slice(4))<=count));
+ }
+ return current.params;
+}
+function pickEndpoint(id){current=endpoints.find(e=>e.id===id);choiceValues={};paramValues={};clearTimeout(pollTimer);$("tryPreview").innerHTML="";renderTry();$("tryForm").scrollIntoView({behavior:"smooth",block:"center"})}
 function renderTry(){
- $("tryForm").innerHTML="<h3 style='margin:0'>"+current.name+"</h3>"+current.params.map(p=>{
+ $("tryForm").innerHTML="<h3 style='margin:0'>"+current.name+"</h3>"+visibleParams().map(p=>{
   if(p[3]){choiceValues[p[0]]=choiceValues[p[0]]||p[2];return "<label>"+p[1]+"</label><div class='choices'>"+p[3].map(v=>"<button class='choice "+(choiceValues[p[0]]===v?"active":"")+"' onclick=\"setChoice('"+p[0]+"','"+v+"')\">"+v+"</button>").join("")+"</div>"}
-  return "<label>"+p[1]+"</label><input class='field' id='param-"+p[0]+"' placeholder='"+esc(p[2])+"'>"
+  return "<label>"+p[1]+(p[4]?" *":"")+"</label><input class='field' id='param-"+p[0]+"' placeholder='"+esc(p[2])+"' value='"+esc(paramValues[p[0]]||"")+"' oninput=\"paramValues['"+p[0]+"']=this.value\">"
  }).join("");
 }
 function setChoice(name,value){choiceValues[name]=value;renderTry()}
 function tryUrl(){
  const params=new URLSearchParams();
- for(const p of current.params){const value=p[3]?choiceValues[p[0]]:($("param-"+p[0])||{}).value;if(value)params.set(p[0],value)}
+ for(const p of visibleParams()){const value=p[3]?choiceValues[p[0]]:(paramValues[p[0]]||"").trim();if(value)params.set(p[0],value)}
  const key=$("tryKey").value.trim();if(key&&current.id!=="status")params.set("apikey",key);
  return location.origin+current.path+(params.toString()?"?"+params.toString():"");
 }
+function showResponse(text){
+ fullResponse=text;
+ $("tryResult").textContent=text.length>20000?text.slice(0,20000)+"\n\n... response dipotong di tampilan, klik Salin Response buat versi lengkapnya.":text;
+}
+function showPreview(data){
+ const result=data&&data.result?data.result:{};
+ let html="";
+ const image=result.image||result.thumbnail||result.cover||result.avatar;
+ const video=result.video&&typeof result.video==="string"?result.video:(result.videoUrl||"");
+ if(video)html+='<video controls playsinline preload="metadata" style="width:100%;max-height:420px;border-radius:15px;border:2px solid #ffffff33;margin-top:12px;background:#000" src="'+esc(video)+'"></video>';
+ else if(image&&/^https?:\/\//.test(image))html+='<img alt="Preview hasil" style="width:100%;max-height:420px;object-fit:contain;border-radius:15px;border:2px solid #ffffff33;margin-top:12px;background:#000" src="'+esc(image)+'">';
+ $("tryPreview").innerHTML=html;
+}
+async function pollLyric(id){
+ try{
+  const response=await fetch(location.origin+"/canvas/lyricdev/"+encodeURIComponent(id));
+  const data=await response.json();
+  showResponse(JSON.stringify(data,null,2));
+  const result=data.result||{};
+  if(result.status==="queued"||result.status==="rendering"){
+   $("tryStatus").textContent=result.status==="queued"?"Antre":"Rendering";
+   pollTimer=setTimeout(()=>pollLyric(id),3000);
+  }else{
+   $("tryStatus").textContent=result.status==="done"?"200 OK":"Error";
+   showPreview(data);
+   loadRiwayat();
+  }
+ }catch{pollTimer=setTimeout(()=>pollLyric(id),4000)}
+}
 async function sendTry(){
- $("tryStatus").textContent="Loading";
+ for(const p of visibleParams()){
+  if(p[4]&&!p[3]&&!(paramValues[p[0]]||"").trim()){toast(p[1]+" wajib diisi");const el=$("param-"+p[0]);if(el)el.focus();return}
+ }
+ if(current.id!=="status"&&!$("tryKey").value.trim()){toast("API key wajib diisi, login Google dulu yaa");$("tryKey").focus();return}
+ clearTimeout(pollTimer);
+ $("sendBtn").disabled=true;$("tryStatus").textContent="Loading";$("tryPreview").innerHTML="";
  try{
   const response=await fetch(tryUrl());
   const text=await response.text();
-  let shown=text;try{shown=JSON.stringify(JSON.parse(text),null,2)}catch{}
-  $("tryResult").textContent=shown;
+  let data=null,shown=text;try{data=JSON.parse(text);shown=JSON.stringify(data,null,2)}catch{}
+  showResponse(shown);
   $("tryStatus").textContent=response.status+" "+(response.ok?"OK":"Error");
+  if(data)showPreview(data);
   const left=response.headers.get("x-quota-left");
-  if(left!==null)$("quotaInfo").textContent="Hit tercatat. Sisa limit kamu: "+Number(left).toLocaleString("id-ID")+" request hari ini.";
-  await loadMe();
- }catch(error){$("tryStatus").textContent="Error";$("tryResult").textContent=String(error)}
+  if(left!==null)$("quotaInfo").textContent="Hit tercatat. Sisa limit kamu: "+Number(left).toLocaleString("id-ID")+" request hari ini. Request gagal tidak mengurangi limit.";
+  await loadMe();loadRiwayat();
+  const result=data&&data.result?data.result:{};
+  if(current.id==="lyricdev"&&result.id&&(result.status==="queued"||result.status==="rendering"))pollLyric(result.id);
+ }catch(error){$("tryStatus").textContent="Error";showResponse(String(error))}
+ finally{$("sendBtn").disabled=false}
 }
 function endpointUrl(e){
  const params=new URLSearchParams();
- for(const p of e.params)params.set(p[0],p[2]||"");
+ for(const p of e.params){
+  if(p[3])params.set(p[0],p[2]);
+  else if(p[4]&&e.id!=="tempmail"&&e.id!=="fakeff")params.set(p[0],"");
+  else if(e.id==="fakeff"&&p[0]==="nama1")params.set(p[0],"");
+ }
  const key=$("tryKey").value.trim();
  if(key&&e.id!=="status")params.set("apikey",key);
- return location.origin+e.path+(params.toString()?"?"+params.toString():"");
+ const query=params.toString().replace(/=$/,"=").replace(/&([^=&]+)=&/g,"&$1=&");
+ return location.origin+e.path+(query?"?"+query:"");
 }
 function copyEndpointById(id){copyText(endpointUrl(endpoints.find(e=>e.id===id)))}
 function copyEndpoint(){copyText(tryUrl())}
@@ -193,38 +254,64 @@ function copyCurl(){copyText('curl "'+tryUrl()+'"')}
 function copyNode(){copyText('const axios = require("axios");\n\naxios.get("'+tryUrl()+'")\n  .then(res => console.log(res.data))\n  .catch(err => console.error(err.response?.data || err.message));')}
 function copyFetch(){copyText('fetch("'+tryUrl()+'")\n  .then(res => res.json())\n  .then(data => console.log(data))\n  .catch(console.error);')}
 function copyPython(){copyText('import requests\n\nres = requests.get("'+tryUrl()+'")\nprint(res.json())')}
-function copyResponse(){copyText($("tryResult").textContent)}
+function copyResponse(){copyText(fullResponse||$("tryResult").textContent)}
+async function loadRiwayat(){
+ try{
+  const data=(await (await fetch("/riwayat")).json()).result;
+  $("riwayatList").innerHTML='<p><b>Total hit:</b> '+Number(data.total||0).toLocaleString("id-ID")+'</p>'+data.endpoints.map(e=>'<div style="display:flex;gap:10px;justify-content:space-between;border-top:2px dashed #14141433;padding:8px 0"><span><b>'+esc(e.name)+'</b><br><small>'+esc(e.path)+'</small></span><b>'+Number(e.total||0).toLocaleString("id-ID")+'x</b></div>').join("");
+ }catch{$("riwayatList").textContent="Riwayat belum bisa dimuat."}
+}
 function renderMe(){
  const area=$("keyArea");
+ const canCustom=Boolean(me&&me.loggedIn&&me.user.customKey);
+ $("checkCustomBtn").disabled=!canCustom;$("createCustomBtn").disabled=!canCustom;
+ if(!canCustom)$("customStatus").textContent=me&&me.loggedIn?"Custom key khusus Premium/VIP. Paket Free key-nya otomatis.":"Login Google dulu, custom key khusus Premium/VIP.";
+ document.querySelectorAll("[data-plan]").forEach(el=>el.classList.toggle("selected",Boolean(me&&me.loggedIn&&me.user.plan===el.dataset.plan)||Boolean((!me||!me.loggedIn)&&el.dataset.plan==="free")));
  if(!me||!me.loggedIn){
   $("profileBox").innerHTML='<span class="avatar">R</span><span>Tamu<small>FREE 250/hari</small></span>';
   $("bannerText").textContent=me&&!me.googleConfigured?"Login Google lagi disiapkan pemilik situs.":"Login Google sekali, API key gratis langsung jadi.";
-  $("planBadge").textContent="FREE";$("quotaStat").textContent="250";$("quotaInfo").textContent="Limit berkurang tiap hit API, termasuk owner.";
+  $("planBadge").textContent="FREE";$("quotaStat").textContent="250";$("quotaInfo").textContent="Limit berkurang tiap hit API yang berhasil, termasuk owner. Request gagal tidak mengurangi limit.";
   area.innerHTML='<button class="googleBtn" onclick="location.href=\'/auth/google\'"><span class="gLogo"><span>G</span><span>o</span><span>o</span><span>g</span><span>l</span><span>e</span></span> Lanjut dengan Google</button><p>Habis login langsung dapat key <b>reycode_key + 8 karakter</b>, kuota 250/hari.</p>';
   return;
  }
  const user=me.user;
  $("profileBox").innerHTML='<span class="avatar">'+(user.picture?'<img src="'+esc(user.picture)+'" alt="">':esc(user.name.slice(0,1).toUpperCase()))+'</span><span>'+esc(user.name)+'<small>'+esc(user.planName.toUpperCase())+'</small></span>';
  $("bannerText").textContent="Halo "+user.name+" • Paket "+user.planName+" aktif • Sisa limit "+user.quotaLeft.toLocaleString("id-ID")+" dari "+user.quota.toLocaleString("id-ID")+" • terpakai "+user.quotaUsed.toLocaleString("id-ID");
- $("planBadge").textContent=user.planName.toUpperCase();$("quotaStat").textContent=user.quotaLeft.toLocaleString("id-ID");$("quotaInfo").textContent="Sisa limit: "+user.quotaLeft.toLocaleString("id-ID")+" dari "+user.quota.toLocaleString("id-ID")+" • terpakai "+user.quotaUsed.toLocaleString("id-ID")+" • berkurang tiap hit, termasuk owner.";
+ $("planBadge").textContent=user.planName.toUpperCase();$("quotaStat").textContent=user.quotaLeft.toLocaleString("id-ID");$("quotaInfo").textContent="Sisa limit: "+user.quotaLeft.toLocaleString("id-ID")+" dari "+user.quota.toLocaleString("id-ID")+" • terpakai "+user.quotaUsed.toLocaleString("id-ID")+" • berkurang tiap hit berhasil, termasuk owner.";
  area.innerHTML=user.keys.map(k=>'<div class="keyBox">'+esc(k.key)+'<small>'+esc(k.name)+' • '+(k.active?"Aktif":"Nonaktif")+(k.lastUsed?" • terakhir "+new Date(k.lastUsed).toLocaleString("id-ID"):"")+'</small></div><div class="row"><button class="btn" onclick="copyText(\''+esc(k.key)+'\')">Copy Key</button>'+(k.custom?'<button class="btn white" onclick="deleteKey(\''+esc(k.key)+'\')">Hapus</button>':'<button class="btn white" onclick="regenerateKey(\''+esc(k.key)+'\')">Ganti</button>')+"</div>").join("")+'<div class="row"><a class="btn dark" href="/auth/logout">Keluar</a></div>';
- if(user.keys[0])$("tryKey").value=user.keys[0].key;
+ if(user.keys[0]&&(!$("tryKey").value.trim()||$("tryKey").value.trim()===autoKey)){$("tryKey").value=user.keys[0].key;autoKey=user.keys[0].key}
 }
 async function loadMe(){try{me=(await (await fetch("/api/me")).json()).result}catch{me=null}renderMe()}
+async function apiAction(url,options,successText){
+ try{
+  const response=await fetch(url,options);
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok||data.status===false){toast(data.message||"Gagal, coba lagi yaa");return false}
+  toast(successText);await loadMe();return true;
+ }catch{toast("Gagal terhubung ke server");return false}
+}
 async function checkCustom(){
  const custom=$("customName").value.trim().toLowerCase();
- const data=(await (await fetch("/api/keys/check?custom="+encodeURIComponent(custom))).json()).result;
- $("customStatus").textContent=data.available?data.key+" tersedia":(data.message||"Sudah dipakai, pilih kata lain.");
+ try{
+  const data=(await (await fetch("/api/keys/check?custom="+encodeURIComponent(custom))).json()).result;
+  $("customStatus").textContent=data.available?data.key+" tersedia":(data.message||"Sudah dipakai, pilih kata lain.");
+ }catch{$("customStatus").textContent="Gagal cek, coba lagi yaa."}
 }
 async function createCustom(){
- const response=await fetch("/api/keys",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({custom:$("customName").value.trim(),name:"Custom"})});
- const data=await response.json();toast(data.message||"Custom key berhasil dibuat");loadMe();
+ await apiAction("/api/keys",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({custom:$("customName").value.trim(),name:"Custom"})},"Custom key berhasil dibuat");
 }
-async function deleteKey(key){if(!confirm("Hapus API key "+key+"?"))return;await fetch("/api/keys?key="+encodeURIComponent(key),{method:"DELETE"});loadMe()}
-async function regenerateKey(key){if(!confirm("Ganti API key lama? Key lama langsung tidak bisa dipakai."))return;await fetch("/api/keys/regenerate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({key})});loadMe()}
+async function deleteKey(key){if(!confirm("Hapus API key "+key+"?"))return;await apiAction("/api/keys?key="+encodeURIComponent(key),{method:"DELETE"},"API key berhasil dihapus")}
+async function regenerateKey(key){if(!confirm("Ganti API key lama? Key lama langsung tidak bisa dipakai."))return;if(await apiAction("/api/keys/regenerate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({key})},"API key berhasil diganti"))autoKey=""}
+function syncNav(){
+ const hash=location.hash.replace("#","");
+ document.querySelectorAll("[data-nav]").forEach(el=>el.classList.toggle("active",el.dataset.nav===hash||(!hash&&el.dataset.nav==="dashboard")));
+}
 $("search").addEventListener("input",renderEndpoints);
 document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();$("search").focus()}});
-renderCategories();renderEndpoints();renderTry();loadMe();
+window.addEventListener("hashchange",syncNav);
+renderCategories();renderEndpoints();renderTry();loadMe();loadRiwayat();syncNav();
+if(location.pathname==="/harga")setTimeout(()=>$("harga").scrollIntoView({behavior:"smooth"}),100);
+if(location.pathname==="/login")setTimeout(()=>$("keyArea").scrollIntoView({behavior:"smooth",block:"center"}),100);
 </script>
 </body>
 </html>

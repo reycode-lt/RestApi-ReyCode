@@ -109,18 +109,31 @@ function fail(res, code, message) {
 
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, config.baseUrl);
-  recordHit(url.pathname);
+  if (req.method === "OPTIONS") {
+    res.writeHead(204, { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS", "Access-Control-Allow-Headers": "Content-Type, x-api-key" });
+    return res.end();
+  }
+  let quotaCheck = null;
+  const okQ = (result) => {
+    const charged = auth.chargeApiKey(quotaCheck);
+    if (!charged.ok) return fail(res, charged.code, charged.message);
+    res.setHeader("X-Quota-Limit", String(charged.quota));
+    res.setHeader("X-Quota-Used", String(charged.quotaUsed));
+    res.setHeader("X-Quota-Left", String(charged.quotaLeft));
+    recordHit(url.pathname);
+    return ok(res, result);
+  };
   try {
     if (["/", "/docs", "/dashboard", "/login", "/harga"].includes(url.pathname)) {
-      res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
+      res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache" });
       return res.end(dokumenHTML);
     }
     if (url.pathname === "/profile") {
-      res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
+      res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache" });
       return res.end(profileHTML);
     }
     if (url.pathname === "/system") {
-      res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
+      res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache" });
       return res.end(systemHTML);
     }
     if (url.pathname === "/favicon.ico" || url.pathname === "/favicon.svg" || url.pathname === "/apple-touch-icon.png") {
@@ -131,6 +144,7 @@ const server = http.createServer(async (req, res) => {
       return ok(res, riwayatData());
     }
     if (url.pathname === "/status") {
+      recordHit(url.pathname);
       const riwayat = riwayatData();
       return ok(res, {
         name: "ReyCode API",
@@ -159,11 +173,9 @@ const server = http.createServer(async (req, res) => {
     }
     const protectedPaths = ["/download/tiktok", "/download/instagram", "/tools/amfinder", "/tools/tempmail", "/canvas/lyricdev", "/tools/lyricdev", "/canvas/cardisplay", "/canvas/fakeff", "/stalker/tiktok"];
     if (protectedPaths.includes(url.pathname)) {
-      const keyCheck = auth.requireApiKey(req, url);
-      if (!keyCheck.ok) return fail(res, keyCheck.code, keyCheck.message);
-      res.setHeader("X-Quota-Limit", String(keyCheck.quota));
-      res.setHeader("X-Quota-Used", String(keyCheck.quotaUsed));
-      res.setHeader("X-Quota-Left", String(keyCheck.quotaLeft));
+      if (req.method !== "GET") return fail(res, 405, "Method tidak didukung, pakai GET.");
+      quotaCheck = auth.requireApiKey(req, url, false);
+      if (!quotaCheck.ok) return fail(res, quotaCheck.code, quotaCheck.message);
     }
     if (url.pathname === "/download/tiktok") {
       if (!allow(clientIP(req), 30, 60000)) {
@@ -172,7 +184,7 @@ const server = http.createServer(async (req, res) => {
       const raw = String(url.searchParams.get("url") || "").trim();
       if (!raw) return fail(res, 400, "Parameter url wajib diisi.");
       try {
-        return ok(res, await tiktok(raw));
+        return okQ( await tiktok(raw));
       } catch (err) {
         return fail(res, err.statusCode || 500, err.message || "Terjadi kesalahan di server.");
       }
@@ -184,7 +196,7 @@ const server = http.createServer(async (req, res) => {
       const raw = String(url.searchParams.get("url") || "").trim();
       if (!raw) return fail(res, 400, "Parameter url wajib diisi.");
       try {
-        return ok(res, await instagram(raw));
+        return okQ( await instagram(raw));
       } catch (err) {
         return fail(res, err.statusCode || 500, err.message || "Terjadi kesalahan di server.");
       }
@@ -196,7 +208,7 @@ const server = http.createServer(async (req, res) => {
       const raw = String(url.searchParams.get("url") || "").trim();
       if (!raw) return fail(res, 400, "Parameter url wajib diisi.");
       try {
-        return ok(res, await amfinder(raw));
+        return okQ( await amfinder(raw));
       } catch (err) {
         return fail(res, err.statusCode || 500, err.message || "Terjadi kesalahan di server.");
       }
@@ -206,7 +218,7 @@ const server = http.createServer(async (req, res) => {
         return fail(res, 429, "Terlalu banyak request, coba lagi sebentar lagi.");
       }
       try {
-        return ok(res, await tempmail(url.searchParams));
+        return okQ( await tempmail(url.searchParams));
       } catch (err) {
         return fail(res, err.statusCode || 500, err.message || "Terjadi kesalahan di server.");
       }
@@ -223,9 +235,9 @@ const server = http.createServer(async (req, res) => {
       if (url.searchParams.get("wait") === "1") {
         const done = await lyricdev.waitJob(started.data.id, 5 * 60 * 1000);
         if (done && done.status === "error") return sendJSON(res, 502, { status: false, creator: "ReyCode", message: done.message, result: done });
-        return ok(res, done || started.data);
+        return okQ( done || started.data);
       }
-      return ok(res, started.data);
+      return okQ( started.data);
     }
     if (url.pathname === "/canvas/cardisplay") {
       if (!allow(clientIP(req), 30, 60000)) {
@@ -234,7 +246,7 @@ const server = http.createServer(async (req, res) => {
       const text = String(url.searchParams.get("text") || url.searchParams.get("teks") || "").trim();
       if (!text) return fail(res, 400, "Parameter text wajib diisi.");
       try {
-        return ok(res, await cardisplay.create(text));
+        return okQ( await cardisplay.create(text));
       } catch (err) {
         return fail(res, err.statusCode || 500, err.message || "Terjadi kesalahan di server.");
       }
@@ -244,7 +256,7 @@ const server = http.createServer(async (req, res) => {
         return fail(res, 429, "Terlalu banyak request, coba lagi sebentar lagi.");
       }
       try {
-        return ok(res, await fakeff.create(url.searchParams));
+        return okQ( await fakeff.create(url.searchParams));
       } catch (err) {
         return fail(res, err.statusCode || 500, err.message || "Terjadi kesalahan di server.");
       }
@@ -256,7 +268,7 @@ const server = http.createServer(async (req, res) => {
       const username = String(url.searchParams.get("username") || url.searchParams.get("user") || "").trim();
       if (!username) return fail(res, 400, "Parameter username wajib diisi.");
       try {
-        return ok(res, await tiktokstalker(username));
+        return okQ( await tiktokstalker(username));
       } catch (err) {
         return fail(res, err.statusCode || 500, err.message || "Terjadi kesalahan di server.");
       }

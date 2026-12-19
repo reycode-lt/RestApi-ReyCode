@@ -140,15 +140,15 @@ function choosePhoto(event){
 async function savePhoto(){
  if(!pendingPhoto)return;
  const response=await fetch("/api/profile/photo",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({image:pendingPhoto})});
- const data=await response.json();toast(data.message||"Foto profile berhasil diubah");pendingPhoto="";loadMe();
+ const data=await response.json().catch(()=>({}));if(!response.ok||data.status===false){toast(data.message||"Foto gagal diubah");return}toast("Foto profile berhasil diubah");pendingPhoto="";loadMe();
 }
 async function deletePhoto(){
  if(!confirm("Hapus foto custom dan pakai foto Google lagi?"))return;
- await fetch("/api/profile/photo",{method:"DELETE"});toast("Foto Google dipakai lagi");loadMe();
+ const response=await fetch("/api/profile/photo",{method:"DELETE"});if(!response.ok){toast("Foto gagal dihapus");return}toast("Foto Google dipakai lagi");loadMe();
 }
 async function saveName(){
  const response=await fetch("/api/profile",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:$("nameInput").value})});
- const data=await response.json();toast(data.message||"Nama berhasil disimpan");loadMe();
+ const data=await response.json().catch(()=>({}));if(!response.ok||data.status===false){toast(data.message||"Nama gagal disimpan");return}toast("Nama berhasil disimpan");loadMe();
 }
 async function resetName(){
  await fetch("/api/profile",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({resetName:true})});
@@ -161,10 +161,10 @@ async function checkCustom(){
 }
 async function createCustom(){
  const response=await fetch("/api/keys",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({custom:$("customName").value.trim(),name:"Custom"})});
- const data=await response.json();toast(data.message||"Custom key berhasil dibuat");loadMe();
+ const data=await response.json().catch(()=>({}));if(!response.ok||data.status===false){toast(data.message||"Custom key gagal dibuat");return}toast("Custom key berhasil dibuat");loadMe();
 }
-async function deleteKey(key){if(!confirm("Hapus API key "+key+"?"))return;await fetch("/api/keys?key="+encodeURIComponent(key),{method:"DELETE"});loadMe()}
-async function regenerateKey(key){if(!confirm("Ganti API key lama? Key lama langsung tidak bisa dipakai."))return;await fetch("/api/keys/regenerate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({key})});loadMe()}
+async function deleteKey(key){if(!confirm("Hapus API key "+key+"?"))return;const response=await fetch("/api/keys?key="+encodeURIComponent(key),{method:"DELETE"});const data=await response.json().catch(()=>({}));toast(response.ok?"API key berhasil dihapus":(data.message||"API key gagal dihapus"));if(response.ok)loadMe()}
+async function regenerateKey(key){if(!confirm("Ganti API key lama? Key lama langsung tidak bisa dipakai."))return;const response=await fetch("/api/keys/regenerate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({key})});const data=await response.json().catch(()=>({}));toast(response.ok?"API key berhasil diganti":(data.message||"API key gagal diganti"));if(response.ok)loadMe()}
 setInterval(countdown,1000);
 loadMe();
 </script>

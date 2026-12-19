@@ -15,7 +15,7 @@ Login pakai akun Google di halaman utama, API key langsung dibuat otomatis.
 | Premium | 1.000 request/hari | 3 key, bisa custom `reycode_kata_bebas` |
 | VIP | 10.000 request/hari | 10 key, bisa custom `reycode_kata_bebas` |
 
-Kuota reset jam 00:00 WIB dan berkurang tiap hit API, termasuk owner/VIP. Response endpoint berapikey membawa header `X-Quota-Limit`, `X-Quota-Used`, dan `X-Quota-Left`. Key salah/kosong balas `401`, kuota habis balas `429`. `/status` dan `/riwayat` tetap publik.
+Kuota reset jam 00:00 WIB dan berkurang tiap hit API yang berhasil, termasuk owner/VIP (request gagal tidak mengurangi kuota). Response endpoint berapikey membawa header `X-Quota-Limit`, `X-Quota-Used`, dan `X-Quota-Left`. Key salah/kosong balas `401`, kuota habis balas `429`. `/status` dan `/riwayat` tetap publik.
 
 Pakai key di URL atau header:
 

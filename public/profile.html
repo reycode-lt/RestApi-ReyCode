@@ -9,18 +9,18 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Plus+Jakarta+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:"Plus Jakarta Sans",system-ui,sans-serif;color:#141414;background:#fff6dc;background-image:radial-gradient(#14141414 1.4px,transparent 1.4px);background-size:22px 22px}
+*{box-sizing:border-box}body{margin:0;font-family:"Plus Jakarta Sans",system-ui,sans-serif;color:#141414;background:#fff8e7;background-image:radial-gradient(#f3d98b 1.6px,transparent 1.7px),radial-gradient(#f6c6d8 1.6px,transparent 1.7px);background-size:22px 22px,26px 26px;background-position:0 0,11px 13px}
 a{color:inherit;text-decoration:none}button,input{font:inherit}
-.wrap{max-width:1180px;margin:auto;padding:18px}
-.topbar{position:sticky;top:12px;z-index:20;display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:linear-gradient(180deg,#26262e,#101014);color:#fff;border:3px solid #141414;border-radius:999px;padding:10px 18px;box-shadow:6px 6px 0 #141414}
+.wrap{max-width:980px;margin:auto;padding:18px}
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:rgba(255,248,231,.96);color:#141414;border:3px solid #141414;border-radius:20px;padding:12px 16px;box-shadow:5px 5px 0 #141414}
 .logo{display:flex;align-items:center;gap:11px}.logoMark{width:44px;height:44px;display:grid;place-items:center;background:#ffd21f;color:#141414;border:3px solid #141414;border-radius:12px;font-family:Bangers;font-size:28px}
-.logo b{font-size:20px}.logo small{display:block;color:#ffd21f;font-weight:800;letter-spacing:.12em;font-size:10px}
-.nav{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}.pill{border:2px solid #ffffff33;background:#ffffff14;color:#fff;border-radius:999px;padding:8px 16px;font-weight:700;cursor:pointer}.pill.active{background:#ffd21f;color:#141414;border-color:#141414}
-.hero{margin:30px 0 18px}h1{font-size:clamp(38px,6vw,62px);line-height:1;margin:0 0 10px}.hero p{font-size:18px;color:#444;font-weight:600}
+.logo b{font-size:20px}.logo small{display:block;color:#1d9bf0;font-weight:800;letter-spacing:.12em;font-size:10px}
+.nav{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}.pill{border:2.5px solid #141414;background:#fff;color:#141414;box-shadow:2.5px 2.5px 0 #141414;border-radius:999px;padding:8px 16px;font-weight:700;cursor:pointer}.pill.active{background:#ffd21f;color:#141414;border-color:#141414}
+.hero{margin:30px 0 18px}h1{font-family:Bangers,cursive;font-weight:400;letter-spacing:2px;text-shadow:4px 4px 0 #ffd21f;font-size:clamp(48px,8vw,72px);line-height:1;margin:0 0 10px}.hero p{font-size:18px;color:#444;font-weight:600}
 .grid{display:grid;grid-template-columns:380px 1fr;gap:18px;align-items:start}.stack{display:grid;gap:18px}
-.card{background:#fff;border:3px solid #141414;border-radius:26px;padding:22px;box-shadow:6px 6px 0 #141414}
-.darkCard{background:linear-gradient(180deg,#23232b,#101014);color:#fff;border:3px solid #141414;border-radius:26px;padding:22px;box-shadow:6px 6px 0 #141414}
-h2{margin:0 0 16px;font-size:26px}.muted{color:#666;font-weight:600}.darkCard .muted{color:#cfcfd8}
+.card{background:#fffdf4;border:3px solid #141414;border-radius:20px;padding:22px;box-shadow:6px 6px 0 #1d9bf0,6px 6px 0 3px #141414}
+.darkCard{background:#fffdf4;color:#141414;border:3px solid #141414;border-radius:20px;padding:22px;box-shadow:6px 6px 0 #ff5d8f,6px 6px 0 3px #141414}
+h2{margin:0 0 16px;font-size:26px}.muted{color:#666;font-weight:600}.darkCard .muted{color:#555}
 .photoWrap{position:relative;width:168px;height:168px;margin:4px auto 16px}
 .photo{width:168px;height:168px;border-radius:50%;object-fit:cover;background:#ff8fc7;border:4px solid #141414;display:grid;place-items:center;font-size:64px;font-weight:900;overflow:hidden}
 .photo img{width:100%;height:100%;object-fit:cover}
@@ -30,10 +30,10 @@ h2{margin:0 0 16px;font-size:26px}.muted{color:#666;font-weight:600}.darkCard .m
 label{display:block;font-weight:800;margin:16px 0 7px}
 .field{width:100%;border:3px solid #141414;border-radius:14px;padding:12px 14px;background:#fff8e2;font-weight:700}
 .field:disabled{color:#555;background:#eee}
-.btn{display:inline-block;border:3px solid #141414;background:#ffd21f;color:#141414;border-radius:999px;padding:9px 18px;font-weight:800;cursor:pointer;box-shadow:3px 3px 0 #141414}.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #141414}.btn.white{background:#fff}.btn.dark{background:#17171d;color:#fff}.btn.pink{background:#ff8fc7}.btn:disabled{opacity:.55;cursor:not-allowed}
+.btn{display:inline-block;border:3px solid #141414;background:#ffd21f;color:#141414;border-radius:999px;padding:9px 18px;font-weight:800;cursor:pointer;box-shadow:3px 3px 0 #141414}.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #141414}.btn.white{background:#fff}.btn.dark{background:#141414;color:#fff}.btn.pink{background:#ff8fc7}.btn:disabled{opacity:.55;cursor:not-allowed}
 .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.row.center{justify-content:center}
 .info{display:grid;grid-template-columns:1fr 1fr;gap:12px}.infoBox{background:#fff8e2;border:3px solid #141414;border-radius:18px;padding:14px}.infoBox small{display:block;color:#666;font-weight:800;margin-bottom:5px}.infoBox b{font-size:18px;word-break:break-word}
-.darkCard .infoBox{background:#ffffff10;border-color:#ffffff33}.darkCard .infoBox small{color:#cfcfd8}
+.darkCard .infoBox{background:#fff}.darkCard .infoBox small{color:#666}
 .bar{height:20px;border:3px solid #141414;border-radius:999px;background:#fff;overflow:hidden;margin:12px 0}.bar i{display:block;height:100%;background:linear-gradient(90deg,#35d977,#ffd21f);border-radius:999px;transition:width .4s}
 .keyBox{background:#0b0b0f;color:#ffd21f;border:3px solid #141414;border-radius:16px;padding:15px;font-family:"JetBrains Mono",monospace;font-weight:700;word-break:break-all;margin-top:14px}.keyBox small{display:block;color:#cfcfd8;font-family:"Plus Jakarta Sans";margin-top:6px}
 .prefix{display:flex}.prefix span{background:#ffd21f;border:3px solid #141414;border-right:0;border-radius:14px 0 0 14px;padding:11px;font-family:"JetBrains Mono",monospace;font-weight:800}.prefix input{flex:1;min-width:0;border:3px solid #141414;border-radius:0 14px 14px 0;padding:11px;font-family:"JetBrains Mono",monospace}
@@ -48,8 +48,8 @@ footer{text-align:center;color:#555;font-weight:700;padding:20px}
 <body>
 <div class="wrap">
 <header class="topbar">
-<a class="logo" href="/"><span class="logoMark">R</span><span><b>ReyCode REST API</b><small>PROFILE</small></span></a>
-<nav class="nav"><a class="pill" href="/#docs">Docs</a><a class="pill" href="/#dashboard">Dashboard</a><a class="pill active" href="/profile">Profile</a><a class="pill" href="/system">System</a></nav>
+<a class="logo" href="/docs"><span class="logoMark">R</span><span><b>ReyCode REST API</b><small>PROFILE</small></span></a>
+<nav class="nav"><a class="pill" href="/docs">Docs</a><a class="pill" href="/dashboard">Dashboard</a><a class="pill active" href="/profile">Profile</a><a class="pill" href="/system">System</a></nav>
 </header>
 <section class="hero"><h1>Profile Kamu</h1><p>Ubah foto dan nama, cek masa aktif paket, kuota hari ini, dan API key — semua di sini.</p></section>
 <main id="content"><section class="card center"><h2>Memuat profile...</h2><p class="muted">Sebentar yaa</p></section></main>
@@ -76,7 +76,7 @@ async function loadMe(){
 }
 function render(){
  if(!me||!me.loggedIn){
-  $("content").innerHTML='<section class="card center"><div class="photoWrap"><div class="photo">R</div></div><h2>Login dulu yaa</h2><p class="muted">'+(me&&!me.googleConfigured?"Login Google lagi disiapkan pemilik situs.":"Login Google sekali, profile dan API key gratis langsung jadi.")+'</p><div style="max-width:420px;margin:18px auto 0"><button class="googleBtn" onclick="location.href=\'/auth/google\'">Lanjut dengan Google</button></div><div class="row center"><a class="btn white" href="/">Balik ke Dashboard</a></div></section>';
+  $("content").innerHTML='<section class="card center"><div class="photoWrap"><div class="photo">R</div></div><h2>Login dulu yaa</h2><p class="muted">'+(me&&!me.googleConfigured?"Login Google lagi disiapkan pemilik situs.":"Login Google sekali, profile dan API key gratis langsung jadi.")+'</p><div style="max-width:420px;margin:18px auto 0"><button class="googleBtn" onclick="location.href=\'/auth/google\'">Lanjut dengan Google</button></div><div class="row center"><a class="btn white" href="/dashboard">Balik ke Dashboard</a></div></section>';
   return;
  }
  const u=me.user;
@@ -99,7 +99,7 @@ function render(){
  '<div class="infoBox"><small>Login terakhir</small><b>'+fmtDate(u.lastLoginAt)+'</b></div>'+
  '<div class="infoBox"><small>Sesi login sampai</small><b>'+fmtDate(me.sessionExpiresAt)+'</b></div>'+
  '<div class="infoBox"><small>Total request</small><b>'+Number(u.totalRequests||0).toLocaleString("id-ID")+'</b></div>'+
- '</div><div class="row"><a class="btn dark" href="/auth/logout">Keluar</a><a class="btn white" href="/#dashboard">Dashboard</a></div></section>'+
+ '</div><div class="row"><a class="btn dark" href="/auth/logout">Keluar</a><a class="btn white" href="/dashboard">Dashboard</a></div></section>'+
  '</div><div class="stack">'+
  '<section class="darkCard"><h2>Masa Aktif Paket</h2><div class="info">'+
  '<div class="infoBox"><small>Paket sekarang</small><b>'+esc(u.planName)+'</b></div>'+
@@ -107,7 +107,7 @@ function render(){
  '<div class="infoBox"><small>Aktif sejak</small><b>'+fmtDay(u.planStartedAt)+'</b></div>'+
  '<div class="infoBox"><small>Berakhir</small><b>'+masaAktif+'</b></div>'+
  '</div>'+(u.lastPlanExpiredAt?'<p class="muted">Paket sebelumnya berakhir '+fmtDay(u.lastPlanExpiredAt)+', sekarang kamu di paket Free.</p>':'')+
- '<h2 style="margin-top:24px">Kuota Hari Ini</h2><p class="muted"><b style="color:#ffd21f">'+u.quotaLeft.toLocaleString("id-ID")+'</b> sisa dari '+u.quota.toLocaleString("id-ID")+' request • terpakai '+u.quotaUsed.toLocaleString("id-ID")+' ('+pct+'%)</p>'+
+ '<h2 style="margin-top:24px">Kuota Hari Ini</h2><p class="muted"><b style="color:#c2255c">'+u.quotaLeft.toLocaleString("id-ID")+'</b> sisa dari '+u.quota.toLocaleString("id-ID")+' request • terpakai '+u.quotaUsed.toLocaleString("id-ID")+' ('+pct+'%)</p>'+
  '<div class="bar"><i style="width:'+pct+'%"></i></div><p class="muted">Reset jam 00:00 WIB, dalam <b id="resetCountdown">-</b></p></section>'+
  '<section class="card"><h2>API Key Kamu</h2><p class="muted">'+u.keys.length+' dari '+u.maxKeys+' key • '+(u.customKey?"bisa custom key":"key otomatis reycode_key + 8 karakter")+'</p>'+
  u.keys.map(k=>'<div class="keyBox">'+esc(k.key)+'<small>'+esc(k.name)+' • '+(k.active?"Aktif":"Nonaktif")+' • dibuat '+fmtDay(k.createdAt)+(k.lastUsed?" • terakhir dipakai "+fmtDate(k.lastUsed):" • belum pernah dipakai")+'</small></div><div class="row"><button class="btn" onclick="copyText(\''+esc(k.key)+'\')">Copy Key</button>'+(k.custom?'<button class="btn white" onclick="deleteKey(\''+esc(k.key)+'\')">Hapus</button>':'<button class="btn white" onclick="regenerateKey(\''+esc(k.key)+'\')">Ganti Key</button>')+'</div>').join("")+

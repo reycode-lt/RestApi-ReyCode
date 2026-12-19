@@ -367,7 +367,7 @@ async function handle(req, res, url, sendJSON, ok, fail) {
     }
   }
   if (url.pathname === "/auth/logout") {
-    return redirect(res, "/", "rc_session=; HttpOnly; Path=/; Max-Age=0; SameSite=Lax; Secure");
+    return redirect(res, "/docs", "rc_session=; HttpOnly; Path=/; Max-Age=0; SameSite=Lax; Secure");
   }
   if (url.pathname === "/api/keys" && req.method === "POST") {
     const user = sessionUser(req);

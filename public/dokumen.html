@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ReyCode API — Dokumentasi REST API</title>
-<meta name="description" content="Dokumentasi ReyCode API. Download TikTok tanpa watermark, cepat dan mudah untuk developer Indonesia.">
+<meta name="description" content="Dokumentasi ReyCode API. Login Google, API key gratis 250 request/hari, download TikTok dan Instagram, AM Finder, TempMail, Lyricdev, Fake FF, dan Stalker.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='4' width='56' height='56' rx='14' fill='%23ffd21f' stroke='%23141414' stroke-width='5'/%3E%3Ctext x='32' y='45' font-family='Arial Black,Arial' font-size='36' font-weight='900' text-anchor='middle' fill='%23141414'%3ER%3C/text%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -157,6 +157,42 @@ textarea.field{resize:vertical;min-height:84px}
 .menu-item.active .ic{background:#fff}
 .menu-item.active .count{background:#fff}
 .cat-sec,#riwayat{scroll-margin-top:86px}
+
+.accountbtn{display:flex;align-items:center;gap:8px;background:#fff;border:3px solid #141414;border-radius:999px;box-shadow:3px 3px 0 #141414;padding:5px 12px 5px 5px;font:inherit;font-weight:800;cursor:pointer;color:#141414;text-decoration:none;max-width:190px}
+.accountbtn img,.accountbtn .avatar{width:34px;height:34px;border-radius:50%;border:2.5px solid #141414;object-fit:cover;background:#ff8fb3;display:grid;place-items:center;flex-shrink:0}
+.accountbtn span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.account-card,.pricing-card{background:#fffdf4;border:3px solid #141414;border-radius:20px;box-shadow:6px 6px 0 #ff5d8f,6px 6px 0 3px #141414;padding:18px;margin-top:24px;scroll-margin-top:92px}
+.account-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.account-head h2,.pricing-card h2{font-family:Bangers,cursive;font-weight:400;font-size:34px;letter-spacing:2px;line-height:1}
+.planbadge{margin-left:auto;background:#1d9bf0;color:#fff;border:2.5px solid #141414;border-radius:999px;box-shadow:2.5px 2.5px 0 #141414;padding:5px 14px;font-weight:800;font-size:13px}
+.account-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
+.account-stats div{border:2px solid #e5ddc8;border-radius:14px;padding:10px 12px;background:#fff}
+.account-stats b{font-size:20px;display:block;word-break:break-word}
+.account-stats span{font-size:11.5px;font-weight:700;color:#666}
+.keybox{background:#141414;color:#ffd21f;border:3px solid #141414;border-radius:14px;padding:14px;font-weight:800;word-break:break-all;margin-top:14px}
+.keybox small{display:block;color:#fff;font-weight:700;margin-top:5px}
+.account-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.comicbtn{display:inline-block;background:#ffd21f;color:#141414;border:3px solid #141414;border-radius:14px;box-shadow:4px 4px 0 #141414;padding:11px 16px;font:inherit;font-weight:800;cursor:pointer;text-decoration:none;text-align:center}
+.comicbtn.white{background:#fff}.comicbtn.blue{background:#1d9bf0;color:#fff}.comicbtn.pink{background:#ff5d8f}.comicbtn.dark{background:#141414;color:#fff}
+.comicbtn:active{transform:translate(2px,2px);box-shadow:2px 2px 0 #141414}
+.googlebtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;background:#fff;border:3px solid #141414;border-radius:14px;box-shadow:4px 4px 0 #141414;padding:13px;font:inherit;font-weight:800;cursor:pointer;margin-top:14px}
+.glogo{font-size:20px;font-weight:900}.glogo i{font-style:normal}.glogo i:nth-child(1){color:#4285f4}.glogo i:nth-child(2){color:#ea4335}.glogo i:nth-child(3){color:#fbbc05}.glogo i:nth-child(4){color:#4285f4}.glogo i:nth-child(5){color:#34a853}.glogo i:nth-child(6){color:#ea4335}
+.custombox{margin-top:18px;border-top:3px dashed #141414;padding-top:16px}
+.custombox h3{font-size:18px}
+.prefix{display:flex;margin-top:10px}.prefix span{background:#ffd21f;border:3px solid #141414;border-right:0;border-radius:14px 0 0 14px;padding:13px 10px;font-weight:800}
+.prefix input{flex:1;min-width:0;border:3px solid #141414;border-radius:0 14px 14px 0;padding:13px;font:inherit;font-weight:700;outline:none;background:#fff}
+.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+.plan{background:#fff;border:3px solid #141414;border-radius:16px;box-shadow:4px 4px 0 #141414;padding:15px}
+.plan.selected{background:#ffe98a}.plan h3{font-family:Bangers,cursive;font-weight:400;font-size:28px;letter-spacing:1.5px}
+.plan .price{font-size:22px;font-weight:800;margin:6px 0}.plan p{font-size:13.5px;font-weight:700;color:#444;line-height:1.5}
+.cattabs{display:flex;gap:9px;overflow-x:auto;padding:24px 2px 6px;scrollbar-width:none}
+.cattabs::-webkit-scrollbar{display:none}
+.cattab{flex-shrink:0;background:#fff;border:3px solid #141414;border-radius:999px;box-shadow:3px 3px 0 #141414;padding:9px 17px;font:inherit;font-weight:800;cursor:pointer}
+.cattab.on{background:#ffd21f}
+.card-actions{flex-wrap:wrap}.card-actions .try{min-width:180px}.copyendpoint{background:#fff;border:3px solid #141414;border-radius:14px;box-shadow:4px 4px 0 #141414;padding:14px 16px;font:inherit;font-weight:800;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(90px);background:#141414;color:#fff;border:3px solid #141414;border-radius:999px;padding:12px 20px;font-weight:800;box-shadow:4px 4px 0 #ffd21f;transition:.25s;z-index:90;max-width:92vw;text-align:center}
+.toast.show{transform:translateX(-50%)}
+@media(max-width:620px){.account-stats{grid-template-columns:repeat(3,1fr);gap:7px}.account-stats div{padding:8px}.account-stats b{font-size:16px}.plans{grid-template-columns:1fr}.brand{font-size:20px}.accountbtn{max-width:132px;padding-right:9px}.accountbtn span{font-size:13px}.iconbtn{width:42px;height:42px}.head{gap:7px;padding:10px 12px}.logo{width:46px}}
 </style>
 </head>
 <body>
@@ -164,7 +200,7 @@ textarea.field{resize:vertical;min-height:84px}
 <div class="logo">R<b>/&gt;</b></div>
 <div class="brand">ReyCode</div><span class="apibadge">API</span>
 <div class="sp"></div>
-<button class="iconbtn" onclick="document.getElementById('search').focus()" aria-label="Cari">🔍</button>
+<a class="accountbtn" id="accountBtn" href="/auth/google"><span class="avatar">R</span><span>Login Google</span></a><button class="iconbtn" onclick="document.getElementById('search').focus()" aria-label="Cari">🔍</button>
 <button class="iconbtn yellow" onclick="openDrawer()" aria-label="Menu">☰</button>
 </div></header>
 <main class="wrap">
@@ -180,67 +216,96 @@ textarea.field{resize:vertical;min-height:84px}
 <div class="searchbar"><input id="search" placeholder="Cari endpoint... misal: tiktok, instagram, amfinder, tempmail, lyricdev, cardisplay, fakeff, stalker" oninput="filterCards()"><button onclick="filterCards()">Cari ✨</button></div>
 </section>
 
+<section class="account-card" id="dashboard">
+<div class="account-head"><span class="ic" style="font-size:22px;width:46px;height:46px;display:grid;place-items:center;background:#ffd21f;border:3px solid #141414;border-radius:14px;box-shadow:3px 3px 0 #141414">🔑</span><h2>Dashboard API Key</h2><span class="planbadge" id="planBadge">FREE</span></div>
+<div class="account-stats"><div><b id="quotaLeft">250</b><span>Sisa limit hari ini</span></div><div><b id="quotaPlan">Free</b><span>Paket kamu</span></div><div><b>00:00</b><span>Reset WIB</span></div></div>
+<div id="keyArea"><p class="hint">Memuat akun...</p></div>
+<div class="custombox" id="customBox">
+<h3>Custom API Key</h3>
+<p class="hint" id="customStatus">Premium/VIP bisa bikin key pakai nama sendiri: reycode_ + kata bebas.</p>
+<div class="prefix"><span>reycode_</span><input id="customName" placeholder="sayang123" maxlength="24"></div>
+<div class="account-actions"><button class="comicbtn white" onclick="checkCustomKey()">Cek Tersedia</button><button class="comicbtn" id="createCustomBtn" onclick="createCustomKey()">Buat Key</button></div>
+</div>
+</section>
+<section class="pricing-card" id="harga">
+<div class="account-head"><span style="font-size:22px;width:46px;height:46px;display:grid;place-items:center;background:#ff8fb3;border:3px solid #141414;border-radius:14px;box-shadow:3px 3px 0 #141414">⭐</span><h2>Pilih Paket</h2></div>
+<div class="plans">
+<div class="plan selected" data-plan="free"><h3>Free</h3><div class="price">Rp0</div><p>250 request/hari<br>1 key otomatis<br>reycode_key + 8 karakter</p></div>
+<div class="plan" data-plan="premium"><h3>Premium</h3><div class="price">Rp10rb</div><p>1.000 request/hari<br>3 API key<br>Custom reycode_kata_bebas</p></div>
+<div class="plan" data-plan="vip"><h3>VIP</h3><div class="price">Rp25rb</div><p>10.000 request/hari<br>10 API key<br>Custom reycode_kata_bebas</p></div>
+</div>
+<div class="account-actions"><a class="comicbtn pink" href="https://wa.me/6281260512743?text=Halo%20ReyCode%2C%20mau%20upgrade%20REST%20API" target="_blank" rel="noopener">Upgrade via WhatsApp</a></div>
+<p class="hint">Limit berkurang tiap hit API yang berhasil, termasuk owner. Request gagal tidak mengurangi limit.</p>
+</section>
+<nav class="cattabs" aria-label="Kategori endpoint">
+<button class="cattab on" data-cattab="all" onclick="setCategory('all',this)">Semua</button>
+<button class="cattab" data-cattab="download" onclick="setCategory('download',this)">📁 Download</button>
+<button class="cattab" data-cattab="tools" onclick="setCategory('tools',this)">🧰 Tools</button>
+<button class="cattab" data-cattab="canvas" onclick="setCategory('canvas',this)">🎨 Canvas</button>
+<button class="cattab" data-cattab="stalker" onclick="setCategory('stalker',this)">🕵️ Stalker</button>
+</nav>
+
 <div id="cards">
 <div class="cat-sec" id="cat-download" data-cathead="download"><span class="ic">📁</span><h2>Download</h2><span class="count">2 Endpoint</span></div>
 <article class="card" data-cat="download" data-name="tiktok download video foto audio">
 <div class="card-top"><span class="method">GET</span><span class="path">/download/<em>tiktok</em></span><span class="active-badge">● Active</span></div>
 <p class="desc">Download video TikTok tanpa watermark dalam kualitas terbaik. Support video, foto slide &amp; audio.</p>
-<div class="meta"><div><b>1</b><span>Parameter</span></div><div><b>⚡ Cepat</b><span>Response JSON</span></div><div><b>Tanpa Auth</b><span>Gratis ★</span></div></div>
-<div class="card-actions"><button class="try" onclick="openSheet()">Coba Endpoint →</button><button class="jsonbtn" onclick="openSheet()">&lt;/&gt; JSON</button></div>
+<div class="meta"><div><b>1</b><span>Parameter</span></div><div><b>⚡ Cepat</b><span>Response JSON</span></div><div><b>API Key</b><span>Free 250/hari ★</span></div></div>
+<div class="card-actions"><button class="try" onclick="openSheet()">Coba Endpoint →</button><button class="jsonbtn" onclick="openSheet()">&lt;/&gt; JSON</button><button class="copyendpoint" onclick="copyCardEndpoint(this,'/download/tiktok?url=')">📋 Copy Endpoint</button></div>
 </article>
 
 
 <article class="card" data-cat="download" data-name="instagram download reel foto carousel video">
 <div class="card-top"><span class="method">GET</span><span class="path">/download/<em>instagram</em></span><span class="active-badge">● Active</span></div>
 <p class="desc">Download reel, foto, dan carousel Instagram publik. Hasilnya JSON berisi media, thumbnail, caption, dan username.</p>
-<div class="meta"><div><b>1</b><span>Parameter</span></div><div><b>📸 Media</b><span>Response JSON</span></div><div><b>Tanpa Auth</b><span>Gratis ★</span></div></div>
-<div class="card-actions"><button class="try" onclick="openIgSheet()">Coba Endpoint →</button><button class="jsonbtn" onclick="openIgSheet()">&lt;/&gt; JSON</button></div>
+<div class="meta"><div><b>1</b><span>Parameter</span></div><div><b>📸 Media</b><span>Response JSON</span></div><div><b>API Key</b><span>Free 250/hari ★</span></div></div>
+<div class="card-actions"><button class="try" onclick="openIgSheet()">Coba Endpoint →</button><button class="jsonbtn" onclick="openIgSheet()">&lt;/&gt; JSON</button><button class="copyendpoint" onclick="copyCardEndpoint(this,'/download/instagram?url=')">📋 Copy Endpoint</button></div>
 </article>
 
 <div class="cat-sec blue" id="cat-tools" data-cathead="tools"><span class="ic">🧰</span><h2>Tools</h2><span class="count">2 Endpoint</span></div>
 <article class="card" data-cat="tools" data-name="amfinder preset alight motion xml zip drive tools">
 <div class="card-top"><span class="method blue">GET</span><span class="path">/tools/<em>amfinder</em></span><span class="active-badge">● Active</span></div>
 <p class="desc">Cari link preset Alight Motion dari video TikTok atau YouTube. Hasilnya JSON berisi preset XML/ZIP/Drive dari komentar creator.</p>
-<div class="meta"><div><b>1</b><span>Parameter</span></div><div><b>🎬 Preset</b><span>Response JSON</span></div><div><b>Tanpa Auth</b><span>Gratis ★</span></div></div>
-<div class="card-actions"><button class="try" onclick="openAmSheet()">Coba Endpoint →</button><button class="jsonbtn" onclick="openAmSheet()">&lt;/&gt; JSON</button></div>
+<div class="meta"><div><b>1</b><span>Parameter</span></div><div><b>🎬 Preset</b><span>Response JSON</span></div><div><b>API Key</b><span>Free 250/hari ★</span></div></div>
+<div class="card-actions"><button class="try" onclick="openAmSheet()">Coba Endpoint →</button><button class="jsonbtn" onclick="openAmSheet()">&lt;/&gt; JSON</button><button class="copyendpoint" onclick="copyCardEndpoint(this,'/tools/amfinder?url=')">📋 Copy Endpoint</button></div>
 </article>
 
 
 <article class="card" data-cat="tools" data-name="tempmail email sementara inbox otp tools">
 <div class="card-top"><span class="method blue">GET</span><span class="path">/tools/<em>tempmail</em></span><span class="active-badge">● Active</span></div>
 <p class="desc">Email sementara ReyCode dalam satu endpoint pakai action: buat alamat, cek inbox, baca email, dan daftar domain.</p>
-<div class="meta"><div><b>1</b><span>Action</span></div><div><b>📩 Inbox</b><span>Response JSON</span></div><div><b>Tanpa Auth</b><span>Gratis ★</span></div></div>
-<div class="card-actions"><button class="try" onclick="openTmSheet()">Coba Endpoint →</button><button class="jsonbtn" onclick="openTmSheet()">&lt;/&gt; JSON</button></div>
+<div class="meta"><div><b>1</b><span>Action</span></div><div><b>📩 Inbox</b><span>Response JSON</span></div><div><b>API Key</b><span>Free 250/hari ★</span></div></div>
+<div class="card-actions"><button class="try" onclick="openTmSheet()">Coba Endpoint →</button><button class="jsonbtn" onclick="openTmSheet()">&lt;/&gt; JSON</button><button class="copyendpoint" onclick="copyCardEndpoint(this,'/tools/tempmail?action=create')">📋 Copy Endpoint</button></div>
 </article>
 
 <div class="cat-sec pink" id="cat-canvas" data-cathead="canvas"><span class="ic">🎨</span><h2>Canvas</h2><span class="count">3 Endpoint</span></div>
 <article class="card" data-cat="canvas" data-name="lyricdev lirik video lagu canvas">
 <div class="card-top"><span class="method pink">GET</span><span class="path">/canvas/<em>lyricdev</em></span><span class="active-badge">● Active</span></div>
 <p class="desc">Buat video lirik gaya code editor dari judul lagu. Hasilnya JSON + video yang bisa langsung diputar.</p>
-<div class="meta"><div><b>3</b><span>Parameter</span></div><div><b>🎬 Video</b><span>Response JSON</span></div><div><b>Tanpa Auth</b><span>Gratis ★</span></div></div>
-<div class="card-actions"><button class="try" onclick="openLyricSheet()">Coba Endpoint →</button><button class="jsonbtn" onclick="openLyricSheet()">&lt;/&gt; JSON</button></div>
+<div class="meta"><div><b>3</b><span>Parameter</span></div><div><b>🎬 Video</b><span>Response JSON</span></div><div><b>API Key</b><span>Free 250/hari ★</span></div></div>
+<div class="card-actions"><button class="try" onclick="openLyricSheet()">Coba Endpoint →</button><button class="jsonbtn" onclick="openLyricSheet()">&lt;/&gt; JSON</button><button class="copyendpoint" onclick="copyCardEndpoint(this,'/canvas/lyricdev?judul=')">📋 Copy Endpoint</button></div>
 </article>
 
 <article class="card" data-cat="canvas" data-name="cardisplay car display mobil canvas gambar teks">
 <div class="card-top"><span class="method pink">GET</span><span class="path">/canvas/<em>cardisplay</em></span><span class="active-badge">● Active</span></div>
 <p class="desc">Buat gambar teks menyala di layar display mobil. Hasilnya JSON + gambar PNG yang bisa langsung dilihat.</p>
-<div class="meta"><div><b>1</b><span>Parameter</span></div><div><b>🚗 Gambar</b><span>Response JSON</span></div><div><b>Tanpa Auth</b><span>Gratis ★</span></div></div>
-<div class="card-actions"><button class="try" onclick="openCarSheet()">Coba Endpoint →</button><button class="jsonbtn" onclick="openCarSheet()">&lt;/&gt; JSON</button></div>
+<div class="meta"><div><b>1</b><span>Parameter</span></div><div><b>🚗 Gambar</b><span>Response JSON</span></div><div><b>API Key</b><span>Free 250/hari ★</span></div></div>
+<div class="card-actions"><button class="try" onclick="openCarSheet()">Coba Endpoint →</button><button class="jsonbtn" onclick="openCarSheet()">&lt;/&gt; JSON</button><button class="copyendpoint" onclick="copyCardEndpoint(this,'/canvas/cardisplay?text=')">📋 Copy Endpoint</button></div>
 </article>
 
 <article class="card" data-cat="canvas" data-name="fakeff fake ff lobby free fire squad duo solo canvas gambar">
 <div class="card-top"><span class="method pink">GET</span><span class="path">/canvas/<em>fakeff</em></span><span class="active-badge">● Active</span></div>
 <p class="desc">Buat gambar lobby Free Fire palsu mode solo, duo, squad 4, atau squad 5. Hasilnya JSON + gambar PNG yang bisa langsung dilihat.</p>
-<div class="meta"><div><b>3</b><span>Parameter</span></div><div><b>🎮 Gambar</b><span>Response JSON</span></div><div><b>Tanpa Auth</b><span>Gratis ★</span></div></div>
-<div class="card-actions"><button class="try" onclick="openFfSheet()">Coba Endpoint →</button><button class="jsonbtn" onclick="openFfSheet()">&lt;/&gt; JSON</button></div>
+<div class="meta"><div><b>3</b><span>Parameter</span></div><div><b>🎮 Gambar</b><span>Response JSON</span></div><div><b>API Key</b><span>Free 250/hari ★</span></div></div>
+<div class="card-actions"><button class="try" onclick="openFfSheet()">Coba Endpoint →</button><button class="jsonbtn" onclick="openFfSheet()">&lt;/&gt; JSON</button><button class="copyendpoint" onclick="copyCardEndpoint(this,'/canvas/fakeff?mode=solo&nama1=')">📋 Copy Endpoint</button></div>
 </article>
 
 <div class="cat-sec pink" id="cat-stalker" data-cathead="stalker"><span class="ic">🕵️</span><h2>Stalker</h2><span class="count">1 Endpoint</span></div>
 <article class="card" data-cat="stalker" data-name="tiktok stalker stalk profil username followers">
 <div class="card-top"><span class="method pink">GET</span><span class="path">/stalker/<em>tiktok</em></span><span class="active-badge">● Active</span></div>
 <p class="desc">Lihat profil TikTok lengkap dari username: nama, bio, avatar, followers, following, likes, dan jumlah video.</p>
-<div class="meta"><div><b>1</b><span>Parameter</span></div><div><b>🕵️ Profil</b><span>Response JSON</span></div><div><b>Tanpa Auth</b><span>Gratis ★</span></div></div>
-<div class="card-actions"><button class="try" onclick="openStalkSheet()">Coba Endpoint →</button><button class="jsonbtn" onclick="openStalkSheet()">&lt;/&gt; JSON</button></div>
+<div class="meta"><div><b>1</b><span>Parameter</span></div><div><b>🕵️ Profil</b><span>Response JSON</span></div><div><b>API Key</b><span>Free 250/hari ★</span></div></div>
+<div class="card-actions"><button class="try" onclick="openStalkSheet()">Coba Endpoint →</button><button class="jsonbtn" onclick="openStalkSheet()">&lt;/&gt; JSON</button><button class="copyendpoint" onclick="copyCardEndpoint(this,'/stalker/tiktok?username=')">📋 Copy Endpoint</button></div>
 </article>
 
 </div>
@@ -259,13 +324,16 @@ textarea.field{resize:vertical;min-height:84px}
 <div class="drawer-head"><div class="logo">R<b>/&gt;</b></div><div class="brand">ReyCode</div><span class="apibadge">API</span><div class="sp" style="flex:1"></div><button class="close" onclick="closeDrawer()" aria-label="Tutup menu">✕</button></div>
 <h4>Menu</h4>
 <a class="menu-item active" href="/docs" onclick="closeDrawer();window.scrollTo({top:0,behavior:'smooth'});return false"><span class="ic">📚</span><b>Dokumen</b><span class="count">Docs</span></a>
+<a class="menu-item" href="#dashboard" onclick="closeDrawer()"><span class="ic">🔑</span><b>Dashboard</b><span class="count">API Key</span></a>
+<a class="menu-item" href="#harga" onclick="closeDrawer()"><span class="ic">⭐</span><b>Harga</b><span class="count">Paket</span></a>
+<a class="menu-item" href="/profile"><span class="ic">👤</span><b>Profile</b><span class="count">Akun</span></a>
 <a class="menu-item" href="/system"><span class="ic">⚙️</span><b>System</b><span class="count">Baru</span></a>
 <a class="menu-item" href="#riwayat" onclick="closeDrawer()"><span class="ic">🕐</span><b>Riwayat</b><span class="count">Hit</span></a>
 <h4>Kategori</h4>
-<a class="menu-item" href="#cat-download" onclick="closeDrawer()"><span class="ic">📁</span><b>Download</b><span class="count">2 Endpoint</span></a>
-<a class="menu-item" href="#cat-tools" onclick="closeDrawer()"><span class="ic">🧰</span><b>Tools</b><span class="count">2 Endpoint</span></a>
-<a class="menu-item" href="#cat-canvas" onclick="closeDrawer()"><span class="ic">🎨</span><b>Canvas</b><span class="count">3 Endpoint</span></a>
-<a class="menu-item" href="#cat-stalker" onclick="closeDrawer()"><span class="ic">🕵️</span><b>Stalker</b><span class="count">1 Endpoint</span></a>
+<a class="menu-item" href="#cat-download" onclick="closeDrawer();setCategory('download')"><span class="ic">📁</span><b>Download</b><span class="count">2 Endpoint</span></a>
+<a class="menu-item" href="#cat-tools" onclick="closeDrawer();setCategory('tools')"><span class="ic">🧰</span><b>Tools</b><span class="count">2 Endpoint</span></a>
+<a class="menu-item" href="#cat-canvas" onclick="closeDrawer();setCategory('canvas')"><span class="ic">🎨</span><b>Canvas</b><span class="count">3 Endpoint</span></a>
+<a class="menu-item" href="#cat-stalker" onclick="closeDrawer();setCategory('stalker')"><span class="ic">🕵️</span><b>Stalker</b><span class="count">1 Endpoint</span></a>
 </aside>
 
 
@@ -286,12 +354,17 @@ textarea.field{resize:vertical;min-height:84px}
 <button class="reset" onclick="resetSheet()">↻ Reset</button>
 <button class="send" id="sendBtn" onclick="sendRequest()">✈ Kirim Request ★</button>
 </div>
-<p class="resp-note">⚡ Response JSON • Tanpa Auth</p>
+<div class="copyrow">
+<button onclick="copyEndpoint(this)">📋 Copy Endpoint</button>
+<button onclick="copyJson(this)">📋 Salin Response</button>
+</div>
+<p class="resp-note">⚡ Response JSON • Pakai API Key</p>
 <pre class="hidden" id="result"></pre>
 <div class="tabs">
 <button class="tab on" data-tab="curl" onclick="setTab('curl',this)">cURL</button>
 <button class="tab" data-tab="node" onclick="setTab('node',this)">Node.js</button>
 <button class="tab" data-tab="fetch" onclick="setTab('fetch',this)">Fetch</button>
+<button class="tab" data-tab="python" onclick="setTab(\'python\',this)">Python</button>
 <button class="copybtn" onclick="copyCode(this)">Salin</button>
 </div>
 <pre id="codeOut"></pre>
@@ -317,14 +390,15 @@ textarea.field{resize:vertical;min-height:84px}
 </div>
 <div class="copyrow">
 <button onclick="copyIgEndpoint(this)">📋 Copy Endpoint</button>
-<button onclick="copyIgJson(this)">📋 Copy JSON</button>
+<button onclick="copyIgJson(this)">📋 Salin Response</button>
 </div>
-<p class="resp-note">⚡ Response JSON • Tanpa Auth</p>
+<p class="resp-note">⚡ Response JSON • Pakai API Key</p>
 <pre class="hidden" id="igResult"></pre>
 <div class="tabs">
 <button class="tab on" data-itab="curl" onclick="setIgTab('curl',this)">cURL</button>
 <button class="tab" data-itab="node" onclick="setIgTab('node',this)">Node.js</button>
 <button class="tab" data-itab="fetch" onclick="setIgTab('fetch',this)">Fetch</button>
+<button class="tab" data-itab="python" onclick="setIgTab(\'python\',this)">Python</button>
 <button class="copybtn" onclick="copyIgCode(this)">Salin</button>
 </div>
 <pre id="igCodeOut"></pre>
@@ -355,15 +429,16 @@ textarea.field{resize:vertical;min-height:84px}
 </div>
 <div class="copyrow">
 <button onclick="copyLyricEndpoint(this)">📋 Copy Endpoint</button>
-<button onclick="copyLyricJson(this)">📋 Copy JSON</button>
+<button onclick="copyLyricJson(this)">📋 Salin Response</button>
 </div>
-<p class="resp-note">⚡ Response JSON + Video • Tanpa Auth</p>
+<p class="resp-note">⚡ Response JSON + Video • Pakai API Key</p>
 <video class="lyricvideo hidden" id="lyricVideo" controls playsinline preload="auto"></video>
 <pre class="hidden" id="lyricResult"></pre>
 <div class="tabs">
 <button class="tab on" data-ltab="curl" onclick="setLyricTab('curl',this)">cURL</button>
 <button class="tab" data-ltab="node" onclick="setLyricTab('node',this)">Node.js</button>
 <button class="tab" data-ltab="fetch" onclick="setLyricTab('fetch',this)">Fetch</button>
+<button class="tab" data-ltab="python" onclick="setLyricTab(\'python\',this)">Python</button>
 <button class="copybtn" onclick="copyLyricCode(this)">Salin</button>
 </div>
 <pre id="lyricCodeOut"></pre>
@@ -388,15 +463,16 @@ textarea.field{resize:vertical;min-height:84px}
 </div>
 <div class="copyrow">
 <button onclick="copyCarEndpoint(this)">📋 Copy Endpoint</button>
-<button onclick="copyCarJson(this)">📋 Copy JSON</button>
+<button onclick="copyCarJson(this)">📋 Salin Response</button>
 </div>
-<p class="resp-note">⚡ Response JSON + Gambar • Tanpa Auth</p>
+<p class="resp-note">⚡ Response JSON + Gambar • Pakai API Key</p>
 <img class="carimage hidden" id="carImage" alt="Hasil cardisplay">
 <pre class="hidden" id="carResult"></pre>
 <div class="tabs">
 <button class="tab on" data-ctab="curl" onclick="setCarTab('curl',this)">cURL</button>
 <button class="tab" data-ctab="node" onclick="setCarTab('node',this)">Node.js</button>
 <button class="tab" data-ctab="fetch" onclick="setCarTab('fetch',this)">Fetch</button>
+<button class="tab" data-ctab="python" onclick="setCarTab(\'python\',this)">Python</button>
 <button class="copybtn" onclick="copyCarCode(this)">Salin</button>
 </div>
 <pre id="carCodeOut"></pre>
@@ -432,15 +508,16 @@ textarea.field{resize:vertical;min-height:84px}
 </div>
 <div class="copyrow">
 <button onclick="copyFfEndpoint(this)">📋 Copy Endpoint</button>
-<button onclick="copyFfJson(this)">📋 Copy JSON</button>
+<button onclick="copyFfJson(this)">📋 Salin Response</button>
 </div>
-<p class="resp-note">⚡ Response JSON + Gambar • Tanpa Auth</p>
+<p class="resp-note">⚡ Response JSON + Gambar • Pakai API Key</p>
 <img class="carimage hidden" id="ffImage" alt="Hasil fakeff">
 <pre class="hidden" id="ffResult"></pre>
 <div class="tabs">
 <button class="tab on" data-fftab="curl" onclick="setFfTab('curl',this)">cURL</button>
 <button class="tab" data-fftab="node" onclick="setFfTab('node',this)">Node.js</button>
 <button class="tab" data-fftab="fetch" onclick="setFfTab('fetch',this)">Fetch</button>
+<button class="tab" data-fftab="python" onclick="setFfTab(\'python\',this)">Python</button>
 <button class="copybtn" onclick="copyFfCode(this)">Salin</button>
 </div>
 <pre id="ffCodeOut"></pre>
@@ -465,15 +542,16 @@ textarea.field{resize:vertical;min-height:84px}
 </div>
 <div class="copyrow">
 <button onclick="copyAmEndpoint(this)">📋 Copy Endpoint</button>
-<button onclick="copyAmJson(this)">📋 Copy JSON</button>
+<button onclick="copyAmJson(this)">📋 Salin Response</button>
 </div>
-<p class="resp-note">⚡ Response JSON • Tanpa Auth</p>
+<p class="resp-note">⚡ Response JSON • Pakai API Key</p>
 <div class="presetlist hidden" id="amPresets"></div>
 <pre class="hidden" id="amResult"></pre>
 <div class="tabs">
 <button class="tab on" data-atab="curl" onclick="setAmTab('curl',this)">cURL</button>
 <button class="tab" data-atab="node" onclick="setAmTab('node',this)">Node.js</button>
 <button class="tab" data-atab="fetch" onclick="setAmTab('fetch',this)">Fetch</button>
+<button class="tab" data-atab="python" onclick="setAmTab(\'python\',this)">Python</button>
 <button class="copybtn" onclick="copyAmCode(this)">Salin</button>
 </div>
 <pre id="amCodeOut"></pre>
@@ -515,14 +593,15 @@ textarea.field{resize:vertical;min-height:84px}
 </div>
 <div class="copyrow">
 <button onclick="copyTmEndpoint(this)">📋 Copy Endpoint</button>
-<button onclick="copyTmJson(this)">📋 Copy JSON</button>
+<button onclick="copyTmJson(this)">📋 Salin Response</button>
 </div>
-<p class="resp-note">⚡ Response JSON • Tanpa Auth</p>
+<p class="resp-note">⚡ Response JSON • Pakai API Key</p>
 <pre class="hidden" id="tmResult"></pre>
 <div class="tabs">
 <button class="tab on" data-ttab="curl" onclick="setTmTab('curl',this)">cURL</button>
 <button class="tab" data-ttab="node" onclick="setTmTab('node',this)">Node.js</button>
 <button class="tab" data-ttab="fetch" onclick="setTmTab('fetch',this)">Fetch</button>
+<button class="tab" data-ttab="python" onclick="setTmTab(\'python\',this)">Python</button>
 <button class="copybtn" onclick="copyTmCode(this)">Salin</button>
 </div>
 <pre id="tmCodeOut"></pre>
@@ -547,15 +626,16 @@ textarea.field{resize:vertical;min-height:84px}
 </div>
 <div class="copyrow">
 <button onclick="copyStalkEndpoint(this)">📋 Copy Endpoint</button>
-<button onclick="copyStalkJson(this)">📋 Copy JSON</button>
+<button onclick="copyStalkJson(this)">📋 Salin Response</button>
 </div>
-<p class="resp-note">⚡ Response JSON + Avatar • Tanpa Auth</p>
+<p class="resp-note">⚡ Response JSON + Avatar • Pakai API Key</p>
 <img class="stalkavatar hidden" id="stalkAvatar" alt="Avatar TikTok">
 <pre class="hidden" id="stalkResult"></pre>
 <div class="tabs">
 <button class="tab on" data-stab="curl" onclick="setStalkTab('curl',this)">cURL</button>
 <button class="tab" data-stab="node" onclick="setStalkTab('node',this)">Node.js</button>
 <button class="tab" data-stab="fetch" onclick="setStalkTab('fetch',this)">Fetch</button>
+<button class="tab" data-stab="python" onclick="setStalkTab(\'python\',this)">Python</button>
 <button class="copybtn" onclick="copyStalkCode(this)">Salin</button>
 </div>
 <pre id="stalkCodeOut"></pre>
@@ -567,15 +647,82 @@ function openDrawer(){document.getElementById('drawer').classList.add('open');do
 function closeDrawer(){document.getElementById('drawer').classList.remove('open');document.getElementById('drawerDim').classList.remove('open');document.body.style.overflow='';}
 document.addEventListener('keydown',function(e){if(e.key==='Escape')closeDrawer();});
 
+var currentMe=null;
+var currentApiKey='';
+var activeCategory='all';
+function escAccount(text){return String(text||'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function toast(text){var el=document.getElementById('toast');if(!el){el=document.createElement('div');el.id='toast';el.className='toast';document.body.appendChild(el);}el.textContent=text;el.classList.add('show');setTimeout(function(){el.classList.remove('show');},2600);}
+function withApiKey(url){var key=currentApiKey||'reycode_keyxxxxxxxx';return url+(url.indexOf('?')>-1?'&':'?')+'apikey='+encodeURIComponent(key);}
+function apiFetch(url){return fetch(url).then(function(res){if(res.headers.get('x-quota-left')!==null)loadMe();return res;});}
+function renderAllCode(){[renderCode,renderIgCode,renderLyricCode,renderCarCode,renderFfCode,renderAmCode,renderTmCode,renderStalkCode].forEach(function(fn){try{fn();}catch(e){}});}
+function syncApiKeyFields(){document.querySelectorAll('.apikey-field').forEach(function(input){if(document.activeElement!==input)input.value=currentApiKey;});}
+function setApiKeyValue(value){currentApiKey=String(value||'').trim();syncApiKeyFields();renderAllCode();}
+function copyCardEndpoint(btn,path){copyText(withApiKey(location.origin+path),btn,'📋 Copy Endpoint');}
+function copyEndpoint(btn){copyText(endpointUrl(),btn,'📋 Copy Endpoint');}
+function copyJson(btn){var text=document.getElementById('result').textContent;if(!text)text=JSON.stringify({status:true,creator:'ReyCode',result:{}},null,2);copyText(text,btn,'📋 Salin Response');}
+function setCategory(cat,btn){activeCategory=cat;document.querySelectorAll('[data-cattab]').forEach(function(tab){tab.classList.toggle('on',tab.getAttribute('data-cattab')===cat);});filterCards();}
+async function loadMe(){try{currentMe=(await (await fetch('/api/me')).json()).result;}catch(e){currentMe=null;}renderAccount();}
+function renderAccount(){
+  var area=document.getElementById('keyArea');
+  var account=document.getElementById('accountBtn');
+  var customBtn=document.getElementById('createCustomBtn');
+  var customStatus=document.getElementById('customStatus');
+  if(!currentMe||!currentMe.loggedIn){
+    currentApiKey='';syncApiKeyFields();renderAllCode();
+    document.getElementById('planBadge').textContent='FREE';
+    document.getElementById('quotaLeft').textContent='250';
+    document.getElementById('quotaPlan').textContent='Free';
+    account.href='/auth/google';account.innerHTML='<span class="avatar">R</span><span>Login Google</span>';
+    area.innerHTML='<button class="googlebtn" onclick="location.href=\'/auth/google\'"><span class="glogo"><i>G</i><i>o</i><i>o</i><i>g</i><i>l</i><i>e</i></span> Lanjut dengan Google</button><p class="hint">'+(currentMe&&!currentMe.googleConfigured?'Login Google lagi disiapkan pemilik situs.':'Habis login langsung dapat key <b>reycode_key + 8 karakter</b>, kuota 250/hari.')+'</p>';
+    customBtn.disabled=true;customStatus.textContent='Login Google dulu. Custom key khusus Premium/VIP, paket Free key-nya otomatis.';
+    document.querySelectorAll('[data-plan]').forEach(function(plan){plan.classList.toggle('selected',plan.getAttribute('data-plan')==='free');});
+    return;
+  }
+  var user=currentMe.user;
+  currentApiKey=(user.keys[0]&&user.keys[0].key)||'';
+  document.getElementById('planBadge').textContent=user.planName.toUpperCase();
+  document.getElementById('quotaLeft').textContent=Number(user.quotaLeft).toLocaleString('id-ID');
+  document.getElementById('quotaPlan').textContent=user.planName;
+  account.href='/profile';account.innerHTML=(user.picture?'<img src="'+escAccount(user.picture)+'" alt="Foto profile">':'<span class="avatar">'+escAccount(user.name.slice(0,1).toUpperCase())+'</span>')+'<span>'+escAccount(user.name)+'</span>';
+  area.innerHTML=user.keys.map(function(item){return '<div class="keybox">'+escAccount(item.key)+'<small>'+escAccount(item.name)+' • '+(item.active?'Aktif':'Nonaktif')+(item.lastUsed?' • terakhir '+new Date(item.lastUsed).toLocaleString('id-ID'):'')+'</small></div><div class="account-actions"><button class="comicbtn" onclick="copyAccountKey(\''+escAccount(item.key)+'\')">Copy Key</button><button class="comicbtn white" onclick="useAccountKey(\''+escAccount(item.key)+'\')">Pakai Key Ini</button>'+(item.custom?'<button class="comicbtn pink" onclick="deleteAccountKey(\''+escAccount(item.key)+'\')">Hapus</button>':'<button class="comicbtn white" onclick="regenerateAccountKey(\''+escAccount(item.key)+'\')">Ganti</button>')+'</div>';}).join('')+'<div class="account-actions"><a class="comicbtn blue" href="/profile">Profile & Masa Aktif</a><a class="comicbtn dark" href="/auth/logout">Keluar</a></div>';
+  customBtn.disabled=!user.customKey;
+  customStatus.textContent=user.customKey?'4–24 karakter huruf kecil, angka, atau _. Key kamu jadi reycode_ + kata pilihanmu.':'Custom key khusus Premium/VIP. Paket Free key-nya otomatis reycode_key + 8 karakter.';
+  document.querySelectorAll('[data-plan]').forEach(function(plan){plan.classList.toggle('selected',plan.getAttribute('data-plan')===user.plan);});
+  syncApiKeyFields();renderAllCode();
+}
+async function copyAccountKey(key){try{await navigator.clipboard.writeText(key);toast('API key berhasil dicopy');}catch(e){toast(key);}}
+function useAccountKey(key){setApiKeyValue(key);toast('API key aktif diganti');}
+async function accountAction(url,options,message){var response=await fetch(url,options);var data=await response.json().catch(function(){return {};});if(!response.ok||data.status===false){toast(data.message||'Gagal, coba lagi yaa');return false;}toast(message);await loadMe();return true;}
+async function deleteAccountKey(key){if(!confirm('Hapus API key '+key+'?'))return;await accountAction('/api/keys?key='+encodeURIComponent(key),{method:'DELETE'},'API key berhasil dihapus');}
+async function regenerateAccountKey(key){if(!confirm('Ganti API key lama? Key lama langsung tidak bisa dipakai.'))return;await accountAction('/api/keys/regenerate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key:key})},'API key berhasil diganti');}
+async function checkCustomKey(){var custom=document.getElementById('customName').value.trim().toLowerCase();try{var data=(await (await fetch('/api/keys/check?custom='+encodeURIComponent(custom))).json()).result;document.getElementById('customStatus').textContent=data.available?data.key+' tersedia':(data.message||'Sudah dipakai, pilih kata lain.');}catch(e){document.getElementById('customStatus').textContent='Gagal cek, coba lagi yaa.';}}
+async function createCustomKey(){await accountAction('/api/keys',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({custom:document.getElementById('customName').value.trim(),name:'Custom'})},'Custom key berhasil dibuat');}
+function setupApiKeyFields(){
+  document.querySelectorAll('.sheet').forEach(function(sheet){
+    if(sheet.querySelector('.apikey-field'))return;
+    var actions=sheet.querySelector('.sheet-actions');
+    if(!actions)return;
+    var label=document.createElement('label');label.className='flabel';label.innerHTML='API Key <i>*</i>';
+    var input=document.createElement('input');input.className='field apikey-field';input.placeholder='reycode_keyxxxxxxxx';input.autocomplete='off';
+    input.addEventListener('input',function(){setApiKeyValue(input.value);});
+    var hint=document.createElement('p');hint.className='hint';hint.textContent='Otomatis terisi setelah login Google. Bisa juga tempel API key kamu sendiri.';
+    sheet.insertBefore(label,actions);sheet.insertBefore(input,actions);sheet.insertBefore(hint,actions);
+    var table=sheet.querySelector('table');
+    if(table){var row=document.createElement('tr');row.innerHTML='<td><code>apikey</code></td><td>reycode_keyxxxxxxxx</td><td><span class="req">Wajib*</span></td>';table.appendChild(row);}
+  });
+}
+
+
 var currentTab='curl';
 function endpointUrl(){
   var u=document.getElementById('urlInput').value.trim()||'https://vt.tiktok.com/xxxx';
-  return location.origin+'/download/tiktok?url='+encodeURIComponent(u);
+  return withApiKey(location.origin+'/download/tiktok?url='+encodeURIComponent(u));
 }
 function codeText(){
   var url=endpointUrl();
   if(currentTab==='curl')return 'curl "'+url+'"';
   if(currentTab==='node')return 'const axios = require("axios");\\n\\nconst { data } = await axios.get("'+url+'");\\nconsole.log(data.result);';
+  if(currentTab==='python')return 'import requests\n\ndata = requests.get(\"'+url+'\").json()\nprint(data[\"result\"])';
   return 'const res = await fetch("'+url+'");\\nconst data = await res.json();\\nconsole.log(data.result);';
 }
 function renderCode(){document.getElementById('codeOut').textContent=codeText();}
@@ -614,7 +761,7 @@ function sendRequest(){
   if(!u){r.textContent=JSON.stringify({status:false,creator:'ReyCode',message:'Parameter url wajib diisi.'},null,2);return;}
   btn.disabled=true;btn.textContent='Mengirim...';
   r.textContent='Loading...';
-  fetch('/download/tiktok?url='+encodeURIComponent(u))
+  apiFetch(endpointUrl())
     .then(function(res){return res.json()})
     .then(function(data){r.textContent=JSON.stringify(data,null,2);renderCode();})
     .catch(function(e){r.textContent=JSON.stringify({status:false,creator:'ReyCode',message:String(e)},null,2);})
@@ -630,7 +777,7 @@ function tryStatus(){
 function filterCards(){
   var q=document.getElementById('search').value.trim().toLowerCase();
   document.querySelectorAll('#cards .card').forEach(function(card){
-    var okQ=!q||card.getAttribute('data-name').indexOf(q)>-1||card.textContent.toLowerCase().indexOf(q)>-1;
+    var okQ=(!q||card.getAttribute('data-name').indexOf(q)>-1||card.textContent.toLowerCase().indexOf(q)>-1)&&(q||activeCategory==='all'||card.getAttribute('data-cat')===activeCategory);
     card.classList.toggle('hidden',!okQ);
   });
   document.querySelectorAll('[data-cathead]').forEach(function(head){
@@ -704,12 +851,13 @@ function lyricEndpointUrl(){
   var end=document.getElementById('lyricEnd').value.trim();
   var url=location.origin+'/canvas/lyricdev?judul='+encodeURIComponent(judul);
   if(start&&end)url+='&start='+encodeURIComponent(start)+'&end='+encodeURIComponent(end);
-  return url;
+  return withApiKey(url);
 }
 function lyricCodeText(){
   var url=lyricEndpointUrl();
   if(lyricTab==='curl')return 'curl "'+url+'"';
   if(lyricTab==='node')return 'const axios = require("axios");\n\nconst { data } = await axios.get("'+url+'");\nconsole.log(data.result);';
+  if(lyricTab==='python')return 'import requests\n\ndata = requests.get(\"'+url+'\").json()\nprint(data[\"result\"])';
   return 'const res = await fetch("'+url+'");\nconst data = await res.json();\nconsole.log(data.result);';
 }
 function renderLyricCode(){document.getElementById('lyricCodeOut').textContent=lyricCodeText();}
@@ -731,7 +879,7 @@ function copyLyricEndpoint(btn){copyText(lyricEndpointUrl(),btn,'📋 Copy Endpo
 function copyLyricJson(btn){
   var text=lyricLastJson?JSON.stringify(lyricLastJson,null,2):document.getElementById('lyricResult').textContent;
   if(!text){text=JSON.stringify({status:true,creator:'ReyCode',result:{status:'done',video:location.origin+'/canvas/lyricdev/video/xxxx/hasil.mp4'}},null,2);}
-  copyText(text,btn,'📋 Copy JSON');
+  copyText(text,btn,'📋 Salin Response');
 }
 function openLyricSheet(){
   document.getElementById('lyricOverlay').classList.add('open');
@@ -794,7 +942,7 @@ function sendLyricRequest(){
   if(lyricPoll)clearTimeout(lyricPoll);
   btn.disabled=true;btn.textContent='Mengirim...';
   r.textContent='Loading...';
-  fetch(lyricEndpointUrl())
+  apiFetch(lyricEndpointUrl())
     .then(function(res){return res.json()})
     .then(function(data){
       showLyricData(data);
@@ -817,12 +965,13 @@ var carTab='curl';
 var carLastJson=null;
 function carEndpointUrl(){
   var text=document.getElementById('carText').value.trim()||'ReyCode API';
-  return location.origin+'/canvas/cardisplay?text='+encodeURIComponent(text);
+  return withApiKey(location.origin+'/canvas/cardisplay?text='+encodeURIComponent(text));
 }
 function carCodeText(){
   var url=carEndpointUrl();
   if(carTab==='curl')return 'curl "'+url+'"';
   if(carTab==='node')return 'const axios = require("axios");\n\nconst { data } = await axios.get("'+url+'");\nconsole.log(data.result.image);';
+  if(carTab==='python')return 'import requests\n\ndata = requests.get(\"'+url+'\").json()\nprint(data[\"result\"])';
   return 'const res = await fetch("'+url+'");\nconst data = await res.json();\nconsole.log(data.result.image);';
 }
 function renderCarCode(){document.getElementById('carCodeOut').textContent=carCodeText();}
@@ -837,7 +986,7 @@ function copyCarEndpoint(btn){copyText(carEndpointUrl(),btn,'📋 Copy Endpoint'
 function copyCarJson(btn){
   var text=carLastJson?JSON.stringify(carLastJson,null,2):document.getElementById('carResult').textContent;
   if(!text){text=JSON.stringify({status:true,creator:'ReyCode',result:{text:'ReyCode API',image:location.origin+'/canvas/cardisplay/image/xxxx.png'}},null,2);}
-  copyText(text,btn,'📋 Copy JSON');
+  copyText(text,btn,'📋 Salin Response');
 }
 function openCarSheet(){
   document.getElementById('carOverlay').classList.add('open');
@@ -878,7 +1027,7 @@ function sendCarRequest(){
   if(!text){showCarData({status:false,creator:'ReyCode',message:'Parameter text wajib diisi.'});return;}
   btn.disabled=true;btn.textContent='Membuat gambar...';
   r.textContent='Loading...';
-  fetch('/canvas/cardisplay?text='+encodeURIComponent(text))
+  apiFetch(carEndpointUrl())
     .then(function(res){return res.json()})
     .then(function(data){showCarData(data);})
     .catch(function(e){showCarData({status:false,creator:'ReyCode',message:String(e)});})
@@ -926,12 +1075,13 @@ function ffEndpointUrl(){
   }
   var lobby=document.getElementById('ffLobby').value;
   if(lobby)q.set('lobby',lobby);
-  return location.origin+'/canvas/fakeff?'+q.toString();
+  return withApiKey(location.origin+'/canvas/fakeff?'+q.toString());
 }
 function ffCodeText(){
   var url=ffEndpointUrl();
   if(ffTab==='curl')return 'curl "'+url+'"';
   if(ffTab==='node')return 'const axios = require("axios");\n\nconst { data } = await axios.get("'+url+'");\nconsole.log(data.result.image);';
+  if(ffTab==='python')return 'import requests\n\ndata = requests.get(\"'+url+'\").json()\nprint(data[\"result\"])';
   return 'const res = await fetch("'+url+'");\nconst data = await res.json();\nconsole.log(data.result.image);';
 }
 function renderFfCode(){document.getElementById('ffCodeOut').textContent=ffCodeText();}
@@ -946,7 +1096,7 @@ function copyFfEndpoint(btn){copyText(ffEndpointUrl(),btn,'📋 Copy Endpoint');
 function copyFfJson(btn){
   var text=ffLastJson?JSON.stringify(ffLastJson,null,2):document.getElementById('ffResult').textContent;
   if(!text){text=JSON.stringify({status:true,creator:'ReyCode',result:{mode:'solo',names:['ReyCode'],lobby:5,image:location.origin+'/canvas/fakeff/image/xxxx.png'}},null,2);}
-  copyText(text,btn,'📋 Copy JSON');
+  copyText(text,btn,'📋 Salin Response');
 }
 function openFfSheet(){
   document.getElementById('ffOverlay').classList.add('open');
@@ -995,7 +1145,7 @@ function sendFfRequest(){
   }
   btn.disabled=true;btn.textContent='Membuat gambar...';
   r.textContent='Loading...';
-  fetch(ffEndpointUrl())
+  apiFetch(ffEndpointUrl())
     .then(function(res){return res.json()})
     .then(function(data){showFfData(data);})
     .catch(function(e){showFfData({status:false,creator:'ReyCode',message:String(e)});})
@@ -1008,12 +1158,13 @@ var amTab='curl';
 var amLastJson=null;
 function amEndpointUrl(){
   var u=document.getElementById('amUrl').value.trim()||'https://vt.tiktok.com/ZSGadhkmr/';
-  return location.origin+'/tools/amfinder?url='+encodeURIComponent(u);
+  return withApiKey(location.origin+'/tools/amfinder?url='+encodeURIComponent(u));
 }
 function amCodeText(){
   var url=amEndpointUrl();
   if(amTab==='curl')return 'curl "'+url+'"';
   if(amTab==='node')return 'const axios = require("axios");\n\nconst { data } = await axios.get("'+url+'");\nconsole.log(data.result.presetLinks);';
+  if(amTab==='python')return 'import requests\n\ndata = requests.get(\"'+url+'\").json()\nprint(data[\"result\"])';
   return 'const res = await fetch("'+url+'");\nconst data = await res.json();\nconsole.log(data.result.presetLinks);';
 }
 function renderAmCode(){document.getElementById('amCodeOut').textContent=amCodeText();}
@@ -1028,7 +1179,7 @@ function copyAmEndpoint(btn){copyText(amEndpointUrl(),btn,'📋 Copy Endpoint');
 function copyAmJson(btn){
   var text=amLastJson?JSON.stringify(amLastJson,null,2):document.getElementById('amResult').textContent;
   if(!text){text=JSON.stringify({status:true,creator:'ReyCode',result:{presetLinks:[{title:'preset.zip',url:'https://drive.google.com/file/d/xxxx'}]}},null,2);}
-  copyText(text,btn,'📋 Copy JSON');
+  copyText(text,btn,'📋 Salin Response');
 }
 function openAmSheet(){
   document.getElementById('amOverlay').classList.add('open');
@@ -1075,7 +1226,7 @@ function sendAmRequest(){
   if(!u){showAmData({status:false,creator:'ReyCode',message:'Parameter url wajib diisi.'});return;}
   btn.disabled=true;btn.textContent='Mencari preset...';
   r.textContent='Loading...';
-  fetch('/tools/amfinder?url='+encodeURIComponent(u))
+  apiFetch(amEndpointUrl())
     .then(function(res){return res.json()})
     .then(function(data){showAmData(data);})
     .catch(function(e){showAmData({status:false,creator:'ReyCode',message:String(e)});})
@@ -1102,11 +1253,12 @@ function tmParams(){
   if(action==='create'&&domain)q.set('domain',domain);
   return q;
 }
-function tmEndpointUrl(){return location.origin+'/tools/tempmail?'+tmParams().toString();}
+function tmEndpointUrl(){return withApiKey(location.origin+'/tools/tempmail?'+tmParams().toString());}
 function tmCodeText(){
   var url=tmEndpointUrl();
   if(tmTab==='curl')return 'curl "'+url+'"';
   if(tmTab==='node')return 'const axios = require("axios");\n\nconst { data } = await axios.get("'+url+'");\nconsole.log(data.result);';
+  if(tmTab==='python')return 'import requests\n\ndata = requests.get(\"'+url+'\").json()\nprint(data[\"result\"])';
   return 'const res = await fetch("'+url+'");\nconst data = await res.json();\nconsole.log(data.result);';
 }
 function updateTmFields(){
@@ -1131,7 +1283,7 @@ function copyTmEndpoint(btn){copyText(tmEndpointUrl(),btn,'📋 Copy Endpoint');
 function copyTmJson(btn){
   var text=tmLastJson?JSON.stringify(tmLastJson,null,2):document.getElementById('tmResult').textContent;
   if(!text){text=JSON.stringify({status:true,creator:'ReyCode',result:{action:'create',address:'nama@reycode.loc.cc'}},null,2);}
-  copyText(text,btn,'📋 Copy JSON');
+  copyText(text,btn,'📋 Salin Response');
 }
 function openTmSheet(){
   document.getElementById('tmOverlay').classList.add('open');
@@ -1169,7 +1321,7 @@ function sendTmRequest(){
   if(action==='mail'&&!id){showTmData({status:false,creator:'ReyCode',message:'Parameter id wajib diisi.'});return;}
   btn.disabled=true;btn.textContent='Mengirim...';
   r.classList.remove('hidden');r.textContent='Loading...';
-  fetch('/tools/tempmail?'+tmParams().toString())
+  apiFetch(tmEndpointUrl())
     .then(function(res){return res.json()})
     .then(function(data){showTmData(data);})
     .catch(function(e){showTmData({status:false,creator:'ReyCode',message:String(e)});})
@@ -1183,19 +1335,20 @@ if(location.hash==='#tiktok')openSheet();
 var igTab='curl';
 function igEndpointUrl(){
   var u=document.getElementById('igUrl').value.trim()||'https://www.instagram.com/reel/xxxx/';
-  return location.origin+'/download/instagram?url='+encodeURIComponent(u);
+  return withApiKey(location.origin+'/download/instagram?url='+encodeURIComponent(u));
 }
 function igCodeText(){
   var url=igEndpointUrl();
   if(igTab==='curl')return 'curl "'+url+'"';
   if(igTab==='node')return 'const axios = require("axios");\n\nconst { data } = await axios.get("'+url+'");\nconsole.log(data.result);';
+  if(igTab==='python')return 'import requests\n\ndata = requests.get(\"'+url+'\").json()\nprint(data[\"result\"])';
   return 'const res = await fetch("'+url+'");\nconst data = await res.json();\nconsole.log(data.result);';
 }
 function renderIgCode(){document.getElementById('igCodeOut').textContent=igCodeText();}
 function setIgTab(name,btn){igTab=name;document.querySelectorAll('[data-itab]').forEach(function(t){t.classList.remove('on')});btn.classList.add('on');renderIgCode();}
 function copyIgCode(btn){navigator.clipboard.writeText(igCodeText()).then(function(){btn.textContent='Tersalin ✓';setTimeout(function(){btn.textContent='Salin'},1500);});}
 function copyIgEndpoint(btn){navigator.clipboard.writeText(igEndpointUrl()).then(function(){btn.textContent='📋 Tersalin ✓';setTimeout(function(){btn.textContent='📋 Copy Endpoint'},1500);});}
-function copyIgJson(btn){var r=document.getElementById('igResult');navigator.clipboard.writeText(r.textContent||'').then(function(){btn.textContent='📋 Tersalin ✓';setTimeout(function(){btn.textContent='📋 Copy JSON'},1500);});}
+function copyIgJson(btn){var r=document.getElementById('igResult');navigator.clipboard.writeText(r.textContent||'').then(function(){btn.textContent='📋 Tersalin ✓';setTimeout(function(){btn.textContent='📋 Salin Response'},1500);});}
 function openIgSheet(){document.getElementById('igOverlay').classList.add('open');document.body.style.overflow='hidden';renderIgCode();}
 function closeIgSheet(){document.getElementById('igOverlay').classList.remove('open');document.body.style.overflow='';}
 function resetIgSheet(){document.getElementById('igUrl').value='';var r=document.getElementById('igResult');r.classList.add('hidden');r.textContent='';renderIgCode();}
@@ -1207,7 +1360,7 @@ function sendIgRequest(){
   if(!u){r.textContent=JSON.stringify({status:false,creator:'ReyCode',message:'Parameter url wajib diisi.'},null,2);return;}
   btn.disabled=true;btn.textContent='Mengirim...';
   r.textContent='Loading...';
-  fetch('/download/instagram?url='+encodeURIComponent(u))
+  apiFetch(igEndpointUrl())
     .then(function(res){return res.json()})
     .then(function(data){r.textContent=JSON.stringify(data,null,2);renderIgCode();})
     .catch(function(e){r.textContent=JSON.stringify({status:false,creator:'ReyCode',message:String(e)},null,2);})
@@ -1221,12 +1374,13 @@ var stalkTab='curl';
 var stalkLastJson=null;
 function stalkEndpointUrl(){
   var u=document.getElementById('stalkUsername').value.trim()||'gann_4u';
-  return location.origin+'/stalker/tiktok?username='+encodeURIComponent(u);
+  return withApiKey(location.origin+'/stalker/tiktok?username='+encodeURIComponent(u));
 }
 function stalkCodeText(){
   var url=stalkEndpointUrl();
   if(stalkTab==='curl')return 'curl "'+url+'"';
   if(stalkTab==='node')return 'const axios = require("axios");\n\nconst { data } = await axios.get("'+url+'");\nconsole.log(data.result);';
+  if(stalkTab==='python')return 'import requests\n\ndata = requests.get(\"'+url+'\").json()\nprint(data[\"result\"])';
   return 'const res = await fetch("'+url+'");\nconst data = await res.json();\nconsole.log(data.result);';
 }
 function renderStalkCode(){document.getElementById('stalkCodeOut').textContent=stalkCodeText();}
@@ -1241,7 +1395,7 @@ function copyStalkEndpoint(btn){copyText(stalkEndpointUrl(),btn,'📋 Copy Endpo
 function copyStalkJson(btn){
   var text=stalkLastJson?JSON.stringify(stalkLastJson,null,2):document.getElementById('stalkResult').textContent;
   if(!text){text=JSON.stringify({status:true,creator:'ReyCode',result:{username:'gann_4u',nickname:'',followers:0}},null,2);}
-  copyText(text,btn,'📋 Copy JSON');
+  copyText(text,btn,'📋 Salin Response');
 }
 function openStalkSheet(){
   document.getElementById('stalkOverlay').classList.add('open');
@@ -1282,7 +1436,7 @@ function sendStalkRequest(){
   if(!u){showStalkData({status:false,creator:'ReyCode',message:'Parameter username wajib diisi.'});return;}
   btn.disabled=true;btn.textContent='Mencari profil...';
   r.textContent='Loading...';
-  fetch('/stalker/tiktok?username='+encodeURIComponent(u))
+  apiFetch(stalkEndpointUrl())
     .then(function(res){return res.json()})
     .then(function(data){showStalkData(data);})
     .catch(function(e){showStalkData({status:false,creator:'ReyCode',message:String(e)});})
@@ -1291,6 +1445,11 @@ function sendStalkRequest(){
 document.getElementById('stalkUsername').addEventListener('input',renderStalkCode);
 if(location.hash==='#tiktokstalker'||location.hash==='#stalker')openStalkSheet();
 renderStalkCode();
+
+setupApiKeyFields();
+loadMe();
+if(location.pathname==='/dashboard'||location.pathname==='/login')setTimeout(function(){document.getElementById('dashboard').scrollIntoView({behavior:'smooth'});},100);
+if(location.pathname==='/harga')setTimeout(function(){document.getElementById('harga').scrollIntoView({behavior:'smooth'});},100);
 </script>
 </body>
 </html>

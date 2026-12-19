@@ -1,6 +1,6 @@
 # RestApi ReyCode
 
-REST API by ReyCode, ditulis pakai Node.js. Desain Over Power Edition (liquid glass + cream manga), login Google, API key + kuota harian, endpoint bisa dicoba langsung dari dashboard.
+REST API by ReyCode, ditulis pakai Node.js. Desain comic cream manga ReyCode, login Google, API key + kuota harian, endpoint bisa dicoba langsung dari dokumentasi.
 
 **Live:** https://restapi.reycode.loc.cc
 
@@ -46,7 +46,7 @@ Setup pemilik: buat OAuth Client ID tipe Web application di Google Cloud Console
 | GET | `/docs` | Dokumentasi interaktif |
 | GET | `/system` | Halaman System: status server, uptime, total endpoint, total hit, daftar endpoint lengkap |
 
-Dashboard menampilkan endpoint per kategori (Download, Tools, Canvas, Stalker, System) lewat tab kategori, jadi daftarnya pendek tanpa scroll panjang. Tiap endpoint dan panel Coba Endpoint punya Copy Endpoint, Copy cURL, Copy Node.js, Copy Fetch, dan Copy Python; response punya tombol Salin Response.
+Dokumentasi menampilkan endpoint per kategori (Download, Tools, Canvas, Stalker) lewat tab kategori di atas daftar comic awal. Tiap kartu dan modal Coba Endpoint punya Copy Endpoint; modal punya contoh cURL, Node.js, Fetch, dan Python yang sudah termasuk API key, plus tombol Salin Response.
 
 ## Contoh
 
@@ -55,7 +55,7 @@ curl "https://restapi.reycode.loc.cc/download/tiktok?url=https://vt.tiktok.com/x
 ```
 
 ```js
-const res = await fetch("https://restapi.reycode.loc.cc/download/tiktok?url=https://vt.tiktok.com/xxxx");
+const res = await fetch("https://restapi.reycode.loc.cc/download/tiktok?url=https://vt.tiktok.com/xxxx&apikey=reycode_keyxxxxxxxx");
 const data = await res.json();
 console.log(data.result);
 ```
@@ -63,7 +63,7 @@ console.log(data.result);
 ```js
 const axios = require("axios");
 
-const { data } = await axios.get("https://restapi.reycode.loc.cc/download/tiktok?url=https://vt.tiktok.com/xxxx");
+const { data } = await axios.get("https://restapi.reycode.loc.cc/download/tiktok?url=https://vt.tiktok.com/xxxx&apikey=reycode_keyxxxxxxxx");
 console.log(data.result);
 ```
 
@@ -105,7 +105,8 @@ Buka `http://localhost:2006/docs`. Host, port, dan baseUrl diatur di `config.js`
 - `index.js` — server dan routing
 - `package.json` — npm start
 - `auth.js` — login Google, API key, kuota harian
-- `public/app.html` — dashboard Over Power Edition
+- `public/index.html` — loading comic awal, lanjut ke `/docs`
+- `public/dokumen.html` — dokumentasi comic cream manga, dashboard API key, kategori, harga
 - `public/profile.html` — halaman profile, foto, masa aktif, kuota, API key
 - `public/system.html` — halaman System
 - `scrape/tiktok.js` — scrape TikTok download

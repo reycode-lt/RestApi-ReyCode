@@ -15,7 +15,8 @@ const auth = require("./auth");
 const startTime = Date.now();
 const hits = new Map();
 const faviconSVG = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect x='4' y='4' width='56' height='56' rx='14' fill='#ffd21f' stroke='#141414' stroke-width='5'/><text x='32' y='45' font-family='Arial Black,Arial' font-size='36' font-weight='900' text-anchor='middle' fill='#141414'>R</text></svg>";
-const dokumenHTML = fs.readFileSync(path.join(__dirname, "public", "app.html"), "utf8");
+const dokumenHTML = fs.readFileSync(path.join(__dirname, "public", "dokumen.html"), "utf8");
+const loadingHTML = fs.readFileSync(path.join(__dirname, "public", "index.html"), "utf8");
 const systemHTML = fs.readFileSync(path.join(__dirname, "public", "system.html"), "utf8");
 const profileHTML = fs.readFileSync(path.join(__dirname, "public", "profile.html"), "utf8");
 const trackedEndpoints = [
@@ -124,7 +125,11 @@ const server = http.createServer(async (req, res) => {
     return ok(res, result);
   };
   try {
-    if (["/", "/docs", "/dashboard", "/login", "/harga"].includes(url.pathname)) {
+    if (url.pathname === "/") {
+      res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache" });
+      return res.end(loadingHTML);
+    }
+    if (["/docs", "/dashboard", "/login", "/harga"].includes(url.pathname)) {
       res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache" });
       return res.end(dokumenHTML);
     }

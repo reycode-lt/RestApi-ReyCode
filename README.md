@@ -119,3 +119,5 @@ Buka `http://localhost:2006/docs`. Host, port, dan baseUrl diatur di `config.js`
 - `scrape/lyricsmotion.js` — mesin Lyrics Motion (credit Jeselynn, recode Kyuu)
 
 Supported By Muse • By ReyCodeDGTL
+
+- UI cream manga per kategori: docs per kategori (Download/Tools/Canvas/Stalker), dashboard API key + pilih paket di hamburger, modal TRY (cURL/JavaScript/Python/PHP/Node.js + Salin Response + Submit Query), profile, system, dan bottom nav Home/Docs/Snippets/Dashboard/Status.

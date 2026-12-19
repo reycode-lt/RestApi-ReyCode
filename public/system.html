@@ -281,24 +281,78 @@ textarea.field{min-height:72px}
 @media(max-width:620px){.brand{font-size:18px}.iconbtn{width:38px;height:38px}.head{gap:6px;padding:8px 11px}.logo{width:41px;height:36px}.mascotbox{width:31%}.bubble{font-size:12px;padding:7px 10px}.meta{gap:6px}.meta div{padding:7px}.stat .big{font-size:27px}}
 
 </style>
+<style id="cream-perkategori">
+
+/* cream manga per kategori */
+:root{--cream:#fff6df;--ink:#141414;--yellow:#ffd21f;--blue:#1d9bf0;--pink:#ff5d8f;--green:#35d977}
+body{background:#fff3d6;background-image:radial-gradient(#f4b8c9 1.7px,transparent 1.8px);background-size:24px 24px;color:var(--ink);padding-bottom:104px}
+.wrap{max-width:760px;margin:0 auto;padding:0 14px}
+header{position:sticky;top:8px;z-index:40;background:transparent;border:0;backdrop-filter:none;padding:8px 14px 0}
+.head{max-width:732px;margin:0 auto;background:#fff;border:3px solid var(--ink);border-radius:18px;box-shadow:0 5px 0 var(--yellow),0 5px 0 3px var(--ink);padding:9px 12px;display:flex;align-items:center;gap:9px}
+.head .logo{width:38px;height:38px;display:grid;place-items:center;background:var(--yellow);border:2.5px solid var(--ink);border-radius:10px;font-weight:900;font-size:20px;flex:none}
+.head .logo b{display:none}
+.head .brand{font-size:19px;font-weight:900;letter-spacing:-.02em}
+.apibadge{background:var(--blue);color:#fff;border:2.5px solid var(--ink);border-radius:999px;box-shadow:2.5px 2.5px 0 var(--ink);padding:3px 11px;font-weight:900;font-size:13px}
+.head .sp{flex:1}
+.online{display:flex;align-items:center;gap:6px;font-weight:800;font-size:13px;white-space:nowrap}
+.online i{width:11px;height:11px;border-radius:50%;background:var(--green);border:2px solid var(--ink);display:block}
+.iconbtn{width:40px;height:40px;border:2.5px solid var(--ink);border-radius:11px;background:#fff;box-shadow:3px 3px 0 var(--pink);font-size:18px;font-weight:900;cursor:pointer;flex:none}
+.iconbtn.yellow{background:#fff}
+.accountbtn{display:flex;align-items:center;gap:7px;border:2.5px solid var(--ink);border-radius:999px;background:#fff8e7;padding:4px 10px 4px 4px;font-weight:800;font-size:12.5px;color:var(--ink);text-decoration:none;max-width:150px}
+.accountbtn .avatar{width:28px;height:28px;border-radius:50%;background:var(--pink);border:2px solid var(--ink);display:grid;place-items:center;overflow:hidden;flex:none;font-weight:900}
+.accountbtn .avatar img{width:100%;height:100%;object-fit:cover}
+.accountbtn span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bottomnav{position:fixed;left:50%;transform:translateX(-50%);bottom:12px;z-index:55;width:min(732px,calc(100vw - 24px));background:#fff;border:3px solid var(--ink);border-radius:20px;box-shadow:5px 5px 0 var(--blue),5px 5px 0 3px var(--ink);display:grid;grid-template-columns:repeat(5,1fr);padding:7px;gap:4px}
+.bottomnav a,.bottomnav button{border:0;background:transparent;color:#555;border-radius:14px;padding:7px 2px 6px;font:inherit;font-size:12px;font-weight:800;display:grid;place-items:center;gap:2px;cursor:pointer;text-decoration:none;min-width:0}
+.bottomnav .bic{font-size:17px;line-height:1;font-weight:900;color:var(--ink)}
+.bottomnav .on{background:var(--yellow);color:var(--ink)}
+.cat-sec{display:flex;align-items:center;gap:10px;margin:26px 0 4px;scroll-margin-top:92px}
+.cat-sec .ic{display:none}
+.cat-sec h2{font-family:"Plus Jakarta Sans",sans-serif;font-weight:900;font-size:16px;letter-spacing:.02em;text-transform:uppercase;background:var(--yellow);border:2.5px solid var(--ink);border-radius:999px;box-shadow:3px 3px 0 var(--ink);padding:7px 16px;margin:0}
+.cat-sec.blue h2{background:var(--blue);color:#fff}
+.cat-sec.pink h2{background:var(--pink);color:#fff}
+.cat-sec .count{margin-left:0;background:#fff;border:2.5px solid var(--ink);border-radius:999px;box-shadow:2.5px 2.5px 0 var(--ink);padding:5px 12px;font-size:12px;font-weight:800;text-transform:lowercase}
+@media(max-width:560px){.head .brand{font-size:16px}.apibadge{padding:2px 8px;font-size:12px}.online span{display:none}.accountbtn{max-width:104px}.wrap{padding:0 10px}header{padding:6px 10px 0}.bottomnav{bottom:8px;width:calc(100vw - 16px)}}
+
+.hero{padding:20px 0 4px}.hero .pill{background:var(--green);border:2.5px solid var(--ink);border-radius:999px;box-shadow:3px 3px 0 var(--ink);padding:6px 14px;font-weight:900;font-size:12px;letter-spacing:.05em;display:inline-block}
+.hero-title h1{font-family:"Plus Jakarta Sans",sans-serif;font-size:clamp(28px,6vw,40px);font-weight:900;letter-spacing:-.02em;margin:14px 0 4px}
+.hero-title .l1,.hero-title .l2{color:var(--ink);text-shadow:none}
+.bubble{display:none}.sub{color:#555;font-weight:600;margin:0 0 10px}.ver{display:none}
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;margin-top:16px}
+.stat{background:#fff;border:3px solid var(--ink);border-radius:16px;box-shadow:4px 4px 0 var(--yellow),4px 4px 0 3px var(--ink);padding:13px;min-height:104px;display:flex;flex-direction:column}
+.stat.pink{box-shadow:4px 4px 0 var(--pink),4px 4px 0 3px var(--ink)}.stat.yellow{box-shadow:4px 4px 0 var(--blue),4px 4px 0 3px var(--ink)}
+.stat .big{font-size:26px;font-weight:900;margin-top:auto;word-break:break-word}
+.stat b{order:-1;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#555}
+.stat span{font-size:12px;color:#555;font-weight:600}
+.online-dot{display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--green);border:2px solid var(--ink);margin-right:7px}
+.refreshbtn{margin-top:14px;background:var(--yellow);border:2.5px solid var(--ink);border-radius:999px;box-shadow:3px 3px 0 var(--ink);padding:9px 17px;font:inherit;font-weight:900;cursor:pointer}
+.sys-row{background:#fff;border:3px solid var(--ink);border-radius:14px;box-shadow:4px 4px 0 var(--yellow),4px 4px 0 3px var(--ink);padding:10px 13px;display:flex;align-items:center;gap:12px;margin-top:10px}
+.sys-row .info{flex:1;min-width:0;display:flex;align-items:center;gap:12px}
+.sys-row .rpath{font-family:"JetBrains Mono",monospace;font-size:13.5px;font-weight:700;word-break:break-all}
+.sys-row .rmeta{font-size:12px;color:#555;font-weight:600}
+.sys-row .hits{color:#555;font-weight:700;font-size:13px;white-space:nowrap;background:transparent;border:0;box-shadow:none}
+.sys-row .method{background:var(--green);border:2.5px solid var(--ink);border-radius:999px;box-shadow:2.5px 2.5px 0 var(--ink);padding:4px 11px;font-weight:900;font-size:12px;flex:none}
+.drawer{width:min(360px,92vw);background:#fff8e7;border-left:3px solid var(--ink);padding:14px}
+.drawer-head{display:flex;align-items:center;gap:9px;margin-bottom:12px}.drawer-head .logo{width:36px;height:36px;display:grid;place-items:center;background:var(--yellow);border:2.5px solid var(--ink);border-radius:10px;font-weight:900}.drawer-head .logo b{display:none}.drawer-head .brand{font-size:19px;font-weight:900}.drawer-head .close{width:38px;height:38px;border-radius:50%;background:var(--pink);border:2.5px solid var(--ink);box-shadow:3px 3px 0 var(--ink);font-weight:900;cursor:pointer}
+.drawer h4{font-family:"Plus Jakarta Sans",sans-serif;font-size:18px;font-weight:900;margin:16px 2px 9px;text-transform:uppercase}
+.drawer .menu-item{display:inline-flex;width:auto;margin:0 6px 9px 0;background:#fff;border:2.5px solid var(--ink);border-radius:999px;box-shadow:2.5px 2.5px 0 var(--ink);padding:7px 13px;color:var(--ink);text-decoration:none;font-size:13.5px}
+.drawer .menu-item.active{background:var(--yellow)}.drawer .menu-item .ic,.drawer .menu-item .count{display:none}
+@media(max-width:640px){.stat-grid{grid-template-columns:repeat(2,1fr)}.sys-row .info{flex-wrap:wrap;gap:6px}.sys-row .rmeta{flex-basis:100%}}
+
+</style>
 </head>
 <body>
-<header><div class="head">
-<div class="logo">R<b>/&gt;</b></div>
-<div class="brand">ReyCode</div><span class="apibadge">API</span>
-<div class="sp"></div>
-<button class="iconbtn yellow" onclick="openDrawer()" aria-label="Menu">☰</button>
-</div></header>
+<header><div class="head"><button class="iconbtn" onclick="openDrawer()" aria-label="Menu">☰</button><div class="logo">R</div><div class="brand">ReyCode</div><span class="apibadge">API</span><div class="sp"></div><span class="online"><i></i><span>Online</span></span></div></header>
 <main class="wrap">
 <section class="hero">
-<span class="pill">★ SYSTEM REYCODE API</span>
-<div class="hero-title"><h1><span class="l1">System</span><span class="l2">Server</span></h1></div>
+<span class="pill">● SYSTEM ONLINE</span>
+<div class="hero-title"><h1>ReyCode API System</h1></div>
 <div class="bubble">Status server &amp; semua endpoint!</div>
-<p class="sub">Daftar endpoint lengkap, status server, uptime, dan total hit <u>ReyCode API</u>.</p>
+<p class="sub">Status server, endpoint, dan riwayat hit</p>
 <span class="ver" id="sysVer">v1.0.0 • STABLE</span>
 </section>
 
-<div class="cat-sec"><span class="ic">⚙️</span><h2>Status Server</h2><span class="count" id="sysState">Memuat...</span></div>
+<div class="cat-sec"><span class="ic">◆</span><h2>Status Server</h2><span class="count" id="sysState">Memuat...</span></div>
 <div class="stat-grid">
 <div class="stat"><div class="big"><span class="online-dot"></span><span id="stOnline">...</span></div><b>Status Server</b><span id="stBase">restapi.reycode.loc.cc</span></div>
 <div class="stat pink"><div class="big" id="stUptime">...</div><b>Uptime Server</b><span>Sejak server terakhir restart</span></div>
@@ -313,18 +367,19 @@ textarea.field{min-height:72px}
 
 <footer>ReyCode API • restapi.reycode.loc.cc</footer>
 </main>
+<nav class="bottomnav" aria-label="Navigasi bawah"><a href="/docs"><span class="bic">⌂</span><span>Home</span></a><a href="/docs"><span class="bic">▤</span><span>Docs</span></a><a href="/docs#snippets"><span class="bic"></></span><span>Snippets</span></a><a href="/dashboard"><span class="bic">☰</span><span>Dashboard</span></a><a class="on" href="/system"><span class="bic">▥</span><span>Status</span></a></nav>
 <div class="drawer-dim" id="drawerDim" onclick="closeDrawer()"></div>
 <aside class="drawer" id="drawer" aria-label="Menu">
-<div class="drawer-head"><div class="logo">R<b>/&gt;</b></div><div class="brand">ReyCode</div><span class="apibadge">API</span><div class="sp" style="flex:1"></div><button class="close" onclick="closeDrawer()" aria-label="Tutup menu">✕</button></div>
+<div class="drawer-head"><div class="logo">R</div><div class="brand">ReyCode</div><span class="apibadge">API</span><div class="sp" style="flex:1"></div><button class="close" onclick="closeDrawer()" aria-label="Tutup menu">✕</button></div>
 <h4>Menu</h4>
 <a class="menu-item" href="/docs"><span class="ic">📚</span><b>Dokumen</b><span class="count">Docs</span></a>
 <a class="menu-item active" href="/system" onclick="closeDrawer();window.scrollTo({top:0,behavior:'smooth'});return false"><span class="ic">⚙️</span><b>System</b><span class="count">Aktif</span></a>
-<a class="menu-item" href="/#riwayat"><span class="ic">🕐</span><b>Riwayat</b><span class="count">Hit</span></a>
+<a class="menu-item" href="/docs#riwayat"><span class="ic">🕐</span><b>Riwayat</b><span class="count">Hit</span></a>
 <h4>Kategori</h4>
-<a class="menu-item" href="/#docs"><span class="ic">📁</span><b>Download</b><span class="count">2 Endpoint</span></a>
-<a class="menu-item" href="/#docs"><span class="ic">🧰</span><b>Tools</b><span class="count">2 Endpoint</span></a>
-<a class="menu-item" href="/#docs"><span class="ic">🎨</span><b>Canvas</b><span class="count">3 Endpoint</span></a>
-<a class="menu-item" href="/#docs"><span class="ic">🕵️</span><b>Stalker</b><span class="count">1 Endpoint</span></a>
+<a class="menu-item" href="/docs"><span class="ic">📁</span><b>Download</b><span class="count">2 Endpoint</span></a>
+<a class="menu-item" href="/docs"><span class="ic">🧰</span><b>Tools</b><span class="count">2 Endpoint</span></a>
+<a class="menu-item" href="/docs"><span class="ic">🎨</span><b>Canvas</b><span class="count">3 Endpoint</span></a>
+<a class="menu-item" href="/docs"><span class="ic">🕵️</span><b>Stalker</b><span class="count">1 Endpoint</span></a>
 </aside>
 
 <script>
@@ -372,15 +427,15 @@ function renderEndpoints(list){
       info.className='info';
       var rp=document.createElement('div');
       rp.className='rpath';
-      rp.textContent=item.method+' '+item.path;
+      rp.textContent=item.path;
       var rm=document.createElement('div');
       rm.className='rmeta';
       rm.textContent=item.name+' • ● '+(item.status||'Active')+' • '+fmtWaktu(item.lastHit);
-      info.appendChild(rp);
+      var badge=document.createElement('span');badge.className='method';badge.textContent=item.method;info.appendChild(badge);info.appendChild(rp);
       info.appendChild(rm);
       var hits=document.createElement('div');
       hits.className='hits';
-      hits.textContent=(item.total===null||item.total===undefined?'—':Number(item.total).toLocaleString('id-ID'))+' Hit';
+      hits.textContent=(item.total===null||item.total===undefined?'—':Number(item.total).toLocaleString('id-ID'))+' hit';
       row.appendChild(info);
       row.appendChild(hits);
       wrap.appendChild(row);

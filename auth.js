@@ -94,6 +94,7 @@ function normalizeUser(user) {
   if (!user.googleName) user.googleName = user.name || "";
   if (!user.googlePicture) user.googlePicture = user.customPicture ? "" : user.picture || "";
   if (!user.createdAt) user.createdAt = new Date().toISOString();
+  if (!user.lastLoginAt) user.lastLoginAt = user.createdAt;
   if (!user.planStartedAt) user.planStartedAt = user.createdAt;
   if (user.planExpiresAt === undefined) user.planExpiresAt = null;
   if (!Number.isFinite(user.totalRequests)) user.totalRequests = 0;

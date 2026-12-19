@@ -319,31 +319,146 @@ textarea.field{min-height:72px}
 .copyendpoint{border-radius:12px;box-shadow:3px 3px 0 #141414;padding:11px 13px;font-size:14px}
 @media(max-width:620px){.account-stats{gap:6px}.account-stats div{padding:7px}.account-stats b{font-size:14.5px}.brand{font-size:18px}.accountbtn{max-width:118px}.accountbtn span{font-size:12px}.iconbtn{width:38px;height:38px}.head{gap:6px;padding:8px 11px}.logo{width:41px;height:36px}.mascotbox{width:31%}.bubble{font-size:12px;padding:7px 10px}.meta{gap:6px}.meta div{padding:7px}}
 
-.drawer{width:min(400px,94vw)}
-.drawer .account-card,.drawer .pricing-card{margin-top:14px;padding:13px;box-shadow:4px 4px 0 #ff5d8f,4px 4px 0 3px #141414;scroll-margin-top:12px}
-.drawer .account-head{gap:8px}
-.drawer .account-head h2,.drawer .pricing-card h2{font-size:25px}
-.drawer .account-head .ic{width:38px!important;height:38px!important;font-size:18px!important}
-.drawer .account-stats{gap:6px;margin-top:10px}
-.drawer .account-stats div{padding:7px}
-.drawer .account-stats b{font-size:15px}
-.drawer .plans{grid-template-columns:1fr;gap:9px;margin-top:10px}
-.drawer .plan{padding:11px}
-.drawer .account-actions{gap:7px;margin-top:10px}
-.drawer .account-actions .comicbtn{flex:1 1 42%;padding:9px 8px;font-size:13.5px}
-.drawer .keybox{font-size:13px;padding:10px;margin-top:10px}
-.drawer .prefix span{padding:10px 8px;font-size:13.5px}
-.drawer .prefix input{padding:10px 8px;font-size:13.5px}
+.drawer{width:min(350px,88vw);padding:12px}
+.drawer-head{position:sticky;top:-12px;z-index:2;background:#fff8e7;margin:-12px -12px 10px;padding:12px;border-bottom:3px solid #141414}
+.drawer .account-card,.drawer .pricing-card{margin-top:12px;padding:12px;box-shadow:4px 4px 0 #ff5d8f,4px 4px 0 3px #141414;scroll-margin-top:64px}
+.drawer .account-head{gap:7px}
+.drawer .account-head h2,.drawer .pricing-card h2{font-size:22px}
+.drawer .account-head .ic{width:34px!important;height:34px!important;font-size:16px!important;border-radius:10px!important}
+.drawer .planbadge{padding:3px 9px;font-size:11px}
+.drawer .account-stats{gap:6px;margin-top:9px}
+.drawer .account-stats div{padding:7px 8px}
+.drawer .account-stats b{font-size:14.5px}
+.drawer .account-stats span{font-size:10px}
+.drawer .plans{grid-template-columns:1fr;gap:8px;margin-top:9px}
+.drawer .plan{padding:10px 11px}
+.drawer .plan h3{font-size:20px}
+.drawer .plan .price{font-size:17px;margin:2px 0}
+.drawer .plan p{font-size:12px;line-height:1.45}
+.drawer .account-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:9px}
+.drawer .account-actions .comicbtn{padding:8px 6px;font-size:13px;min-width:0}
+.drawer .keybox{font-size:12.5px;padding:9px 10px;margin-top:9px}
+.drawer .custombox{margin-top:12px;padding-top:10px}
+.drawer .custombox h3{font-size:15px}
+.drawer .prefix span{padding:9px 7px;font-size:13px}
+.drawer .prefix input{padding:9px 7px;font-size:13px}
+</style>
+<style id="cream-perkategori">
+
+/* cream manga per kategori */
+:root{--cream:#fff6df;--ink:#141414;--yellow:#ffd21f;--blue:#1d9bf0;--pink:#ff5d8f;--green:#35d977}
+body{background:#fff3d6;background-image:radial-gradient(#f4b8c9 1.7px,transparent 1.8px);background-size:24px 24px;color:var(--ink);padding-bottom:104px}
+.wrap{max-width:760px;margin:0 auto;padding:0 14px}
+header{position:sticky;top:8px;z-index:40;background:transparent;border:0;backdrop-filter:none;padding:8px 14px 0}
+.head{max-width:732px;margin:0 auto;background:#fff;border:3px solid var(--ink);border-radius:18px;box-shadow:0 5px 0 var(--yellow),0 5px 0 3px var(--ink);padding:9px 12px;display:flex;align-items:center;gap:9px}
+.head .logo{width:38px;height:38px;display:grid;place-items:center;background:var(--yellow);border:2.5px solid var(--ink);border-radius:10px;font-weight:900;font-size:20px;flex:none}
+.head .logo b{display:none}
+.head .brand{font-size:19px;font-weight:900;letter-spacing:-.02em}
+.apibadge{background:var(--blue);color:#fff;border:2.5px solid var(--ink);border-radius:999px;box-shadow:2.5px 2.5px 0 var(--ink);padding:3px 11px;font-weight:900;font-size:13px}
+.head .sp{flex:1}
+.online{display:flex;align-items:center;gap:6px;font-weight:800;font-size:13px;white-space:nowrap}
+.online i{width:11px;height:11px;border-radius:50%;background:var(--green);border:2px solid var(--ink);display:block}
+.iconbtn{width:40px;height:40px;border:2.5px solid var(--ink);border-radius:11px;background:#fff;box-shadow:3px 3px 0 var(--pink);font-size:18px;font-weight:900;cursor:pointer;flex:none}
+.iconbtn.yellow{background:#fff}
+.accountbtn{display:flex;align-items:center;gap:7px;border:2.5px solid var(--ink);border-radius:999px;background:#fff8e7;padding:4px 10px 4px 4px;font-weight:800;font-size:12.5px;color:var(--ink);text-decoration:none;max-width:150px}
+.accountbtn .avatar{width:28px;height:28px;border-radius:50%;background:var(--pink);border:2px solid var(--ink);display:grid;place-items:center;overflow:hidden;flex:none;font-weight:900}
+.accountbtn .avatar img{width:100%;height:100%;object-fit:cover}
+.accountbtn span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bottomnav{position:fixed;left:50%;transform:translateX(-50%);bottom:12px;z-index:55;width:min(732px,calc(100vw - 24px));background:#fff;border:3px solid var(--ink);border-radius:20px;box-shadow:5px 5px 0 var(--blue),5px 5px 0 3px var(--ink);display:grid;grid-template-columns:repeat(5,1fr);padding:7px;gap:4px}
+.bottomnav a,.bottomnav button{border:0;background:transparent;color:#555;border-radius:14px;padding:7px 2px 6px;font:inherit;font-size:12px;font-weight:800;display:grid;place-items:center;gap:2px;cursor:pointer;text-decoration:none;min-width:0}
+.bottomnav .bic{font-size:17px;line-height:1;font-weight:900;color:var(--ink)}
+.bottomnav .on{background:var(--yellow);color:var(--ink)}
+.cat-sec{display:flex;align-items:center;gap:10px;margin:26px 0 4px;scroll-margin-top:92px}
+.cat-sec .ic{display:none}
+.cat-sec h2{font-family:"Plus Jakarta Sans",sans-serif;font-weight:900;font-size:16px;letter-spacing:.02em;text-transform:uppercase;background:var(--yellow);border:2.5px solid var(--ink);border-radius:999px;box-shadow:3px 3px 0 var(--ink);padding:7px 16px;margin:0}
+.cat-sec.blue h2{background:var(--blue);color:#fff}
+.cat-sec.pink h2{background:var(--pink);color:#fff}
+.cat-sec .count{margin-left:0;background:#fff;border:2.5px solid var(--ink);border-radius:999px;box-shadow:2.5px 2.5px 0 var(--ink);padding:5px 12px;font-size:12px;font-weight:800;text-transform:lowercase}
+@media(max-width:560px){.head .brand{font-size:16px}.apibadge{padding:2px 8px;font-size:12px}.online span{display:none}.accountbtn{max-width:104px}.wrap{padding:0 10px}header{padding:6px 10px 0}.bottomnav{bottom:8px;width:calc(100vw - 16px)}}
+
+.hero{padding:18px 0 2px}
+.hero .pill,.hero-flex,.bubble,.sub,.ver{display:none!important}
+.searchbar{display:flex;gap:10px;align-items:center}
+.searchbar input{flex:1;min-width:0;background:#fff;border:3px solid var(--ink);border-radius:15px;box-shadow:4px 4px 0 var(--pink);padding:13px 15px;font:inherit;font-size:14.5px;outline:none}
+.searchbar button{background:var(--pink);color:var(--ink);border:3px solid var(--ink);border-radius:999px;box-shadow:3px 3px 0 var(--ink);padding:11px 20px;font:inherit;font-weight:900;cursor:pointer;white-space:nowrap}
+.cattabs{display:none!important}
+.card{background:#fff;border:3px solid var(--ink);border-radius:18px;box-shadow:5px 5px 0 var(--yellow),5px 5px 0 3px var(--ink);padding:15px 16px;margin-top:13px}
+.card[data-cat="tools"]{box-shadow:5px 5px 0 var(--blue),5px 5px 0 3px var(--ink)}
+.card[data-cat="canvas"],.card[data-cat="stalker"]{box-shadow:5px 5px 0 var(--pink),5px 5px 0 3px var(--ink)}
+.card h3{margin:0;font-size:18px;font-weight:900}
+.card .desc{margin:4px 0 12px;color:#555;font-size:14px;font-weight:600}
+.endpoint-row{display:flex;align-items:center;gap:9px}
+.endpoint-row code{flex:1;min-width:0;background:#fff6df;border:2.5px solid var(--ink);border-radius:10px;padding:9px 11px;font-family:"JetBrains Mono",monospace;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.method{background:var(--green);color:var(--ink);border:2.5px solid var(--ink);border-radius:999px;box-shadow:2.5px 2.5px 0 var(--ink);padding:5px 12px;font-weight:900;font-size:12.5px;flex:none}
+.try{background:var(--yellow);border:2.5px solid var(--ink);border-radius:999px;box-shadow:3px 3px 0 var(--ink);padding:8px 18px;font:inherit;font-weight:900;cursor:pointer;flex:none}
+.copyendpoint{margin-top:10px;background:#fff;border:2px solid var(--ink);border-radius:999px;padding:5px 12px;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer}
+#riwayat{margin-top:8px}
+.riwayat-total,.riwayat-row{background:#fff;border:3px solid var(--ink);border-radius:16px;box-shadow:4px 4px 0 var(--blue),4px 4px 0 3px var(--ink)}
+.drawer{width:min(420px,92vw);background:#fff8e7;background-image:radial-gradient(#f4b8c9 1.5px,transparent 1.6px);background-size:24px 24px;border-left:3px solid var(--ink);padding:14px}
+.drawer-head{position:sticky;top:-14px;z-index:3;background:#fff8e7;margin:-14px -14px 8px;padding:14px;border-bottom:3px solid var(--ink);display:flex;align-items:center;gap:9px}
+.drawer-head .logo{width:36px;height:36px;display:grid;place-items:center;background:var(--yellow);border:2.5px solid var(--ink);border-radius:10px;font-weight:900}
+.drawer-head .logo b{display:none}
+.drawer-head .brand{font-size:19px;font-weight:900}
+.drawer-head .close{width:38px;height:38px;border-radius:50%;background:var(--pink);border:2.5px solid var(--ink);box-shadow:3px 3px 0 var(--ink);font-weight:900;cursor:pointer}
+.drawer h4{font-family:"Plus Jakarta Sans",sans-serif;font-size:20px;font-weight:900;letter-spacing:.03em;margin:14px 2px 10px;text-transform:uppercase}
+.drawer .menu-item{display:inline-flex;align-items:center;gap:6px;width:auto;margin:0 6px 9px 0;background:#fff;border:2.5px solid var(--ink);border-radius:999px;box-shadow:2.5px 2.5px 0 var(--ink);padding:7px 13px;color:var(--ink);text-decoration:none;font-size:13.5px}
+.drawer .menu-item.active{background:var(--yellow)}
+.drawer .menu-item .ic,.drawer .menu-item .count{display:none}
+.drawer .account-card,.drawer .pricing-card{background:#fff;border:3px solid var(--ink);border-radius:18px;box-shadow:5px 5px 0 var(--blue),5px 5px 0 3px var(--ink);padding:15px;margin-top:14px;scroll-margin-top:76px}
+.drawer .pricing-card{box-shadow:5px 5px 0 var(--yellow),5px 5px 0 3px var(--ink)}
+.drawer .account-head{display:flex;align-items:center;gap:9px}
+.drawer .account-head h2{font-size:19px;margin:0;text-transform:uppercase;letter-spacing:.02em}
+.drawer .account-head .ic{width:38px!important;height:38px!important;font-size:11px!important;border-radius:999px!important;background:var(--yellow)!important}
+.drawer .planbadge{margin-left:auto;background:var(--blue);color:#fff;border:2.5px solid var(--ink);border-radius:999px;box-shadow:2.5px 2.5px 0 var(--ink);padding:4px 12px;font-weight:900;font-size:12px}
+.drawer .account-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.drawer .account-stats div{background:#fff6df;border:2.5px solid var(--ink);border-radius:13px;padding:9px}
+.drawer .account-stats b{display:block;font-size:16px}
+.drawer .account-stats span{font-size:11px;color:#555;font-weight:700}
+.drawer .keybox{background:#141414;color:var(--yellow);border:3px solid var(--ink);border-radius:13px;padding:11px 12px;margin-top:11px;font-family:"JetBrains Mono",monospace;font-size:13px;word-break:break-all}
+.drawer .keybox small{display:block;color:#ddd;font-family:"Plus Jakarta Sans",sans-serif;margin-top:4px}
+.drawer .account-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:11px}
+.drawer .comicbtn{border:2.5px solid var(--ink);border-radius:999px;box-shadow:3px 3px 0 var(--ink);background:var(--yellow);padding:8px 15px;font:inherit;font-weight:900;font-size:13.5px;cursor:pointer;color:var(--ink);text-decoration:none;display:inline-block}
+.drawer .comicbtn.white{background:#fff}.drawer .comicbtn.pink{background:var(--pink)}.drawer .comicbtn.blue{background:var(--blue);color:#fff}.drawer .comicbtn.dark{background:#141414;color:#fff}
+.drawer .plans{display:grid;gap:9px;margin-top:11px}
+.drawer .plan{display:flex;align-items:center;gap:10px;background:#fff;border:2.5px solid var(--ink);border-radius:14px;padding:11px 13px}
+.drawer .plan.selected{background:#fff0a6}
+.drawer .plan h3{margin:0;font-size:15px;text-transform:uppercase;min-width:76px}
+.drawer .plan p{margin:0;color:#555;font-size:12.5px;font-weight:600;flex:1;line-height:1.45}
+.drawer .plan .price{font-weight:900;font-size:15px;white-space:nowrap}
+.drawer .custombox{margin-top:14px;background:#fff;border:3px solid var(--ink);border-radius:18px;box-shadow:5px 5px 0 var(--green),5px 5px 0 3px var(--ink);padding:15px}
+.overlay{align-items:center;padding:14px}
+.sheet{display:flex;flex-direction:column;background:#fff8e7;background-image:none;width:100%;max-width:640px;max-height:92dvh;overflow:auto;border:3px solid var(--ink);border-radius:22px;box-shadow:6px 6px 0 var(--pink),6px 6px 0 3px var(--ink);padding:0 18px 18px}
+.sheet>*{order:2}
+.sheet .grab{display:none}
+.sheet-head{order:0;position:sticky;top:0;z-index:2;background:var(--yellow);margin:0 -18px 14px;padding:14px 18px;border-bottom:3px solid var(--ink);display:flex;align-items:center;gap:12px;border-radius:19px 19px 0 0}
+.sheet-head .path{font-size:19px;font-weight:900;flex:1;min-width:0}
+.sheet-head .close{width:38px;height:38px;border-radius:50%;background:#fff;border:2.5px solid var(--ink);box-shadow:3px 3px 0 var(--ink);font-weight:900;cursor:pointer;flex:none}
+.sheet h3,.sheet table{display:none!important}
+.sheet .flabel{font-weight:900;font-size:13.5px;margin:10px 0 6px;text-transform:lowercase}
+.sheet .field{width:100%;background:#fff;border:2.5px solid var(--ink);border-radius:12px;padding:11px 13px;font:inherit;font-size:14px;outline:none}
+.sheet .hint{color:#555;font-size:12.5px;font-weight:600;margin:6px 0 2px}
+.sheet .code-label{order:5;font-weight:900;letter-spacing:.06em;font-size:13px;margin:18px 0 9px}
+.sheet .tabs{order:6;display:flex;gap:7px;flex-wrap:wrap;margin:0}
+.sheet .tab{border:2.5px solid var(--ink);border-radius:999px;background:#fff;padding:6px 14px;font:inherit;font-weight:800;font-size:13px;cursor:pointer}
+.sheet .tab.on{background:var(--green)}
+.sheet .copybtn{margin-left:auto;background:var(--yellow);border:2.5px solid var(--ink);border-radius:999px;padding:6px 14px;font:inherit;font-weight:900;font-size:13px;cursor:pointer}
+.sheet pre.code-pre{order:7}
+.sheet .resp-note{order:8;font-weight:900;letter-spacing:.06em;font-size:13px;margin:18px 0 0;text-transform:uppercase}
+.sheet pre.response-pre,.sheet .lyricvideo,.sheet .carimage,.sheet .stalkavatar,.sheet .presetlist{order:9}
+.sheet pre{background:#141414;color:#7ee787;border:3px solid var(--ink);border-radius:14px;padding:14px;overflow:auto;font-size:12.5px;line-height:1.55;max-height:300px;margin-top:10px;white-space:pre-wrap;word-break:break-all}
+.sheet .copyrow{order:10;display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+.sheet .copyrow button{border:2.5px solid var(--ink);border-radius:999px;box-shadow:3px 3px 0 var(--ink);background:var(--yellow);padding:8px 16px;font:inherit;font-weight:900;font-size:13.5px;cursor:pointer}
+.sheet .copyrow button:last-child{background:var(--blue);color:#fff}
+.sheet .sheet-actions{order:11;display:flex;gap:10px;margin-top:14px}
+.sheet .reset{border:2.5px solid var(--ink);border-radius:13px;background:#fff;padding:11px 16px;font:inherit;font-weight:900;cursor:pointer}
+.sheet .send{flex:1;background:#141414;color:#fff;border:3px solid var(--ink);border-radius:13px;padding:12px;font:inherit;font-weight:900;cursor:pointer}
+.sheet .send:disabled{opacity:.6}
+@media(max-width:560px){.endpoint-row{flex-wrap:wrap}.endpoint-row code{flex-basis:100%}.try{margin-left:auto}.sheet{padding:0 14px 16px}.sheet-head{margin:0 -14px 12px;padding:12px 14px}.drawer .plan h3{min-width:64px}}
+
 </style>
 </head>
 <body>
-<header><div class="head">
-<div class="logo">R<b>/&gt;</b></div>
-<div class="brand">ReyCode</div><span class="apibadge">API</span>
-<div class="sp"></div>
-<a class="accountbtn" id="accountBtn" href="/auth/google"><span class="avatar">R</span><span>Login Google</span></a><button class="iconbtn" onclick="document.getElementById('search').focus()" aria-label="Cari">🔍</button>
-<button class="iconbtn yellow" onclick="openDrawer()" aria-label="Menu">☰</button>
-</div></header>
+<header><div class="head"><button class="iconbtn" onclick="openDrawer()" aria-label="Menu">☰</button><div class="logo">R</div><div class="brand">ReyCode</div><span class="apibadge">API</span><div class="sp"></div><span class="online"><i></i><span>Online</span></span><a class="accountbtn" id="accountBtn" href="/auth/google"><span class="avatar">R</span><span>Login Google</span></a></div></header>
 <main class="wrap">
 <section class="hero">
 <span class="pill">★ DOKUMENTASI REST API</span>
@@ -354,7 +469,7 @@ textarea.field{min-height:72px}
 <div class="bubble">Semua endpoint siap dipakai!</div>
 <p class="sub">Dokumentasi lengkap, <u>cepat &amp; mudah</u> untuk developer Indonesia.</p>
 <span class="ver">v1.0.0 • STABLE</span>
-<div class="searchbar"><input id="search" placeholder="Cari endpoint... misal: tiktok, instagram, amfinder, tempmail, lyricdev, cardisplay, fakeff, stalker" oninput="filterCards()"><button onclick="filterCards()">Cari ✨</button></div>
+<div class="searchbar"><input id="search" placeholder="Cari endpoint... misal: tiktok, amfinder" oninput="filterCards()"><button onclick="filterCards()">Cari ✦</button></div>
 </section>
 
 <nav class="cattabs" aria-label="Kategori endpoint">
@@ -366,7 +481,7 @@ textarea.field{min-height:72px}
 </nav>
 
 <div id="cards">
-<div class="cat-sec" id="cat-download" data-cathead="download"><span class="ic">📁</span><h2>Download</h2><span class="count">2 Endpoint</span></div>
+<div class="cat-sec" id="cat-download" data-cathead="download"><span class="ic">◆</span><h2>Download</h2><span class="count">2 endpoint</span></div>
 <article class="card" data-cat="download" data-name="tiktok download video foto audio">
 <div class="card-top"><span class="method">GET</span><span class="path">/download/<em>tiktok</em></span><span class="active-badge">● Active</span></div>
 <p class="desc">Download video TikTok tanpa watermark dalam kualitas terbaik. Support video, foto slide &amp; audio.</p>
@@ -382,7 +497,7 @@ textarea.field{min-height:72px}
 <div class="card-actions"><button class="try" onclick="openIgSheet()">Coba Endpoint →</button><button class="jsonbtn" onclick="openIgSheet()">&lt;/&gt; JSON</button><button class="copyendpoint" onclick="copyCardEndpoint(this,'/download/instagram?url=')">📋 Copy Endpoint</button></div>
 </article>
 
-<div class="cat-sec blue" id="cat-tools" data-cathead="tools"><span class="ic">🧰</span><h2>Tools</h2><span class="count">2 Endpoint</span></div>
+<div class="cat-sec blue" id="cat-tools" data-cathead="tools"><span class="ic">◆</span><h2>Tools</h2><span class="count">2 endpoint</span></div>
 <article class="card" data-cat="tools" data-name="amfinder preset alight motion xml zip drive tools">
 <div class="card-top"><span class="method blue">GET</span><span class="path">/tools/<em>amfinder</em></span><span class="active-badge">● Active</span></div>
 <p class="desc">Cari link preset Alight Motion dari video TikTok atau YouTube. Hasilnya JSON berisi preset XML/ZIP/Drive dari komentar creator.</p>
@@ -398,7 +513,7 @@ textarea.field{min-height:72px}
 <div class="card-actions"><button class="try" onclick="openTmSheet()">Coba Endpoint →</button><button class="jsonbtn" onclick="openTmSheet()">&lt;/&gt; JSON</button><button class="copyendpoint" onclick="copyCardEndpoint(this,'/tools/tempmail?action=create')">📋 Copy Endpoint</button></div>
 </article>
 
-<div class="cat-sec pink" id="cat-canvas" data-cathead="canvas"><span class="ic">🎨</span><h2>Canvas</h2><span class="count">3 Endpoint</span></div>
+<div class="cat-sec pink" id="cat-canvas" data-cathead="canvas"><span class="ic">◆</span><h2>Canvas</h2><span class="count">3 endpoint</span></div>
 <article class="card" data-cat="canvas" data-name="lyricdev lirik video lagu canvas">
 <div class="card-top"><span class="method pink">GET</span><span class="path">/canvas/<em>lyricdev</em></span><span class="active-badge">● Active</span></div>
 <p class="desc">Buat video lirik gaya code editor dari judul lagu. Hasilnya JSON + video yang bisa langsung diputar.</p>
@@ -420,7 +535,7 @@ textarea.field{min-height:72px}
 <div class="card-actions"><button class="try" onclick="openFfSheet()">Coba Endpoint →</button><button class="jsonbtn" onclick="openFfSheet()">&lt;/&gt; JSON</button><button class="copyendpoint" onclick="copyCardEndpoint(this,'/canvas/fakeff?mode=solo&nama1=')">📋 Copy Endpoint</button></div>
 </article>
 
-<div class="cat-sec pink" id="cat-stalker" data-cathead="stalker"><span class="ic">🕵️</span><h2>Stalker</h2><span class="count">1 Endpoint</span></div>
+<div class="cat-sec pink" id="cat-stalker" data-cathead="stalker"><span class="ic">◆</span><h2>Stalker</h2><span class="count">1 endpoint</span></div>
 <article class="card" data-cat="stalker" data-name="tiktok stalker stalk profil username followers">
 <div class="card-top"><span class="method pink">GET</span><span class="path">/stalker/<em>tiktok</em></span><span class="active-badge">● Active</span></div>
 <p class="desc">Lihat profil TikTok lengkap dari username: nama, bio, avatar, followers, following, likes, dan jumlah video.</p>
@@ -431,7 +546,7 @@ textarea.field{min-height:72px}
 </div>
 
 <section id="riwayat">
-<div class="cat-sec"><span class="ic">🕐</span><h2>Riwayat</h2><span class="count" id="riwayatCount">Memuat...</span></div>
+<div class="cat-sec"><span class="ic">◆</span><h2>Riwayat</h2><span class="count" id="riwayatCount">Memuat...</span></div>
 <div class="riwayat-total"><div class="big" id="riwayatTotal">0</div><div><b>Total Hit Semua Endpoint</b><span id="riwayatNote">Memuat riwayat...</span></div></div>
 <div class="riwayat-list" id="riwayatList"></div>
 <button class="refreshbtn" onclick="loadRiwayat()">🔄 Muat Ulang Riwayat</button>
@@ -439,9 +554,10 @@ textarea.field{min-height:72px}
 
 <footer>ReyCode API • restapi.reycode.loc.cc</footer>
 </main>
+<nav class="bottomnav" aria-label="Navigasi bawah"><a href="/docs"><span class="bic">⌂</span><span>Home</span></a><a class="on" href="/docs"><span class="bic">▤</span><span>Docs</span></a><a href="/docs#snippets"><span class="bic"></></span><span>Snippets</span></a><a href="/dashboard"><span class="bic">☰</span><span>Dashboard</span></a><a href="/system"><span class="bic">▥</span><span>Status</span></a></nav>
 <div class="drawer-dim" id="drawerDim" onclick="closeDrawer()"></div>
 <aside class="drawer" id="drawer" aria-label="Menu">
-<div class="drawer-head"><div class="logo">R<b>/&gt;</b></div><div class="brand">ReyCode</div><span class="apibadge">API</span><div class="sp" style="flex:1"></div><button class="close" onclick="closeDrawer()" aria-label="Tutup menu">✕</button></div>
+<div class="drawer-head"><div class="logo">R</div><div class="brand">ReyCode</div><span class="apibadge">API</span><div class="sp" style="flex:1"></div><button class="close" onclick="closeDrawer()" aria-label="Tutup menu">✕</button></div>
 <h4>Menu</h4>
 <a class="menu-item active" href="/docs" onclick="closeDrawer();window.scrollTo({top:0,behavior:'smooth'});return false"><span class="ic">📚</span><b>Dokumen</b><span class="count">Docs</span></a>
 <a class="menu-item" href="#dashboard" onclick="scrollDrawerTo('dashboard');return false"><span class="ic">🔑</span><b>Dashboard</b><span class="count">API Key</span></a>
@@ -461,7 +577,7 @@ textarea.field{min-height:72px}
 </div>
 </section>
 <section class="pricing-card" id="harga">
-<div class="account-head"><span style="font-size:22px;width:46px;height:46px;display:grid;place-items:center;background:#ff8fb3;border:3px solid #141414;border-radius:14px;box-shadow:3px 3px 0 #141414">⭐</span><h2>Pilih Paket</h2></div>
+<div class="account-head"><span class="ic" style="font-size:22px;width:46px;height:46px;display:grid;place-items:center;background:#ff8fb3;border:3px solid #141414;border-radius:14px;box-shadow:3px 3px 0 #141414">⭐</span><h2>Pilih Paket</h2></div>
 <div class="plans">
 <div class="plan selected" data-plan="free"><h3>Free</h3><div class="price">Rp0</div><p>250 request/hari<br>1 key otomatis<br>reycode_key + 8 karakter</p></div>
 <div class="plan" data-plan="premium"><h3>Premium</h3><div class="price">Rp10rb</div><p>1.000 request/hari<br>3 API key<br>Custom reycode_kata_bebas</p></div>
@@ -471,10 +587,10 @@ textarea.field{min-height:72px}
 <p class="hint">Limit berkurang tiap hit API yang berhasil, termasuk owner. Request gagal tidak mengurangi limit.</p>
 </section>
 <h4>Kategori</h4>
-<a class="menu-item" href="#cat-download" onclick="closeDrawer();setCategory('download')"><span class="ic">📁</span><b>Download</b><span class="count">2 Endpoint</span></a>
-<a class="menu-item" href="#cat-tools" onclick="closeDrawer();setCategory('tools')"><span class="ic">🧰</span><b>Tools</b><span class="count">2 Endpoint</span></a>
-<a class="menu-item" href="#cat-canvas" onclick="closeDrawer();setCategory('canvas')"><span class="ic">🎨</span><b>Canvas</b><span class="count">3 Endpoint</span></a>
-<a class="menu-item" href="#cat-stalker" onclick="closeDrawer();setCategory('stalker')"><span class="ic">🕵️</span><b>Stalker</b><span class="count">1 Endpoint</span></a>
+<a class="menu-item" href="#cat-download" onclick="closeDrawer()"><span class="ic">📁</span><b>Download</b><span class="count">2 endpoint</span></a>
+<a class="menu-item" href="#cat-tools" onclick="closeDrawer()"><span class="ic">🧰</span><b>Tools</b><span class="count">2 endpoint</span></a>
+<a class="menu-item" href="#cat-canvas" onclick="closeDrawer()"><span class="ic">🎨</span><b>Canvas</b><span class="count">3 endpoint</span></a>
+<a class="menu-item" href="#cat-stalker" onclick="closeDrawer()"><span class="ic">🕵️</span><b>Stalker</b><span class="count">1 endpoint</span></a>
 </aside>
 
 
@@ -493,7 +609,7 @@ textarea.field{min-height:72px}
 <p class="hint">Masukkan URL video TikTok yang ingin di-download.</p>
 <div class="sheet-actions">
 <button class="reset" onclick="resetSheet()">↻ Reset</button>
-<button class="send" id="sendBtn" onclick="sendRequest()">✈ Kirim Request ★</button>
+<button class="send" id="sendBtn" onclick="sendRequest()">✈ Submit Query</button>
 </div>
 <div class="copyrow">
 <button onclick="copyEndpoint(this)">📋 Copy Endpoint</button>
@@ -504,8 +620,8 @@ textarea.field{min-height:72px}
 <div class="tabs">
 <button class="tab on" data-tab="curl" onclick="setTab('curl',this)">cURL</button>
 <button class="tab" data-tab="node" onclick="setTab('node',this)">Node.js</button>
-<button class="tab" data-tab="fetch" onclick="setTab('fetch',this)">Fetch</button>
-<button class="tab" data-tab="python" onclick="setTab(\'python\',this)">Python</button>
+<button class="tab" data-tab="fetch" onclick="setTab('fetch',this)">JavaScript</button>
+<button class="tab" data-tab="python" onclick="setTab('python',this)">Python</button>
 <button class="copybtn" onclick="copyCode(this)">Salin</button>
 </div>
 <pre id="codeOut"></pre>
@@ -527,7 +643,7 @@ textarea.field{min-height:72px}
 <p class="hint">Masukkan URL post, reel, atau tv Instagram publik yang ingin di-download.</p>
 <div class="sheet-actions">
 <button class="reset" onclick="resetIgSheet()">↻ Reset</button>
-<button class="send" id="igSendBtn" onclick="sendIgRequest()">✈ Kirim Request ★</button>
+<button class="send" id="igSendBtn" onclick="sendIgRequest()">✈ Submit Query</button>
 </div>
 <div class="copyrow">
 <button onclick="copyIgEndpoint(this)">📋 Copy Endpoint</button>
@@ -538,8 +654,8 @@ textarea.field{min-height:72px}
 <div class="tabs">
 <button class="tab on" data-itab="curl" onclick="setIgTab('curl',this)">cURL</button>
 <button class="tab" data-itab="node" onclick="setIgTab('node',this)">Node.js</button>
-<button class="tab" data-itab="fetch" onclick="setIgTab('fetch',this)">Fetch</button>
-<button class="tab" data-itab="python" onclick="setIgTab(\'python\',this)">Python</button>
+<button class="tab" data-itab="fetch" onclick="setIgTab('fetch',this)">JavaScript</button>
+<button class="tab" data-itab="python" onclick="setIgTab('python',this)">Python</button>
 <button class="copybtn" onclick="copyIgCode(this)">Salin</button>
 </div>
 <pre id="igCodeOut"></pre>
@@ -566,7 +682,7 @@ textarea.field{min-height:72px}
 <p class="hint">Start dan end kosongkan kalau mau 30 detik pertama liriknya. Rentang 5–60 detik.</p>
 <div class="sheet-actions">
 <button class="reset" onclick="resetLyricSheet()">↻ Reset</button>
-<button class="send" id="lyricSendBtn" onclick="sendLyricRequest()">✈ Kirim Request ★</button>
+<button class="send" id="lyricSendBtn" onclick="sendLyricRequest()">✈ Submit Query</button>
 </div>
 <div class="copyrow">
 <button onclick="copyLyricEndpoint(this)">📋 Copy Endpoint</button>
@@ -578,8 +694,8 @@ textarea.field{min-height:72px}
 <div class="tabs">
 <button class="tab on" data-ltab="curl" onclick="setLyricTab('curl',this)">cURL</button>
 <button class="tab" data-ltab="node" onclick="setLyricTab('node',this)">Node.js</button>
-<button class="tab" data-ltab="fetch" onclick="setLyricTab('fetch',this)">Fetch</button>
-<button class="tab" data-ltab="python" onclick="setLyricTab(\'python\',this)">Python</button>
+<button class="tab" data-ltab="fetch" onclick="setLyricTab('fetch',this)">JavaScript</button>
+<button class="tab" data-ltab="python" onclick="setLyricTab('python',this)">Python</button>
 <button class="copybtn" onclick="copyLyricCode(this)">Salin</button>
 </div>
 <pre id="lyricCodeOut"></pre>
@@ -600,7 +716,7 @@ textarea.field{min-height:72px}
 <p class="hint">Tulis teksnya, enter atau tanda | buat baris baru. Maksimal 200 karakter.</p>
 <div class="sheet-actions">
 <button class="reset" onclick="resetCarSheet()">↻ Reset</button>
-<button class="send" id="carSendBtn" onclick="sendCarRequest()">✈ Kirim Request ★</button>
+<button class="send" id="carSendBtn" onclick="sendCarRequest()">✈ Submit Query</button>
 </div>
 <div class="copyrow">
 <button onclick="copyCarEndpoint(this)">📋 Copy Endpoint</button>
@@ -612,8 +728,8 @@ textarea.field{min-height:72px}
 <div class="tabs">
 <button class="tab on" data-ctab="curl" onclick="setCarTab('curl',this)">cURL</button>
 <button class="tab" data-ctab="node" onclick="setCarTab('node',this)">Node.js</button>
-<button class="tab" data-ctab="fetch" onclick="setCarTab('fetch',this)">Fetch</button>
-<button class="tab" data-ctab="python" onclick="setCarTab(\'python\',this)">Python</button>
+<button class="tab" data-ctab="fetch" onclick="setCarTab('fetch',this)">JavaScript</button>
+<button class="tab" data-ctab="python" onclick="setCarTab('python',this)">Python</button>
 <button class="copybtn" onclick="copyCarCode(this)">Salin</button>
 </div>
 <pre id="carCodeOut"></pre>
@@ -645,7 +761,7 @@ textarea.field{min-height:72px}
 <p class="hint" id="ffLobbyHint">Pilihan lobby mengikuti mode. Pilih acak kalau mau dipilihkan.</p>
 <div class="sheet-actions">
 <button class="reset" onclick="resetFfSheet()">↻ Reset</button>
-<button class="send" id="ffSendBtn" onclick="sendFfRequest()">✈ Kirim Request ★</button>
+<button class="send" id="ffSendBtn" onclick="sendFfRequest()">✈ Submit Query</button>
 </div>
 <div class="copyrow">
 <button onclick="copyFfEndpoint(this)">📋 Copy Endpoint</button>
@@ -657,8 +773,8 @@ textarea.field{min-height:72px}
 <div class="tabs">
 <button class="tab on" data-fftab="curl" onclick="setFfTab('curl',this)">cURL</button>
 <button class="tab" data-fftab="node" onclick="setFfTab('node',this)">Node.js</button>
-<button class="tab" data-fftab="fetch" onclick="setFfTab('fetch',this)">Fetch</button>
-<button class="tab" data-fftab="python" onclick="setFfTab(\'python\',this)">Python</button>
+<button class="tab" data-fftab="fetch" onclick="setFfTab('fetch',this)">JavaScript</button>
+<button class="tab" data-fftab="python" onclick="setFfTab('python',this)">Python</button>
 <button class="copybtn" onclick="copyFfCode(this)">Salin</button>
 </div>
 <pre id="ffCodeOut"></pre>
@@ -679,7 +795,7 @@ textarea.field{min-height:72px}
 <p class="hint">Tempel link video yang presetnya mau dicari.</p>
 <div class="sheet-actions">
 <button class="reset" onclick="resetAmSheet()">↻ Reset</button>
-<button class="send" id="amSendBtn" onclick="sendAmRequest()">✈ Kirim Request ★</button>
+<button class="send" id="amSendBtn" onclick="sendAmRequest()">✈ Submit Query</button>
 </div>
 <div class="copyrow">
 <button onclick="copyAmEndpoint(this)">📋 Copy Endpoint</button>
@@ -691,8 +807,8 @@ textarea.field{min-height:72px}
 <div class="tabs">
 <button class="tab on" data-atab="curl" onclick="setAmTab('curl',this)">cURL</button>
 <button class="tab" data-atab="node" onclick="setAmTab('node',this)">Node.js</button>
-<button class="tab" data-atab="fetch" onclick="setAmTab('fetch',this)">Fetch</button>
-<button class="tab" data-atab="python" onclick="setAmTab(\'python\',this)">Python</button>
+<button class="tab" data-atab="fetch" onclick="setAmTab('fetch',this)">JavaScript</button>
+<button class="tab" data-atab="python" onclick="setAmTab('python',this)">Python</button>
 <button class="copybtn" onclick="copyAmCode(this)">Salin</button>
 </div>
 <pre id="amCodeOut"></pre>
@@ -730,7 +846,7 @@ textarea.field{min-height:72px}
 <p class="hint" id="tmHint">Satu endpoint, ganti action-nya saja. Hasil create alamatnya langsung terisi buat cek inbox.</p>
 <div class="sheet-actions">
 <button class="reset" onclick="resetTmSheet()">↻ Reset</button>
-<button class="send" id="tmSendBtn" onclick="sendTmRequest()">✈ Kirim Request ★</button>
+<button class="send" id="tmSendBtn" onclick="sendTmRequest()">✈ Submit Query</button>
 </div>
 <div class="copyrow">
 <button onclick="copyTmEndpoint(this)">📋 Copy Endpoint</button>
@@ -741,8 +857,8 @@ textarea.field{min-height:72px}
 <div class="tabs">
 <button class="tab on" data-ttab="curl" onclick="setTmTab('curl',this)">cURL</button>
 <button class="tab" data-ttab="node" onclick="setTmTab('node',this)">Node.js</button>
-<button class="tab" data-ttab="fetch" onclick="setTmTab('fetch',this)">Fetch</button>
-<button class="tab" data-ttab="python" onclick="setTmTab(\'python\',this)">Python</button>
+<button class="tab" data-ttab="fetch" onclick="setTmTab('fetch',this)">JavaScript</button>
+<button class="tab" data-ttab="python" onclick="setTmTab('python',this)">Python</button>
 <button class="copybtn" onclick="copyTmCode(this)">Salin</button>
 </div>
 <pre id="tmCodeOut"></pre>
@@ -763,7 +879,7 @@ textarea.field{min-height:72px}
 <p class="hint">Tulis username-nya saja, pakai @ atau link profil juga bisa.</p>
 <div class="sheet-actions">
 <button class="reset" onclick="resetStalkSheet()">↻ Reset</button>
-<button class="send" id="stalkSendBtn" onclick="sendStalkRequest()">✈ Kirim Request ★</button>
+<button class="send" id="stalkSendBtn" onclick="sendStalkRequest()">✈ Submit Query</button>
 </div>
 <div class="copyrow">
 <button onclick="copyStalkEndpoint(this)">📋 Copy Endpoint</button>
@@ -775,8 +891,8 @@ textarea.field{min-height:72px}
 <div class="tabs">
 <button class="tab on" data-stab="curl" onclick="setStalkTab('curl',this)">cURL</button>
 <button class="tab" data-stab="node" onclick="setStalkTab('node',this)">Node.js</button>
-<button class="tab" data-stab="fetch" onclick="setStalkTab('fetch',this)">Fetch</button>
-<button class="tab" data-stab="python" onclick="setStalkTab(\'python\',this)">Python</button>
+<button class="tab" data-stab="fetch" onclick="setStalkTab('fetch',this)">JavaScript</button>
+<button class="tab" data-stab="python" onclick="setStalkTab('python',this)">Python</button>
 <button class="copybtn" onclick="copyStalkCode(this)">Salin</button>
 </div>
 <pre id="stalkCodeOut"></pre>
@@ -865,7 +981,8 @@ function codeText(){
   if(currentTab==='curl')return 'curl "'+url+'"';
   if(currentTab==='node')return 'const axios = require("axios");\\n\\nconst { data } = await axios.get("'+url+'");\\nconsole.log(data.result);';
   if(currentTab==='python')return 'import requests\n\ndata = requests.get(\"'+url+'\").json()\nprint(data[\"result\"])';
-  return 'const res = await fetch("'+url+'");\\nconst data = await res.json();\\nconsole.log(data.result);';
+
+  if(currentTab==='php')return '<?php\n$data = json_decode(file_get_contents("'+url+'"), true);\nprint_r($data["result"]);';  return 'const res = await fetch("'+url+'");\\nconst data = await res.json();\\nconsole.log(data.result);';
 }
 function renderCode(){document.getElementById('codeOut').textContent=codeText();}
 function setTab(name,btn){
@@ -907,7 +1024,7 @@ function sendRequest(){
     .then(function(res){return res.json()})
     .then(function(data){r.textContent=JSON.stringify(data,null,2);renderCode();})
     .catch(function(e){r.textContent=JSON.stringify({status:false,creator:'ReyCode',message:String(e)},null,2);})
-    .finally(function(){btn.disabled=false;btn.textContent='✈ Kirim Request ★';});
+    .finally(function(){btn.disabled=false;btn.textContent='✈ Submit Query';});
 }
 function tryStatus(){
   var out=document.getElementById('statusOut');
@@ -1000,7 +1117,8 @@ function lyricCodeText(){
   if(lyricTab==='curl')return 'curl "'+url+'"';
   if(lyricTab==='node')return 'const axios = require("axios");\n\nconst { data } = await axios.get("'+url+'");\nconsole.log(data.result);';
   if(lyricTab==='python')return 'import requests\n\ndata = requests.get(\"'+url+'\").json()\nprint(data[\"result\"])';
-  return 'const res = await fetch("'+url+'");\nconst data = await res.json();\nconsole.log(data.result);';
+
+  if(lyricTab==='php')return '<?php\n$data = json_decode(file_get_contents("'+url+'"), true);\nprint_r($data["result"]);';  return 'const res = await fetch("'+url+'");\nconst data = await res.json();\nconsole.log(data.result);';
 }
 function renderLyricCode(){document.getElementById('lyricCodeOut').textContent=lyricCodeText();}
 function setLyricTab(name,btn){
@@ -1068,11 +1186,11 @@ function pollLyric(id,btn){
         lyricPoll=setTimeout(function(){pollLyric(id,btn)},3000);
         return;
       }
-      btn.disabled=false;btn.textContent='✈ Kirim Request ★';
+      btn.disabled=false;btn.textContent='✈ Submit Query';
     })
     .catch(function(e){
       showLyricData({status:false,creator:'ReyCode',message:String(e)});
-      btn.disabled=false;btn.textContent='✈ Kirim Request ★';
+      btn.disabled=false;btn.textContent='✈ Submit Query';
     });
 }
 function sendLyricRequest(){
@@ -1091,11 +1209,11 @@ function sendLyricRequest(){
       var id=data&&data.result&&data.result.id;
       var st=data&&data.result&&data.result.status;
       if(id&&(st==='queued'||st==='rendering')){pollLyric(id,btn);return;}
-      btn.disabled=false;btn.textContent='✈ Kirim Request ★';
+      btn.disabled=false;btn.textContent='✈ Submit Query';
     })
     .catch(function(e){
       showLyricData({status:false,creator:'ReyCode',message:String(e)});
-      btn.disabled=false;btn.textContent='✈ Kirim Request ★';
+      btn.disabled=false;btn.textContent='✈ Submit Query';
     });
 }
 ['lyricJudul','lyricStart','lyricEnd'].forEach(function(id){document.getElementById(id).addEventListener('input',renderLyricCode);});
@@ -1114,7 +1232,8 @@ function carCodeText(){
   if(carTab==='curl')return 'curl "'+url+'"';
   if(carTab==='node')return 'const axios = require("axios");\n\nconst { data } = await axios.get("'+url+'");\nconsole.log(data.result.image);';
   if(carTab==='python')return 'import requests\n\ndata = requests.get(\"'+url+'\").json()\nprint(data[\"result\"])';
-  return 'const res = await fetch("'+url+'");\nconst data = await res.json();\nconsole.log(data.result.image);';
+
+  if(carTab==='php')return '<?php\n$data = json_decode(file_get_contents("'+url+'"), true);\nprint_r($data["result"]);';  return 'const res = await fetch("'+url+'");\nconst data = await res.json();\nconsole.log(data.result.image);';
 }
 function renderCarCode(){document.getElementById('carCodeOut').textContent=carCodeText();}
 function setCarTab(name,btn){
@@ -1173,7 +1292,7 @@ function sendCarRequest(){
     .then(function(res){return res.json()})
     .then(function(data){showCarData(data);})
     .catch(function(e){showCarData({status:false,creator:'ReyCode',message:String(e)});})
-    .finally(function(){btn.disabled=false;btn.textContent='✈ Kirim Request ★';});
+    .finally(function(){btn.disabled=false;btn.textContent='✈ Submit Query';});
 }
 document.getElementById('carText').addEventListener('input',renderCarCode);
 if(location.hash==='#cardisplay')openCarSheet();
@@ -1224,7 +1343,8 @@ function ffCodeText(){
   if(ffTab==='curl')return 'curl "'+url+'"';
   if(ffTab==='node')return 'const axios = require("axios");\n\nconst { data } = await axios.get("'+url+'");\nconsole.log(data.result.image);';
   if(ffTab==='python')return 'import requests\n\ndata = requests.get(\"'+url+'\").json()\nprint(data[\"result\"])';
-  return 'const res = await fetch("'+url+'");\nconst data = await res.json();\nconsole.log(data.result.image);';
+
+  if(ffTab==='php')return '<?php\n$data = json_decode(file_get_contents("'+url+'"), true);\nprint_r($data["result"]);';  return 'const res = await fetch("'+url+'");\nconst data = await res.json();\nconsole.log(data.result.image);';
 }
 function renderFfCode(){document.getElementById('ffCodeOut').textContent=ffCodeText();}
 function setFfTab(name,btn){
@@ -1291,7 +1411,7 @@ function sendFfRequest(){
     .then(function(res){return res.json()})
     .then(function(data){showFfData(data);})
     .catch(function(e){showFfData({status:false,creator:'ReyCode',message:String(e)});})
-    .finally(function(){btn.disabled=false;btn.textContent='✈ Kirim Request ★';});
+    .finally(function(){btn.disabled=false;btn.textContent='✈ Submit Query';});
 }
 if(location.hash==='#fakeff')openFfSheet();
 renderFfFields();
@@ -1307,7 +1427,8 @@ function amCodeText(){
   if(amTab==='curl')return 'curl "'+url+'"';
   if(amTab==='node')return 'const axios = require("axios");\n\nconst { data } = await axios.get("'+url+'");\nconsole.log(data.result.presetLinks);';
   if(amTab==='python')return 'import requests\n\ndata = requests.get(\"'+url+'\").json()\nprint(data[\"result\"])';
-  return 'const res = await fetch("'+url+'");\nconst data = await res.json();\nconsole.log(data.result.presetLinks);';
+
+  if(amTab==='php')return '<?php\n$data = json_decode(file_get_contents("'+url+'"), true);\nprint_r($data["result"]);';  return 'const res = await fetch("'+url+'");\nconst data = await res.json();\nconsole.log(data.result.presetLinks);';
 }
 function renderAmCode(){document.getElementById('amCodeOut').textContent=amCodeText();}
 function setAmTab(name,btn){
@@ -1372,7 +1493,7 @@ function sendAmRequest(){
     .then(function(res){return res.json()})
     .then(function(data){showAmData(data);})
     .catch(function(e){showAmData({status:false,creator:'ReyCode',message:String(e)});})
-    .finally(function(){btn.disabled=false;btn.textContent='✈ Kirim Request ★';});
+    .finally(function(){btn.disabled=false;btn.textContent='✈ Submit Query';});
 }
 document.getElementById('amUrl').addEventListener('input',renderAmCode);
 if(location.hash==='#amfinder')openAmSheet();
@@ -1401,7 +1522,8 @@ function tmCodeText(){
   if(tmTab==='curl')return 'curl "'+url+'"';
   if(tmTab==='node')return 'const axios = require("axios");\n\nconst { data } = await axios.get("'+url+'");\nconsole.log(data.result);';
   if(tmTab==='python')return 'import requests\n\ndata = requests.get(\"'+url+'\").json()\nprint(data[\"result\"])';
-  return 'const res = await fetch("'+url+'");\nconst data = await res.json();\nconsole.log(data.result);';
+
+  if(tmTab==='php')return '<?php\n$data = json_decode(file_get_contents("'+url+'"), true);\nprint_r($data["result"]);';  return 'const res = await fetch("'+url+'");\nconst data = await res.json();\nconsole.log(data.result);';
 }
 function updateTmFields(){
   var action=document.getElementById('tmAction').value;
@@ -1467,7 +1589,7 @@ function sendTmRequest(){
     .then(function(res){return res.json()})
     .then(function(data){showTmData(data);})
     .catch(function(e){showTmData({status:false,creator:'ReyCode',message:String(e)});})
-    .finally(function(){btn.disabled=false;btn.textContent='✈ Kirim Request ★';});
+    .finally(function(){btn.disabled=false;btn.textContent='✈ Submit Query';});
 }
 ['tmAddress','tmId','tmName','tmDomain'].forEach(function(id){document.getElementById(id).addEventListener('input',renderTmCode);});
 if(location.hash==='#tempmail')openTmSheet();
@@ -1484,7 +1606,8 @@ function igCodeText(){
   if(igTab==='curl')return 'curl "'+url+'"';
   if(igTab==='node')return 'const axios = require("axios");\n\nconst { data } = await axios.get("'+url+'");\nconsole.log(data.result);';
   if(igTab==='python')return 'import requests\n\ndata = requests.get(\"'+url+'\").json()\nprint(data[\"result\"])';
-  return 'const res = await fetch("'+url+'");\nconst data = await res.json();\nconsole.log(data.result);';
+
+  if(igTab==='php')return '<?php\n$data = json_decode(file_get_contents("'+url+'"), true);\nprint_r($data["result"]);';  return 'const res = await fetch("'+url+'");\nconst data = await res.json();\nconsole.log(data.result);';
 }
 function renderIgCode(){document.getElementById('igCodeOut').textContent=igCodeText();}
 function setIgTab(name,btn){igTab=name;document.querySelectorAll('[data-itab]').forEach(function(t){t.classList.remove('on')});btn.classList.add('on');renderIgCode();}
@@ -1506,7 +1629,7 @@ function sendIgRequest(){
     .then(function(res){return res.json()})
     .then(function(data){r.textContent=JSON.stringify(data,null,2);renderIgCode();})
     .catch(function(e){r.textContent=JSON.stringify({status:false,creator:'ReyCode',message:String(e)},null,2);})
-    .finally(function(){btn.disabled=false;btn.textContent='✈ Kirim Request ★';});
+    .finally(function(){btn.disabled=false;btn.textContent='✈ Submit Query';});
 }
 if(location.hash==='#instagram')openIgSheet();
 
@@ -1523,7 +1646,8 @@ function stalkCodeText(){
   if(stalkTab==='curl')return 'curl "'+url+'"';
   if(stalkTab==='node')return 'const axios = require("axios");\n\nconst { data } = await axios.get("'+url+'");\nconsole.log(data.result);';
   if(stalkTab==='python')return 'import requests\n\ndata = requests.get(\"'+url+'\").json()\nprint(data[\"result\"])';
-  return 'const res = await fetch("'+url+'");\nconst data = await res.json();\nconsole.log(data.result);';
+
+  if(stalkTab==='php')return '<?php\n$data = json_decode(file_get_contents("'+url+'"), true);\nprint_r($data["result"]);';  return 'const res = await fetch("'+url+'");\nconst data = await res.json();\nconsole.log(data.result);';
 }
 function renderStalkCode(){document.getElementById('stalkCodeOut').textContent=stalkCodeText();}
 function setStalkTab(name,btn){
@@ -1582,7 +1706,7 @@ function sendStalkRequest(){
     .then(function(res){return res.json()})
     .then(function(data){showStalkData(data);})
     .catch(function(e){showStalkData({status:false,creator:'ReyCode',message:String(e)});})
-    .finally(function(){btn.disabled=false;btn.textContent='✈ Kirim Request ★';});
+    .finally(function(){btn.disabled=false;btn.textContent='✈ Submit Query';});
 }
 document.getElementById('stalkUsername').addEventListener('input',renderStalkCode);
 if(location.hash==='#tiktokstalker'||location.hash==='#stalker')openStalkSheet();
@@ -1592,6 +1716,68 @@ setupApiKeyFields();
 loadMe();
 if(location.pathname==='/dashboard'||location.pathname==='/login'||location.hash==='#dashboard')setTimeout(function(){scrollDrawerTo('dashboard');},100);
 if(location.pathname==='/harga'||location.hash==='#harga')setTimeout(function(){scrollDrawerTo('harga');},100);
+</script>
+<!-- cream-perkategori-js -->
+<script>
+(function(){
+ var info={
+  '/download/tiktok':['Download TikTok','Video, audio, cover + stats','/download/tiktok?url='],
+  '/download/instagram':['Download Instagram','Reel, foto, caption + stats','/download/instagram?url='],
+  '/tools/amfinder':['AM Finder','Cari preset dari TikTok / YouTube','/tools/amfinder?url='],
+  '/tools/tempmail':['TempMail','Email sementara + cek inbox','/tools/tempmail?action='],
+  '/canvas/lyricdev':['Lyricdev','Video lirik 5-60 detik','/canvas/lyricdev?judul='],
+  '/canvas/cardisplay':['Car Display','Gambar teks di layar display mobil','/canvas/cardisplay?text='],
+  '/canvas/fakeff':['Fake FF','Gambar lobby Free Fire solo/duo/squad','/canvas/fakeff?mode=solo&nama1='],
+  '/stalker/tiktok':['TikTok Stalker','Profil, followers, following + likes','/stalker/tiktok?username=']
+ };
+ document.querySelectorAll('#cards .card').forEach(function(card){
+  var pathEl=card.querySelector('.path'); if(!pathEl)return;
+  var raw=pathEl.textContent.trim(); var data=info[raw]; if(!data)return;
+  var tryBtn=card.querySelector('.try'); var copyBtn=card.querySelector('.copyendpoint');
+  var tryOn=tryBtn?tryBtn.getAttribute('onclick'):'';
+  var copyOn=copyBtn?copyBtn.getAttribute('onclick'):'';
+  card.innerHTML='<h3>'+data[0]+'</h3><p class="desc">'+data[1]+'</p><div class="endpoint-row"><code>'+data[2]+'</code><span class="method">GET</span><button class="try" onclick="'+tryOn+'">▶ TRY</button></div>'+(copyOn?'<button class="copyendpoint" onclick="'+copyOn+'">📋 Copy Endpoint</button>':'');
+ });
+ var titles={overlay:'Download TikTok',igOverlay:'Download Instagram',lyricOverlay:'Lyricdev',carOverlay:'Car Display',ffOverlay:'Fake FF',amOverlay:'AM Finder',tmOverlay:'TempMail',stalkOverlay:'TikTok Stalker'};
+ document.querySelectorAll('.overlay').forEach(function(ov){
+  var sheet=ov.querySelector('.sheet'); if(!sheet)return;
+  var head=sheet.querySelector('.sheet-head .path'); if(head&&titles[ov.id])head.textContent=titles[ov.id];
+  sheet.querySelectorAll('pre').forEach(function(pre){pre.classList.add(/CodeOut$/.test(pre.id)?'code-pre':'response-pre');});
+  var note=sheet.querySelector('.resp-note'); if(note)note.textContent='Response';
+  var tabs=sheet.querySelector('.tabs');
+  if(tabs){
+   var label=document.createElement('div');label.className='code-label';label.textContent='CODE EXAMPLE';sheet.insertBefore(label,tabs);
+   var order=['curl','fetch','python','php','node'];
+   var byName={};
+   tabs.querySelectorAll('.tab').forEach(function(tab){
+    var name=''; tab.attributes && Array.prototype.forEach.call(tab.attributes,function(a){if(a.name.indexOf('data-')===0&&a.name.indexOf('tab')>-1)name=a.value;});
+    byName[name]=tab;
+   });
+   if(!byName.php&&byName.python){
+    var php=byName.python.cloneNode(true); php.textContent='PHP'; php.classList.remove('on');
+    Array.prototype.forEach.call(php.attributes,function(a){if(a.name.indexOf('data-')===0)php.setAttribute(a.name,'php');});
+    php.setAttribute('onclick',byName.python.getAttribute('onclick').replace(/python/g,'php'));
+    byName.php=php;
+   }
+   order.forEach(function(name){if(byName[name])tabs.appendChild(byName[name]);});
+   var copy=tabs.querySelector('.copybtn'); if(copy)tabs.appendChild(copy);
+  }
+ });
+ var nav=document.querySelector('.bottomnav');
+ if(nav){
+  nav.querySelectorAll('a').forEach(function(a){
+   var label=a.textContent.trim();
+   a.addEventListener('click',function(e){
+    if(label.indexOf('Dashboard')>-1){e.preventDefault();openDrawer();scrollDrawerTo('dashboard');}
+    else if(label.indexOf('Snippets')>-1){e.preventDefault();var b=document.querySelector('#cards .card .try');if(b)b.click();}
+    else if(label.indexOf('Home')>-1){e.preventDefault();setCategory('all');document.getElementById('search').value='';filterCards();window.scrollTo({top:0,behavior:'smooth'});}
+    else if(label.indexOf('Docs')>-1){e.preventDefault();setCategory('all');document.getElementById('search').value='';filterCards();window.scrollTo({top:0,behavior:'smooth'});}
+   });
+  });
+ }
+ if(location.pathname==='/dashboard'||location.pathname==='/login'||location.hash==='#dashboard'){openDrawer();scrollDrawerTo('dashboard');}
+ if(location.pathname==='/harga'||location.hash==='#harga'){openDrawer();scrollDrawerTo('harga');}
+})();
 </script>
 </body>
 </html>

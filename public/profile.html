@@ -72,21 +72,75 @@ label{margin:13px 0 6px;font-size:14px}
 .plan{gap:10px;border-radius:15px;padding:11px;margin-bottom:10px}.plan i{width:15px;height:15px}
 .googleBtn{gap:9px;padding:11px;font-size:14.5px}
 footer{padding:16px}
-@media(max-width:860px){.wrap{padding:10px}.topbar{border-radius:20px}}
-@media(max-width:520px){.photoWrap,.photo{width:118px;height:118px}}
+@media(max-width:860px){.wrap{padding:10px}.topbar{position:static;border-radius:20px}.grid{grid-template-columns:1fr}.nav{margin-left:0}.info{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.wrap{padding:9px}.hero{margin:18px 0 12px}.hero p{font-size:14px}.photoWrap,.photo{width:118px;height:118px}.card,.darkCard{padding:14px}.info{gap:8px}.infoBox{padding:10px}.infoBox b{font-size:14.5px}.row .btn{flex:1 1 auto;text-align:center}.plan strong{white-space:nowrap}}
+
+</style>
+<style id="cream-perkategori">
+
+/* cream manga per kategori */
+:root{--cream:#fff6df;--ink:#141414;--yellow:#ffd21f;--blue:#1d9bf0;--pink:#ff5d8f;--green:#35d977}
+body{background:#fff3d6;background-image:radial-gradient(#f4b8c9 1.7px,transparent 1.8px);background-size:24px 24px;color:var(--ink);padding-bottom:104px}
+.wrap{max-width:760px;margin:0 auto;padding:0 14px}
+header{position:sticky;top:8px;z-index:40;background:transparent;border:0;backdrop-filter:none;padding:8px 14px 0}
+.head{max-width:732px;margin:0 auto;background:#fff;border:3px solid var(--ink);border-radius:18px;box-shadow:0 5px 0 var(--yellow),0 5px 0 3px var(--ink);padding:9px 12px;display:flex;align-items:center;gap:9px}
+.head .logo{width:38px;height:38px;display:grid;place-items:center;background:var(--yellow);border:2.5px solid var(--ink);border-radius:10px;font-weight:900;font-size:20px;flex:none}
+.head .logo b{display:none}
+.head .brand{font-size:19px;font-weight:900;letter-spacing:-.02em}
+.apibadge{background:var(--blue);color:#fff;border:2.5px solid var(--ink);border-radius:999px;box-shadow:2.5px 2.5px 0 var(--ink);padding:3px 11px;font-weight:900;font-size:13px}
+.head .sp{flex:1}
+.online{display:flex;align-items:center;gap:6px;font-weight:800;font-size:13px;white-space:nowrap}
+.online i{width:11px;height:11px;border-radius:50%;background:var(--green);border:2px solid var(--ink);display:block}
+.iconbtn{width:40px;height:40px;border:2.5px solid var(--ink);border-radius:11px;background:#fff;box-shadow:3px 3px 0 var(--pink);font-size:18px;font-weight:900;cursor:pointer;flex:none}
+.iconbtn.yellow{background:#fff}
+.accountbtn{display:flex;align-items:center;gap:7px;border:2.5px solid var(--ink);border-radius:999px;background:#fff8e7;padding:4px 10px 4px 4px;font-weight:800;font-size:12.5px;color:var(--ink);text-decoration:none;max-width:150px}
+.accountbtn .avatar{width:28px;height:28px;border-radius:50%;background:var(--pink);border:2px solid var(--ink);display:grid;place-items:center;overflow:hidden;flex:none;font-weight:900}
+.accountbtn .avatar img{width:100%;height:100%;object-fit:cover}
+.accountbtn span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bottomnav{position:fixed;left:50%;transform:translateX(-50%);bottom:12px;z-index:55;width:min(732px,calc(100vw - 24px));background:#fff;border:3px solid var(--ink);border-radius:20px;box-shadow:5px 5px 0 var(--blue),5px 5px 0 3px var(--ink);display:grid;grid-template-columns:repeat(5,1fr);padding:7px;gap:4px}
+.bottomnav a,.bottomnav button{border:0;background:transparent;color:#555;border-radius:14px;padding:7px 2px 6px;font:inherit;font-size:12px;font-weight:800;display:grid;place-items:center;gap:2px;cursor:pointer;text-decoration:none;min-width:0}
+.bottomnav .bic{font-size:17px;line-height:1;font-weight:900;color:var(--ink)}
+.bottomnav .on{background:var(--yellow);color:var(--ink)}
+.cat-sec{display:flex;align-items:center;gap:10px;margin:26px 0 4px;scroll-margin-top:92px}
+.cat-sec .ic{display:none}
+.cat-sec h2{font-family:"Plus Jakarta Sans",sans-serif;font-weight:900;font-size:16px;letter-spacing:.02em;text-transform:uppercase;background:var(--yellow);border:2.5px solid var(--ink);border-radius:999px;box-shadow:3px 3px 0 var(--ink);padding:7px 16px;margin:0}
+.cat-sec.blue h2{background:var(--blue);color:#fff}
+.cat-sec.pink h2{background:var(--pink);color:#fff}
+.cat-sec .count{margin-left:0;background:#fff;border:2.5px solid var(--ink);border-radius:999px;box-shadow:2.5px 2.5px 0 var(--ink);padding:5px 12px;font-size:12px;font-weight:800;text-transform:lowercase}
+@media(max-width:560px){.head .brand{font-size:16px}.apibadge{padding:2px 8px;font-size:12px}.online span{display:none}.accountbtn{max-width:104px}.wrap{padding:0 10px}header{padding:6px 10px 0}.bottomnav{bottom:8px;width:calc(100vw - 16px)}}
+
+.wrap{max-width:760px;padding:0 14px}
+.topbar{position:sticky;top:8px;z-index:40;background:#fff;border:3px solid var(--ink);border-radius:18px;box-shadow:0 5px 0 var(--yellow),0 5px 0 3px var(--ink);padding:9px 12px;display:flex;align-items:center;gap:9px;flex-wrap:nowrap}
+.logo{gap:9px}.logoMark{width:38px;height:38px;border-radius:10px;font-family:"Plus Jakarta Sans",sans-serif;font-weight:900;font-size:20px}
+.logo b{font-size:17px}.logo small{color:var(--blue)}
+.nav{margin-left:auto;flex-wrap:nowrap}.pill{padding:6px 11px;font-size:13px;box-shadow:2.5px 2.5px 0 var(--ink)}
+.hero{margin:24px 0 16px}h1{font-family:"Plus Jakarta Sans",sans-serif;font-size:clamp(30px,7vw,42px);font-weight:900;letter-spacing:-.02em;text-shadow:none;text-transform:uppercase}
+.hero p{font-size:15px;color:#555}
+.grid{grid-template-columns:1fr;gap:15px}.stack{gap:15px}
+.card,.darkCard{background:#fff;border:3px solid var(--ink);border-radius:18px;box-shadow:5px 5px 0 var(--blue),5px 5px 0 3px var(--ink);padding:17px}
+.darkCard{box-shadow:5px 5px 0 var(--pink),5px 5px 0 3px var(--ink)}
+.photoWrap{width:118px;height:118px}.photo{width:118px;height:118px;background:var(--pink);color:#fff}
+.camera{background:var(--yellow)}
+.info{grid-template-columns:1fr 1fr}
+.infoBox{background:#fff6df;border:2.5px solid var(--ink);border-radius:13px;padding:11px 13px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.infoBox small{margin:0}.infoBox b{font-size:15px;text-align:right}
+.bar{height:17px}.bar i{background:var(--green)}
+.plan{border:2.5px solid var(--ink);border-radius:14px}
+@media(max-width:640px){.nav .pill:nth-child(2){display:none}.logo b{font-size:15px}.info{grid-template-columns:1fr}.topbar{top:6px}}
 
 </style>
 </head>
 <body>
 <div class="wrap">
 <header class="topbar">
-<a class="logo" href="/docs"><span class="logoMark">R</span><span><b>ReyCode REST API</b><small>PROFILE</small></span></a>
+<a class="logo" href="/docs"><span class="logoMark">R</span><span><b>ReyCode</b><small>API</small></span></a>
 <nav class="nav"><a class="pill" href="/docs">Docs</a><a class="pill" href="/dashboard">Dashboard</a><a class="pill active" href="/profile">Profile</a><a class="pill" href="/system">System</a></nav>
 </header>
-<section class="hero"><h1>Profile Kamu</h1><p>Ubah foto dan nama, cek masa aktif paket, kuota hari ini, dan API key — semua di sini.</p></section>
+<section class="hero"><h1>Profile Kamu</h1><p>Foto, nama, masa aktif, kuota, dan API key</p></section>
 <main id="content"><section class="card center"><h2>Memuat profile...</h2><p class="muted">Sebentar yaa</p></section></main>
 <footer>ReyCode REST API • restapi.reycode.loc.cc</footer>
 </div>
+<nav class="bottomnav" aria-label="Navigasi bawah"><a href="/docs"><span class="bic">⌂</span><span>Home</span></a><a href="/docs"><span class="bic">▤</span><span>Docs</span></a><a href="/docs#snippets"><span class="bic"></></span><span>Snippets</span></a><a class="on" href="/dashboard"><span class="bic">☰</span><span>Dashboard</span></a><a href="/system"><span class="bic">▥</span><span>Status</span></a></nav>
 <div class="toast" id="toast"></div>
 <script>
 let me=null,pendingPhoto="";

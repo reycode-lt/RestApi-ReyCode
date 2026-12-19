@@ -87,6 +87,8 @@ function allow(ip, max, windowMs) {
 }
 
 function clientIP(req) {
+  const cf = req.headers["cf-connecting-ip"];
+  if (cf) return String(cf).split(",")[0].trim();
   const xff = req.headers["x-forwarded-for"];
   if (xff) return String(xff).split(",")[0].trim();
   return req.socket.remoteAddress || "";
@@ -240,9 +242,19 @@ const server = http.createServer(async (req, res) => {
       if (url.searchParams.get("wait") === "1") {
         const done = await lyricdev.waitJob(started.data.id, 5 * 60 * 1000);
         if (done && done.status === "error") return sendJSON(res, 502, { status: false, creator: "ReyCode", message: done.message, result: done });
-        return okQ( done || started.data);
+        if (!done || done.status !== "done") return sendJSON(res, 202, { status: true, creator: "ReyCode", message: "Masih render, cek statusUrl.", result: done || started.data });
+        return okQ( done);
       }
-      return okQ( started.data);
+      const charged = auth.chargeApiKey(quotaCheck);
+      if (!charged.ok) return fail(res, charged.code, charged.message);
+      res.setHeader("X-Quota-Limit", String(charged.quota));
+      res.setHeader("X-Quota-Used", String(charged.quotaUsed));
+      res.setHeader("X-Quota-Left", String(charged.quotaLeft));
+      recordHit(url.pathname);
+      lyricdev.waitJob(started.data.id, 10 * 60 * 1000).then((done) => {
+        if (done && done.status === "error") auth.refundApiKey(quotaCheck);
+      }).catch(() => {});
+      return ok(res, started.data);
     }
     if (url.pathname === "/canvas/cardisplay") {
       if (!allow(clientIP(req), 30, 60000)) {

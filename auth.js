@@ -452,4 +452,14 @@ function chargeApiKey(check) {
   saveDb();
   return { ok: true, quota: plan.quota, quotaUsed: user.quotaUsed, quotaLeft: plan.quota - user.quotaUsed };
 }
-module.exports = { handle, requireApiKey, chargeApiKey, googleConfigured, plans };
+function refundApiKey(check) {
+  if (!check || !check.ok || !check.user) return false;
+  const user = check.user;
+  normalizeUser(user);
+  resetQuota(user);
+  if ((user.quotaUsed || 0) > 0) user.quotaUsed -= 1;
+  if ((user.totalRequests || 0) > 0) user.totalRequests -= 1;
+  saveDb();
+  return true;
+}
+module.exports = { handle, requireApiKey, chargeApiKey, refundApiKey, googleConfigured, plans };

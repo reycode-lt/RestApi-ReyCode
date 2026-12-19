@@ -111,7 +111,7 @@ async function processQueue() {
     fs.promises.unlink(job.file).catch(() => {});
   } finally {
     job.finishedAt = new Date().toISOString();
-    cooldownUntil.set(job.ip, Date.now() + COOLDOWN_MS);
+    if (job.status === "done") cooldownUntil.set(job.ip, Date.now() + COOLDOWN_MS);
     rendering = false;
     cleanup();
     processQueue();
@@ -154,15 +154,46 @@ function startRender(ip, title, startText, endText) {
   return { ok: true, data: publicJob(job) };
 }
 
+function diskFile(id) {
+  const clean = String(id || "");
+  if (!/^[a-f0-9]{24}$/.test(clean)) return null;
+  const file = path.join(RESULT_DIR, clean, "hasil.mp4");
+  try {
+    const stat = fs.statSync(file);
+    return stat.size ? { file, stat } : null;
+  } catch {
+    return null;
+  }
+}
+
 function getJob(id) {
   const job = jobs.get(String(id || ""));
-  return job ? publicJob(job) : null;
+  if (job) return publicJob(job);
+  const found = diskFile(id);
+  if (!found) return null;
+  return {
+    id: String(id),
+    status: "done",
+    position: 0,
+    query: null,
+    title: null,
+    artist: null,
+    start: null,
+    end: null,
+    duration: null,
+    video: config.baseUrl + "/canvas/lyricdev/video/" + String(id) + "/hasil.mp4",
+    statusUrl: config.baseUrl + "/canvas/lyricdev/" + String(id),
+    message: "Selesai, videonya siap diputar.",
+    createdAt: found.stat.birthtime.toISOString(),
+    finishedAt: found.stat.mtime.toISOString()
+  };
 }
 
 function outputFile(id) {
   const job = jobs.get(String(id || ""));
-  if (!job || job.status !== "done") return null;
-  return fs.existsSync(job.file) ? job.file : null;
+  if (job && job.status === "done" && fs.existsSync(job.file)) return job.file;
+  const found = diskFile(id);
+  return found ? found.file : null;
 }
 
 function waitJob(id, timeoutMs) {

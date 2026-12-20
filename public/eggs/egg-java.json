@@ -1,0 +1,45 @@
+{
+    "_comment": "REYCODEDGTL JAVA EGG - PTDL_V2",
+    "meta": {
+        "version": "PTDL_v2",
+        "update_url": null
+    },
+    "exported_at": "2026-12-01T00:00:00+07:00",
+    "name": "ReyCodeDGTL • Java",
+    "author": "reycode@reycode.web.id",
+    "description": "ReyCodeDGTL Java Egg. Jalankan file jar Java.",
+    "features": null,
+    "docker_images": {
+        "ReyCode | Java 21": "ghcr.io/parkervcp/yolks:java_21",
+        "ReyCode | Java 17": "ghcr.io/parkervcp/yolks:java_17",
+        "ReyCode | Java 11": "ghcr.io/parkervcp/yolks:java_11",
+        "ReyCode | Java 8": "ghcr.io/parkervcp/yolks:java_8"
+    },
+    "file_denylist": [],
+    "startup": "cd /home/container && exec java -Xms128M -Xmx{{SERVER_MEMORY}}M -jar {{JAR_FILE}}",
+    "config": {
+        "files": "{}",
+        "startup": "{}",
+        "logs": "{}",
+        "stop": "^C"
+    },
+    "scripts": {
+        "installation": {
+            "script": "#!/bin/bash\nset -e\napt-get update\napt-get install -y git curl unzip\nmkdir -p /mnt/server\ncd /mnt/server\nif [ -n \"${GIT_ADDRESS}\" ]; then git clone \"${GIT_ADDRESS}\" . || true; fi\n",
+            "container": "debian:bookworm-slim",
+            "entrypoint": "bash"
+        }
+    },
+    "variables": [
+        {
+            "name": "Jar File",
+            "description": "Nama file jar",
+            "env_variable": "JAR_FILE",
+            "default_value": "server.jar",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|string|max:255",
+            "field_type": "text"
+        }
+    ]
+}

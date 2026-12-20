@@ -22,6 +22,7 @@ const igstory = require("./scrape/igstory");
 const spotifycover = require("./scrape/spotifycover");
 const youtube = require("./scrape/youtube");
 const auth = require("./auth");
+const installpaneljob = require("./scrape/installpaneljob");
 
 const startTime = Date.now();
 const hits = new Map();
@@ -32,6 +33,21 @@ const systemHTML = fs.readFileSync(path.join(__dirname, "public", "system.html")
 const profileHTML = fs.readFileSync(path.join(__dirname, "public", "profile.html"), "utf8");
 const ownerHTML = fs.readFileSync(path.join(__dirname, "public", "owner.html"), "utf8");
 const riwayatHTML = fs.readFileSync(path.join(__dirname, "public", "riwayat.html"), "utf8");
+const installpanelHTML = fs.readFileSync(path.join(__dirname, "public", "installpanel.html"), "utf8");
+const eggDownloads = {
+  "/eggs/egg-golang.json": ["public/eggs/egg-golang.json", "application/json"],
+  "/eggs/egg-node.js.json": ["public/eggs/egg-node.js.json", "application/json"],
+  "/eggs/egg-python.json": ["public/eggs/egg-python.json", "application/json"],
+  "/eggs/egg-bun.json": ["public/eggs/egg-bun.json", "application/json"],
+  "/eggs/egg-deno.json": ["public/eggs/egg-deno.json", "application/json"],
+  "/eggs/egg-java.json": ["public/eggs/egg-java.json", "application/json"],
+  "/eggs/egg-php.json": ["public/eggs/egg-php.json", "application/json"],
+  "/eggs/egg-rust.json": ["public/eggs/egg-rust.json", "application/json"],
+  "/eggs/egg-discord.json": ["public/eggs/egg-discord.json", "application/json"],
+  "/eggs/egg-minecraft-java.json": ["public/eggs/egg-minecraft-java.json", "application/json"],
+  "/eggs/egg-minecraft-bedrock.json": ["public/eggs/egg-minecraft-bedrock.json", "application/json"],
+  "/eggs/installpanel.js": ["scrape/installpanel.js", "text/javascript"]
+};
 const trackedEndpoints = [
   { method: "GET", path: "/download/tiktok", category: "Download", name: "TikTok Download" },
   { method: "GET", path: "/download/instagram", category: "Download", name: "Instagram Download" },
@@ -299,6 +315,27 @@ const server = http.createServer(async (req, res) => {
     if (["/docs", "/dashboard", "/login", "/harga", "/beli"].includes(url.pathname)) {
       res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache" });
       return res.end(dokumenHTML);
+    }
+    if (url.pathname === "/installpanel") {
+      if (!auth.sessionUser(req)) {
+        res.writeHead(302, { Location: "/auth/google" });
+        return res.end();
+      }
+      res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache" });
+      return res.end(installpanelHTML);
+    }
+    if (url.pathname.startsWith("/api/installpanel/")) {
+      return installpaneljob.handle(req, res, url, auth, ok, fail);
+    }
+    if (eggDownloads[url.pathname]) {
+      const [rel, type] = eggDownloads[url.pathname];
+      try {
+        const data = fs.readFileSync(path.join(__dirname, rel));
+        res.writeHead(200, { "Content-Type": type + "; charset=utf-8", "Content-Disposition": "attachment; filename=\"" + path.basename(rel) + "\"", "Content-Length": data.length, "Cache-Control": "public, max-age=3600" });
+        return res.end(data);
+      } catch {
+        return fail(res, 404, "File tidak ditemukan.");
+      }
     }
     if (url.pathname === "/owner") {
       res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache" });

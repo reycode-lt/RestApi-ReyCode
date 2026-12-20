@@ -1,0 +1,42 @@
+{
+    "_comment": "REYCODEDGTL RUST EGG - PTDL_V2",
+    "meta": {
+        "version": "PTDL_v2",
+        "update_url": null
+    },
+    "exported_at": "2026-12-01T00:00:00+07:00",
+    "name": "ReyCodeDGTL • Rust",
+    "author": "reycode@reycode.web.id",
+    "description": "ReyCodeDGTL Rust Egg. Jalankan binary Rust hasil build.",
+    "features": null,
+    "docker_images": {
+        "ReyCode | Rust": "ghcr.io/parkervcp/yolks:rust_latest"
+    },
+    "file_denylist": [],
+    "startup": "cd /home/container && exec ./{{EXECUTABLE}}",
+    "config": {
+        "files": "{}",
+        "startup": "{}",
+        "logs": "{}",
+        "stop": "^C"
+    },
+    "scripts": {
+        "installation": {
+            "script": "#!/bin/bash\nset -e\napt-get update\napt-get install -y git curl unzip\nmkdir -p /mnt/server\ncd /mnt/server\nif [ -n \"${GIT_ADDRESS}\" ]; then git clone \"${GIT_ADDRESS}\" . || true; fi\n",
+            "container": "debian:bookworm-slim",
+            "entrypoint": "bash"
+        }
+    },
+    "variables": [
+        {
+            "name": "Executable",
+            "description": "Nama file binary",
+            "env_variable": "EXECUTABLE",
+            "default_value": "server",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|string|max:255",
+            "field_type": "text"
+        }
+    ]
+}

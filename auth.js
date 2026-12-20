@@ -854,4 +854,4 @@ function refundApiKey(check) {
   saveDb();
   return true;
 }
-module.exports = { handle, requireApiKey, chargeApiKey, refundApiKey, googleConfigured, meldapayConfigured, checkoutPricing, plans, isOwnerEmail };
+module.exports = { handle, sessionUser, requireApiKey, chargeApiKey, refundApiKey, googleConfigured, meldapayConfigured, checkoutPricing, plans, isOwnerEmail };

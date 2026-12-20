@@ -153,3 +153,7 @@ Supported By Muse • By ReyCodeDGTL
 - Ukuran UI sedang (docs/profile/system lebih ramping) + fix lyricdev: status/video tetap kebaca setelah restart, kuota balik kalau render gagal, cooldown hanya setelah sukses, polling web retry + validasi start/end.
 - Harga paket per bulan: Premium Rp7rb/bulan, VIP Rp20rb/bulan + panel owner `/owner` buat atur masa aktif pembeli per bulan.
 - Preview upload gambar kecil kotak (HD + NanoBanana editimg), kotak response semua endpoint lebih besar dengan console progress saat request berjalan.
+
+## Install Panel
+
+Halaman `/installpanel` interaktif wajib login Google: user isi IP + password VPS miliknya, domain panel/node, RAM, lokasi kosong/default (region dicek otomatis), login panel custom (default admin / Admin@1234), lalu pilih egg yang diinstall sekalian. Egg 11 bernama ReyCodeDGTL • nama egg (Node.js, Python, Golang default terpilih; Bun, Deno, Java, PHP, Rust, Discord, Minecraft Java, Minecraft Bedrock opsional) di `scrape/eggpanel/` + download di `public/eggs/`. Mesin dari `lib/installpanel.js` ReyCodeBot disalin ke `scrape/installpanel.js` (butuh package `ssh2`), job privat per akun di `scrape/installpaneljob.js`: console SSH real streaming ke pemilik job saja, password dimask dan tidak disimpan, hasil APIKEY/CAPIKEY in-memory maks 1 jam.

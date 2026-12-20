@@ -1,0 +1,72 @@
+{
+    "_comment": "REYCODEDGTL BUN EGG - PTDL_V2",
+    "meta": {
+        "version": "PTDL_v2",
+        "update_url": null
+    },
+    "exported_at": "2026-12-01T00:00:00+07:00",
+    "name": "ReyCodeDGTL • Bun",
+    "author": "reycode@reycode.web.id",
+    "description": "ReyCodeDGTL Bun Egg. Runtime JavaScript/TypeScript cepat dengan Bun.",
+    "features": null,
+    "docker_images": {
+        "ReyCode | Bun": "ghcr.io/parkervcp/yolks:bun_latest"
+    },
+    "file_denylist": [],
+    "startup": "cd /home/container && if [[ -f package.json ]]; then bun install; fi; exec bun run {{MAIN_FILE}}",
+    "config": {
+        "files": "{}",
+        "startup": "{}",
+        "logs": "{}",
+        "stop": "^C"
+    },
+    "scripts": {
+        "installation": {
+            "script": "#!/bin/bash\nset -e\napt-get update\napt-get install -y git curl unzip\nmkdir -p /mnt/server\ncd /mnt/server\nif [ -n \"${GIT_ADDRESS}\" ]; then git clone \"${GIT_ADDRESS}\" . || true; fi\n",
+            "container": "debian:bookworm-slim",
+            "entrypoint": "bash"
+        }
+    },
+    "variables": [
+        {
+            "name": "Main File",
+            "description": "File utama yang dijalankan",
+            "env_variable": "MAIN_FILE",
+            "default_value": "index.js",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|string|max:255",
+            "field_type": "text"
+        },
+        {
+            "name": "Git Address",
+            "description": "Alamat repository git (opsional)",
+            "env_variable": "GIT_ADDRESS",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:255",
+            "field_type": "text"
+        },
+        {
+            "name": "Branch",
+            "description": "Branch git (opsional)",
+            "env_variable": "BRANCH",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:255",
+            "field_type": "text"
+        },
+        {
+            "name": "Auto Update",
+            "description": "1 untuk git pull saat start",
+            "env_variable": "AUTO_UPDATE",
+            "default_value": "0",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|in:0,1",
+            "field_type": "text"
+        }
+    ]
+}

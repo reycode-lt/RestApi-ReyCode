@@ -1,0 +1,83 @@
+{
+    "_comment": "REYCODEDGTL DISCORD EGG - PTDL_V2",
+    "meta": {
+        "version": "PTDL_v2",
+        "update_url": null
+    },
+    "exported_at": "2026-12-01T00:00:00+07:00",
+    "name": "ReyCodeDGTL • Discord",
+    "author": "reycode@reycode.web.id",
+    "description": "ReyCodeDGTL Discord Bot Egg. Bot Discord Node.js atau Python, atur CMD_RUN.",
+    "features": null,
+    "docker_images": {
+        "ReyCode | Node.js 22": "ghcr.io/parkervcp/yolks:nodejs_22",
+        "ReyCode | Python 3.12": "ghcr.io/parkervcp/yolks:python_3.12"
+    },
+    "file_denylist": [],
+    "startup": "cd /home/container && if [[ -f package.json ]]; then npm install; fi; if [[ -f requirements.txt ]]; then pip install -r requirements.txt; fi; exec {{CMD_RUN}}",
+    "config": {
+        "files": "{}",
+        "startup": "{}",
+        "logs": "{}",
+        "stop": "^C"
+    },
+    "scripts": {
+        "installation": {
+            "script": "#!/bin/bash\nset -e\napt-get update\napt-get install -y git curl unzip\nmkdir -p /mnt/server\ncd /mnt/server\nif [ -n \"${GIT_ADDRESS}\" ]; then git clone \"${GIT_ADDRESS}\" . || true; fi\n",
+            "container": "debian:bookworm-slim",
+            "entrypoint": "bash"
+        }
+    },
+    "variables": [
+        {
+            "name": "Command Run",
+            "description": "Perintah menjalankan bot",
+            "env_variable": "CMD_RUN",
+            "default_value": "node index.js",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|string|max:255",
+            "field_type": "text"
+        },
+        {
+            "name": "Token Bot",
+            "description": "Token bot Discord (opsional, bisa di file config)",
+            "env_variable": "DISCORD_TOKEN",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:255",
+            "field_type": "text"
+        },
+        {
+            "name": "Git Address",
+            "description": "Alamat repository git (opsional)",
+            "env_variable": "GIT_ADDRESS",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:255",
+            "field_type": "text"
+        },
+        {
+            "name": "Branch",
+            "description": "Branch git (opsional)",
+            "env_variable": "BRANCH",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:255",
+            "field_type": "text"
+        },
+        {
+            "name": "Auto Update",
+            "description": "1 untuk git pull saat start",
+            "env_variable": "AUTO_UPDATE",
+            "default_value": "0",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|in:0,1",
+            "field_type": "text"
+        }
+    ]
+}

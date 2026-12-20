@@ -751,7 +751,7 @@ header{top:6px;padding:6px 12px 0}
 <h3>HD Gambar</h3><p class="desc">Upload gambar jadi HD 2x / 4x</p><div class="endpoint-row"><code>POST /tools/hd</code><span class="method">POST</span><button class="try" onclick="openHdSheet()">▶ TRY</button></div><button class="copyendpoint" onclick="copyCardEndpoint(this,'/tools/hd')">📋 Copy Endpoint</button>
 </article>
 
-<div class="cat-sec pink" id="cat-canvas" data-cathead="canvas"><span class="ic">◆</span><h2>Canvas</h2><span class="count">7 endpoint</span></div>
+<div class="cat-sec pink" id="cat-canvas" data-cathead="canvas"><span class="ic">◆</span><h2>Canvas</h2><span class="count">8 endpoint</span></div>
 <article class="card" data-cat="canvas" data-name="lyricdev lirik video lagu canvas">
 <h3>Lyricdev</h3><p class="desc">Video lirik 5-60 detik</p><div class="endpoint-row"><code>/canvas/lyricdev?judul=</code><span class="method">GET</span><button class="try" onclick="openLyricSheet()">▶ TRY</button></div><button class="copyendpoint" onclick="copyCardEndpoint(this,'/canvas/lyricdev?judul=')">📋 Copy Endpoint</button>
 </article>
@@ -779,6 +779,11 @@ header{top:6px;padding:6px 12px 0}
 
 <article class="card" data-cat="canvas" data-name="fakecallios fake call ios whatsapp panggilan canvas gambar nama durasi foto">
 <h3>Fake Call iOS</h3><p class="desc">Gambar fake call WhatsApp iOS + foto upload</p><div class="endpoint-row"><code>POST /canvas/fakecallios</code><span class="method">POST</span><button class="try" onclick="openFcIosSheet()">▶ TRY</button></div><button class="copyendpoint" onclick="copyCardEndpoint(this,'/canvas/fakecallios')">📋 Copy Endpoint</button>
+</article>
+
+
+<article class="card" data-cat="canvas" data-name="igqc ig quote chat instagram canvas gambar teks foto">
+<h3>IG Quote Chat</h3><p class="desc">Gambar quote chat Instagram + foto upload</p><div class="endpoint-row"><code>POST /canvas/igqc</code><span class="method">POST</span><button class="try" onclick="openIgqcSheet()">▶ TRY</button></div><button class="copyendpoint" onclick="copyCardEndpoint(this,'/canvas/igqc')">📋 Copy Endpoint</button>
 </article>
 
 <div class="cat-sec pink" id="cat-stalker" data-cathead="stalker"><span class="ic">◆</span><h2>Stalker</h2><span class="count">1 endpoint</span></div>
@@ -878,7 +883,7 @@ header{top:6px;padding:6px 12px 0}
 <a class="menu-item" href="#cat-download" onclick="closeDrawer()"><span class="ic">📁</span><b>Download</b><span class="count">4 endpoint</span></a>
 <a class="menu-item" href="#cat-search" onclick="closeDrawer()"><span class="ic">🔎</span><b>Search</b><span class="count">1 endpoint</span></a>
 <a class="menu-item" href="#cat-tools" onclick="closeDrawer()"><span class="ic">🧰</span><b>Tools</b><span class="count">3 endpoint</span></a>
-<a class="menu-item" href="#cat-canvas" onclick="closeDrawer()"><span class="ic">🎨</span><b>Canvas</b><span class="count">7 endpoint</span></a>
+<a class="menu-item" href="#cat-canvas" onclick="closeDrawer()"><span class="ic">🎨</span><b>Canvas</b><span class="count">8 endpoint</span></a>
 <a class="menu-item" href="#cat-stalker" onclick="closeDrawer()"><span class="ic">🕵️</span><b>Stalker</b><span class="count">1 endpoint</span></a>
 </aside>
 
@@ -1526,6 +1531,51 @@ header{top:6px;padding:6px 12px 0}
 <button class="copybtn" onclick="copyFcIosCode(this)">Salin</button>
 </div>
 <pre id="fciosCodeOut"></pre>
+</div>
+</div>
+
+
+<div class="overlay" id="igqcOverlay" onclick="if(event.target===this)closeIgqcSheet()">
+<div class="sheet">
+<div class="grab"></div>
+<div class="sheet-head"><span class="method pink">POST</span><span class="path">/canvas/<em>igqc</em></span><button class="close" onclick="closeIgqcSheet()">✕</button></div>
+<h3><u>Parameter</u> Request</h3>
+<table>
+<tr><th class="y">Parameter</th><th class="b">Contoh</th><th class="p">Wajib</th></tr>
+<tr><td><code>text</code></td><td>Ini tuh namanya pap dari my mbg yh 🌹🌹</td><td><span class="opt">Opsional*</span></td></tr>
+<tr><td><code>time</code></td><td>SAB 15.28</td><td><span class="opt">Opsional</span></td></tr>
+<tr><td><code>file</code></td><td>upload foto JPG/PNG/WebP maks 10 MB</td><td><span class="opt">Opsional*</span></td></tr>
+</table>
+<label class="flabel" for="igqcText">Teks</label>
+<textarea class="field" id="igqcText" placeholder="Ini tuh namanya pap dari my mbg yh 🌹🌹" maxlength="500" oninput="renderIgqcCode()"></textarea>
+<label class="flabel" for="igqcTime">Waktu</label>
+<input class="field" id="igqcTime" placeholder="SAB 15.28 (kosong = waktu sekarang WIB)" maxlength="20" oninput="renderIgqcCode()">
+<label class="flabel">Upload Foto (Opsional)</label>
+<input type="file" id="igqcFile" accept="image/jpeg,image/png,image/webp" hidden onchange="chooseIgqcFile(event)">
+<button type="button" class="comicbtn" onclick="document.getElementById('igqcFile').click()">Pilih Foto</button>
+<p class="hint" id="igqcFileName">Belum ada foto dipilih. JPG, PNG, atau WebP, maksimal 10 MB.</p>
+<img class="upload-preview hidden" id="igqcPreview" alt="Preview foto">
+<p class="hint">Isi teks atau upload foto, salah satu wajib ada. Foto upload langsung dari HP kamu, tidak pakai URL. Teks boleh pakai emoji.</p>
+<div class="sheet-actions">
+<button class="reset" onclick="resetIgqcSheet()">↻ Reset</button>
+<button class="send" id="igqcSendBtn" onclick="sendIgqcRequest()">✈ Submit Query</button>
+</div>
+<div class="copyrow">
+<button onclick="copyIgqcEndpoint(this)">📋 Copy Endpoint</button>
+<button onclick="copyIgqcJson(this)">📋 Salin Response</button>
+</div>
+<p class="resp-note">⚡ Response JSON + Gambar • Pakai API Key</p>
+<img class="carimage hidden" id="igqcImage" alt="Hasil IG Quote Chat">
+<pre class="hidden" id="igqcResult"></pre>
+<div class="tabs">
+<button class="tab on" data-igqctab="curl" onclick="setIgqcTab('curl',this)">cURL</button>
+<button class="tab" data-igqctab="node" onclick="setIgqcTab('node',this)">Node.js</button>
+<button class="tab" data-igqctab="fetch" onclick="setIgqcTab('fetch',this)">JavaScript</button>
+<button class="tab" data-igqctab="python" onclick="setIgqcTab('python',this)">Python</button>
+<button class="tab" data-igqctab="php" onclick="setIgqcTab('php',this)">PHP</button>
+<button class="copybtn" onclick="copyIgqcCode(this)">Salin</button>
+</div>
+<pre id="igqcCodeOut"></pre>
 </div>
 </div>
 
@@ -2941,6 +2991,100 @@ function sendFcIosRequest(){
 if(location.hash==='#$fakecallios')openFcIosSheet();
 renderFcIosCode();
 
+
+var igqcTab='curl';
+var igqcLastJson=null;
+var igqcPreviewUrl='';
+function igqcEndpointUrl(){return withApiKey(location.origin+'/canvas/igqc');}
+function igqcHasFile(){var input=document.getElementById('igqcFile');return !!(input.files&&input.files[0]);}
+function igqcValues(){
+  var values=[];
+  var text=document.getElementById('igqcText').value.trim();
+  var time=document.getElementById('igqcTime').value.trim();
+  if(text||!igqcHasFile())values.push(['text',text||'Ini tuh namanya pap dari my mbg yh 🌹🌹']);
+  if(time)values.push(['time',time]);
+  return values;
+}
+function igqcEsc(text){return String(text).replace(/\\/g,'\\\\').replace(/"/g,'\\"');}
+function igqcCodeText(){
+  var url=igqcEndpointUrl();
+  var values=igqcValues();
+  var hasFile=igqcHasFile();
+  if(igqcTab==='curl')return 'curl -X POST "'+url+'"'+values.map(function(pair){return ' -F "'+pair[0]+'='+igqcEsc(pair[1])+'"';}).join('')+(hasFile?' -F "file=@foto.jpg"':'');
+  if(igqcTab==='node')return 'const fs = require("fs");\n\nconst form = new FormData();\n'+values.map(function(pair){return 'form.append("'+pair[0]+'", "'+igqcEsc(pair[1])+'");';}).join('\n')+(hasFile?'\nform.append("file", new Blob([fs.readFileSync("foto.jpg")], { type: "image/jpeg" }), "foto.jpg");':'')+'\nconst res = await fetch("'+url+'", { method: "POST", body: form });\nconst data = await res.json();\nconsole.log(data.result.image);';
+  if(igqcTab==='python')return 'import requests\n\n'+(hasFile?'files = {"file": open("foto.jpg", "rb")}\n':'')+'data = {'+values.map(function(pair){return '"'+pair[0]+'": "'+igqcEsc(pair[1])+'"';}).join(', ')+'}\nres = requests.post("'+url+'"'+(hasFile?', files=files':'')+', data=data).json()\nprint(res["result"]["image"])';
+  if(igqcTab==='php')return '<?php\n$ch = curl_init("'+url+'");\ncurl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_POSTFIELDS => ['+values.map(function(pair){return '"'+pair[0]+'" => "'+igqcEsc(pair[1])+'"';}).join(', ')+(hasFile?', "file" => new CURLFile("foto.jpg")':'')+']]);\n$data = json_decode(curl_exec($ch), true);\nprint_r($data["result"]);';
+  return 'const form = new FormData();\n'+values.map(function(pair){return 'form.append("'+pair[0]+'", "'+igqcEsc(pair[1])+'");';}).join('\n')+(hasFile?'\nform.append("file", fileInput.files[0]);':'')+'\nconst res = await fetch("'+url+'", { method: "POST", body: form });\nconst data = await res.json();\nconsole.log(data.result.image);';
+}
+function renderIgqcCode(){var el=document.getElementById('igqcCodeOut');if(el)el.textContent=igqcCodeText();}
+function setIgqcTab(name,btn){igqcTab=name;document.querySelectorAll('[data-igqctab]').forEach(function(t){t.classList.remove('on')});btn.classList.add('on');renderIgqcCode();}
+function copyIgqcCode(btn){copyText(igqcCodeText(),btn,'Salin');}
+function copyIgqcEndpoint(btn){copyText(igqcEndpointUrl(),btn,'📋 Copy Endpoint');}
+function copyIgqcJson(btn){
+  var text=igqcLastJson?JSON.stringify(igqcLastJson,null,2):document.getElementById('igqcResult').textContent;
+  if(!text){text=JSON.stringify({status:true,creator:'ReyCode',result:{image:location.origin+'/canvas/igqc/image/xxxx.png',text:'Ini tuh namanya pap dari my mbg yh 🌹🌹',time:'SAB 15.28'}},null,2);}
+  copyText(text,btn,'📋 Salin Response');
+}
+function openIgqcSheet(){document.getElementById('igqcOverlay').classList.add('open');document.body.style.overflow='hidden';renderIgqcCode();}
+function closeIgqcSheet(){document.getElementById('igqcOverlay').classList.remove('open');document.body.style.overflow='';}
+function chooseIgqcFile(event){
+  var file=event.target.files&&event.target.files[0];
+  var name=document.getElementById('igqcFileName');
+  var img=document.getElementById('igqcPreview');
+  if(igqcPreviewUrl){URL.revokeObjectURL(igqcPreviewUrl);igqcPreviewUrl='';}
+  if(!file){name.textContent='Belum ada foto dipilih. JPG, PNG, atau WebP, maksimal 10 MB.';img.classList.add('hidden');img.removeAttribute('src');renderIgqcCode();return;}
+  name.textContent=file.name+' • '+(file.size/1024/1024).toFixed(2)+' MB';
+  igqcPreviewUrl=URL.createObjectURL(file);
+  img.src=igqcPreviewUrl;
+  img.classList.remove('hidden');
+  renderIgqcCode();
+}
+function resetIgqcSheet(){
+  document.getElementById('igqcText').value='';
+  document.getElementById('igqcTime').value='';
+  document.getElementById('igqcFile').value='';
+  chooseIgqcFile({target:{files:[]}});
+  igqcLastJson=null;
+  var r=document.getElementById('igqcResult');
+  r.classList.add('hidden');r.textContent='';
+  var img=document.getElementById('igqcImage');
+  img.classList.add('hidden');img.removeAttribute('src');
+  renderIgqcCode();
+}
+function showIgqcData(data){
+  igqcLastJson=data;
+  var r=document.getElementById('igqcResult');
+  r.classList.remove('hidden');
+  r.textContent=JSON.stringify(data,null,2);
+  var image=data&&data.result&&data.result.image;
+  var img=document.getElementById('igqcImage');
+  if(image){if(img.getAttribute('src')!==image)img.src=image;img.classList.remove('hidden');}
+  renderIgqcCode();
+}
+function sendIgqcRequest(){
+  var text=document.getElementById('igqcText').value.trim();
+  var time=document.getElementById('igqcTime').value.trim();
+  var input=document.getElementById('igqcFile');
+  var file=input.files&&input.files[0];
+  if(!text&&!file){showIgqcData({status:false,creator:'ReyCode',message:'Isi teks atau upload foto, salah satu wajib ada.'});return;}
+  if(file&&file.size>10*1024*1024){showIgqcData({status:false,creator:'ReyCode',message:'Foto maksimal 10 MB.'});return;}
+  var form=new FormData();
+  if(text)form.append('text',text);
+  if(time)form.append('time',time);
+  if(file)form.append('file',file);
+  var btn=document.getElementById('igqcSendBtn');
+  btn.disabled=true;btn.textContent='Membuat IG Quote Chat...';
+  var r=document.getElementById('igqcResult');
+  r.classList.remove('hidden');startConsoleProgress(r,'Render IG Quote Chat...');
+  apiFetch(igqcEndpointUrl(),{method:'POST',body:form})
+    .then(function(res){return parseApiJson(res)})
+    .then(function(data){showIgqcData(data);})
+    .catch(function(e){showIgqcData({status:false,creator:'ReyCode',message:'Gagal menghubungi server, coba lagi sebentar lagi yaa.'});})
+    .finally(function(){btn.disabled=false;btn.textContent='✈ Submit Query';});
+}
+if(location.hash==='#igqc')openIgqcSheet();
+renderIgqcCode();
+
 var stalkTab='curl';
 var stalkLastJson=null;
 function stalkEndpointUrl(){
@@ -3138,7 +3282,7 @@ showPageView();
   var methodEl=card.querySelector('.method');var methodText=methodEl?methodEl.textContent.trim():'GET';
   card.innerHTML='<h3>'+data[0]+'</h3><p class="desc">'+data[1]+'</p><div class="endpoint-row"><code>'+data[2]+'</code><span class="method">'+methodText+'</span><button class="try" onclick="'+tryOn+'">▶ TRY</button></div>'+(copyOn?'<button class="copyendpoint" onclick="'+copyOn+'">📋 Copy Endpoint</button>':'');
  });
- var titles={overlay:'Download TikTok',igOverlay:'Download Instagram',ytDlOverlay:'YouTube Download',ytMusOverlay:'YouTube Musik',ytSearchOverlay:'YouTube Search',lyricOverlay:'Lyricdev',carOverlay:'Car Display',ffOverlay:'Fake FF',amOverlay:'AM Finder',tmOverlay:'TempMail',hdOverlay:'HD Gambar',nbOverlay:'NanoBanana',ktjOverlay:'KTJ Kartu Jomok',fcandroOverlay:'Fake Call Android',fciosOverlay:'Fake Call iOS',stalkOverlay:'TikTok Stalker'};
+ var titles={overlay:'Download TikTok',igOverlay:'Download Instagram',ytDlOverlay:'YouTube Download',ytMusOverlay:'YouTube Musik',ytSearchOverlay:'YouTube Search',lyricOverlay:'Lyricdev',carOverlay:'Car Display',ffOverlay:'Fake FF',amOverlay:'AM Finder',tmOverlay:'TempMail',hdOverlay:'HD Gambar',nbOverlay:'NanoBanana',ktjOverlay:'KTJ Kartu Jomok',fcandroOverlay:'Fake Call Android',fciosOverlay:'Fake Call iOS',igqcOverlay:'IG Quote Chat',stalkOverlay:'TikTok Stalker'};
  document.querySelectorAll('.overlay').forEach(function(ov){
   var sheet=ov.querySelector('.sheet'); if(!sheet)return;
   var head=sheet.querySelector('.sheet-head .path'); if(head&&titles[ov.id])head.textContent=titles[ov.id];

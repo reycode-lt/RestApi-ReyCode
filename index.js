@@ -132,7 +132,7 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache" });
       return res.end(loadingHTML);
     }
-    if (["/docs", "/dashboard", "/login", "/harga"].includes(url.pathname)) {
+    if (["/docs", "/dashboard", "/login", "/harga", "/beli"].includes(url.pathname)) {
       res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache" });
       return res.end(dokumenHTML);
     }
@@ -170,6 +170,8 @@ const server = http.createServer(async (req, res) => {
         totalHits: riwayat.total,
         baseUrl: config.baseUrl,
         googleLogin: auth.googleConfigured(),
+        meldapay: auth.meldapayConfigured(),
+        pricing: auth.checkoutPricing(),
         plans: auth.plans,
         docs: config.baseUrl + "/docs",
         system: config.baseUrl + "/system",
@@ -177,10 +179,10 @@ const server = http.createServer(async (req, res) => {
           const stat = hitStats[item.path];
           return { method: item.method, path: item.path, category: item.category, name: item.name, status: "Active", total: stat ? Number(stat.total || 0) : (item.path === "/riwayat" ? null : 0), lastHit: stat ? stat.lastHit || null : null };
         }),
-        endpoints: ["GET /download/tiktok?url=", "GET /download/instagram?url=", "GET /tools/amfinder?url=", "GET /tools/tempmail?action=create|inbox|mail|domains", "GET /canvas/lyricdev?judul=&start=&end=", "GET /canvas/lyricdev/:id", "GET /canvas/cardisplay?text=", "GET /canvas/fakeff?mode=&nama1=&nama2=&lobby=", "GET /stalker/tiktok?username=", "GET /status", "GET /riwayat"]
+        endpoints: ["GET /download/tiktok?url=", "GET /download/instagram?url=", "GET /tools/amfinder?url=", "GET /tools/tempmail?action=create|inbox|mail|domains", "GET /canvas/lyricdev?judul=&start=&end=", "GET /canvas/lyricdev/:id", "GET /canvas/cardisplay?text=", "GET /canvas/fakeff?mode=&nama1=&nama2=&lobby=", "GET /stalker/tiktok?username=", "GET /status", "GET /riwayat", "POST /api/checkout", "GET /api/checkout/:id", "GET /api/orders"]
       });
     }
-    if (url.pathname.startsWith("/auth/") || url.pathname === "/api/me" || url.pathname.startsWith("/api/profile") || url.pathname.startsWith("/api/keys") || url.pathname.startsWith("/api/owner") || url.pathname.startsWith("/avatar/")) {
+    if (url.pathname.startsWith("/auth/") || url.pathname === "/api/me" || url.pathname.startsWith("/api/profile") || url.pathname.startsWith("/api/keys") || url.pathname.startsWith("/api/owner") || url.pathname.startsWith("/api/checkout") || url.pathname === "/api/orders" || url.pathname === "/api/payment/callback" || url.pathname.startsWith("/avatar/")) {
       return auth.handle(req, res, url, sendJSON, ok, fail);
     }
     const protectedPaths = ["/download/tiktok", "/download/instagram", "/tools/amfinder", "/tools/tempmail", "/canvas/lyricdev", "/tools/lyricdev", "/canvas/cardisplay", "/canvas/fakeff", "/stalker/tiktok"];

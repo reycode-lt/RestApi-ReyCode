@@ -17,11 +17,12 @@ const plans = {
   vip: { name: "VIP", quota: 10000, maxKeys: 10, custom: true, price: 20000, period: "bulan" }
 };
 const usersFile = path.join(__dirname, "database", "users.json");
-let db = { users: [], grants: [] };
+let db = { users: [], grants: [], orders: [] };
 try {
-  db = JSON.parse(fs.readFileSync(usersFile, "utf8")) || { users: [], grants: [] };
+  db = JSON.parse(fs.readFileSync(usersFile, "utf8")) || { users: [], grants: [], orders: [] };
   if (!Array.isArray(db.users)) db.users = [];
   if (!Array.isArray(db.grants)) db.grants = [];
+  if (!Array.isArray(db.orders)) db.orders = [];
 } catch {}
 function saveDb() {
   fs.mkdirSync(path.dirname(usersFile), { recursive: true });
@@ -66,6 +67,68 @@ function freeKey() {
   let key = "reycode_key" + randomString(8);
   while (keyTaken(key)) key = "reycode_key" + randomString(8);
   return key;
+}
+function meldapayConfigured() {
+  return Boolean(String(process.env.MELDAPAY_APIKEY || "").trim());
+}
+function limitPrice(limit) {
+  return Math.round(Number(limit || 0) / 50) * 1000;
+}
+function planDaysPrice(plan, days) {
+  if (!plans[plan] || plan === "free") return 0;
+  return Math.ceil(plans[plan].price * Number(days || 0) / 30 / 500) * 500;
+}
+function checkoutPricing() {
+  return { limitPer1000: 50, limitStep: 50, limitMax: 5000, durationMinDays: 7, durationMaxDays: 90, premiumMonthly: plans.premium.price, vipMonthly: plans.vip.price };
+}
+async function meldapayRequest(endpoint, params) {
+  const apikey = String(process.env.MELDAPAY_APIKEY || "").trim();
+  if (!apikey) throw new Error("Pembayaran MeldaPay belum dipasang pemilik situs. Isi MELDAPAY_APIKEY di file .env server REST API lalu restart.");
+  const query = new URLSearchParams({ apikey, ...params });
+  const response = await fetch("https://meldapay.com/api" + endpoint + "?" + query.toString(), { headers: { Accept: "application/json" } });
+  const text = await response.text();
+  let json = {};
+  try { json = text ? JSON.parse(text) : {}; } catch { throw new Error("Respons MeldaPay tidak valid (HTTP " + response.status + ")."); }
+  if (!response.ok || json.error) throw new Error(json.error || json.message || ("MeldaPay HTTP " + response.status));
+  return json;
+}
+function publicOrder(order) {
+  return { id: order.id, limit: order.limit, plan: order.plan, planName: order.plan ? plans[order.plan].name : null, days: order.days, amount: order.amount, fee: order.fee || 0, total: order.total || order.amount, status: order.status, invoiceId: order.invoiceId, qrisImage: order.qrisImage || "", qrString: order.qrString || "", paymentLink: order.paymentLink || "", expiredAt: order.expiredAt || null, createdAt: order.createdAt, paidAt: order.paidAt || null, appliedAt: order.appliedAt || null };
+}
+function applyPaidOrder(order) {
+  if (!order || order.appliedAt) return false;
+  const user = db.users.find((item) => item.id === order.userId);
+  if (!user) return false;
+  normalizeUser(user);
+  if (order.limit > 0) user.extraLimit = Math.max(0, Number(user.extraLimit || 0)) + order.limit;
+  if (order.plan && plans[order.plan] && order.days > 0 && !isOwnerEmail(user.email)) {
+    const existing = grantForEmail(user.email);
+    const sameActive = existing && existing.plan === order.plan && Date.parse(existing.expiresAt) > Date.now();
+    const base = sameActive ? new Date(existing.expiresAt) : new Date();
+    const startedAt = sameActive ? existing.startedAt : new Date().toISOString();
+    const expiresAt = new Date(base.getTime() + order.days * 86400000).toISOString();
+    db.grants = (db.grants || []).filter((item) => item.email !== String(user.email || "").toLowerCase());
+    db.grants.push({ email: String(user.email || "").toLowerCase(), plan: order.plan, days: order.days, startedAt, expiresAt, updatedAt: new Date().toISOString(), source: "meldapay", orderId: order.id });
+    user.plan = order.plan;
+    user.planStartedAt = startedAt;
+    user.planExpiresAt = expiresAt;
+  }
+  order.status = "paid";
+  order.paidAt = order.paidAt || new Date().toISOString();
+  order.appliedAt = new Date().toISOString();
+  saveDb();
+  return true;
+}
+async function refreshOrder(order) {
+  if (!order || order.appliedAt || order.status === "paid") return order;
+  const data = await meldapayRequest("/invoice/status", { invoice_id: order.invoiceId });
+  order.status = String(data.status || order.status || "pending").toLowerCase();
+  if (data.total) order.total = Number(data.total);
+  if (data.fee !== undefined) order.fee = Number(data.fee || 0);
+  if (data.expired_at) order.expiredAt = data.expired_at;
+  if (order.status === "paid") applyPaidOrder(order);
+  else saveDb();
+  return order;
 }
 function googleConfigured() {
   return Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
@@ -118,6 +181,7 @@ function normalizeUser(user) {
   if (!user.planStartedAt) user.planStartedAt = user.createdAt;
   if (user.planExpiresAt === undefined) user.planExpiresAt = null;
   if (!Number.isFinite(user.totalRequests)) user.totalRequests = 0;
+  if (!Number.isFinite(user.extraLimit) || user.extraLimit < 0) user.extraLimit = 0;
   const owner = isOwnerEmail(user.email);
   const grant = grantForEmail(user.email);
   if (owner) {
@@ -199,6 +263,8 @@ function publicUser(user) {
     quota: plan.quota,
     quotaUsed: user.quotaUsed || 0,
     quotaLeft: Math.max(0, plan.quota - (user.quotaUsed || 0)),
+    extraLimit: Math.max(0, Number(user.extraLimit || 0)),
+    totalQuotaLeft: Math.max(0, plan.quota - (user.quotaUsed || 0)) + Math.max(0, Number(user.extraLimit || 0)),
     quotaResetAt: quotaResetAt(),
     maxKeys: plan.maxKeys,
     customKey: plan.custom,
@@ -290,7 +356,7 @@ async function handle(req, res, url, sendJSON, ok, fail) {
       const payload = (parseCookies(req).rc_session || "").split(".")[0];
       if (payload) sessionExpiresAt = new Date(JSON.parse(Buffer.from(payload, "base64url").toString("utf8")).exp).toISOString();
     } catch {}
-    return ok(res, { googleConfigured: googleConfigured(), loggedIn: Boolean(user), user: user ? publicUser(user) : null, plans, sessionExpiresAt: user ? sessionExpiresAt : null });
+    return ok(res, { googleConfigured: googleConfigured(), meldapayConfigured: meldapayConfigured(), pricing: checkoutPricing(), loggedIn: Boolean(user), user: user ? publicUser(user) : null, plans, sessionExpiresAt: user ? sessionExpiresAt : null });
   }
   if (url.pathname === "/api/profile/photo" && req.method === "POST") {
     const user = sessionUser(req);
@@ -333,6 +399,60 @@ async function handle(req, res, url, sendJSON, ok, fail) {
     return ok(res, publicUser(user));
   }
 
+  if (url.pathname === "/api/checkout" && req.method === "POST") {
+    const user = sessionUser(req);
+    if (!user) return fail(res, 401, "Login Google dulu yaa, biar limit dan paketnya masuk ke akun kamu.");
+    normalizeUser(user);
+    const body = await readBody(req);
+    const limit = Number(body.limit || 0);
+    const plan = body.plan ? String(body.plan).trim().toLowerCase() : null;
+    const days = plan ? Number(body.days || 30) : 0;
+    if (!Number.isInteger(limit) || limit < 0 || limit > 5000 || limit % 50 !== 0) return fail(res, 400, "Limit harus kelipatan 50, maksimal 5.000. Rp1.000 dapat 50 limit.");
+    if (plan && !["premium", "vip"].includes(plan)) return fail(res, 400, "Paket harus Premium atau VIP.");
+    if (plan && (!Number.isInteger(days) || days < 7 || days > 90)) return fail(res, 400, "Durasi paket harus 7-90 hari.");
+    if (!limit && !plan) return fail(res, 400, "Pilih tambah limit atau paket Premium/VIP dulu yaa.");
+    if (plan && isOwnerEmail(user.email)) return fail(res, 400, "Akun owner sudah VIP selamanya, beli limit saja yaa.");
+    if (plan === "premium" && user.plan === "vip" && user.planExpiresAt && Date.parse(user.planExpiresAt) > Date.now()) return fail(res, 400, "VIP kamu masih aktif, tidak perlu turun ke Premium. Pilih VIP buat perpanjang.");
+    const amount = limitPrice(limit) + planDaysPrice(plan, days);
+    if (amount < 1000) return fail(res, 400, "Total pembayaran minimal Rp1.000.");
+    try {
+      const invoice = await meldapayRequest("/invoice", { amount });
+      if (!invoice.success && !invoice.invoice_id) return fail(res, 502, "MeldaPay gagal membuat invoice, coba lagi sebentar lagi.");
+      const order = { id: "RC" + Date.now().toString(36).toUpperCase() + randomString(6).toUpperCase(), userId: user.id, email: user.email, limit, plan, days, amount, fee: Number(invoice.fee || 0), total: Number(invoice.total || amount), invoiceId: invoice.invoice_id, qrisImage: invoice.qris_image || "", qrString: invoice.qr_string || "", paymentLink: invoice.payment_link || "", expiredAt: invoice.expired_at || null, status: "pending", createdAt: new Date().toISOString(), paidAt: null, appliedAt: null };
+      db.orders.push(order);
+      if (db.orders.length > 1000) db.orders = db.orders.slice(-1000);
+      saveDb();
+      return ok(res, { order: publicOrder(order), user: publicUser(user), pricing: checkoutPricing() });
+    } catch (error) {
+      return fail(res, meldapayConfigured() ? 502 : 503, error.message || "Pembayaran MeldaPay lagi gangguan.");
+    }
+  }
+  if (url.pathname === "/api/orders" && req.method === "GET") {
+    const user = sessionUser(req);
+    if (!user) return fail(res, 401, "Login Google dulu yaa.");
+    return ok(res, { orders: db.orders.filter((item) => item.userId === user.id).slice(-20).reverse().map(publicOrder), pricing: checkoutPricing(), meldapayConfigured: meldapayConfigured() });
+  }
+  const checkoutMatch = url.pathname.match(/^\/api\/checkout\/([A-Za-z0-9_-]+)$/);
+  if (checkoutMatch && req.method === "GET") {
+    const user = sessionUser(req);
+    if (!user) return fail(res, 401, "Login Google dulu yaa.");
+    const order = db.orders.find((item) => item.id === checkoutMatch[1] && item.userId === user.id);
+    if (!order) return fail(res, 404, "Order tidak ditemukan.");
+    try { await refreshOrder(order); } catch (error) { if (!order.appliedAt) return fail(res, meldapayConfigured() ? 502 : 503, error.message || "Status MeldaPay belum terbaca."); }
+    normalizeUser(user);
+    return ok(res, { order: publicOrder(order), user: publicUser(user) });
+  }
+  if (url.pathname === "/api/payment/callback") {
+    let invoiceId = url.searchParams.get("invoice_id") || url.searchParams.get("invoiceId") || "";
+    if (!invoiceId && req.method === "POST") {
+      const body = await readBody(req);
+      invoiceId = String(body.invoice_id || body.invoiceId || body.id || "");
+    }
+    const order = db.orders.find((item) => String(item.invoiceId) === String(invoiceId));
+    if (!order) return fail(res, 404, "Invoice tidak ditemukan.");
+    try { await refreshOrder(order); } catch (error) { return fail(res, 502, error.message || "Status MeldaPay belum terbaca."); }
+    return ok(res, { order: publicOrder(order) });
+  }
   if (url.pathname === "/api/owner/users" && req.method === "GET") {
     const user = sessionUser(req);
     if (!user) return fail(res, 401, "Login Google dulu yaa.");
@@ -534,17 +654,18 @@ function requireApiKey(req, url, charge) {
     normalizeUser(user);
     resetQuota(user);
     const plan = plans[user.plan] || plans.free;
-    if ((user.quotaUsed || 0) >= plan.quota) {
+    const dailyLeft = Math.max(0, plan.quota - (user.quotaUsed || 0));
+    const extraLimit = Math.max(0, Number(user.extraLimit || 0));
+    if (dailyLeft + extraLimit <= 0) {
       saveDb();
-      return { ok: false, code: 429, message: "Kuota " + plan.name + " hari ini habis (" + plan.quota + "/hari). Reset jam 00:00 WIB." };
+      return { ok: false, code: 429, message: "Limit " + plan.name + " hari ini habis (" + plan.quota + "/hari) dan saldo limit tambahan kosong. Reset jam 00:00 WIB atau beli limit di /harga." };
     }
+    const check = { ok: true, user, item, plan: user.plan, quota: plan.quota, quotaUsed: user.quotaUsed || 0, quotaLeft: dailyLeft + extraLimit, extraLimit };
     if (charge !== false) {
-      user.quotaUsed = (user.quotaUsed || 0) + 1;
-      user.totalRequests = (user.totalRequests || 0) + 1;
-      item.lastUsed = new Date().toISOString();
-      saveDb();
+      const charged = chargeApiKey(check);
+      if (!charged.ok) return charged;
     }
-    return { ok: true, user, item, plan: user.plan, quota: plan.quota, quotaUsed: user.quotaUsed || 0, quotaLeft: Math.max(0, plan.quota - (user.quotaUsed || 0)) };
+    return check;
   }
   return { ok: false, code: 401, message: "API key tidak valid atau nonaktif." };
 }
@@ -554,21 +675,30 @@ function chargeApiKey(check) {
   normalizeUser(user);
   resetQuota(user);
   const plan = plans[user.plan] || plans.free;
-  if ((user.quotaUsed || 0) >= plan.quota) return { ok: false, code: 429, message: "Kuota " + plan.name + " hari ini habis (" + plan.quota + "/hari). Reset jam 00:00 WIB." };
-  user.quotaUsed = (user.quotaUsed || 0) + 1;
+  const dailyLeft = Math.max(0, plan.quota - (user.quotaUsed || 0));
+  const extraLimit = Math.max(0, Number(user.extraLimit || 0));
+  if (dailyLeft + extraLimit <= 0) return { ok: false, code: 429, message: "Limit " + plan.name + " hari ini habis dan saldo limit tambahan kosong. Reset jam 00:00 WIB atau beli limit di /harga." };
+  if (dailyLeft > 0) {
+    user.quotaUsed = (user.quotaUsed || 0) + 1;
+    check.chargedSource = "daily";
+  } else {
+    user.extraLimit = extraLimit - 1;
+    check.chargedSource = "extra";
+  }
   user.totalRequests = (user.totalRequests || 0) + 1;
   if (check.item) check.item.lastUsed = new Date().toISOString();
   saveDb();
-  return { ok: true, quota: plan.quota, quotaUsed: user.quotaUsed, quotaLeft: plan.quota - user.quotaUsed };
+  return { ok: true, quota: plan.quota, quotaUsed: user.quotaUsed || 0, quotaLeft: Math.max(0, plan.quota - (user.quotaUsed || 0)) + Math.max(0, Number(user.extraLimit || 0)), extraLimit: Math.max(0, Number(user.extraLimit || 0)) };
 }
 function refundApiKey(check) {
   if (!check || !check.ok || !check.user) return false;
   const user = check.user;
   normalizeUser(user);
   resetQuota(user);
-  if ((user.quotaUsed || 0) > 0) user.quotaUsed -= 1;
+  if (check.chargedSource === "extra") user.extraLimit = Math.max(0, Number(user.extraLimit || 0)) + 1;
+  else if ((user.quotaUsed || 0) > 0) user.quotaUsed -= 1;
   if ((user.totalRequests || 0) > 0) user.totalRequests -= 1;
   saveDb();
   return true;
 }
-module.exports = { handle, requireApiKey, chargeApiKey, refundApiKey, googleConfigured, plans, isOwnerEmail };
+module.exports = { handle, requireApiKey, chargeApiKey, refundApiKey, googleConfigured, meldapayConfigured, checkoutPricing, plans, isOwnerEmail };

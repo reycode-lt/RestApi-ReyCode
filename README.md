@@ -7,7 +7,7 @@ REST API by ReyCode, ditulis pakai Node.js. Desain comic cream manga ReyCode, lo
 
 ## Login Google & API Key
 
-Login pakai akun Google, API key langsung dibuat otomatis. Dashboard API Key dibuka lewat tombol Dashboard ke halaman `/dashboard` dan Pilih Paket lewat tombol Harga ke halaman `/harga`, biar halaman docs dan menu hamburger tetap rapi; `/login` membuka halaman dashboard. Menu hamburger berisi tombol menu, kategori, dan System Info Server detail dengan jam realtime WIB.
+Login pakai akun Google, API key langsung dibuat otomatis. Dashboard API Key dibuka lewat tombol Dashboard ke halaman `/dashboard` dan Beli Limit/Premium VIP lewat tombol mahkota ke halaman `/harga` (juga `/beli`), biar halaman docs dan menu hamburger tetap rapi; `/login` membuka halaman dashboard. Menu hamburger berisi tombol menu, kategori, dan System Info Server detail dengan jam realtime WIB.
 
 | Paket | Harga | Kuota | API Key |
 | --- | --- | --- | --- |
@@ -16,6 +16,8 @@ Login pakai akun Google, API key langsung dibuat otomatis. Dashboard API Key dib
 | VIP | Rp20rb/bulan | 10.000 request/hari | 10 key, bisa custom `reycode_kata_bebas` |
 
 Panel owner di `/owner` (khusus email di `OWNER_EMAILS`): atur paket pembeli per bulan (1-36 bulan, perpanjang dari tanggal berakhir kalau masih aktif), cabut ke Free, dan lihat daftar user + masa aktifnya. Email yang belum pernah login juga bisa dikasih paket dulu, aktif pas dia login Google. Paket berbayar otomatis turun ke Free pas masa aktifnya habis.
+
+Beli limit otomatis pakai MeldaPay QRIS: **Rp1.000 = 50 limit** (kelipatan 50, maksimal 5.000, saldo tambahan tidak hangus harian dan dipakai setelah kuota harian habis). Premium/VIP bisa dibeli sekalian dengan durasi yang bisa diedit **7-90 hari** (Premium Rp7rb/30 hari, VIP Rp20rb/30 hari, harga menyesuaikan otomatis dibulatkan ke Rp500 terdekat). Checkout `POST /api/checkout`, status `GET /api/checkout/:id`, riwayat `GET /api/orders`; pembayaran terdeteksi paid langsung menambah limit/masa aktif tanpa campur tangan owner. Isi `MELDAPAY_APIKEY` di `.env` server REST API (jangan commit) lalu restart.
 
 Kuota reset jam 00:00 WIB dan berkurang tiap hit API yang berhasil, termasuk owner/VIP (request gagal tidak mengurangi kuota). Response endpoint berapikey membawa header `X-Quota-Limit`, `X-Quota-Used`, dan `X-Quota-Left`. Key salah/kosong balas `401`, kuota habis balas `429`. `/status` dan `/riwayat` tetap publik.
 
@@ -28,7 +30,7 @@ curl -H "x-api-key: reycode_keyxxxxxxxx" "https://restapi.reycode.loc.cc/downloa
 
 Klik foto/nama di kanan atas atau buka `/profile` buat ubah foto profile (dipotong kotak + diperkecil otomatis, bisa balik ke foto Google), ubah nama tampilan, cek masa aktif paket (Free aktif selamanya; Premium/VIP tampil tanggal berakhir + sisa hari kalau ada masa aktifnya), sisa kuota + hitung mundur reset, total request, member sejak, login terakhir, sesi login, dan kelola API key. Foto custom dan nama custom tidak tertimpa saat login Google lagi.
 
-Setup pemilik: buat OAuth Client ID tipe Web application di Google Cloud Console, Authorized redirect URI `https://restapi.reycode.loc.cc/auth/google/callback`, lalu isi file `.env` (contoh di `.env.example`): `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `OWNER_EMAILS` (otomatis VIP), `PREMIUM_EMAILS` (otomatis Premium). Restart server setelah isi `.env`.
+Setup pemilik: buat OAuth Client ID tipe Web application di Google Cloud Console, Authorized redirect URI `https://restapi.reycode.loc.cc/auth/google/callback`, lalu isi file `.env` (contoh di `.env.example`): `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `OWNER_EMAILS` (otomatis VIP), `PREMIUM_EMAILS` (otomatis Premium), `MELDAPAY_APIKEY` (QRIS otomatis beli limit/paket). Restart server setelah isi `.env`.
 
 ## Endpoint
 
@@ -108,7 +110,7 @@ Buka `http://localhost:2006/docs`. Host, port, dan baseUrl diatur di `config.js`
 - `package.json` — npm start
 - `auth.js` — login Google, API key, kuota harian
 - `public/index.html` — loading comic awal, lanjut ke `/docs`
-- `public/dokumen.html` — dokumentasi comic cream manga, kategori, dashboard API key di `/dashboard`, pilih paket di `/harga`, System Info Server + jam realtime WIB di menu hamburger
+- `public/dokumen.html` — dokumentasi comic cream manga, kategori, dashboard API key di `/dashboard`, beli limit + edit durasi Premium/VIP di `/harga`, System Info Server + jam realtime WIB di menu hamburger
 - `public/profile.html` — halaman profile, foto, masa aktif, kuota, API key
 - `public/owner.html` — panel owner, atur masa aktif paket pembeli per bulan
 - `public/system.html` — halaman System

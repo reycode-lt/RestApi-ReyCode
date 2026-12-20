@@ -19,6 +19,7 @@ const dokumenHTML = fs.readFileSync(path.join(__dirname, "public", "dokumen.html
 const loadingHTML = fs.readFileSync(path.join(__dirname, "public", "index.html"), "utf8");
 const systemHTML = fs.readFileSync(path.join(__dirname, "public", "system.html"), "utf8");
 const profileHTML = fs.readFileSync(path.join(__dirname, "public", "profile.html"), "utf8");
+const ownerHTML = fs.readFileSync(path.join(__dirname, "public", "owner.html"), "utf8");
 const trackedEndpoints = [
   { method: "GET", path: "/download/tiktok", category: "Download", name: "TikTok Download" },
   { method: "GET", path: "/download/instagram", category: "Download", name: "Instagram Download" },
@@ -135,6 +136,10 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache" });
       return res.end(dokumenHTML);
     }
+    if (url.pathname === "/owner") {
+      res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache" });
+      return res.end(ownerHTML);
+    }
     if (url.pathname === "/profile") {
       res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache" });
       return res.end(profileHTML);
@@ -175,7 +180,7 @@ const server = http.createServer(async (req, res) => {
         endpoints: ["GET /download/tiktok?url=", "GET /download/instagram?url=", "GET /tools/amfinder?url=", "GET /tools/tempmail?action=create|inbox|mail|domains", "GET /canvas/lyricdev?judul=&start=&end=", "GET /canvas/lyricdev/:id", "GET /canvas/cardisplay?text=", "GET /canvas/fakeff?mode=&nama1=&nama2=&lobby=", "GET /stalker/tiktok?username=", "GET /status", "GET /riwayat"]
       });
     }
-    if (url.pathname.startsWith("/auth/") || url.pathname === "/api/me" || url.pathname.startsWith("/api/profile") || url.pathname.startsWith("/api/keys") || url.pathname.startsWith("/avatar/")) {
+    if (url.pathname.startsWith("/auth/") || url.pathname === "/api/me" || url.pathname.startsWith("/api/profile") || url.pathname.startsWith("/api/keys") || url.pathname.startsWith("/api/owner") || url.pathname.startsWith("/avatar/")) {
       return auth.handle(req, res, url, sendJSON, ok, fail);
     }
     const protectedPaths = ["/download/tiktok", "/download/instagram", "/tools/amfinder", "/tools/tempmail", "/canvas/lyricdev", "/tools/lyricdev", "/canvas/cardisplay", "/canvas/fakeff", "/stalker/tiktok"];

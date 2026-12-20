@@ -12,15 +12,16 @@ try {
 } catch {}
 
 const plans = {
-  free: { name: "Free", quota: 250, maxKeys: 1, custom: false },
-  premium: { name: "Premium", quota: 1000, maxKeys: 3, custom: true },
-  vip: { name: "VIP", quota: 10000, maxKeys: 10, custom: true }
+  free: { name: "Free", quota: 250, maxKeys: 1, custom: false, price: 0, period: "selamanya" },
+  premium: { name: "Premium", quota: 1000, maxKeys: 3, custom: true, price: 7000, period: "bulan" },
+  vip: { name: "VIP", quota: 10000, maxKeys: 10, custom: true, price: 20000, period: "bulan" }
 };
 const usersFile = path.join(__dirname, "database", "users.json");
-let db = { users: [] };
+let db = { users: [], grants: [] };
 try {
-  db = JSON.parse(fs.readFileSync(usersFile, "utf8")) || { users: [] };
+  db = JSON.parse(fs.readFileSync(usersFile, "utf8")) || { users: [], grants: [] };
   if (!Array.isArray(db.users)) db.users = [];
+  if (!Array.isArray(db.grants)) db.grants = [];
 } catch {}
 function saveDb() {
   fs.mkdirSync(path.dirname(usersFile), { recursive: true });
@@ -77,6 +78,25 @@ function planForEmail(email) {
   if (premiums.includes(clean)) return "premium";
   return null;
 }
+function emailList(name) {
+  return String(process.env[name] || "").split(",").map((item) => item.trim().toLowerCase()).filter(Boolean);
+}
+function isOwnerEmail(email) {
+  return emailList("OWNER_EMAILS").includes(String(email || "").toLowerCase());
+}
+function grantForEmail(email) {
+  const clean = String(email || "").toLowerCase();
+  return (db.grants || []).find((item) => item.email === clean) || null;
+}
+function addMonths(date, months) {
+  const result = new Date(date);
+  const day = result.getUTCDate();
+  result.setUTCDate(1);
+  result.setUTCMonth(result.getUTCMonth() + months);
+  const lastDay = new Date(Date.UTC(result.getUTCFullYear(), result.getUTCMonth() + 1, 0)).getUTCDate();
+  result.setUTCDate(Math.min(day, lastDay));
+  return result;
+}
 function quotaResetAt() {
   const parts = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date());
   const value = Object.fromEntries(parts.map((part) => [part.type, Number(part.value)]));
@@ -98,18 +118,43 @@ function normalizeUser(user) {
   if (!user.planStartedAt) user.planStartedAt = user.createdAt;
   if (user.planExpiresAt === undefined) user.planExpiresAt = null;
   if (!Number.isFinite(user.totalRequests)) user.totalRequests = 0;
-  const forcedPlan = planForEmail(user.email);
-  if (forcedPlan && user.plan !== forcedPlan) {
-    user.plan = forcedPlan;
-    user.planStartedAt = new Date().toISOString();
-    user.planExpiresAt = null;
-  }
-  if (user.plan !== "free" && user.planExpiresAt && Date.parse(user.planExpiresAt) <= Date.now() && !forcedPlan) {
-    user.lastPlanExpiredAt = user.planExpiresAt;
-    user.plan = "free";
-    user.planStartedAt = new Date().toISOString();
-    user.planExpiresAt = null;
-    saveDb();
+  const owner = isOwnerEmail(user.email);
+  const grant = grantForEmail(user.email);
+  if (owner) {
+    if (user.plan !== "vip" || user.planExpiresAt) {
+      user.plan = "vip";
+      user.planStartedAt = user.planStartedAt || new Date().toISOString();
+      user.planExpiresAt = null;
+    }
+  } else if (grant && plans[grant.plan] && grant.plan !== "free" && Date.parse(grant.expiresAt) > Date.now()) {
+    if (user.plan !== grant.plan || user.planExpiresAt !== grant.expiresAt) {
+      user.plan = grant.plan;
+      user.planStartedAt = grant.startedAt || user.planStartedAt || new Date().toISOString();
+      user.planExpiresAt = grant.expiresAt;
+    }
+  } else {
+    if (grant && Date.parse(grant.expiresAt) <= Date.now()) {
+      db.grants = db.grants.filter((item) => item !== grant);
+      if (user.plan !== "free" && user.planExpiresAt === grant.expiresAt) {
+        user.lastPlanExpiredAt = grant.expiresAt;
+        user.plan = "free";
+        user.planStartedAt = new Date().toISOString();
+        user.planExpiresAt = null;
+      }
+      saveDb();
+    }
+    const forcedPlan = planForEmail(user.email);
+    if (forcedPlan && user.plan !== forcedPlan) {
+      user.plan = forcedPlan;
+      user.planStartedAt = new Date().toISOString();
+      user.planExpiresAt = null;
+    } else if (user.plan !== "free" && user.planExpiresAt && Date.parse(user.planExpiresAt) <= Date.now() && !forcedPlan) {
+      user.lastPlanExpiredAt = user.planExpiresAt;
+      user.plan = "free";
+      user.planStartedAt = new Date().toISOString();
+      user.planExpiresAt = null;
+      saveDb();
+    }
   }
   return user;
 }
@@ -143,7 +188,10 @@ function publicUser(user) {
     planStartedAt: user.planStartedAt,
     planExpiresAt: expiresAt,
     planDaysLeft: daysLeft,
-    planStatus: expiresAt ? "Aktif sampai " + new Date(expiresAt).toLocaleDateString("id-ID", { timeZone: "Asia/Jakarta", day: "numeric", month: "long", year: "numeric" }) : user.plan === "free" ? "Aktif selamanya" : "Aktif selamanya (owner/premium)",
+    planStatus: expiresAt ? "Aktif sampai " + new Date(expiresAt).toLocaleDateString("id-ID", { timeZone: "Asia/Jakarta", day: "numeric", month: "long", year: "numeric" }) : user.plan === "free" ? "Aktif selamanya" : isOwnerEmail(user.email) ? "Aktif selamanya (owner)" : "Aktif selamanya",
+    planPrice: plan.price,
+    planPeriod: plan.period,
+    isOwner: isOwnerEmail(user.email),
     lastPlanExpiredAt: user.lastPlanExpiredAt || null,
     createdAt: user.createdAt,
     lastLoginAt: user.lastLoginAt || null,
@@ -284,6 +332,66 @@ async function handle(req, res, url, sendJSON, ok, fail) {
     saveDb();
     return ok(res, publicUser(user));
   }
+
+  if (url.pathname === "/api/owner/users" && req.method === "GET") {
+    const user = sessionUser(req);
+    if (!user) return fail(res, 401, "Login Google dulu yaa.");
+    if (!isOwnerEmail(user.email)) return fail(res, 403, "Panel owner khusus pemilik situs.");
+    const users = db.users.map((item) => {
+      const data = publicUser(item);
+      delete data.keys;
+      return data;
+    }).sort((a, b) => String(a.email).localeCompare(String(b.email)));
+    const registered = new Set(db.users.map((item) => String(item.email || "").toLowerCase()));
+    const grants = (db.grants || []).filter((item) => !registered.has(item.email)).map((item) => ({
+      email: item.email,
+      plan: item.plan,
+      planName: plans[item.plan] ? plans[item.plan].name : item.plan,
+      planStartedAt: item.startedAt,
+      planExpiresAt: item.expiresAt,
+      planDaysLeft: Math.max(0, Math.ceil((Date.parse(item.expiresAt) - Date.now()) / 86400000)),
+      pending: true
+    }));
+    return ok(res, { users, grants, plans });
+  }
+  if (url.pathname === "/api/owner/plan" && req.method === "POST") {
+    const user = sessionUser(req);
+    if (!user) return fail(res, 401, "Login Google dulu yaa.");
+    if (!isOwnerEmail(user.email)) return fail(res, 403, "Panel owner khusus pemilik situs.");
+    const body = await readBody(req);
+    const email = String(body.email || "").trim().toLowerCase();
+    const plan = String(body.plan || "").trim().toLowerCase();
+    const months = Number(body.months);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail(res, 400, "Email pembeli tidak valid.");
+    if (!plans[plan]) return fail(res, 400, "Paket harus Free, Premium, atau VIP.");
+    if (isOwnerEmail(email)) return fail(res, 400, "Akun owner otomatis VIP selamanya, tidak perlu diatur masa aktifnya.");
+    const target = db.users.find((item) => String(item.email || "").toLowerCase() === email) || null;
+    if (plan === "free") {
+      db.grants = (db.grants || []).filter((item) => item.email !== email);
+      if (target) {
+        target.plan = planForEmail(email) || "free";
+        target.planStartedAt = new Date().toISOString();
+        target.planExpiresAt = null;
+      }
+      saveDb();
+      return ok(res, { email, plan: target ? target.plan : "free", planName: plans[target ? target.plan : "free"].name, planExpiresAt: null, pending: !target, message: "Paket " + email + " dicabut, sekarang Free." });
+    }
+    if (!Number.isInteger(months) || months < 1 || months > 36) return fail(res, 400, "Masa aktif harus 1-36 bulan.");
+    const existing = grantForEmail(email);
+    const currentExpiry = existing && existing.plan === plan && Date.parse(existing.expiresAt) > Date.now() ? new Date(existing.expiresAt) : target && target.plan === plan && target.planExpiresAt && Date.parse(target.planExpiresAt) > Date.now() ? new Date(target.planExpiresAt) : new Date();
+    const startedAt = existing && existing.plan === plan && Date.parse(existing.expiresAt) > Date.now() ? existing.startedAt : new Date().toISOString();
+    const expiresAt = addMonths(currentExpiry, months).toISOString();
+    const grant = { email, plan, months, startedAt, expiresAt, updatedAt: new Date().toISOString() };
+    db.grants = (db.grants || []).filter((item) => item.email !== email);
+    db.grants.push(grant);
+    if (target) {
+      target.plan = plan;
+      target.planStartedAt = startedAt;
+      target.planExpiresAt = expiresAt;
+    }
+    saveDb();
+    return ok(res, { email, plan, planName: plans[plan].name, months, price: plans[plan].price, totalPrice: plans[plan].price * months, planStartedAt: startedAt, planExpiresAt: expiresAt, pending: !target, message: plans[plan].name + " " + months + " bulan aktif buat " + email + (target ? "." : ", berlaku pas dia login Google.") });
+  }
   if (url.pathname === "/auth/google") {
     if (!googleConfigured()) return fail(res, 503, "Login Google belum dipasang pemilik situs. Isi GOOGLE_CLIENT_ID dan GOOGLE_CLIENT_SECRET di file .env lalu restart.");
     const state = crypto.randomBytes(18).toString("hex");
@@ -357,6 +465,7 @@ async function handle(req, res, url, sendJSON, ok, fail) {
         }
         if (!user.keys || !user.keys.length) user.keys = [{ key: freeKey(), name: "Default", active: true, custom: false, createdAt: new Date().toISOString(), lastUsed: null }];
       }
+      normalizeUser(user);
       resetQuota(user);
       saveDb();
       return redirect(res, "/dashboard", [
@@ -462,4 +571,4 @@ function refundApiKey(check) {
   saveDb();
   return true;
 }
-module.exports = { handle, requireApiKey, chargeApiKey, refundApiKey, googleConfigured, plans };
+module.exports = { handle, requireApiKey, chargeApiKey, refundApiKey, googleConfigured, plans, isOwnerEmail };

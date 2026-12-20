@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Panel Owner — ReyCode REST API</title>
+<meta name="description" content="Panel owner ReyCode REST API: atur masa aktif paket pembeli per bulan.">
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Plus+Jakarta+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-size:13.5px;color:#141414;background:#fff3d6;background-image:radial-gradient(#f4b8c9 1.7px,transparent 1.8px);background-size:24px 24px;padding-bottom:88px}
+a{color:inherit;text-decoration:none}button,input{font:inherit}
+.wrap{max-width:640px;margin:0 auto;padding:0 12px}
+.topbar{position:sticky;top:6px;z-index:40;background:#fff;border:2.5px solid #141414;border-radius:15px;box-shadow:0 5px 0 #ffd21f,0 5px 0 3px #141414;padding:7px 10px;display:flex;align-items:center;gap:7px}
+.logo{display:flex;align-items:center;gap:8px}.logoMark{width:32px;height:32px;display:grid;place-items:center;background:#ffd21f;border:2.5px solid #141414;border-radius:10px;font-weight:900;font-size:17px}
+.logo b{font-size:15px}.logo small{display:block;color:#1d9bf0;font-weight:800;letter-spacing:.12em;font-size:9px}
+.nav{display:flex;gap:7px;margin-left:auto;flex-wrap:nowrap}.pill{border:2.5px solid #141414;background:#fff;box-shadow:2.5px 2.5px 0 #141414;border-radius:999px;padding:5px 10px;font-weight:700;font-size:12px}.pill.active{background:#ffd21f}
+.hero{margin:16px 0 10px}h1{font-size:clamp(24px,6vw,34px);font-weight:900;letter-spacing:-.02em;text-transform:uppercase;margin:0 0 6px}.hero p{font-size:13.5px;color:#555;font-weight:600;margin:0}
+.card{background:#fff;border:2.5px solid #141414;border-radius:15px;box-shadow:5px 5px 0 #1d9bf0,5px 5px 0 3px #141414;padding:13px;margin-bottom:15px}
+.card.pink{box-shadow:5px 5px 0 #ff5d8f,5px 5px 0 3px #141414}
+h2{margin:0 0 10px;font-size:18px}.muted{color:#666;font-weight:600}
+label{display:block;font-weight:800;margin:12px 0 6px}
+.field{width:100%;border:2.5px solid #141414;border-radius:12px;padding:9px 11px;background:#fff8e2;font-weight:700;font-size:13px}
+.pills{display:flex;gap:7px;flex-wrap:wrap}
+.pick{border:2.5px solid #141414;background:#fff;border-radius:999px;box-shadow:2.5px 2.5px 0 #141414;padding:7px 13px;font-weight:800;font-size:13px;cursor:pointer}
+.pick.on{background:#ffd21f}.pick.on.vip{background:#ff8fc7}.pick.on.free{background:#6db9ff}
+.btn{display:inline-block;border:2.5px solid #141414;background:#ffd21f;color:#141414;border-radius:999px;padding:7px 13px;font-weight:800;font-size:13px;cursor:pointer;box-shadow:3px 3px 0 #141414;text-align:center}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #141414}.btn.white{background:#fff}.btn.dark{background:#141414;color:#fff}.btn.pink{background:#ff8fc7}.btn:disabled{opacity:.55;cursor:not-allowed}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}.row .btn{flex:1 1 auto}
+.total{background:#141414;color:#ffd21f;border:2.5px solid #141414;border-radius:12px;padding:10px 12px;margin-top:12px;font-weight:800}
+.total small{display:block;color:#ddd;font-weight:600;margin-top:3px}
+.user{border:2.5px solid #141414;border-radius:13px;background:#fff6df;padding:10px 11px;margin-bottom:10px}
+.user b{font-size:14px}.user .email{color:#555;font-weight:700;word-break:break-all}
+.badge{display:inline-block;border:2px solid #141414;border-radius:999px;padding:2px 10px;font-size:11px;font-weight:900;background:#6db9ff;vertical-align:middle}
+.badge.premium{background:#ffd21f}.badge.vip{background:#ff8fc7}
+.meta{color:#555;font-weight:600;margin-top:5px;line-height:1.5}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(90px);background:#141414;color:#fff;border:3px solid #141414;border-radius:999px;padding:11px 18px;font-weight:800;box-shadow:4px 4px 0 #ffd21f;transition:.25s;z-index:60;max-width:92vw;text-align:center}
+.toast.show{transform:translateX(-50%)}
+.bottomnav{position:fixed;left:50%;transform:translateX(-50%);bottom:9px;z-index:55;width:min(616px,calc(100vw - 20px));background:#fff;border:3px solid #141414;border-radius:16px;box-shadow:5px 5px 0 #1d9bf0,5px 5px 0 3px #141414;display:grid;grid-template-columns:repeat(5,1fr);padding:5px;gap:4px}
+.bottomnav a{color:#555;border-radius:14px;padding:5px 2px;font-size:11px;font-weight:800;display:grid;place-items:center;gap:2px}
+.bottomnav .bic{font-size:15px;line-height:1;font-weight:900;color:#141414}
+.bottomnav .on{background:#ffd21f;color:#141414}
+footer{text-align:center;color:#555;font-weight:700;padding:14px}
+@media(max-width:520px){.nav .pill:nth-child(2){display:none}.logo b{font-size:14px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="topbar">
+<a class="logo" href="/docs"><span class="logoMark">R</span><span><b>ReyCode</b><small>API</small></span></a>
+<nav class="nav"><a class="pill" href="/docs">Docs</a><a class="pill" href="/dashboard">Dashboard</a><a class="pill" href="/profile">Profile</a><a class="pill active" href="/owner">Owner</a></nav>
+</header>
+<section class="hero"><h1>Panel Owner</h1><p>Atur masa aktif paket pembeli per bulan</p></section>
+<main id="content"><section class="card"><h2>Memuat...</h2><p class="muted">Sebentar yaa</p></section></main>
+<footer>ReyCode REST API • restapi.reycode.loc.cc</footer>
+</div>
+<nav class="bottomnav" aria-label="Navigasi bawah"><a href="/docs"><span class="bic">⌂</span><span>Home</span></a><a href="/docs"><span class="bic">▤</span><span>Docs</span></a><a href="/docs#snippets"><span class="bic">&lt;/&gt;</span><span>Snippets</span></a><a class="on" href="/dashboard"><span class="bic">☰</span><span>Dashboard</span></a><a href="/system"><span class="bic">▥</span><span>Status</span></a></nav>
+<div class="toast" id="toast"></div>
+<script>
+let me=null,data=null,plan="premium",months=1;
+const $=id=>document.getElementById(id);
+const prices={free:0,premium:7000,vip:20000};
+const names={free:"Free",premium:"Premium",vip:"VIP"};
+function esc(text){return String(text||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function toast(text){$("toast").textContent=text;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),3200)}
+function fmtDay(value){if(!value)return "Selamanya";return new Date(value).toLocaleDateString("id-ID",{timeZone:"Asia/Jakarta",day:"numeric",month:"long",year:"numeric"})}
+function rupiah(value){return "Rp"+Number(value||0).toLocaleString("id-ID")}
+async function load(){
+ try{me=(await (await fetch("/api/me")).json()).result}catch{me=null}
+ if(!me||!me.loggedIn){
+  $("content").innerHTML='<section class="card"><h2>Login dulu yaa</h2><p class="muted">Panel owner khusus pemilik situs.</p><div class="row"><a class="btn" href="/auth/google">Lanjut dengan Google</a><a class="btn white" href="/docs">Balik ke Docs</a></div></section>';
+  return;
+ }
+ if(!me.user.isOwner){
+  $("content").innerHTML='<section class="card"><h2>Bukan panel kamu</h2><p class="muted">Panel owner khusus pemilik situs. Paket kamu sekarang '+esc(me.user.planName)+'.</p><div class="row"><a class="btn" href="/profile">Lihat Profile</a><a class="btn white" href="/docs">Balik ke Docs</a></div></section>';
+  return;
+ }
+ await loadUsers();
+ render();
+}
+async function loadUsers(){
+ const response=await fetch("/api/owner/users");
+ const json=await response.json().catch(()=>({}));
+ data=response.ok&&json.status!==false?json.result:{users:[],grants:[]};
+}
+function render(){
+ $("content").innerHTML=
+ '<section class="card"><h2>Atur Paket Pembeli</h2>'+
+ '<label>Email Google pembeli</label><input class="field" id="email" type="email" placeholder="pembeli@gmail.com" autocomplete="off">'+
+ '<label>Paket</label><div class="pills">'+
+ '<button class="pick premium'+(plan==="premium"?" on":"")+'" onclick="pickPlan(\'premium\')">Premium • Rp7rb/bln</button>'+
+ '<button class="pick vip'+(plan==="vip"?" on":"")+'" onclick="pickPlan(\'vip\')">VIP • Rp20rb/bln</button>'+
+ '<button class="pick free'+(plan==="free"?" on":"")+'" onclick="pickPlan(\'free\')">Free • Cabut</button></div>'+
+ (plan==="free"?'<p class="muted">Cabut paket berbayar, pembeli balik ke Free 250/hari.</p>':
+ '<label>Masa aktif (bulan)</label><div class="pills">'+[1,3,6,12].map(m=>'<button class="pick'+(months===m?" on":"")+'" onclick="pickMonths('+m+')">'+m+' bulan</button>').join("")+'</div>'+
+ '<input class="field" id="months" type="number" min="1" max="36" value="'+months+'" style="margin-top:9px" oninput="months=Math.max(1,Math.min(36,Number(this.value)||1));renderTotal()">'+
+ '<div class="total" id="totalBox"></div>')+
+ '<div class="row"><button class="btn" id="saveBtn" onclick="savePlan()">'+(plan==="free"?"Cabut Paket":"Aktifkan "+names[plan])+'</button></div>'+
+ '<p class="muted">Kalau paket yang sama masih aktif, masa aktifnya diperpanjang dari tanggal berakhir. Email yang belum pernah login juga bisa, aktif pas dia login Google.</p></section>'+
+ '<section class="card pink"><h2>Daftar User</h2>'+
+ '<input class="field" id="search" placeholder="Cari nama / email..." oninput="renderUsers()">'+
+ '<div id="userList" style="margin-top:12px"></div></section>';
+ renderTotal();
+ renderUsers();
+}
+function renderTotal(){
+ const box=$("totalBox");if(!box)return;
+ box.innerHTML="Total "+rupiah(prices[plan]*months)+"<small>"+names[plan]+" "+rupiah(prices[plan])+"/bulan × "+months+" bulan</small>";
+}
+function pickPlan(value){plan=value;const email=$("email")?$("email").value:"";render();$("email").value=email}
+function pickMonths(value){months=value;const email=$("email").value;render();$("email").value=email}
+function fillEmail(email,currentPlan){
+ $("email").value=email;
+ if(currentPlan&&currentPlan!=="free")plan=currentPlan;
+ const value=$("email").value;render();$("email").value=value;
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+async function savePlan(){
+ const email=$("email").value.trim().toLowerCase();
+ if(!email){toast("Isi email pembeli dulu yaa");return}
+ const btn=$("saveBtn");btn.disabled=true;
+ try{
+  const response=await fetch("/api/owner/plan",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:email,plan:plan,months:months})});
+  const json=await response.json().catch(()=>({}));
+  if(!response.ok||json.status===false){toast(json.message||"Gagal, coba lagi yaa");btn.disabled=false;return}
+  toast(json.result.message+" Berakhir "+fmtDay(json.result.planExpiresAt)+".");
+  await loadUsers();render();$("email").value=email;
+ }catch{toast("Gagal, coba lagi yaa");btn.disabled=false}
+}
+async function extendOne(email,currentPlan){
+ plan=currentPlan;months=1;$("email").value=email;await savePlan();
+}
+async function revoke(email){
+ plan="free";$("email").value=email;await savePlan();
+}
+function userCard(u,pending){
+ const expiry=u.planExpiresAt?fmtDay(u.planExpiresAt)+" ("+u.planDaysLeft+" hari lagi)":"Selamanya";
+ return '<div class="user"><b>'+esc(u.name||u.email)+'</b> <span class="badge '+esc(u.plan)+'">'+esc(u.planName.toUpperCase())+'</span>'+(pending?' <span class="badge">BELUM LOGIN</span>':"")+
+ '<div class="email">'+esc(u.email)+'</div>'+
+ '<div class="meta">Berakhir: '+expiry+(pending?"":"<br>Kuota hari ini: "+Number(u.quotaLeft||0).toLocaleString("id-ID")+" sisa • Total request: "+Number(u.totalRequests||0).toLocaleString("id-ID"))+'</div>'+
+ '<div class="row"><button class="btn white" onclick="fillEmail(\''+esc(u.email)+'\',\''+esc(u.plan)+'\')">Atur</button>'+
+ (u.plan!=="free"&&!u.isOwner?'<button class="btn" onclick="extendOne(\''+esc(u.email)+'\',\''+esc(u.plan)+'\')">+1 Bulan</button><button class="btn pink" onclick="revoke(\''+esc(u.email)+'\')">Cabut</button>':"")+
+ '</div></div>';
+}
+function renderUsers(){
+ const box=$("userList");if(!box||!data)return;
+ const q=($("search").value||"").trim().toLowerCase();
+ const users=(data.users||[]).filter(u=>!q||String(u.name+" "+u.email).toLowerCase().includes(q));
+ const grants=(data.grants||[]).filter(u=>!q||String(u.email).toLowerCase().includes(q));
+ box.innerHTML=(users.map(u=>userCard(u,false)).join("")+grants.map(u=>userCard(u,true)).join(""))||'<p class="muted">Belum ada user yang cocok.</p>';
+}
+load();
+</script>
+</body>
+</html>

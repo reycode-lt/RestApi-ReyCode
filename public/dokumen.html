@@ -631,6 +631,7 @@ header{top:6px;padding:6px 12px 0}
 <a class="menu-item" href="#dashboard" onclick="scrollDrawerTo('dashboard');return false"><span class="ic">🔑</span><b>Dashboard</b><span class="count">API Key</span></a>
 <a class="menu-item" href="#harga" onclick="scrollDrawerTo('harga');return false"><span class="ic">⭐</span><b>Harga</b><span class="count">Paket</span></a>
 <a class="menu-item" href="/profile"><span class="ic">👤</span><b>Profile</b><span class="count">Akun</span></a>
+<a class="menu-item" id="ownerMenu" href="/owner" style="display:none"><span class="ic">👑</span><b>Panel Owner</b><span class="count">Masa Aktif</span></a>
 <a class="menu-item" href="/system"><span class="ic">⚙️</span><b>System</b><span class="count">Baru</span></a>
 <a class="menu-item" href="#riwayat" onclick="closeDrawer()"><span class="ic">🕐</span><b>Riwayat</b><span class="count">Hit</span></a>
 <section class="account-card" id="dashboard">
@@ -648,8 +649,8 @@ header{top:6px;padding:6px 12px 0}
 <div class="account-head"><span class="ic" style="font-size:22px;width:46px;height:46px;display:grid;place-items:center;background:#ff8fb3;border:3px solid #141414;border-radius:14px;box-shadow:3px 3px 0 #141414">⭐</span><h2>Pilih Paket</h2></div>
 <div class="plans">
 <div class="plan selected" data-plan="free"><h3>Free</h3><div class="price">Rp0</div><p>250 request/hari<br>1 key otomatis<br>reycode_key + 8 karakter</p></div>
-<div class="plan" data-plan="premium"><h3>Premium</h3><div class="price">Rp10rb</div><p>1.000 request/hari<br>3 API key<br>Custom reycode_kata_bebas</p></div>
-<div class="plan" data-plan="vip"><h3>VIP</h3><div class="price">Rp25rb</div><p>10.000 request/hari<br>10 API key<br>Custom reycode_kata_bebas</p></div>
+<div class="plan" data-plan="premium"><h3>Premium</h3><div class="price">Rp7rb/bln</div><p>1.000 request/hari<br>3 API key<br>Custom reycode_kata_bebas</p></div>
+<div class="plan" data-plan="vip"><h3>VIP</h3><div class="price">Rp20rb/bln</div><p>10.000 request/hari<br>10 API key<br>Custom reycode_kata_bebas</p></div>
 </div>
 <div class="account-actions"><a class="comicbtn pink" href="https://wa.me/6281260512743?text=Halo%20ReyCode%2C%20mau%20upgrade%20REST%20API" target="_blank" rel="noopener">Upgrade via WhatsApp</a></div>
 <p class="hint">Limit berkurang tiap hit API yang berhasil, termasuk owner. Request gagal tidak mengurangi limit.</p>
@@ -995,6 +996,7 @@ function renderAccount(){
   var customStatus=document.getElementById('customStatus');
   if(!currentMe||!currentMe.loggedIn){
     currentApiKey='';syncApiKeyFields();renderAllCode();
+    document.getElementById('ownerMenu').style.display='none';
     document.getElementById('planBadge').textContent='FREE';
     document.getElementById('quotaLeft').textContent='250';
     document.getElementById('quotaPlan').textContent='Free';
@@ -1005,6 +1007,7 @@ function renderAccount(){
     return;
   }
   var user=currentMe.user;
+  document.getElementById('ownerMenu').style.display=user.isOwner?'':'none';
   currentApiKey=(user.keys[0]&&user.keys[0].key)||'';
   document.getElementById('planBadge').textContent=user.planName.toUpperCase();
   document.getElementById('quotaLeft').textContent=Number(user.quotaLeft).toLocaleString('id-ID');

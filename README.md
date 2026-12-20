@@ -9,11 +9,13 @@ REST API by ReyCode, ditulis pakai Node.js. Desain comic cream manga ReyCode, lo
 
 Login pakai akun Google, API key langsung dibuat otomatis. Dashboard API Key dan Pilih Paket ada di menu hamburger (☰) di dokumentasi, biar halaman docs tetap rapi; `/dashboard`, `/login`, dan `/harga` membuka menu itu langsung ke bagiannya.
 
-| Paket | Kuota | API Key |
-| --- | --- | --- |
-| Free | 250 request/hari | Otomatis `reycode_key` + 8 karakter |
-| Premium | 1.000 request/hari | 3 key, bisa custom `reycode_kata_bebas` |
-| VIP | 10.000 request/hari | 10 key, bisa custom `reycode_kata_bebas` |
+| Paket | Harga | Kuota | API Key |
+| --- | --- | --- | --- |
+| Free | Rp0 | 250 request/hari | Otomatis `reycode_key` + 8 karakter |
+| Premium | Rp7rb/bulan | 1.000 request/hari | 3 key, bisa custom `reycode_kata_bebas` |
+| VIP | Rp20rb/bulan | 10.000 request/hari | 10 key, bisa custom `reycode_kata_bebas` |
+
+Panel owner di `/owner` (khusus email di `OWNER_EMAILS`): atur paket pembeli per bulan (1-36 bulan, perpanjang dari tanggal berakhir kalau masih aktif), cabut ke Free, dan lihat daftar user + masa aktifnya. Email yang belum pernah login juga bisa dikasih paket dulu, aktif pas dia login Google. Paket berbayar otomatis turun ke Free pas masa aktifnya habis.
 
 Kuota reset jam 00:00 WIB dan berkurang tiap hit API yang berhasil, termasuk owner/VIP (request gagal tidak mengurangi kuota). Response endpoint berapikey membawa header `X-Quota-Limit`, `X-Quota-Used`, dan `X-Quota-Left`. Key salah/kosong balas `401`, kuota habis balas `429`. `/status` dan `/riwayat` tetap publik.
 
@@ -108,6 +110,7 @@ Buka `http://localhost:2006/docs`. Host, port, dan baseUrl diatur di `config.js`
 - `public/index.html` — loading comic awal, lanjut ke `/docs`
 - `public/dokumen.html` — dokumentasi comic cream manga, kategori, dashboard API key + pilih paket di menu hamburger
 - `public/profile.html` — halaman profile, foto, masa aktif, kuota, API key
+- `public/owner.html` — panel owner, atur masa aktif paket pembeli per bulan
 - `public/system.html` — halaman System
 - `scrape/tiktok.js` — scrape TikTok download
 - `scrape/amfinder.js` — AM Finder preset Alight Motion
@@ -122,3 +125,4 @@ Supported By Muse • By ReyCodeDGTL
 
 - UI cream manga per kategori: docs per kategori (Download/Tools/Canvas/Stalker), dashboard API key + pilih paket di hamburger, modal TRY (cURL/JavaScript/Python/PHP/Node.js + Salin Response + Submit Query), profile, system, dan bottom nav Home/Docs/Snippets/Dashboard/Status.
 - Ukuran UI sedang (docs/profile/system lebih ramping) + fix lyricdev: status/video tetap kebaca setelah restart, kuota balik kalau render gagal, cooldown hanya setelah sukses, polling web retry + validasi start/end.
+- Harga paket per bulan: Premium Rp7rb/bulan, VIP Rp20rb/bulan + panel owner `/owner` buat atur masa aktif pembeli per bulan.

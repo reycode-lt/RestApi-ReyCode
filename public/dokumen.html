@@ -804,7 +804,7 @@ header{top:6px;padding:6px 12px 0}
 <h3>Spotify Cover</h3><p class="desc">Gambar Now Playing Spotify dari link track</p><div class="endpoint-row"><code>GET /canvas/spotifycover?url=</code><span class="method">GET</span><button class="try" onclick="openSpotifySheet()">▶ TRY</button></div><button class="copyendpoint" onclick="copyCardEndpoint(this,'/canvas/spotifycover?url=')">📋 Copy Endpoint</button>
 </article>
 
-<div class="cat-sec pink" id="cat-stalker" data-cathead="stalker"><span class="ic">◆</span><h2>Stalker</h2><span class="count">3 endpoint</span></div>
+<div class="cat-sec pink" id="cat-stalker" data-cathead="stalker"><span class="ic">◆</span><h2>Stalker</h2><span class="count">4 endpoint</span></div>
 <article class="card" data-cat="stalker" data-name="tiktok stalker stalk profil username followers">
 <h3>TikTok Stalker</h3><p class="desc">Profil, followers, following + likes</p><div class="endpoint-row"><code>/stalker/tiktok?username=</code><span class="method">GET</span><button class="try" onclick="openStalkSheet()">▶ TRY</button></div><button class="copyendpoint" onclick="copyCardEndpoint(this,'/stalker/tiktok?username=')">📋 Copy Endpoint</button>
 </article>
@@ -813,6 +813,9 @@ header{top:6px;padding:6px 12px 0}
 </article>
 <article class="card" data-cat="stalker" data-name="threads stalker stalk profil username followers">
 <h3>Threads Stalker</h3><p class="desc">Profil Threads, followers + jumlah utas</p><div class="endpoint-row"><code>/stalker/threads?username=</code><span class="method">GET</span><button class="try" onclick="openStalkThreadsSheet()">▶ TRY</button></div><button class="copyendpoint" onclick="copyCardEndpoint(this,'/stalker/threads?username=')">📋 Copy Endpoint</button>
+</article>
+<article class="card" data-cat="stalker" data-name="instagram stalker stalk ig profil username followers bio postingan reels">
+<h3>Instagram Stalker</h3><p class="desc">Profil IG lengkap, bio, postingan + reels</p><div class="endpoint-row"><code>/stalker/instagram?username=</code><span class="method">GET</span><button class="try" onclick="openStalkIgSheet()">▶ TRY</button></div><button class="copyendpoint" onclick="copyCardEndpoint(this,'/stalker/instagram?username=')">📋 Copy Endpoint</button>
 </article>
 
 </div>
@@ -910,7 +913,7 @@ header{top:6px;padding:6px 12px 0}
 <a class="menu-item" href="#cat-search" onclick="closeDrawer()"><span class="ic">🔎</span><b>Search</b><span class="count">1 endpoint</span></a>
 <a class="menu-item" href="#cat-tools" onclick="closeDrawer()"><span class="ic">🧰</span><b>Tools</b><span class="count">3 endpoint</span></a>
 <a class="menu-item" href="#cat-canvas" onclick="closeDrawer()"><span class="ic">🎨</span><b>Canvas</b><span class="count">12 endpoint</span></a>
-<a class="menu-item" href="#cat-stalker" onclick="closeDrawer()"><span class="ic">🕵️</span><b>Stalker</b><span class="count">3 endpoint</span></a>
+<a class="menu-item" href="#cat-stalker" onclick="closeDrawer()"><span class="ic">🕵️</span><b>Stalker</b><span class="count">4 endpoint</span></a>
 </aside>
 
 
@@ -1941,6 +1944,40 @@ header{top:6px;padding:6px 12px 0}
 <button class="copybtn" onclick="copyStalkThreadsCode(this)">Salin</button>
 </div>
 <pre id="stalkThreadsCodeOut"></pre>
+</div>
+</div>
+
+<div class="overlay" id="stalkIgOverlay" onclick="if(event.target===this)closeStalkIgSheet()">
+<div class="sheet">
+<div class="grab"></div>
+<div class="sheet-head"><span class="method pink">GET</span><span class="path">/stalker/<em>instagram</em></span><button class="close" onclick="closeStalkIgSheet()">✕</button></div>
+<h3><u>Parameter</u> Request</h3>
+<table>
+<tr><th class="y">Parameter</th><th class="b">Contoh</th><th class="p">Wajib</th></tr>
+<tr><td><code>username</code></td><td>nasa</td><td><span class="req">Wajib*</span></td></tr>
+</table>
+<label class="flabel" for="stalkIgUsername">Username Instagram <i>*</i></label>
+<input class="field" id="stalkIgUsername" placeholder="nasa">
+<p class="hint">Tulis username-nya saja, pakai @ atau link profil instagram.com juga bisa.</p>
+<div class="sheet-actions">
+<button class="reset" onclick="resetStalkIgSheet()">↻ Reset</button>
+<button class="send" id="stalkIgSendBtn" onclick="sendStalkIgRequest()">✈ Submit Query</button>
+</div>
+<div class="copyrow">
+<button onclick="copyStalkIgEndpoint(this)">📋 Copy Endpoint</button>
+<button onclick="copyStalkIgJson(this)">📋 Salin Response</button>
+</div>
+<p class="resp-note">⚡ Response JSON + Avatar • Pakai API Key</p>
+<img class="stalkavatar hidden" id="stalkIgAvatar" alt="Avatar Instagram">
+<pre class="hidden" id="stalkIgResult"></pre>
+<div class="tabs">
+<button class="tab on" data-igtab="curl" onclick="setStalkIgTab('curl',this)">cURL</button>
+<button class="tab" data-igtab="node" onclick="setStalkIgTab('node',this)">Node.js</button>
+<button class="tab" data-igtab="fetch" onclick="setStalkIgTab('fetch',this)">JavaScript</button>
+<button class="tab" data-igtab="python" onclick="setStalkIgTab('python',this)">Python</button>
+<button class="copybtn" onclick="copyStalkIgCode(this)">Salin</button>
+</div>
+<pre id="stalkIgCodeOut"></pre>
 </div>
 </div>
 
@@ -4081,6 +4118,83 @@ document.getElementById('stalkThreadsUsername').addEventListener('input',renderS
 if(location.hash==='#threadsstalker'||location.hash==='#stalkthreads')openStalkThreadsSheet();
 renderStalkThreadsCode();
 
+var stalkIgTab='curl';
+var stalkIgLastJson=null;
+function stalkIgEndpointUrl(){
+  var u=document.getElementById('stalkIgUsername').value.trim()||'nasa';
+  return withApiKey(location.origin+'/stalker/instagram?username='+encodeURIComponent(u));
+}
+function stalkIgCodeText(){
+  var url=stalkIgEndpointUrl();
+  if(stalkIgTab==='curl')return 'curl "'+url+'"';
+  if(stalkIgTab==='node')return 'const axios = require("axios");\n\nconst { data } = await axios.get("'+url+'");\nconsole.log(data.result);';
+  if(stalkIgTab==='python')return 'import requests\n\ndata = requests.get(\"'+url+'\").json()\nprint(data[\"result\"])';
+  if(stalkIgTab==='php')return '<?php\n$data = json_decode(file_get_contents("'+url+'"), true);\nprint_r($data["result"]);';
+  return 'const res = await fetch("'+url+'");\nconst data = await res.json();\nconsole.log(data.result);';
+}
+function renderStalkIgCode(){var el=document.getElementById('stalkIgCodeOut');if(el)el.textContent=stalkIgCodeText();}
+function setStalkIgTab(name,btn){
+  stalkIgTab=name;
+  document.querySelectorAll('[data-igtab]').forEach(function(t){t.classList.remove('on')});
+  btn.classList.add('on');
+  renderStalkIgCode();
+}
+function copyStalkIgCode(btn){copyText(stalkIgCodeText(),btn,'Salin');}
+function copyStalkIgEndpoint(btn){copyText(stalkIgEndpointUrl(),btn,'📋 Copy Endpoint');}
+function copyStalkIgJson(btn){
+  var text=stalkIgLastJson?JSON.stringify(stalkIgLastJson,null,2):document.getElementById('stalkIgResult').textContent;
+  if(!text){text=JSON.stringify({status:true,creator:'ReyCode',result:{username:'nasa',full_name:'',followers:0}},null,2);}
+  copyText(text,btn,'📋 Salin Response');
+}
+function openStalkIgSheet(){
+  document.getElementById('stalkIgOverlay').classList.add('open');
+  document.body.style.overflow='hidden';
+  renderStalkIgCode();
+}
+function closeStalkIgSheet(){
+  document.getElementById('stalkIgOverlay').classList.remove('open');
+  document.body.style.overflow='';
+}
+function resetStalkIgSheet(){
+  document.getElementById('stalkIgUsername').value='';
+  stalkIgLastJson=null;
+  var r=document.getElementById('stalkIgResult');
+  r.classList.add('hidden');r.textContent='';
+  var img=document.getElementById('stalkIgAvatar');
+  img.classList.add('hidden');img.removeAttribute('src');
+  renderStalkIgCode();
+}
+function showStalkIgData(data){
+  stalkIgLastJson=data;
+  var r=document.getElementById('stalkIgResult');
+  r.classList.remove('hidden');
+  r.textContent=JSON.stringify(data,null,2);
+  var avatar=data&&data.result&&(data.result.avatar||data.result.profile_pic_url);
+  var img=document.getElementById('stalkIgAvatar');
+  if(avatar){
+    if(img.getAttribute('src')!==avatar)img.src=avatar;
+    img.classList.remove('hidden');
+  }
+  renderStalkIgCode();
+}
+function sendStalkIgRequest(){
+  var u=document.getElementById('stalkIgUsername').value.trim();
+  var btn=document.getElementById('stalkIgSendBtn');
+  var r=document.getElementById('stalkIgResult');
+  r.classList.remove('hidden');
+  if(!u){showStalkIgData({status:false,creator:'ReyCode',message:'Parameter username wajib diisi.'});return;}
+  btn.disabled=true;btn.textContent='Mencari profil...';
+  startConsoleProgress(r,'Memproses request...');
+  apiFetch(stalkIgEndpointUrl())
+    .then(function(res){return parseApiJson(res)})
+    .then(function(data){showStalkIgData(data);})
+    .catch(function(e){showStalkIgData({status:false,creator:'ReyCode',message:String(e)});})
+    .finally(function(){btn.disabled=false;btn.textContent='✈ Submit Query';});
+}
+document.getElementById('stalkIgUsername').addEventListener('input',renderStalkIgCode);
+if(location.hash==='#instagramstalker'||location.hash==='#stalkig'||location.hash==='#igstalker')openStalkIgSheet();
+renderStalkIgCode();
+
 setupApiKeyFields();
 
 var buyState={limit:50,planOn:false,plan:'premium',days:30,orderId:null,poll:null};
@@ -4191,7 +4305,8 @@ showPageView();
   '/canvas/fakecallios':['Fake Call iOS','Gambar fake call WhatsApp iOS + foto upload','POST /canvas/fakecallios'],
   '/stalker/tiktok':['TikTok Stalker','Profil, followers, following + likes','/stalker/tiktok?username='],
   '/stalker/x':['X Stalker','Detail akun X, followers + following','/stalker/x?username='],
-  '/stalker/threads':['Threads Stalker','Profil Threads, followers + jumlah utas','/stalker/threads?username=']
+  '/stalker/threads':['Threads Stalker','Profil Threads, followers + jumlah utas','/stalker/threads?username='],
+  '/stalker/instagram':['Instagram Stalker','Profil IG lengkap, bio, postingan + reels','/stalker/instagram?username=']
  };
  document.querySelectorAll('#cards .card').forEach(function(card){
   var pathEl=card.querySelector('.path'); if(!pathEl)return;

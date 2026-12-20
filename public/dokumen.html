@@ -751,7 +751,7 @@ header{top:6px;padding:6px 12px 0}
 <h3>HD Gambar</h3><p class="desc">Upload gambar jadi HD 2x / 4x</p><div class="endpoint-row"><code>POST /tools/hd</code><span class="method">POST</span><button class="try" onclick="openHdSheet()">▶ TRY</button></div><button class="copyendpoint" onclick="copyCardEndpoint(this,'/tools/hd')">📋 Copy Endpoint</button>
 </article>
 
-<div class="cat-sec pink" id="cat-canvas" data-cathead="canvas"><span class="ic">◆</span><h2>Canvas</h2><span class="count">8 endpoint</span></div>
+<div class="cat-sec pink" id="cat-canvas" data-cathead="canvas"><span class="ic">◆</span><h2>Canvas</h2><span class="count">9 endpoint</span></div>
 <article class="card" data-cat="canvas" data-name="lyricdev lirik video lagu canvas">
 <h3>Lyricdev</h3><p class="desc">Video lirik 5-60 detik</p><div class="endpoint-row"><code>/canvas/lyricdev?judul=</code><span class="method">GET</span><button class="try" onclick="openLyricSheet()">▶ TRY</button></div><button class="copyendpoint" onclick="copyCardEndpoint(this,'/canvas/lyricdev?judul=')">📋 Copy Endpoint</button>
 </article>
@@ -784,6 +784,10 @@ header{top:6px;padding:6px 12px 0}
 
 <article class="card" data-cat="canvas" data-name="igqc ig quote chat instagram canvas gambar teks foto">
 <h3>IG Quote Chat</h3><p class="desc">Gambar quote chat Instagram + foto upload</p><div class="endpoint-row"><code>POST /canvas/igqc</code><span class="method">POST</span><button class="try" onclick="openIgqcSheet()">▶ TRY</button></div><button class="copyendpoint" onclick="copyCardEndpoint(this,'/canvas/igqc')">📋 Copy Endpoint</button>
+</article>
+
+<article class="card" data-cat="canvas" data-name="postig post instagram story canvas gambar username verified like komentar repost foto avatar">
+<h3>Post IG</h3><p class="desc">Gambar postingan Instagram + foto upload</p><div class="endpoint-row"><code>POST /canvas/postig</code><span class="method">POST</span><button class="try" onclick="openPostigSheet()">▶ TRY</button></div><button class="copyendpoint" onclick="copyCardEndpoint(this,'/canvas/postig')">📋 Copy Endpoint</button>
 </article>
 
 <div class="cat-sec pink" id="cat-stalker" data-cathead="stalker"><span class="ic">◆</span><h2>Stalker</h2><span class="count">1 endpoint</span></div>
@@ -883,7 +887,7 @@ header{top:6px;padding:6px 12px 0}
 <a class="menu-item" href="#cat-download" onclick="closeDrawer()"><span class="ic">📁</span><b>Download</b><span class="count">4 endpoint</span></a>
 <a class="menu-item" href="#cat-search" onclick="closeDrawer()"><span class="ic">🔎</span><b>Search</b><span class="count">1 endpoint</span></a>
 <a class="menu-item" href="#cat-tools" onclick="closeDrawer()"><span class="ic">🧰</span><b>Tools</b><span class="count">3 endpoint</span></a>
-<a class="menu-item" href="#cat-canvas" onclick="closeDrawer()"><span class="ic">🎨</span><b>Canvas</b><span class="count">8 endpoint</span></a>
+<a class="menu-item" href="#cat-canvas" onclick="closeDrawer()"><span class="ic">🎨</span><b>Canvas</b><span class="count">9 endpoint</span></a>
 <a class="menu-item" href="#cat-stalker" onclick="closeDrawer()"><span class="ic">🕵️</span><b>Stalker</b><span class="count">1 endpoint</span></a>
 </aside>
 
@@ -1576,6 +1580,68 @@ header{top:6px;padding:6px 12px 0}
 <button class="copybtn" onclick="copyIgqcCode(this)">Salin</button>
 </div>
 <pre id="igqcCodeOut"></pre>
+</div>
+</div>
+
+<div class="overlay" id="postigOverlay" onclick="if(event.target===this)closePostigSheet()">
+<div class="sheet">
+<div class="grab"></div>
+<div class="sheet-head"><span class="method pink">POST</span><span class="path">/canvas/<em>postig</em></span><button class="close" onclick="closePostigSheet()">✕</button></div>
+<h3><u>Parameter</u> Request</h3>
+<table>
+<tr><th class="y">Parameter</th><th class="b">Contoh</th><th class="p">Wajib</th></tr>
+<tr><td><code>username</code></td><td>reycode.dgtl</td><td><span class="req">Wajib*</span></td></tr>
+<tr><td><code>like</code></td><td>12.4K</td><td><span class="opt">Opsional</span></td></tr>
+<tr><td><code>comment</code></td><td>1.2K</td><td><span class="opt">Opsional</span></td></tr>
+<tr><td><code>repost</code></td><td>489</td><td><span class="opt">Opsional</span></td></tr>
+<tr><td><code>verified</code></td><td>1 = centang biru, 0 = tidak</td><td><span class="opt">Opsional</span></td></tr>
+<tr><td><code>file</code></td><td>upload foto utama JPG/PNG/WebP maks 10 MB</td><td><span class="req">Wajib*</span></td></tr>
+<tr><td><code>avatar</code></td><td>upload foto profil JPG/PNG/WebP maks 10 MB</td><td><span class="opt">Opsional</span></td></tr>
+</table>
+<label class="flabel" for="postigUsername">Username</label>
+<input class="field" id="postigUsername" placeholder="reycode.dgtl" maxlength="30" oninput="renderPostigCode()">
+<label class="flabel" for="postigLike">Like</label>
+<input class="field" id="postigLike" placeholder="100 (kosong = 100)" maxlength="12" oninput="renderPostigCode()">
+<label class="flabel" for="postigComment">Komentar</label>
+<input class="field" id="postigComment" placeholder="31 (kosong = 31)" maxlength="12" oninput="renderPostigCode()">
+<label class="flabel" for="postigRepost">Repost</label>
+<input class="field" id="postigRepost" placeholder="489 (kosong = 489)" maxlength="12" oninput="renderPostigCode()">
+<label class="flabel">Verified</label>
+<div style="display:flex;gap:9px;flex-wrap:wrap">
+<button type="button" class="cattab on" data-postigverified="1" onclick="setPostigVerified(1,this)">Verified</button>
+<button type="button" class="cattab" data-postigverified="0" onclick="setPostigVerified(0,this)">Tidak</button>
+</div>
+<label class="flabel">Upload Foto Utama (Wajib)</label>
+<input type="file" id="postigFile" accept="image/jpeg,image/png,image/webp" hidden onchange="choosePostigFile(event)">
+<button type="button" class="comicbtn" onclick="document.getElementById('postigFile').click()">Pilih Foto Utama</button>
+<p class="hint" id="postigFileName">Belum ada foto dipilih. JPG, PNG, atau WebP, maksimal 10 MB.</p>
+<img class="upload-preview hidden" id="postigPreview" alt="Preview foto utama">
+<label class="flabel">Upload Avatar (Opsional)</label>
+<input type="file" id="postigAvatar" accept="image/jpeg,image/png,image/webp" hidden onchange="choosePostigAvatar(event)">
+<button type="button" class="comicbtn" onclick="document.getElementById('postigAvatar').click()">Pilih Avatar</button>
+<p class="hint" id="postigAvatarName">Kosong = pakai foto utama. JPG, PNG, atau WebP, maksimal 10 MB.</p>
+<img class="upload-preview hidden" id="postigAvatarPreview" alt="Preview avatar">
+<p class="hint">Foto upload langsung dari HP kamu, tidak pakai URL.</p>
+<div class="sheet-actions">
+<button class="reset" onclick="resetPostigSheet()">↻ Reset</button>
+<button class="send" id="postigSendBtn" onclick="sendPostigRequest()">✈ Submit Query</button>
+</div>
+<div class="copyrow">
+<button onclick="copyPostigEndpoint(this)">📋 Copy Endpoint</button>
+<button onclick="copyPostigJson(this)">📋 Salin Response</button>
+</div>
+<p class="resp-note">⚡ Response JSON + Gambar • Pakai API Key</p>
+<img class="carimage hidden" id="postigImage" alt="Hasil Post IG">
+<pre class="hidden" id="postigResult"></pre>
+<div class="tabs">
+<button class="tab on" data-postigtab="curl" onclick="setPostigTab('curl',this)">cURL</button>
+<button class="tab" data-postigtab="node" onclick="setPostigTab('node',this)">Node.js</button>
+<button class="tab" data-postigtab="fetch" onclick="setPostigTab('fetch',this)">JavaScript</button>
+<button class="tab" data-postigtab="python" onclick="setPostigTab('python',this)">Python</button>
+<button class="tab" data-postigtab="php" onclick="setPostigTab('php',this)">PHP</button>
+<button class="copybtn" onclick="copyPostigCode(this)">Salin</button>
+</div>
+<pre id="postigCodeOut"></pre>
 </div>
 </div>
 
@@ -3085,6 +3151,136 @@ function sendIgqcRequest(){
 if(location.hash==='#igqc')openIgqcSheet();
 renderIgqcCode();
 
+
+var postigTab='curl';
+var postigLastJson=null;
+var postigVerified=1;
+var postigPreviewUrl='';
+var postigAvatarPreviewUrl='';
+function postigEndpointUrl(){return withApiKey(location.origin+'/canvas/postig');}
+function postigHasFile(){var input=document.getElementById('postigFile');return !!(input.files&&input.files[0]);}
+function postigHasAvatar(){var input=document.getElementById('postigAvatar');return !!(input.files&&input.files[0]);}
+function postigValues(){
+  var values=[];
+  values.push(['username',document.getElementById('postigUsername').value.trim()||'reycode.dgtl']);
+  var like=document.getElementById('postigLike').value.trim();
+  var comment=document.getElementById('postigComment').value.trim();
+  var repost=document.getElementById('postigRepost').value.trim();
+  if(like)values.push(['like',like]);
+  if(comment)values.push(['comment',comment]);
+  if(repost)values.push(['repost',repost]);
+  values.push(['verified',String(postigVerified)]);
+  return values;
+}
+function postigEsc(text){return String(text).replace(/\\/g,'\\\\').replace(/"/g,'\\"');}
+function postigCodeText(){
+  var url=postigEndpointUrl();
+  var values=postigValues();
+  var hasAvatar=postigHasAvatar();
+  if(postigTab==='curl')return 'curl -X POST "'+url+'"'+values.map(function(pair){return ' -F "'+pair[0]+'='+postigEsc(pair[1])+'"';}).join('')+' -F "file=@foto.jpg"'+(hasAvatar?' -F "avatar=@avatar.jpg"':'');
+  if(postigTab==='node')return 'const fs = require("fs");\n\nconst form = new FormData();\n'+values.map(function(pair){return 'form.append("'+pair[0]+'", "'+postigEsc(pair[1])+'");';}).join('\n')+'\nform.append("file", new Blob([fs.readFileSync("foto.jpg")], { type: "image/jpeg" }), "foto.jpg");'+(hasAvatar?'\nform.append("avatar", new Blob([fs.readFileSync("avatar.jpg")], { type: "image/jpeg" }), "avatar.jpg");':'')+'\nconst res = await fetch("'+url+'", { method: "POST", body: form });\nconst data = await res.json();\nconsole.log(data.result.image);';
+  if(postigTab==='python')return 'import requests\n\nfiles = {"file": open("foto.jpg", "rb")'+(hasAvatar?', "avatar": open("avatar.jpg", "rb")':'')+'}\ndata = {'+values.map(function(pair){return '"'+pair[0]+'": "'+postigEsc(pair[1])+'"';}).join(', ')+'}\nres = requests.post("'+url+'", files=files, data=data).json()\nprint(res["result"]["image"])';
+  if(postigTab==='php')return '<?php\n$ch = curl_init("'+url+'");\ncurl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_POSTFIELDS => ['+values.map(function(pair){return '"'+pair[0]+'" => "'+postigEsc(pair[1])+'"';}).join(', ')+', "file" => new CURLFile("foto.jpg")'+(hasAvatar?', "avatar" => new CURLFile("avatar.jpg")':'')+']]);\n$data = json_decode(curl_exec($ch), true);\nprint_r($data["result"]);';
+  return 'const form = new FormData();\n'+values.map(function(pair){return 'form.append("'+pair[0]+'", "'+postigEsc(pair[1])+'");';}).join('\n')+'\nform.append("file", fileInput.files[0]);'+(hasAvatar?'\nform.append("avatar", avatarInput.files[0]);':'')+'\nconst res = await fetch("'+url+'", { method: "POST", body: form });\nconst data = await res.json();\nconsole.log(data.result.image);';
+}
+function renderPostigCode(){var el=document.getElementById('postigCodeOut');if(el)el.textContent=postigCodeText();}
+function setPostigTab(name,btn){postigTab=name;document.querySelectorAll('[data-postigtab]').forEach(function(t){t.classList.remove('on')});btn.classList.add('on');renderPostigCode();}
+function setPostigVerified(value,btn){postigVerified=value;document.querySelectorAll('[data-postigverified]').forEach(function(t){t.classList.remove('on')});btn.classList.add('on');renderPostigCode();}
+function copyPostigCode(btn){copyText(postigCodeText(),btn,'Salin');}
+function copyPostigEndpoint(btn){copyText(postigEndpointUrl(),btn,'📋 Copy Endpoint');}
+function copyPostigJson(btn){
+  var text=postigLastJson?JSON.stringify(postigLastJson,null,2):document.getElementById('postigResult').textContent;
+  if(!text){text=JSON.stringify({status:true,creator:'ReyCode',result:{image:location.origin+'/canvas/postig/image/xxxx.png',username:'reycode.dgtl',verified:true,like:'100',comment:'31',repost:'489'}},null,2);}
+  copyText(text,btn,'📋 Salin Response');
+}
+function openPostigSheet(){document.getElementById('postigOverlay').classList.add('open');document.body.style.overflow='hidden';renderPostigCode();}
+function closePostigSheet(){document.getElementById('postigOverlay').classList.remove('open');document.body.style.overflow='';}
+function choosePostigFile(event){
+  var file=event.target.files&&event.target.files[0];
+  var name=document.getElementById('postigFileName');
+  var img=document.getElementById('postigPreview');
+  if(postigPreviewUrl){URL.revokeObjectURL(postigPreviewUrl);postigPreviewUrl='';}
+  if(!file){name.textContent='Belum ada foto dipilih. JPG, PNG, atau WebP, maksimal 10 MB.';img.classList.add('hidden');img.removeAttribute('src');renderPostigCode();return;}
+  name.textContent=file.name+' • '+(file.size/1024/1024).toFixed(2)+' MB';
+  postigPreviewUrl=URL.createObjectURL(file);
+  img.src=postigPreviewUrl;
+  img.classList.remove('hidden');
+  renderPostigCode();
+}
+function choosePostigAvatar(event){
+  var file=event.target.files&&event.target.files[0];
+  var name=document.getElementById('postigAvatarName');
+  var img=document.getElementById('postigAvatarPreview');
+  if(postigAvatarPreviewUrl){URL.revokeObjectURL(postigAvatarPreviewUrl);postigAvatarPreviewUrl='';}
+  if(!file){name.textContent='Kosong = pakai foto utama. JPG, PNG, atau WebP, maksimal 10 MB.';img.classList.add('hidden');img.removeAttribute('src');renderPostigCode();return;}
+  name.textContent=file.name+' • '+(file.size/1024/1024).toFixed(2)+' MB';
+  postigAvatarPreviewUrl=URL.createObjectURL(file);
+  img.src=postigAvatarPreviewUrl;
+  img.classList.remove('hidden');
+  renderPostigCode();
+}
+function resetPostigSheet(){
+  document.getElementById('postigUsername').value='';
+  document.getElementById('postigLike').value='';
+  document.getElementById('postigComment').value='';
+  document.getElementById('postigRepost').value='';
+  postigVerified=1;
+  document.querySelectorAll('[data-postigverified]').forEach(function(t){t.classList.toggle('on',t.getAttribute('data-postigverified')==='1')});
+  document.getElementById('postigFile').value='';
+  document.getElementById('postigAvatar').value='';
+  choosePostigFile({target:{files:[]}});
+  choosePostigAvatar({target:{files:[]}});
+  postigLastJson=null;
+  var r=document.getElementById('postigResult');
+  r.classList.add('hidden');r.textContent='';
+  var img=document.getElementById('postigImage');
+  img.classList.add('hidden');img.removeAttribute('src');
+  renderPostigCode();
+}
+function showPostigData(data){
+  postigLastJson=data;
+  var r=document.getElementById('postigResult');
+  r.classList.remove('hidden');
+  r.textContent=JSON.stringify(data,null,2);
+  var image=data&&data.result&&data.result.image;
+  var img=document.getElementById('postigImage');
+  if(image){if(img.getAttribute('src')!==image)img.src=image;img.classList.remove('hidden');}
+  renderPostigCode();
+}
+function sendPostigRequest(){
+  var username=document.getElementById('postigUsername').value.trim();
+  var input=document.getElementById('postigFile');
+  var file=input.files&&input.files[0];
+  var avatarInput=document.getElementById('postigAvatar');
+  var avatar=avatarInput.files&&avatarInput.files[0];
+  if(!username){showPostigData({status:false,creator:'ReyCode',message:'Username wajib diisi.'});return;}
+  if(!file){showPostigData({status:false,creator:'ReyCode',message:'Foto utama wajib diupload.'});return;}
+  if(file.size>10*1024*1024){showPostigData({status:false,creator:'ReyCode',message:'Foto utama maksimal 10 MB.'});return;}
+  if(avatar&&avatar.size>10*1024*1024){showPostigData({status:false,creator:'ReyCode',message:'Foto avatar maksimal 10 MB.'});return;}
+  var form=new FormData();
+  form.append('username',username);
+  var like=document.getElementById('postigLike').value.trim();
+  var comment=document.getElementById('postigComment').value.trim();
+  var repost=document.getElementById('postigRepost').value.trim();
+  if(like)form.append('like',like);
+  if(comment)form.append('comment',comment);
+  if(repost)form.append('repost',repost);
+  form.append('verified',String(postigVerified));
+  form.append('file',file);
+  if(avatar)form.append('avatar',avatar);
+  var btn=document.getElementById('postigSendBtn');
+  btn.disabled=true;btn.textContent='Membuat Post IG...';
+  var r=document.getElementById('postigResult');
+  r.classList.remove('hidden');startConsoleProgress(r,'Render Post IG...');
+  apiFetch(postigEndpointUrl(),{method:'POST',body:form})
+    .then(function(res){return parseApiJson(res)})
+    .then(function(data){showPostigData(data);})
+    .catch(function(e){showPostigData({status:false,creator:'ReyCode',message:'Gagal menghubungi server, coba lagi sebentar lagi yaa.'});})
+    .finally(function(){btn.disabled=false;btn.textContent='✈ Submit Query';});
+}
+if(location.hash==='#postig')openPostigSheet();
+renderPostigCode();
+
 var stalkTab='curl';
 var stalkLastJson=null;
 function stalkEndpointUrl(){
@@ -3282,7 +3478,7 @@ showPageView();
   var methodEl=card.querySelector('.method');var methodText=methodEl?methodEl.textContent.trim():'GET';
   card.innerHTML='<h3>'+data[0]+'</h3><p class="desc">'+data[1]+'</p><div class="endpoint-row"><code>'+data[2]+'</code><span class="method">'+methodText+'</span><button class="try" onclick="'+tryOn+'">▶ TRY</button></div>'+(copyOn?'<button class="copyendpoint" onclick="'+copyOn+'">📋 Copy Endpoint</button>':'');
  });
- var titles={overlay:'Download TikTok',igOverlay:'Download Instagram',ytDlOverlay:'YouTube Download',ytMusOverlay:'YouTube Musik',ytSearchOverlay:'YouTube Search',lyricOverlay:'Lyricdev',carOverlay:'Car Display',ffOverlay:'Fake FF',amOverlay:'AM Finder',tmOverlay:'TempMail',hdOverlay:'HD Gambar',nbOverlay:'NanoBanana',ktjOverlay:'KTJ Kartu Jomok',fcandroOverlay:'Fake Call Android',fciosOverlay:'Fake Call iOS',igqcOverlay:'IG Quote Chat',stalkOverlay:'TikTok Stalker'};
+ var titles={overlay:'Download TikTok',igOverlay:'Download Instagram',ytDlOverlay:'YouTube Download',ytMusOverlay:'YouTube Musik',ytSearchOverlay:'YouTube Search',lyricOverlay:'Lyricdev',carOverlay:'Car Display',ffOverlay:'Fake FF',amOverlay:'AM Finder',tmOverlay:'TempMail',hdOverlay:'HD Gambar',nbOverlay:'NanoBanana',ktjOverlay:'KTJ Kartu Jomok',fcandroOverlay:'Fake Call Android',fciosOverlay:'Fake Call iOS',igqcOverlay:'IG Quote Chat',postigOverlay:'Post IG',stalkOverlay:'TikTok Stalker'};
  document.querySelectorAll('.overlay').forEach(function(ov){
   var sheet=ov.querySelector('.sheet'); if(!sheet)return;
   var head=sheet.querySelector('.sheet-head .path'); if(head&&titles[ov.id])head.textContent=titles[ov.id];

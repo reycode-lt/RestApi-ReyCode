@@ -11,7 +11,8 @@ const BASE_API = "https://api.easemate.ai";
 const SITE_URL = "https://www.easemate.ai";
 const PRODUCT_CODE = "888";
 const PROXY_API_URL = process.env.NANOBANANA_PROXY_API_URL || "https://api.ikyyxd.my.id/v2l/proxy-free/ikyy-xsample";
-const MAX_PROXY_TRIES = 8;
+const MAX_PROXY_TRIES = 30;
+const BAD_PROXY_COOLDOWN_MS = 30 * 60 * 1000;
 const RESULT_DIR = path.join(__dirname, "..", "results", "nanobanana");
 const KEEP_MS = 24 * 60 * 60 * 1000;
 const MAX_BYTES = 10 * 1024 * 1024;
@@ -35,6 +36,41 @@ function httpError(statusCode, message) {
 }
 
 let proxyCache = { at: 0, list: [] };
+const badProxyHosts = new Map();
+
+function proxyHostKey(proxy) {
+  return proxy.host + ":" + proxy.port;
+}
+
+function markProxyBad(proxy) {
+  badProxyHosts.set(proxyHostKey(proxy), Date.now() + BAD_PROXY_COOLDOWN_MS);
+}
+
+function isProxyBad(proxy) {
+  const until = badProxyHosts.get(proxyHostKey(proxy)) || 0;
+  if (until && until <= Date.now()) badProxyHosts.delete(proxyHostKey(proxy));
+  return until > Date.now();
+}
+
+function uniqueShuffledProxies(list) {
+  const seen = new Set();
+  const unique = [];
+  for (const proxy of list) {
+    const key = proxyHostKey(proxy);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    unique.push(proxy);
+  }
+  for (let i = unique.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const tmp = unique[i];
+    unique[i] = unique[j];
+    unique[j] = tmp;
+  }
+  const fresh = unique.filter((proxy) => !isProxyBad(proxy));
+  const bad = unique.filter((proxy) => isProxyBad(proxy));
+  return fresh.concat(bad);
+}
 
 function parseProxy(entry) {
   if (!entry) return null;
@@ -453,27 +489,47 @@ async function create(fields, file) {
   if (!ASPECT_RATIOS.includes(aspectRatio)) throw httpError(400, "Parameter aspectRatio cuma boleh " + ASPECT_RATIOS.join(", ") + ".");
   const quality = String((fields && fields.quality) || "1K").trim().toUpperCase();
   if (!QUALITIES.includes(quality)) throw httpError(400, "Parameter quality cuma boleh 1K, 2K, atau 4K.");
-  const proxies = await fetchProxyList(false);
-  const startIndex = Math.floor(Math.random() * proxies.length);
   let resultUrl = null;
   let lastError = null;
-  for (let attempt = 0; attempt < Math.min(MAX_PROXY_TRIES, proxies.length); attempt++) {
-    const proxy = proxies[(startIndex + attempt) % proxies.length];
-    const client = new NanoBananaClient(proxy);
-    try {
-      const task = await client.startGenerate(prompt, mode === "editimg" ? file : null, { model, aspectRatio, quality });
-      resultUrl = await client.pollResult(task.taskId, task.task_type);
-      break;
-    } catch (err) {
-      lastError = err;
-      const started = /membuat gambar|masih proses|tidak terbaca/i.test(String((err && err.message) || ""));
-      if (started || !isRetryableProxyError(err) || attempt === Math.min(MAX_PROXY_TRIES, proxies.length) - 1) throw err;
-      console.error("[NANOBANANA PROXY ROTATE] attempt " + (attempt + 1) + " gagal: " + String((err && err.message) || err).slice(0, 160));
+  const triedHosts = new Set();
+  for (let round = 0; round < 2 && !resultUrl; round++) {
+    const proxies = uniqueShuffledProxies(await fetchProxyList(round > 0)).filter((proxy) => round === 0 || !triedHosts.has(proxyHostKey(proxy)));
+    const tries = Math.min(MAX_PROXY_TRIES, proxies.length);
+    for (let attempt = 0; attempt < tries; attempt++) {
+      const proxy = proxies[attempt];
+      triedHosts.add(proxyHostKey(proxy));
+      const client = new NanoBananaClient(proxy);
+      try {
+        const task = await client.startGenerate(prompt, mode === "editimg" ? file : null, { model, aspectRatio, quality });
+        resultUrl = await client.pollResult(task.taskId, task.task_type);
+        badProxyHosts.delete(proxyHostKey(proxy));
+        break;
+      } catch (err) {
+        lastError = err;
+        const started = /membuat gambar|masih proses|tidak terbaca/i.test(String((err && err.message) || ""));
+        if (started || !isRetryableProxyError(err)) throw err;
+        markProxyBad(proxy);
+        console.error("[NANOBANANA PROXY ROTATE] round " + (round + 1) + " attempt " + (attempt + 1) + "/" + tries + " gagal: " + String((err && err.message) || err).slice(0, 160));
+      }
     }
   }
-  if (!resultUrl) throw lastError || httpError(502, "NanoBanana gagal, coba lagi sebentar lagi.");
-  const downloadRes = await fetchWithTimeout(resultUrl, {}, 60000);
-  if (!downloadRes.ok) throw httpError(502, "Unduh hasil NanoBanana gagal, coba lagi sebentar lagi.");
+  if (!resultUrl) {
+    if (lastError && /free tokens|used all your/i.test(String(lastError.message || ""))) {
+      throw httpError(502, "Token gratis NanoBanana habis di semua proxy yang dicoba (" + triedHosts.size + " proxy), coba lagi nanti ya.");
+    }
+    throw lastError || httpError(502, "NanoBanana gagal, coba lagi sebentar lagi.");
+  }
+  let downloadRes = null;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      downloadRes = await fetchWithTimeout(resultUrl, {}, 60000);
+      if (downloadRes.ok) break;
+    } catch {
+      downloadRes = null;
+    }
+    if (attempt < 2) await new Promise((resolve) => setTimeout(resolve, 2000));
+  }
+  if (!downloadRes || !downloadRes.ok) throw httpError(502, "Unduh hasil NanoBanana gagal, coba lagi sebentar lagi.");
   const out = Buffer.from(await downloadRes.arrayBuffer());
   if (out.length > 25 * 1024 * 1024) throw httpError(502, "Hasil NanoBanana terlalu besar, coba quality lebih kecil yaa.");
   const detected = hd.detectImage(out);

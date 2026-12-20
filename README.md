@@ -60,7 +60,7 @@ Setup pemilik: buat OAuth Client ID tipe Web application di Google Cloud Console
 | GET | `/stalker/tiktok?username=` | Profil TikTok lengkap dari username, response JSON + avatar |
 | GET | `/stalker/x?username=` | Detail akun X publik dari username/@/link x.com, response JSON + avatar |
 | GET | `/stalker/threads?username=` | Profil Threads publik dari username/@/link threads.com, response JSON + avatar |
-| GET | `/stalker/instagram?username=` | Profil Instagram publik lengkap dari username/@/link instagram.com: bio, followers/following/posts, highlight, postingan + reels terbaru publik, response JSON + avatar |
+| GET | `/stalker/instagram?username=` | Profil Instagram publik lengkap dari username/@/link instagram.com: bio, followers/following/posts, highlight, postingan + reels terbaru publik ter-enrich (thumbnail, likes, comments, views bila publik, timestamp, dimensi, carousel, owner, lokasi), tagged/reposts bila publik, response JSON + avatar |
 | GET | `/status` | Status server dan daftar endpoint |
 | GET | `/riwayat` | Halaman Riwayat hit; JSON bila `Accept: application/json` |
 | GET | `/api/riwayat` | Data JSON riwayat hit tiap endpoint dan total hit |
@@ -149,7 +149,7 @@ Buka `http://localhost:2006/docs`. Host, port, dan baseUrl diatur di `config.js`
 - `scrape/tiktokstalker.js` — profil TikTok dari username
 - `scrape/stalkx.js` — detail akun X publik dari username (credit Rin imup)
 - `scrape/stalkthreads.js` — profil Threads publik dari username (credit Rin imup)
-- `scrape/stalkig.js` — profil Instagram publik lengkap dari username (web profile info/og meta/oEmbed, tanpa login)
+- `scrape/stalkig.js` — profil Instagram publik lengkap dari username (web profile info/SSR profil + SSR post/embed/oEmbed untuk enrich postingan, tanpa login)
 - `scrape/youtube.js` — ytsearch, ytdownload MP4, ytmusik MP3 (hasil di `results/youtube/`, 24 jam)
 - `scrape/lyricsmotion.js` — mesin Lyrics Motion (credit Jeselynn, recode Kyuu)
 

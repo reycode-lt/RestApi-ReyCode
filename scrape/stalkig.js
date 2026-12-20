@@ -82,26 +82,117 @@ function mediaType(node) {
   return "photo";
 }
 
+function bestCandidate(candidates) {
+  if (!Array.isArray(candidates) || !candidates.length) return null;
+  return [...candidates].sort((a, b) => ((b.width || 0) * (b.height || 0)) - ((a.width || 0) * (a.height || 0)))[0] || null;
+}
+
+function mediaIdOf(node) {
+  const raw = node && (node.media_id || node.pk || node.id);
+  if (raw === null || raw === undefined || raw === "") return null;
+  return String(raw).split("_")[0];
+}
+
+function timestampFromMediaId(mediaId) {
+  if (!mediaId || !/^\d{10,}$/.test(String(mediaId))) return null;
+  try {
+    const ms = Number(BigInt(String(mediaId)) >> 23n) + 1314220021721;
+    if (ms < 1262304000000 || ms > Date.now() + 86400000) return null;
+    return Math.floor(ms / 1000);
+  } catch { return null; }
+}
+
+function mapChild(edge) {
+  const node = (edge && edge.node) || edge || {};
+  const cand = bestCandidate(node.image_versions2 && node.image_versions2.candidates);
+  const thumb = node.display_url || node.thumbnail_src || (cand && cand.url) || null;
+  return {
+    shortcode: node.shortcode || node.code || null,
+    media_id: mediaIdOf(node),
+    type: mediaType(node),
+    thumbnail: thumb,
+    display_url: node.display_url || thumb,
+    width: (node.dimensions && node.dimensions.width) || (cand && cand.width) || node.original_width || null,
+    height: (node.dimensions && node.dimensions.height) || (cand && cand.height) || node.original_height || null,
+    is_video: Boolean(node.is_video || node.media_type === 2),
+    video_url: node.video_url || (node.video_versions && node.video_versions[0] && node.video_versions[0].url) || null
+  };
+}
+
 function mapPost(edge) {
   const node = (edge && edge.node) || edge || {};
   const shortcode = node.shortcode || node.code || null;
   const likes = countOf(node.edge_liked_by) ?? countOf(node.edge_media_preview_like) ?? (typeof node.like_count === "number" ? node.like_count : null);
   const comments = countOf(node.edge_media_to_comment) ?? countOf(node.edge_media_to_parent_comment) ?? (typeof node.comment_count === "number" ? node.comment_count : null);
-  const ts = node.taken_at_timestamp || node.taken_at || null;
-  const thumb = node.thumbnail_src || node.display_url || (node.image_versions2 && node.image_versions2.candidates && node.image_versions2.candidates[0] && node.image_versions2.candidates[0].url) || null;
+  const mediaId = mediaIdOf(node);
+  const ts = node.taken_at_timestamp || node.taken_at || timestampFromMediaId(mediaId) || null;
+  const cand = bestCandidate(node.image_versions2 && node.image_versions2.candidates);
+  const thumb = node.thumbnail_src || node.display_url || (cand && cand.url) || null;
+  const sidecar = node.edge_sidecar_to_children && Array.isArray(node.edge_sidecar_to_children.edges) ? node.edge_sidecar_to_children.edges : [];
+  const carouselMedia = Array.isArray(node.carousel_media) ? node.carousel_media : [];
+  const children = sidecar.length ? sidecar.map(mapChild) : carouselMedia.map(mapChild);
+  const owner = node.owner || node.user || null;
+  const type = mediaType(node);
   return {
     shortcode,
-    url: shortcode ? "https://www.instagram.com/p/" + shortcode + "/" : null,
-    type: mediaType(node),
+    media_id: mediaId,
+    url: shortcode ? "https://www.instagram.com/" + (type === "reel" ? "reel" : "p") + "/" + shortcode + "/" : null,
+    type,
+    product_type: node.product_type || null,
     caption: captionOf(node),
     likes,
     comments,
-    views: typeof node.video_view_count === "number" ? node.video_view_count : (typeof node.play_count === "number" ? node.play_count : null),
+    views: typeof node.video_view_count === "number" ? node.video_view_count : (typeof node.play_count === "number" ? node.play_count : (typeof node.view_count === "number" ? node.view_count : null)),
     thumbnail: thumb,
+    display_url: node.display_url || thumb,
+    width: (node.dimensions && node.dimensions.width) || (cand && cand.width) || node.original_width || null,
+    height: (node.dimensions && node.dimensions.height) || (cand && cand.height) || node.original_height || null,
     timestamp: ts,
     taken_at: ts ? new Date(ts * 1000).toISOString() : null,
-    is_video: Boolean(node.is_video || node.media_type === 2)
+    is_video: Boolean(node.is_video || node.media_type === 2),
+    video_url: node.video_url || (node.video_versions && node.video_versions[0] && node.video_versions[0].url) || null,
+    duration: typeof node.video_duration === "number" ? node.video_duration : null,
+    carousel_count: children.length || (typeof node.carousel_media_count === "number" ? node.carousel_media_count : null),
+    carousel: children,
+    owner: owner ? { username: owner.username || null, full_name: owner.full_name || null, avatar: owner.profile_pic_url || null, verified: typeof owner.is_verified === "boolean" ? owner.is_verified : null } : null,
+    location: node.location ? { name: node.location.name || null, slug: node.location.slug || null } : null,
+    accessibility_caption: node.accessibility_caption || null
   };
+}
+
+function postScore(post) {
+  if (!post) return 0;
+  return ["thumbnail", "likes", "comments", "views", "timestamp", "width", "media_id", "caption", "carousel_count", "owner"]
+    .filter((k) => post[k] !== null && post[k] !== undefined && post[k] !== "").length;
+}
+
+function mergePost(base, extra) {
+  if (!base) return extra;
+  if (!extra) return base;
+  const merged = { ...base };
+  for (const key of Object.keys(extra)) {
+    const cur = merged[key];
+    const val = extra[key];
+    if ((cur === null || cur === undefined || cur === "" || (Array.isArray(cur) && !cur.length)) && val !== null && val !== undefined && val !== "" && !(Array.isArray(val) && !val.length)) {
+      merged[key] = val;
+    }
+  }
+  if (!merged.timestamp && merged.media_id) {
+    merged.timestamp = timestampFromMediaId(merged.media_id);
+    if (merged.timestamp) merged.taken_at = new Date(merged.timestamp * 1000).toISOString();
+  }
+  if (!merged.display_url && merged.thumbnail) merged.display_url = merged.thumbnail;
+  return merged;
+}
+
+function mergePostList(base, extra) {
+  const list = Array.isArray(base) ? [...base] : [];
+  for (const post of Array.isArray(extra) ? extra : []) {
+    const at = list.findIndex((p) => p.shortcode && post.shortcode && p.shortcode === post.shortcode);
+    if (at >= 0) list[at] = mergePost(list[at], post);
+    else if (post.shortcode || post.thumbnail) list.push(post);
+  }
+  return list;
 }
 
 function mapEdges(edge, limit) {
@@ -286,6 +377,29 @@ function collectFromData(data, username, acc) {
       const tagged = mapEdges(taggedConn, 12);
       if (tagged.length > acc.tagged.length) acc.tagged = tagged;
     }
+    for (const key of ["polaris_reposts_connection", "edge_user_to_reposts", "reposts_connection"]) {
+      const conn = obj[key];
+      if (conn && Array.isArray(conn.edges) && conn.edges.length) {
+        const reposts = mapEdges(conn, 12);
+        if (reposts.length > acc.reposts.length) acc.reposts = reposts;
+      }
+    }
+    for (const key of ["edge_highlight_reels", "highlight_reels", "polaris_highlight_reels_connection"]) {
+      const conn = obj[key];
+      const edges = conn && Array.isArray(conn.edges) ? conn.edges : (Array.isArray(conn) ? conn : []);
+      if (edges.length) {
+        const highlights = edges.slice(0, 24).map((edge) => {
+          const node = (edge && edge.node) || edge || {};
+          const cover = node.cover_media_cropped_thumbnail || node.cover_media || {};
+          return {
+            id: node.id || null,
+            title: node.title || "",
+            cover: cover.url || cover.thumbnail_src || cover.display_url || (node.cover_media_cropped_thumbnail && node.cover_media_cropped_thumbnail.url) || null
+          };
+        }).filter((h) => h.id || h.title || h.cover);
+        if (highlights.length > acc.highlights.length) acc.highlights = highlights;
+      }
+    }
   });
   return acc;
 }
@@ -296,8 +410,14 @@ function profileFromCollected(acc, username, source) {
   if (user.edge_followed_by || user.edge_owner_to_timeline_media) {
     const legacy = fromWebProfile(user, username);
     if (legacy) {
-      if (!legacy.posts.length && acc.posts.length && !legacy.private) legacy.posts = acc.posts;
-      if (!legacy.reels.length && acc.reels.length && !legacy.private) legacy.reels = acc.reels;
+      if (!legacy.private) {
+        legacy.posts = mergePostList(legacy.posts, acc.posts);
+        legacy.reels = mergePostList(legacy.reels, mergePostList(acc.reels, legacy.posts.filter((post) => post.type === "reel" || post.is_video)));
+        legacy.tagged = mergePostList(legacy.tagged, acc.tagged);
+        legacy.reposts = mergePostList(legacy.reposts, acc.reposts);
+        if (!legacy.highlights.length && acc.highlights.length) legacy.highlights = acc.highlights;
+        if (legacy.highlight_count === null && acc.highlights.length) legacy.highlight_count = acc.highlights.length;
+      }
       legacy.source = source;
       return legacy;
     }
@@ -331,20 +451,20 @@ function profileFromCollected(acc, username, source) {
     following,
     following_count: following,
     posts_count: postsCount,
-    highlight_count: numOrNull(user.highlight_reel_count),
-    highlights: [],
+    highlight_count: numOrNull(user.highlight_reel_count) ?? (acc.highlights.length || null),
+    highlights: isPrivate ? [] : acc.highlights,
     mutual_followers: [],
     posts: isPrivate ? [] : acc.posts,
-    reels: isPrivate ? [] : acc.reels,
+    reels: isPrivate ? [] : mergePostList(acc.reels, acc.posts.filter((post) => post.type === "reel" || post.is_video)),
     tagged: isPrivate ? [] : acc.tagged,
-    reposts: [],
+    reposts: isPrivate ? [] : acc.reposts,
     profile_url: "https://www.instagram.com/" + user.username + "/",
     source
   };
 }
 
 function parseSsrHtml(html, username) {
-  const acc = { user: null, userScore: 0, posts: [], reels: [], tagged: [], postsCount: null };
+  const acc = { user: null, userScore: 0, posts: [], reels: [], tagged: [], reposts: [], highlights: [], postsCount: null };
   const scripts = html.match(/<script[^>]*type="application\/json"[^>]*>([\s\S]*?)<\/script>/g) || [];
   for (const tag of scripts) {
     const body = tag.replace(/^<script[^>]*>/, "").replace(/<\/script>$/, "");
@@ -386,17 +506,150 @@ function mergeProfile(base, extra) {
       merged[key] = val;
     }
   }
+  for (const key of ["posts", "reels", "tagged", "reposts"]) {
+    merged[key] = mergePostList(merged[key], extra[key]);
+  }
+  if (!merged.highlights.length && extra.highlights && extra.highlights.length) merged.highlights = extra.highlights;
+  if (merged.highlight_count === null && merged.highlights.length) merged.highlight_count = merged.highlights.length;
+  if (!merged.private) {
+    merged.reels = mergePostList(merged.reels, merged.posts.filter((post) => post.type === "reel" || post.is_video));
+  }
   if (merged.private) {
     merged.posts = [];
     merged.reels = [];
     merged.tagged = [];
     merged.reposts = [];
+    merged.highlights = [];
   }
   return merged;
 }
 
 function isComplete(profile) {
-  return Boolean(profile && profile.followers !== null && profile.verified !== null && profile.private !== null && (profile.private || profile.posts.length));
+  if (!profile || profile.followers === null || profile.verified === null || profile.private === null) return false;
+  if (profile.private) return true;
+  if (!profile.posts.length) return false;
+  return profile.posts.every((post) => post.thumbnail && post.timestamp);
+}
+
+function collectMediaNode(data, shortcode) {
+  let found = null;
+  let foundScore = -1;
+  deepWalk(data, (obj) => {
+    if (Array.isArray(obj)) return;
+    const code = obj.shortcode || obj.code;
+    if (code !== shortcode) return;
+    const post = mapPost(obj);
+    const score = postScore(post);
+    if (score > foundScore) {
+      found = post;
+      foundScore = score;
+    }
+  });
+  return found;
+}
+
+function parseMediaHtml(html, shortcode) {
+  let best = null;
+  const scripts = html.match(/<script[^>]*type="application\/json"[^>]*>([\s\S]*?)<\/script>/g) || [];
+  for (const tag of scripts) {
+    const body = tag.replace(/^<script[^>]*>/, "").replace(/<\/script>$/, "");
+    let json = null;
+    try { json = JSON.parse(body); } catch { continue; }
+    const post = collectMediaNode(json, shortcode);
+    if (post && postScore(post) > postScore(best)) best = post;
+  }
+  const ogImage = metaContent(html, "og:image");
+  const ogTitle = metaContent(html, "og:title");
+  const ogDescription = metaContent(html, "og:description");
+  const likes = parseCount(ogDescription, ["suka", "likes"]);
+  const comments = parseCount(ogDescription, ["komentar", "comments"]);
+  if (ogImage || likes !== null || comments !== null) {
+    const fromMeta = {
+      shortcode,
+      thumbnail: ogImage || null,
+      display_url: ogImage || null,
+      likes,
+      comments,
+      caption: ogTitle && !/login/i.test(ogTitle) ? ogTitle.replace(/\s+on Instagram.*$/i, "").slice(0, 300) : ""
+    };
+    best = mergePost(best, fromMeta);
+  }
+  return best;
+}
+
+async function enrichPost(post, username, apiHeaders) {
+  if (!post || !post.shortcode) return post;
+  let enriched = post;
+  const needsDetail = !enriched.thumbnail || enriched.likes === null || enriched.comments === null || !enriched.timestamp || (enriched.is_video && enriched.views === null);
+  if (!needsDetail) return enriched;
+  const pageHeaders = {
+    "User-Agent": USER_AGENTS[0],
+    Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
+    "Accept-Language": "en-US,en;q=0.9",
+    Referer: "https://www.instagram.com/" + encodeURIComponent(username) + "/",
+    "Sec-Fetch-Dest": "document",
+    "Sec-Fetch-Mode": "navigate",
+    "Sec-Fetch-Site": "same-origin",
+    "Upgrade-Insecure-Requests": "1"
+  };
+  const paths = [
+    "https://www.instagram.com/p/" + post.shortcode + "/",
+    "https://www.instagram.com/reel/" + post.shortcode + "/",
+    "https://www.instagram.com/p/" + post.shortcode + "/embed/captioned/"
+  ];
+  for (const url of paths) {
+    if (enriched.thumbnail && enriched.likes !== null && enriched.comments !== null && enriched.timestamp) break;
+    try {
+      const resp = await fetch(url, { signal: AbortSignal.timeout(20000), redirect: "manual", headers: pageHeaders });
+      const html = await resp.text().catch(() => "");
+      if (!html || html.length < 1000) continue;
+      const parsed = parseMediaHtml(html, post.shortcode);
+      if (parsed) enriched = mergePost(enriched, parsed);
+    } catch {}
+  }
+  if (!enriched.thumbnail || !enriched.media_id || !enriched.width) {
+    try {
+      const { json } = await getJson(
+        "https://www.instagram.com/api/v1/oembed/?url=" + encodeURIComponent("https://www.instagram.com/p/" + post.shortcode + "/"),
+        { "User-Agent": USER_AGENTS[0], Accept: "application/json" }
+      );
+      if (json && json.thumbnail_url) {
+        enriched = mergePost(enriched, {
+          shortcode: post.shortcode,
+          media_id: json.media_id ? String(json.media_id).split("_")[0] : null,
+          thumbnail: json.thumbnail_url,
+          display_url: json.thumbnail_url,
+          width: json.thumbnail_width || null,
+          height: json.thumbnail_height || null,
+          caption: json.title ? String(json.title).slice(0, 300) : "",
+          owner: json.author_name ? { username: json.author_name, full_name: null, avatar: null, verified: null } : null
+        });
+      }
+    } catch {}
+  }
+  if ((enriched.likes === null || enriched.comments === null) && enriched.media_id) {
+    try {
+      const { json } = await getJson(
+        "https://i.instagram.com/api/v1/media/" + enriched.media_id + "/info/",
+        apiHeaders(USER_AGENTS[0])
+      );
+      const item = json && Array.isArray(json.items) && json.items[0];
+      if (item) enriched = mergePost(enriched, mapPost(item));
+    } catch {}
+  }
+  return enriched;
+}
+
+async function enrichProfilePosts(profile, username, apiHeaders) {
+  if (!profile || profile.private || !profile.posts.length) return profile;
+  const enrichedPosts = [];
+  for (let i = 0; i < profile.posts.length; i += 4) {
+    const batch = profile.posts.slice(i, i + 4);
+    enrichedPosts.push(...await Promise.all(batch.map((post) => enrichPost(post, username, apiHeaders).catch(() => post))));
+  }
+  profile.posts = enrichedPosts;
+  profile.reels = mergePostList(profile.reels, enrichedPosts.filter((post) => post.type === "reel" || post.is_video));
+  return profile;
 }
 
 async function getJson(url, headers) {
@@ -523,7 +776,7 @@ async function stalkig(input) {
         let json = null;
         try { json = JSON.parse(text); } catch {}
         if (json && json.data) {
-          const acc = collectFromData(json.data, username, { user: null, userScore: 0, posts: [], reels: [], tagged: [], postsCount: null });
+          const acc = collectFromData(json.data, username, { user: null, userScore: 0, posts: [], reels: [], tagged: [], reposts: [], highlights: [], postsCount: null });
           const profile = profileFromCollected(acc, username, "graphql");
           if (profile) best = mergeProfile(best, profile);
         }
@@ -543,6 +796,7 @@ async function stalkig(input) {
     } catch {}
   }
   if (best) {
+    best = await enrichProfilePosts(best, username, apiHeaders).catch(() => best);
     cache.set(key, { at: Date.now(), data: best });
     return best;
   }
@@ -559,3 +813,6 @@ module.exports.fromWebProfile = fromWebProfile;
 module.exports.parseSsrHtml = parseSsrHtml;
 module.exports.fromOgMeta = fromOgMeta;
 module.exports.parseCount = parseCount;
+module.exports.mapPost = mapPost;
+module.exports.enrichPost = enrichPost;
+module.exports.parseMediaHtml = parseMediaHtml;

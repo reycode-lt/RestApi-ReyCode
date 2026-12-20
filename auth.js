@@ -854,4 +854,29 @@ function refundApiKey(check) {
   saveDb();
   return true;
 }
-module.exports = { handle, sessionUser, requireApiKey, chargeApiKey, refundApiKey, googleConfigured, meldapayConfigured, checkoutPricing, plans, isOwnerEmail };
+function addInstallHistory(userId, entry) {
+  const user = db.users.find((item) => item.id === userId);
+  if (!user) return false;
+  if (!Array.isArray(user.installHistory)) user.installHistory = [];
+  user.installHistory.unshift({
+    id: String(entry.id || ""),
+    date: String(entry.date || new Date().toISOString()),
+    domainPanel: String(entry.domainPanel || ""),
+    domainNode: String(entry.domainNode || ""),
+    eggs: Array.isArray(entry.eggs) ? entry.eggs.map(String).slice(0, 11) : [],
+    usernamePanel: String(entry.usernamePanel || ""),
+    status: entry.status === "done" ? "done" : "failed",
+    durationSec: Math.max(0, Math.round(Number(entry.durationSec) || 0)),
+    location: String(entry.location || ""),
+    ram: Math.max(0, Math.round(Number(entry.ram) || 0))
+  });
+  user.installHistory = user.installHistory.slice(0, 50);
+  saveDb();
+  return true;
+}
+function getInstallHistory(userId) {
+  const user = db.users.find((item) => item.id === userId);
+  if (!user || !Array.isArray(user.installHistory)) return [];
+  return user.installHistory.slice(0, 50);
+}
+module.exports = { handle, sessionUser, addInstallHistory, getInstallHistory, requireApiKey, chargeApiKey, refundApiKey, googleConfigured, meldapayConfigured, checkoutPricing, plans, isOwnerEmail };

@@ -73,7 +73,7 @@ function cleanup() {
   }
 }
 
-async function runJob(job, input, runner) {
+async function runJob(job, input, runner, onFinish) {
   const secrets = [input.password, input.passwordPanel];
   const push = (text) => {
     job.console = (job.console + maskSecrets(text, secrets)).slice(-120000);
@@ -121,10 +121,26 @@ async function runJob(job, input, runner) {
   } finally {
     input.password = "";
     job.finishedAt = Date.now();
+    if (typeof onFinish === "function") {
+      try {
+        onFinish(job.userId, {
+          id: job.id,
+          date: new Date(job.finishedAt).toISOString(),
+          domainPanel: job.domainPanel,
+          domainNode: job.domainNode,
+          eggs: job.eggs.map((id) => { const egg = engine.EGG_CATALOG.find((item) => item.id === id); return egg ? "ReyCodeDGTL \u2022 " + egg.label : id; }),
+          usernamePanel: input.usernamePanel,
+          status: job.status,
+          durationSec: Math.round((job.finishedAt - (job.startedAt || job.createdAt)) / 1000),
+          location: job.result ? job.result.location || "" : input.location || "",
+          ram: input.ram
+        });
+      } catch {}
+    }
   }
 }
 
-function startJob(userId, body, runner) {
+function startJob(userId, body, runner, onFinish) {
   cleanup();
   const checked = validate(body || {});
   if (checked.error) return { code: 400, error: checked.error };
@@ -152,7 +168,7 @@ function startJob(userId, body, runner) {
     result: null
   };
   jobs.set(job.id, job);
-  runJob(job, checked.value, runner || engine.installPanelAndWings);
+  runJob(job, checked.value, runner || engine.installPanelAndWings, onFinish);
   return { code: 202, job: publicJob(job) };
 }
 
@@ -186,9 +202,12 @@ async function handle(req, res, url, auth, ok, fail) {
   }
   if (url.pathname === "/api/installpanel/start" && req.method === "POST") {
     const body = await readBody(req);
-    const started = startJob(user.id, body);
+    const started = startJob(user.id, body, null, auth.addInstallHistory);
     if (started.error) return fail(res, started.code, started.error);
     return ok(res, { job: started.job });
+  }
+  if (url.pathname === "/api/installpanel/history" && req.method === "GET") {
+    return ok(res, { history: auth.getInstallHistory(user.id) });
   }
   const match = url.pathname.match(/^\/api\/installpanel\/job\/([a-f0-9]{32})$/);
   if (match && req.method === "GET") {

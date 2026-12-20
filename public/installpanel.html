@@ -45,6 +45,7 @@ input:focus{background:#fff;box-shadow:3px 3px 0 #ffd21f}
 .copy{border:2.5px solid #141414;background:#ffd21f;border-radius:10px;font-weight:900;padding:0 13px;box-shadow:2.5px 2.5px 0 #141414}
 .bottomnav{position:fixed;left:50%;transform:translateX(-50%);bottom:9px;z-index:55;width:min(616px,calc(100vw - 20px));background:#fff;border:3px solid #141414;border-radius:16px;box-shadow:5px 5px 0 #1d9bf0,5px 5px 0 3px #141414;display:grid;grid-template-columns:repeat(5,1fr);padding:5px;gap:4px}
 .bottomnav a{color:#555;border-radius:14px;padding:5px 2px;font-size:11px;font-weight:800;display:grid;place-items:center;gap:2px}.bottomnav .bic{font-size:15px;font-weight:900;color:#141414}
+.hist{border:2.5px solid #141414;border-radius:13px;background:#fffaf0;padding:11px 12px;margin-bottom:10px}.hist b{font-size:13.5px}.hist .meta{color:#555;font-weight:600;font-size:12px;margin-top:3px;line-height:1.55}.pill{display:inline-block;border:2px solid #141414;border-radius:999px;padding:1px 9px;font-size:11px;font-weight:900;margin-left:7px}.pill.done{background:#c9f2d4}.pill.failed{background:#ffd6d6}.empty{color:#666;font-weight:600;text-align:center;padding:14px 0}
 .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(90px);background:#141414;color:#fff;border:3px solid #141414;border-radius:999px;padding:11px 18px;font-weight:800;box-shadow:4px 4px 0 #ffd21f;transition:.25s;z-index:60;max-width:92vw;text-align:center}
 .toast.show{transform:translateX(-50%)}
 @media(max-width:430px){.egg{font-size:11.5px;padding:10px 2px}h1{font-size:36px}}
@@ -89,6 +90,7 @@ input:focus{background:#fff;box-shadow:3px 3px 0 #ffd21f}
 <label>CAPIKEY (PTLC)</label><div class="keybox"><code id="capikey"></code><button class="copy" type="button" data-copy="capikey">Salin</button></div>
 <p class="note">Simpan API key ini sekarang, hasil cuma tampil ke akun kamu dan hilang setelah 1 jam.</p>
 </section>
+<section class="card"><h2>History Install<span class="hint">privat, cuma akun kamu</span></h2><div id="historyList"><p class="empty">Memuat history...</p></div><p class="note">Password VPS dan API key tidak disimpan di history.</p></section>
 <section class="card"><h2>Setelah selesai kamu dapat:</h2><p class="note" style="margin:0">Panel + Wings aktif • APIKEY &amp; CAPIKEY • Egg terpasang</p></section>
 </main>
 <nav class="bottomnav">
@@ -120,8 +122,23 @@ function renderJob(job){
     document.getElementById("apikey").textContent=r.apikey||"";
     document.getElementById("capikey").textContent=r.capikey||"";
   }
-  if(job.status==="done"||job.status==="failed"){clearInterval(timer);btn.disabled=false;btn.textContent="▶ INSTALL SEKARANG";toast(job.status==="done"?"Install selesai":"Install gagal, cek console");}
+  if(job.status==="done"||job.status==="failed"){clearInterval(timer);btn.disabled=false;btn.textContent="▶ INSTALL SEKARANG";toast(job.status==="done"?"Install selesai":"Install gagal, cek console");loadHistory();}
 }
+async function loadHistory(){
+  try{
+    const res=await fetch("/api/installpanel/history");
+    const data=await res.json();
+    const list=document.getElementById("historyList");
+    if(!data.status||!data.result.history.length){list.innerHTML='<p class="empty">Belum ada history install. Install pertamamu bakal muncul di sini.</p>';return;}
+    list.innerHTML=data.result.history.map(h=>{
+      const d=new Date(h.date);
+      const tgl=d.toLocaleString("id-ID",{timeZone:"Asia/Jakarta",day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"});
+      const dur=h.durationSec>=60?Math.floor(h.durationSec/60)+" menit "+(h.durationSec%60)+" detik":h.durationSec+" detik";
+      return '<div class="hist"><b>'+esc(h.domainPanel)+'</b><span class="pill '+esc(h.status)+'">'+(h.status==="done"?"Berhasil":"Gagal")+'</span><div class="meta">'+esc(tgl)+' WIB • '+esc(dur)+'<br>Node: '+esc(h.domainNode)+' • Username: '+esc(h.usernamePanel)+(h.location?' • '+esc(h.location):'')+'<br>Egg: '+esc((h.eggs||[]).join(", "))+'</div></div>';
+    }).join("");
+  }catch{ }
+}
+loadHistory();
 async function poll(id){try{const res=await fetch("/api/installpanel/job/"+id);const data=await res.json();if(data.status)renderJob(data.result.job);}catch{}}
 btn.onclick=async()=>{
   const body={ip:document.getElementById("ip").value.trim(),password:document.getElementById("password").value,domainPanel:document.getElementById("domainPanel").value.trim(),domainNode:document.getElementById("domainNode").value.trim(),ram:Number(document.getElementById("ram").value),location:document.getElementById("location").value.trim(),usernamePanel:document.getElementById("usernamePanel").value.trim(),passwordPanel:document.getElementById("passwordPanel").value,eggs:[...document.querySelectorAll(".egg.on")].map(b=>b.dataset.id)};

@@ -1,0 +1,365 @@
+const fs = require("fs");
+const path = require("path");
+const crypto = require("crypto");
+const config = require("../config");
+const hd = require("./hd");
+
+const BASE_API = "https://api.easemate.ai";
+const SITE_URL = "https://www.easemate.ai";
+const PRODUCT_CODE = "888";
+const RESULT_DIR = path.join(__dirname, "..", "results", "nanobanana");
+const KEEP_MS = 24 * 60 * 60 * 1000;
+const MAX_BYTES = 10 * 1024 * 1024;
+const MODELS = {
+  "nano-banana": 10041,
+  "nano-banana-pro": 10093,
+  "nano-banana-2": 10171,
+  "nano-banana-2-lite": 10500,
+  "nano-banana-2.1": 10520,
+  "nano-banana-3": 10894
+};
+const ASPECT_RATIOS = ["1:1", "16:9", "9:16", "4:3", "3:4", "3:2", "2:3"];
+const QUALITIES = ["1K", "2K", "4K"];
+
+let wasmCtx = null;
+
+function httpError(statusCode, message) {
+  const err = new Error(message);
+  err.statusCode = statusCode;
+  return err;
+}
+
+async function fetchWithTimeout(url, options, timeoutMs) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs || 30000);
+  try {
+    return await fetch(url, { ...options, signal: controller.signal });
+  } catch (err) {
+    if (err && err.name === "AbortError") throw httpError(504, "Proses NanoBanana timeout, coba lagi sebentar lagi.");
+    throw httpError(502, "Gagal menghubungi layanan NanoBanana, coba lagi sebentar lagi.");
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function initWasm(visitorId) {
+  if (wasmCtx && wasmCtx.visitorId === visitorId) return wasmCtx;
+  const htmlRes = await fetchWithTimeout(SITE_URL + "/nano-banana-ai", {}, 30000);
+  const html = await htmlRes.text();
+  const wasmVer = (html.match(/wasmVersion:"([^"]+)"/) || [])[1] || String(Date.now());
+  const wasmRes = await fetchWithTimeout(SITE_URL + "/_wasm/chat_generator.wasm?v=" + encodeURIComponent(wasmVer), {}, 30000);
+  if (!wasmRes.ok) throw httpError(502, "Layanan NanoBanana lagi tidak tersedia, coba lagi sebentar lagi.");
+  const wasmBuf = await wasmRes.arrayBuffer();
+  const fakeWindow = {
+    location: { origin: SITE_URL },
+    localStorage: {
+      getItem: (k) => (k === "app-main" ? JSON.stringify({ visitorId }) : null)
+    }
+  };
+  let rt = null;
+  let ha = null;
+  let ho = null;
+  let sa = 0;
+  const dec = new TextDecoder("utf-8", { ignoreBOM: true, fatal: true });
+  const enc = new TextEncoder();
+  const memU8 = () => (!ha || ha.byteLength === 0 ? (ha = new Uint8Array(rt.memory.buffer)) : ha);
+  const memDV = () => (!ho || ho.buffer.detached || ho.buffer !== rt.memory.buffer ? (ho = new DataView(rt.memory.buffer)) : ho);
+  const readStr = (ptr, len) => dec.decode(memU8().subarray(ptr >>> 0, (ptr >>> 0) + len));
+  const isNil = (v) => v == null;
+  const addRef = (v) => {
+    const idx = rt.__externref_table_alloc();
+    rt.__wbindgen_export_2.set(idx, v);
+    return idx;
+  };
+  const tryWrap = (fn, args) => {
+    try {
+      return fn.apply(null, args);
+    } catch (err) {
+      rt.__wbindgen_exn_store(addRef(err));
+    }
+  };
+  const writeStr = (str, malloc, realloc) => {
+    if (realloc === undefined) {
+      const bytes = enc.encode(str);
+      const ptr = malloc(bytes.length, 1) >>> 0;
+      memU8().subarray(ptr, ptr + bytes.length).set(bytes);
+      sa = bytes.length;
+      return ptr;
+    }
+    let len = str.length;
+    let ptr = malloc(len, 1) >>> 0;
+    const u8 = memU8();
+    let i = 0;
+    for (; i < len; i++) {
+      const c = str.charCodeAt(i);
+      if (c > 127) break;
+      u8[ptr + i] = c;
+    }
+    if (i !== len) {
+      if (i !== 0) str = str.slice(i);
+      ptr = realloc(ptr, len, (len = i + str.length * 3), 1) >>> 0;
+      const slice = memU8().subarray(ptr + i, ptr + len);
+      const res = enc.encodeInto(str, slice);
+      i += res.written || 0;
+      ptr = realloc(ptr, len, i, 1) >>> 0;
+    }
+    sa = i;
+    return ptr;
+  };
+  const wbg = {
+    __wbg_call_13410aac570ffff7: (...a) => tryWrap((fn, ctx) => fn.call(ctx), a),
+    __wbg_getItem_9fc74b31b896f95a: (...a) => tryWrap((outPtr, storage, kPtr, kLen) => {
+      const val = storage.getItem(readStr(kPtr, kLen));
+      const ptr = isNil(val) ? 0 : writeStr(val, rt.__wbindgen_malloc, rt.__wbindgen_realloc);
+      const len = sa;
+      memDV().setInt32(outPtr + 4, len, true);
+      memDV().setInt32(outPtr + 0, ptr, true);
+    }, a),
+    __wbg_instanceof_Window_12d20d558ef92592: () => true,
+    __wbg_localStorage_9330af8bf39365ba: (...a) => tryWrap((w) => (isNil(w.localStorage) ? 0 : addRef(w.localStorage)), a),
+    __wbg_location_92d89c32ae076cab: (w) => w.location,
+    __wbg_log_6c7b5f4f00b8ce3f: () => {},
+    __wbg_newnoargs_254190557c45b4ec: (ptr, len) => new Function(readStr(ptr, len)),
+    __wbg_origin_00892013881c6e2b: (...a) => tryWrap((outPtr, loc) => {
+      const ptr = writeStr(loc.origin, rt.__wbindgen_malloc, rt.__wbindgen_realloc);
+      memDV().setInt32(outPtr + 4, sa, true);
+      memDV().setInt32(outPtr + 0, ptr, true);
+    }, a),
+    __wbg_static_accessor_GLOBAL_8921f820c2ce3f12: () => addRef(fakeWindow),
+    __wbg_static_accessor_GLOBAL_THIS_f0a4409105898184: () => addRef(fakeWindow),
+    __wbg_static_accessor_SELF_995b214ae681ff99: () => addRef(fakeWindow),
+    __wbg_static_accessor_WINDOW_cde3890479c675ea: () => addRef(fakeWindow),
+    __wbg_stringify_b98c93d0a190446a: (...a) => tryWrap((v) => JSON.stringify(v), a),
+    __wbg_wbindgenisnull_f3037694abe4d97a: (v) => v === null,
+    __wbg_wbindgenisobject_307a53c6bd97fbf8: (v) => typeof v === "object" && v !== null,
+    __wbg_wbindgenisstring_d4fa939789f003b0: (v) => typeof v === "string",
+    __wbg_wbindgenisundefined_c4b71d073b92f3c5: (v) => v === undefined,
+    __wbg_wbindgenstringget_0f16a6ddddef376f: (outPtr, val) => {
+      const s = typeof val === "string" ? val : undefined;
+      let ptr = 0;
+      let len = 0;
+      if (!isNil(s)) {
+        ptr = writeStr(s, rt.__wbindgen_malloc, rt.__wbindgen_realloc);
+        len = sa;
+      }
+      memDV().setInt32(outPtr + 4, len, true);
+      memDV().setInt32(outPtr + 0, ptr, true);
+    },
+    __wbg_wbindgenthrow_451ec1a8469d7eb6: (ptr, len) => {
+      throw new Error(readStr(ptr, len));
+    },
+    __wbindgen_cast_2241b6af4c4b2941: (ptr, len) => readStr(ptr, len),
+    __wbindgen_init_externref_table: () => {
+      const tbl = rt.__wbindgen_export_2;
+      const base = tbl.grow(4);
+      tbl.set(0, undefined);
+      tbl.set(base + 0, undefined);
+      tbl.set(base + 1, null);
+      tbl.set(base + 2, true);
+      tbl.set(base + 3, false);
+    }
+  };
+  const { instance } = await WebAssembly.instantiate(wasmBuf, { wbg });
+  rt = instance.exports;
+  if (rt.__wbindgen_start) rt.__wbindgen_start();
+  function sign(body) {
+    const ts = String(BigInt(Date.now()) * 1000000n);
+    const ptr = writeStr(ts, rt.__wbindgen_malloc, rt.__wbindgen_realloc);
+    const res = rt.get_signs(body, ptr, sa);
+    try {
+      return JSON.parse(readStr(res[0], res[1]));
+    } finally {
+      rt.__wbindgen_free(res[0], res[1], 1);
+    }
+  }
+  wasmCtx = { visitorId, sign };
+  return wasmCtx;
+}
+
+class NanoBananaClient {
+  constructor() {
+    this.visitorId = crypto.randomUUID().replace(/-/g, "");
+    this.identityId = "";
+  }
+  async _post(endpoint, body) {
+    const ctx = await initWasm(this.visitorId);
+    const signed = ctx.sign(body || {});
+    const headers = {
+      "Content-Type": "application/json",
+      Site: "www.easemate.ai",
+      Lang: "en",
+      Language: "en",
+      "client-type": "web",
+      "client-name": "chatpdf",
+      "product-code": PRODUCT_CODE,
+      "device-identifier": this.visitorId,
+      "device-uuid": this.visitorId,
+      "device-type": "web",
+      "device-platform": "Linux",
+      sign: String(signed.sign),
+      timestamp: String(signed.timestamp),
+      Origin: SITE_URL,
+      Referer: SITE_URL + "/"
+    };
+    if (this.identityId) headers["identity-id"] = this.identityId;
+    const res = await fetchWithTimeout(BASE_API + endpoint, {
+      method: "POST",
+      headers,
+      body: JSON.stringify(body || {})
+    }, 60000);
+    const json = await res.json().catch(() => null);
+    if (!json || json.code !== 200) {
+      const message = json && json.message ? String(json.message) : "HTTP " + res.status;
+      throw httpError(502, "NanoBanana gagal: " + message.slice(0, 180));
+    }
+    return json.data;
+  }
+  async ensureIdentity() {
+    if (this.identityId) return this.identityId;
+    const data = await this._post("/api2/task/identity_id", {});
+    this.identityId = (data && data.identity_id) || data || "";
+    return this.identityId;
+  }
+  async uploadImage(file) {
+    await this.ensureIdentity();
+    const buf = file.data;
+    const detected = hd.detectImage(buf);
+    const sha256 = crypto.createHash("sha256").update(buf).digest("hex");
+    const key = "upload/" + this.visitorId + "/" + sha256 + "_" + Date.now() + "." + detected.ext;
+    const up = await this._post("/api2/task/query_upload_url", { key, value: sha256 });
+    if (up && up.upload_url && up.action === 0) {
+      const putRes = await fetchWithTimeout(up.upload_url, {
+        method: "PUT",
+        headers: { "Content-Type": detected.mime },
+        body: buf
+      }, 60000);
+      if (!putRes.ok) throw httpError(502, "Upload gambar ke NanoBanana gagal, coba lagi sebentar lagi.");
+    }
+    return {
+      img_info: {
+        s3_name: key,
+        s3_url: up && up.download_url,
+        size: buf.length,
+        origin_name: String(file.filename || "gambar." + detected.ext).replace(/[^\w.\- ]+/g, "_").slice(0, 80)
+      }
+    };
+  }
+  async pollResult(taskId, taskType) {
+    await this.ensureIdentity();
+    const start = Date.now();
+    while (Date.now() - start < 180000) {
+      let res;
+      try {
+        res = await this._post("/api2/async/query_generate_image", { taskId, task_type: taskType });
+      } catch (err) {
+        if (err && (err.statusCode === 504 || err.statusCode === 502)) {
+          await new Promise((resolve) => setTimeout(resolve, 2500));
+          continue;
+        }
+        throw err;
+      }
+      if (res && res.status === "SUCCESS") {
+        let finalUrl = res.url;
+        try {
+          const signed = await this._post("/api2/task/url_sign", { key: res.url });
+          if (signed && signed.url) finalUrl = signed.url;
+        } catch {}
+        if (!finalUrl) throw httpError(502, "Hasil NanoBanana tidak terbaca, coba lagi sebentar lagi.");
+        return finalUrl;
+      }
+      if (res && res.status === "FAILED") {
+        throw httpError(502, "NanoBanana gagal membuat gambar: " + String(res.msg || "coba prompt lain yaa.").slice(0, 180));
+      }
+      await new Promise((resolve) => setTimeout(resolve, 2500));
+    }
+    throw httpError(504, "NanoBanana masih proses terlalu lama, coba lagi sebentar lagi.");
+  }
+  async generate(prompt, file, options) {
+    await this.ensureIdentity();
+    const objectInfo = file ? [await this.uploadImage(file)] : [];
+    const task = await this._post("/api2/async/create_generate_image", {
+      model_id: MODELS[options.model],
+      operation_info: { id: 419, operation: "IMAGE_GENERATION" },
+      object_info: objectInfo,
+      parameters: JSON.stringify({ prompt, aspectRatio: options.aspectRatio, quality: options.quality })
+    });
+    if (!task || !task.taskId) throw httpError(502, "NanoBanana gagal memulai proses, coba lagi sebentar lagi.");
+    return this.pollResult(task.taskId, task.task_type);
+  }
+}
+
+function cleanupOld() {
+  try {
+    fs.mkdirSync(RESULT_DIR, { recursive: true });
+    const now = Date.now();
+    for (const name of fs.readdirSync(RESULT_DIR)) {
+      const file = path.join(RESULT_DIR, name);
+      try {
+        if (now - fs.statSync(file).mtimeMs > KEEP_MS) fs.unlinkSync(file);
+      } catch {}
+    }
+  } catch {}
+}
+
+function outputFile(id, ext) {
+  const file = path.join(RESULT_DIR, id + "." + ext);
+  try {
+    const stat = fs.statSync(file);
+    if (Date.now() - stat.mtimeMs > KEEP_MS) {
+      fs.unlinkSync(file);
+      return null;
+    }
+    return file;
+  } catch {
+    return null;
+  }
+}
+
+async function create(fields, file) {
+  const prompt = String((fields && (fields.prompt || fields.text)) || "").trim();
+  if (!prompt) throw httpError(400, "Parameter prompt wajib diisi.");
+  if (prompt.length > 2000) throw httpError(400, "Prompt maksimal 2000 karakter.");
+  let mode = String((fields && fields.mode) || "").trim().toLowerCase();
+  if (!mode) mode = file ? "editimg" : "text2img";
+  if (!["text2img", "editimg"].includes(mode)) throw httpError(400, "Parameter mode cuma boleh text2img atau editimg.");
+  if (mode === "editimg") {
+    if (!file || !Buffer.isBuffer(file.data) || !file.data.length) throw httpError(400, "Mode editimg wajib upload gambar. Pakai form-data field file.");
+    if (file.data.length > MAX_BYTES) throw httpError(413, "Gambar maksimal 10 MB.");
+    if (!hd.detectImage(file.data)) throw httpError(400, "Format gambar harus JPG, PNG, atau WebP.");
+  }
+  const model = String((fields && fields.model) || "nano-banana").trim().toLowerCase();
+  if (!MODELS[model]) throw httpError(400, "Model tidak dikenal. Pilihan: " + Object.keys(MODELS).join(", ") + ".");
+  const aspectRatio = String((fields && (fields.aspectRatio || fields.aspect_ratio || fields.ratio)) || "1:1").trim();
+  if (!ASPECT_RATIOS.includes(aspectRatio)) throw httpError(400, "Parameter aspectRatio cuma boleh " + ASPECT_RATIOS.join(", ") + ".");
+  const quality = String((fields && fields.quality) || "1K").trim().toUpperCase();
+  if (!QUALITIES.includes(quality)) throw httpError(400, "Parameter quality cuma boleh 1K, 2K, atau 4K.");
+  const client = new NanoBananaClient();
+  const resultUrl = await client.generate(prompt, mode === "editimg" ? file : null, { model, aspectRatio, quality });
+  const downloadRes = await fetchWithTimeout(resultUrl, {}, 60000);
+  if (!downloadRes.ok) throw httpError(502, "Unduh hasil NanoBanana gagal, coba lagi sebentar lagi.");
+  const out = Buffer.from(await downloadRes.arrayBuffer());
+  if (out.length > 25 * 1024 * 1024) throw httpError(502, "Hasil NanoBanana terlalu besar, coba quality lebih kecil yaa.");
+  const detected = hd.detectImage(out);
+  if (!out.length || !detected) throw httpError(502, "Hasil NanoBanana tidak terbaca, coba lagi sebentar lagi.");
+  cleanupOld();
+  const id = crypto.randomBytes(12).toString("hex");
+  const outName = id + "." + detected.ext;
+  fs.mkdirSync(RESULT_DIR, { recursive: true });
+  fs.writeFileSync(path.join(RESULT_DIR, outName), out);
+  const image = config.baseUrl + "/canvas/nanobanana/image/" + outName;
+  return {
+    image,
+    downloadUrl: image,
+    mode,
+    prompt,
+    model,
+    aspectRatio,
+    quality,
+    mime: detected.mime,
+    size: out.length,
+    filename: "reycode-nanobanana." + detected.ext,
+    expiresIn: "24 jam"
+  };
+}
+
+module.exports = { create, outputFile, MODELS, ASPECT_RATIOS, QUALITIES, MAX_BYTES };

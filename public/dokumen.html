@@ -745,7 +745,7 @@ header{top:6px;padding:6px 12px 0}
 <div class="card-actions"><button class="try" onclick="openHdSheet()">Coba Endpoint →</button><button class="jsonbtn" onclick="openHdSheet()">&lt;/&gt; JSON</button><button class="copyendpoint" onclick="copyCardEndpoint(this,'/tools/hd')">📋 Copy Endpoint</button></div>
 </article>
 
-<div class="cat-sec pink" id="cat-canvas" data-cathead="canvas"><span class="ic">◆</span><h2>Canvas</h2><span class="count">3 endpoint</span></div>
+<div class="cat-sec pink" id="cat-canvas" data-cathead="canvas"><span class="ic">◆</span><h2>Canvas</h2><span class="count">4 endpoint</span></div>
 <article class="card" data-cat="canvas" data-name="lyricdev lirik video lagu canvas">
 <div class="card-top"><span class="method pink">GET</span><span class="path">/canvas/<em>lyricdev</em></span><span class="active-badge">● Active</span></div>
 <p class="desc">Buat video lirik gaya code editor dari judul lagu. Hasilnya JSON + video yang bisa langsung diputar.</p>
@@ -765,6 +765,13 @@ header{top:6px;padding:6px 12px 0}
 <p class="desc">Buat gambar lobby Free Fire palsu mode solo, duo, squad 4, atau squad 5. Hasilnya JSON + gambar PNG yang bisa langsung dilihat.</p>
 <div class="meta"><div><b>3</b><span>Parameter</span></div><div><b>🎮 Gambar</b><span>Response JSON</span></div><div><b>API Key</b><span>Free 250/hari ★</span></div></div>
 <div class="card-actions"><button class="try" onclick="openFfSheet()">Coba Endpoint →</button><button class="jsonbtn" onclick="openFfSheet()">&lt;/&gt; JSON</button><button class="copyendpoint" onclick="copyCardEndpoint(this,'/canvas/fakeff?mode=solo&nama1=')">📋 Copy Endpoint</button></div>
+</article>
+
+<article class="card" data-cat="canvas" data-name="nanobanana nano banana ai gambar text2img editimg edit foto prompt canvas">
+<div class="card-top"><span class="method pink">POST</span><span class="path">/canvas/<em>nanobanana</em></span><span class="active-badge">● Active</span></div>
+<p class="desc">Buat gambar AI dari prompt (text2img) atau edit gambar upload pakai prompt (editimg). Hasilnya JSON + gambar yang bisa langsung dilihat dan diunduh.</p>
+<div class="meta"><div><b>5</b><span>Parameter</span></div><div><b>🍌 Gambar AI</b><span>Response JSON</span></div><div><b>API Key</b><span>Free 250/hari ★</span></div></div>
+<div class="card-actions"><button class="try" onclick="openNbSheet()">Coba Endpoint →</button><button class="jsonbtn" onclick="openNbSheet()">&lt;/&gt; JSON</button><button class="copyendpoint" onclick="copyCardEndpoint(this,'/canvas/nanobanana')">📋 Copy Endpoint</button></div>
 </article>
 
 <div class="cat-sec pink" id="cat-stalker" data-cathead="stalker"><span class="ic">◆</span><h2>Stalker</h2><span class="count">1 endpoint</span></div>
@@ -866,7 +873,7 @@ header{top:6px;padding:6px 12px 0}
 <h4>Kategori</h4>
 <a class="menu-item" href="#cat-download" onclick="closeDrawer()"><span class="ic">📁</span><b>Download</b><span class="count">2 endpoint</span></a>
 <a class="menu-item" href="#cat-tools" onclick="closeDrawer()"><span class="ic">🧰</span><b>Tools</b><span class="count">3 endpoint</span></a>
-<a class="menu-item" href="#cat-canvas" onclick="closeDrawer()"><span class="ic">🎨</span><b>Canvas</b><span class="count">3 endpoint</span></a>
+<a class="menu-item" href="#cat-canvas" onclick="closeDrawer()"><span class="ic">🎨</span><b>Canvas</b><span class="count">4 endpoint</span></a>
 <a class="menu-item" href="#cat-stalker" onclick="closeDrawer()"><span class="ic">🕵️</span><b>Stalker</b><span class="count">1 endpoint</span></a>
 </aside>
 
@@ -1186,6 +1193,80 @@ header{top:6px;padding:6px 12px 0}
 </div>
 </div>
 
+<div class="overlay" id="nbOverlay" onclick="if(event.target===this)closeNbSheet()">
+<div class="sheet">
+<div class="grab"></div>
+<div class="sheet-head"><span class="method pink">POST</span><span class="path">/canvas/<em>nanobanana</em></span><button class="close" onclick="closeNbSheet()">✕</button></div>
+<h3><u>Parameter</u> Request</h3>
+<table>
+<tr><th class="y">Parameter</th><th class="b">Contoh</th><th class="p">Wajib</th></tr>
+<tr><td><code>prompt</code></td><td>pisang lucu pakai kacamata hitam</td><td><span class="req">Wajib*</span></td></tr>
+<tr><td><code>mode</code></td><td>text2img atau editimg</td><td><span class="opt">Opsional</span></td></tr>
+<tr><td><code>file</code></td><td>upload gambar untuk editimg, maks 10 MB</td><td><span class="req">Wajib edit*</span></td></tr>
+<tr><td><code>model</code></td><td>nano-banana / nano-banana-pro / nano-banana-2</td><td><span class="opt">Opsional</span></td></tr>
+<tr><td><code>aspectRatio</code></td><td>1:1, 16:9, 9:16, 4:3, 3:4</td><td><span class="opt">Opsional</span></td></tr>
+<tr><td><code>quality</code></td><td>1K, 2K, 4K</td><td><span class="opt">Opsional</span></td></tr>
+</table>
+<label class="flabel">Mode</label>
+<div style="display:flex;gap:9px;flex-wrap:wrap">
+<button type="button" class="cattab on" data-nbmode="text2img" onclick="setNbMode('text2img',this)">Text to Image</button>
+<button type="button" class="cattab" data-nbmode="editimg" onclick="setNbMode('editimg',this)">Edit Gambar</button>
+</div>
+<label class="flabel" for="nbPrompt">Prompt <i>*</i></label>
+<textarea class="field" id="nbPrompt" placeholder="pisang lucu pakai kacamata hitam, render 3d" oninput="renderNbCode()"></textarea>
+<div id="nbUploadBox" class="hidden">
+<label class="flabel">Upload Gambar <i>*</i></label>
+<input type="file" id="nbFile" accept="image/jpeg,image/png,image/webp" hidden onchange="chooseNbFile(event)">
+<button type="button" class="comicbtn" onclick="document.getElementById('nbFile').click()">Pilih Gambar</button>
+<p class="hint" id="nbFileName">Belum ada gambar dipilih. JPG, PNG, atau WebP, maksimal 10 MB.</p>
+<img class="carimage hidden" id="nbPreview" alt="Preview gambar">
+</div>
+<label class="flabel">Model</label>
+<div style="display:flex;gap:9px;flex-wrap:wrap">
+<button type="button" class="cattab on" data-nbmodel="nano-banana" onclick="setNbModel('nano-banana',this)">nano-banana</button>
+<button type="button" class="cattab" data-nbmodel="nano-banana-pro" onclick="setNbModel('nano-banana-pro',this)">pro</button>
+<button type="button" class="cattab" data-nbmodel="nano-banana-2" onclick="setNbModel('nano-banana-2',this)">2</button>
+<button type="button" class="cattab" data-nbmodel="nano-banana-2-lite" onclick="setNbModel('nano-banana-2-lite',this)">2-lite</button>
+<button type="button" class="cattab" data-nbmodel="nano-banana-2.1" onclick="setNbModel('nano-banana-2.1',this)">2.1</button>
+<button type="button" class="cattab" data-nbmodel="nano-banana-3" onclick="setNbModel('nano-banana-3',this)">3</button>
+</div>
+<label class="flabel">Aspect Ratio</label>
+<div style="display:flex;gap:9px;flex-wrap:wrap">
+<button type="button" class="cattab on" data-nbratio="1:1" onclick="setNbRatio('1:1',this)">1:1</button>
+<button type="button" class="cattab" data-nbratio="16:9" onclick="setNbRatio('16:9',this)">16:9</button>
+<button type="button" class="cattab" data-nbratio="9:16" onclick="setNbRatio('9:16',this)">9:16</button>
+<button type="button" class="cattab" data-nbratio="4:3" onclick="setNbRatio('4:3',this)">4:3</button>
+<button type="button" class="cattab" data-nbratio="3:4" onclick="setNbRatio('3:4',this)">3:4</button>
+</div>
+<label class="flabel">Quality</label>
+<div style="display:flex;gap:9px;flex-wrap:wrap">
+<button type="button" class="cattab on" data-nbquality="1K" onclick="setNbQuality('1K',this)">1K</button>
+<button type="button" class="cattab" data-nbquality="2K" onclick="setNbQuality('2K',this)">2K</button>
+<button type="button" class="cattab" data-nbquality="4K" onclick="setNbQuality('4K',this)">4K</button>
+</div>
+<p class="hint">Text to Image cukup isi prompt. Edit Gambar upload gambarnya langsung dari HP kamu, tidak pakai URL. Proses bisa 30-120 detik, tunggu yaa.</p>
+<div class="sheet-actions">
+<button class="reset" onclick="resetNbSheet()">↻ Reset</button>
+<button class="send" id="nbSendBtn" onclick="sendNbRequest()">✈ Submit Query</button>
+</div>
+<div class="copyrow">
+<button onclick="copyNbEndpoint(this)">📋 Copy Endpoint</button>
+<button onclick="copyNbJson(this)">📋 Salin Response</button>
+</div>
+<p class="resp-note">⚡ Response JSON + Gambar • Pakai API Key</p>
+<img class="carimage hidden" id="nbImage" alt="Hasil NanoBanana">
+<pre class="hidden" id="nbResult"></pre>
+<div class="tabs">
+<button class="tab on" data-nbtab="curl" onclick="setNbTab('curl',this)">cURL</button>
+<button class="tab" data-nbtab="node" onclick="setNbTab('node',this)">Node.js</button>
+<button class="tab" data-nbtab="fetch" onclick="setNbTab('fetch',this)">JavaScript</button>
+<button class="tab" data-nbtab="python" onclick="setNbTab('python',this)">Python</button>
+<button class="copybtn" onclick="copyNbCode(this)">Salin</button>
+</div>
+<pre id="nbCodeOut"></pre>
+</div>
+</div>
+
 <div class="overlay" id="stalkOverlay" onclick="if(event.target===this)closeStalkSheet()">
 <div class="sheet">
 <div class="grab"></div>
@@ -1294,7 +1375,18 @@ function escAccount(text){return String(text||'').replace(/[&<>"']/g,function(c)
 function toast(text){var el=document.getElementById('toast');if(!el){el=document.createElement('div');el.id='toast';el.className='toast';document.body.appendChild(el);}el.textContent=text;el.classList.add('show');setTimeout(function(){el.classList.remove('show');},2600);}
 function withApiKey(url){var key=currentApiKey||'reycode_keyxxxxxxxx';return url+(url.indexOf('?')>-1?'&':'?')+'apikey='+encodeURIComponent(key);}
 function apiFetch(url,options){return fetch(url,options).then(function(res){if(res.headers.get('x-quota-left')!==null)loadMe();return res;});}
-function renderAllCode(){[renderCode,renderIgCode,renderLyricCode,renderCarCode,renderFfCode,renderAmCode,renderTmCode,renderHdCode,renderStalkCode].forEach(function(fn){try{fn();}catch(e){}});}
+function parseApiJson(res){
+  return res.text().then(function(text){
+    try{return JSON.parse(text);}catch(e){
+      var message='Server balas bukan JSON (HTTP '+res.status+'), coba lagi sebentar lagi yaa.';
+      if(res.status===403)message='Kena verifikasi keamanan, refresh halaman ini lalu coba lagi yaa.';
+      else if(res.status===413)message='File terlalu besar, pakai gambar yang lebih kecil yaa.';
+      else if(res.status===502||res.status===503||res.status===504||res.status===524)message='Server lagi sibuk atau prosesnya timeout, coba lagi sebentar lagi yaa.';
+      return {status:false,creator:'ReyCode',message:message};
+    }
+  });
+}
+function renderAllCode(){[renderCode,renderIgCode,renderLyricCode,renderCarCode,renderFfCode,renderAmCode,renderTmCode,renderHdCode,renderNbCode,renderStalkCode].forEach(function(fn){try{fn();}catch(e){}});}
 function syncApiKeyFields(){document.querySelectorAll('.apikey-field').forEach(function(input){if(document.activeElement!==input)input.value=currentApiKey;});}
 function setApiKeyValue(value){currentApiKey=String(value||'').trim();syncApiKeyFields();renderAllCode();}
 function copyCardEndpoint(btn,path){copyText(withApiKey(location.origin+path),btn,'📋 Copy Endpoint');}
@@ -1405,7 +1497,7 @@ function sendRequest(){
   btn.disabled=true;btn.textContent='Mengirim...';
   r.textContent='Loading...';
   apiFetch(endpointUrl())
-    .then(function(res){return res.json()})
+    .then(function(res){return parseApiJson(res)})
     .then(function(data){r.textContent=JSON.stringify(data,null,2);renderCode();})
     .catch(function(e){r.textContent=JSON.stringify({status:false,creator:'ReyCode',message:String(e)},null,2);})
     .finally(function(){btn.disabled=false;btn.textContent='✈ Submit Query';});
@@ -1413,7 +1505,7 @@ function sendRequest(){
 function tryStatus(){
   var out=document.getElementById('statusOut');
   out.classList.remove('hidden');out.textContent='Loading...';
-  fetch('/status').then(function(res){return res.json()})
+  fetch('/status').then(function(res){return parseApiJson(res)})
     .then(function(data){out.textContent=JSON.stringify(data,null,2);})
     .catch(function(e){out.textContent=String(e);});
 }
@@ -1514,7 +1606,7 @@ var lyricPollTries=0;
 function pollLyric(id,btn){
   lyricPollTries++;
   fetch('/canvas/lyricdev/'+id,{cache:'no-store'})
-    .then(function(res){return res.json()})
+    .then(function(res){return parseApiJson(res)})
     .then(function(data){
       showLyricData(data);
       var st=data&&data.result&&data.result.status;
@@ -1548,7 +1640,7 @@ function sendLyricRequest(){
   btn.disabled=true;btn.textContent='Mengirim...';
   r.textContent='Loading...';
   apiFetch(lyricEndpointUrl())
-    .then(function(res){return res.json()})
+    .then(function(res){return parseApiJson(res)})
     .then(function(data){
       showLyricData(data);
       var id=data&&data.result&&data.result.id;
@@ -1634,7 +1726,7 @@ function sendCarRequest(){
   btn.disabled=true;btn.textContent='Membuat gambar...';
   r.textContent='Loading...';
   apiFetch(carEndpointUrl())
-    .then(function(res){return res.json()})
+    .then(function(res){return parseApiJson(res)})
     .then(function(data){showCarData(data);})
     .catch(function(e){showCarData({status:false,creator:'ReyCode',message:String(e)});})
     .finally(function(){btn.disabled=false;btn.textContent='✈ Submit Query';});
@@ -1753,7 +1845,7 @@ function sendFfRequest(){
   btn.disabled=true;btn.textContent='Membuat gambar...';
   r.textContent='Loading...';
   apiFetch(ffEndpointUrl())
-    .then(function(res){return res.json()})
+    .then(function(res){return parseApiJson(res)})
     .then(function(data){showFfData(data);})
     .catch(function(e){showFfData({status:false,creator:'ReyCode',message:String(e)});})
     .finally(function(){btn.disabled=false;btn.textContent='✈ Submit Query';});
@@ -1835,7 +1927,7 @@ function sendAmRequest(){
   btn.disabled=true;btn.textContent='Mencari preset...';
   r.textContent='Loading...';
   apiFetch(amEndpointUrl())
-    .then(function(res){return res.json()})
+    .then(function(res){return parseApiJson(res)})
     .then(function(data){showAmData(data);})
     .catch(function(e){showAmData({status:false,creator:'ReyCode',message:String(e)});})
     .finally(function(){btn.disabled=false;btn.textContent='✈ Submit Query';});
@@ -1931,7 +2023,7 @@ function sendTmRequest(){
   btn.disabled=true;btn.textContent='Mengirim...';
   r.classList.remove('hidden');r.textContent='Loading...';
   apiFetch(tmEndpointUrl())
-    .then(function(res){return res.json()})
+    .then(function(res){return parseApiJson(res)})
     .then(function(data){showTmData(data);})
     .catch(function(e){showTmData({status:false,creator:'ReyCode',message:String(e)});})
     .finally(function(){btn.disabled=false;btn.textContent='✈ Submit Query';});
@@ -1971,7 +2063,7 @@ function sendIgRequest(){
   btn.disabled=true;btn.textContent='Mengirim...';
   r.textContent='Loading...';
   apiFetch(igEndpointUrl())
-    .then(function(res){return res.json()})
+    .then(function(res){return parseApiJson(res)})
     .then(function(data){r.textContent=JSON.stringify(data,null,2);renderIgCode();})
     .catch(function(e){r.textContent=JSON.stringify({status:false,creator:'ReyCode',message:String(e)},null,2);})
     .finally(function(){btn.disabled=false;btn.textContent='✈ Submit Query';});
@@ -2071,13 +2163,107 @@ function sendHdRequest(){
   btn.disabled=true;btn.textContent='Memproses HD...';
   r.textContent='Loading...';
   apiFetch(hdEndpointUrl(),{method:'POST',body:form})
-    .then(function(res){return res.json()})
+    .then(function(res){return parseApiJson(res)})
     .then(function(data){showHdData(data);})
-    .catch(function(e){showHdData({status:false,creator:'ReyCode',message:String(e)});})
+    .catch(function(e){showHdData({status:false,creator:'ReyCode',message:'Gagal menghubungi server, coba lagi sebentar lagi yaa.'});})
     .finally(function(){btn.disabled=false;btn.textContent='✈ Submit Query';});
 }
 if(location.hash==='#hd')openHdSheet();
 renderHdCode();
+
+var nbTab='curl';
+var nbLastJson=null;
+var nbMode='text2img';
+var nbModel='nano-banana';
+var nbRatio='1:1';
+var nbQuality='1K';
+var nbPreviewUrl='';
+function nbEndpointUrl(){return withApiKey(location.origin+'/canvas/nanobanana');}
+function nbPromptValue(){return document.getElementById('nbPrompt').value.trim()||'pisang lucu pakai kacamata hitam, render 3d';}
+function nbCodeText(){
+  var url=nbEndpointUrl();
+  var prompt=nbPromptValue().replace(/"/g,'\\"');
+  var filePart=nbMode==='editimg';
+  if(nbTab==='curl')return 'curl -X POST "'+url+'" -F "prompt='+prompt+'" -F "mode='+nbMode+'"'+(filePart?' -F "file=@gambar.jpg"':'')+' -F "model='+nbModel+'" -F "aspectRatio='+nbRatio+'" -F "quality='+nbQuality+'"';
+  if(nbTab==='node')return 'const fs = require("fs");\n\nconst form = new FormData();\nform.append("prompt", "'+prompt+'");\nform.append("mode", "'+nbMode+'");\n'+(filePart?'form.append("file", new Blob([fs.readFileSync("gambar.jpg")], { type: "image/jpeg" }), "gambar.jpg");\n':'')+'form.append("model", "'+nbModel+'");\nform.append("aspectRatio", "'+nbRatio+'");\nform.append("quality", "'+nbQuality+'");\nconst res = await fetch("'+url+'", { method: "POST", body: form });\nconst data = await res.json();\nconsole.log(data.result.image);';
+  if(nbTab==='python')return 'import requests\n\n'+(filePart?'files = {"file": open("gambar.jpg", "rb")}\n':'files = {}\n')+'data = {"prompt": "'+prompt+'", "mode": "'+nbMode+'", "model": "'+nbModel+'", "aspectRatio": "'+nbRatio+'", "quality": "'+nbQuality+'"}\nres = requests.post("'+url+'", files=files, data=data).json()\nprint(res["result"]["image"])';
+  if(nbTab==='php')return '<?php\n$ch = curl_init("'+url+'");\ncurl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_POSTFIELDS => ["prompt" => "'+prompt+'", "mode" => "'+nbMode+'"'+(filePart?', "file" => new CURLFile("gambar.jpg")':'')+', "model" => "'+nbModel+'", "aspectRatio" => "'+nbRatio+'", "quality" => "'+nbQuality+'"]]);\n$data = json_decode(curl_exec($ch), true);\nprint_r($data["result"]);';
+  return 'const form = new FormData();\nform.append("prompt", "'+prompt+'");\nform.append("mode", "'+nbMode+'");\n'+(filePart?'form.append("file", fileInput.files[0]);\n':'')+'form.append("model", "'+nbModel+'");\nform.append("aspectRatio", "'+nbRatio+'");\nform.append("quality", "'+nbQuality+'");\nconst res = await fetch("'+url+'", { method: "POST", body: form });\nconst data = await res.json();\nconsole.log(data.result.image);';
+}
+function renderNbCode(){var el=document.getElementById('nbCodeOut');if(el)el.textContent=nbCodeText();}
+function setNbTab(name,btn){nbTab=name;document.querySelectorAll('[data-nbtab]').forEach(function(t){t.classList.remove('on')});btn.classList.add('on');renderNbCode();}
+function setNbMode(value,btn){nbMode=value;document.querySelectorAll('[data-nbmode]').forEach(function(t){t.classList.remove('on')});btn.classList.add('on');document.getElementById('nbUploadBox').classList.toggle('hidden',value!=='editimg');renderNbCode();}
+function setNbModel(value,btn){nbModel=value;document.querySelectorAll('[data-nbmodel]').forEach(function(t){t.classList.remove('on')});btn.classList.add('on');renderNbCode();}
+function setNbRatio(value,btn){nbRatio=value;document.querySelectorAll('[data-nbratio]').forEach(function(t){t.classList.remove('on')});btn.classList.add('on');renderNbCode();}
+function setNbQuality(value,btn){nbQuality=value;document.querySelectorAll('[data-nbquality]').forEach(function(t){t.classList.remove('on')});btn.classList.add('on');renderNbCode();}
+function copyNbCode(btn){copyText(nbCodeText(),btn,'Salin');}
+function copyNbEndpoint(btn){copyText(nbEndpointUrl(),btn,'📋 Copy Endpoint');}
+function copyNbJson(btn){
+  var text=nbLastJson?JSON.stringify(nbLastJson,null,2):document.getElementById('nbResult').textContent;
+  if(!text){text=JSON.stringify({status:true,creator:'ReyCode',result:{image:location.origin+'/canvas/nanobanana/image/xxxx.jpg',mode:nbMode,model:nbModel}},null,2);}
+  copyText(text,btn,'📋 Salin Response');
+}
+function openNbSheet(){document.getElementById('nbOverlay').classList.add('open');document.body.style.overflow='hidden';renderNbCode();}
+function closeNbSheet(){document.getElementById('nbOverlay').classList.remove('open');document.body.style.overflow='';}
+function chooseNbFile(event){
+  var file=event.target.files&&event.target.files[0];
+  var name=document.getElementById('nbFileName');
+  var img=document.getElementById('nbPreview');
+  if(nbPreviewUrl){URL.revokeObjectURL(nbPreviewUrl);nbPreviewUrl='';}
+  if(!file){name.textContent='Belum ada gambar dipilih. JPG, PNG, atau WebP, maksimal 10 MB.';img.classList.add('hidden');img.removeAttribute('src');return;}
+  name.textContent=file.name+' • '+(file.size/1024/1024).toFixed(2)+' MB';
+  nbPreviewUrl=URL.createObjectURL(file);
+  img.src=nbPreviewUrl;
+  img.classList.remove('hidden');
+}
+function resetNbSheet(){
+  document.getElementById('nbPrompt').value='';
+  document.getElementById('nbFile').value='';
+  chooseNbFile({target:{files:[]}});
+  nbLastJson=null;
+  var r=document.getElementById('nbResult');
+  r.classList.add('hidden');r.textContent='';
+  var img=document.getElementById('nbImage');
+  img.classList.add('hidden');img.removeAttribute('src');
+  renderNbCode();
+}
+function showNbData(data){
+  nbLastJson=data;
+  var r=document.getElementById('nbResult');
+  r.classList.remove('hidden');
+  r.textContent=JSON.stringify(data,null,2);
+  var image=data&&data.result&&data.result.image;
+  var img=document.getElementById('nbImage');
+  if(image){if(img.getAttribute('src')!==image)img.src=image;img.classList.remove('hidden');}
+  renderNbCode();
+}
+function sendNbRequest(){
+  var prompt=document.getElementById('nbPrompt').value.trim();
+  var input=document.getElementById('nbFile');
+  var file=input.files&&input.files[0];
+  var btn=document.getElementById('nbSendBtn');
+  if(!prompt){showNbData({status:false,creator:'ReyCode',message:'Isi prompt dulu yaa.'});return;}
+  if(nbMode==='editimg'&&!file){showNbData({status:false,creator:'ReyCode',message:'Pilih gambar dulu yaa buat editimg.'});return;}
+  if(file&&file.size>10*1024*1024){showNbData({status:false,creator:'ReyCode',message:'Gambar maksimal 10 MB.'});return;}
+  var form=new FormData();
+  form.append('prompt',prompt);
+  form.append('mode',nbMode);
+  if(nbMode==='editimg')form.append('file',file);
+  form.append('model',nbModel);
+  form.append('aspectRatio',nbRatio);
+  form.append('quality',nbQuality);
+  btn.disabled=true;btn.textContent='Memproses NanoBanana...';
+  var r=document.getElementById('nbResult');
+  r.classList.remove('hidden');r.textContent='Loading... proses bisa 30-120 detik yaa.';
+  apiFetch(nbEndpointUrl(),{method:'POST',body:form})
+    .then(function(res){return parseApiJson(res)})
+    .then(function(data){showNbData(data);})
+    .catch(function(e){showNbData({status:false,creator:'ReyCode',message:'Gagal menghubungi server, coba lagi sebentar lagi yaa.'});})
+    .finally(function(){btn.disabled=false;btn.textContent='✈ Submit Query';});
+}
+if(location.hash==='#nanobanana')openNbSheet();
+renderNbCode();
+
 
 var stalkTab='curl';
 var stalkLastJson=null;
@@ -2147,7 +2333,7 @@ function sendStalkRequest(){
   btn.disabled=true;btn.textContent='Mencari profil...';
   r.textContent='Loading...';
   apiFetch(stalkEndpointUrl())
-    .then(function(res){return res.json()})
+    .then(function(res){return parseApiJson(res)})
     .then(function(data){showStalkData(data);})
     .catch(function(e){showStalkData({status:false,creator:'ReyCode',message:String(e)});})
     .finally(function(){btn.disabled=false;btn.textContent='✈ Submit Query';});
@@ -2257,6 +2443,7 @@ showPageView();
   '/canvas/lyricdev':['Lyricdev','Video lirik 5-60 detik','/canvas/lyricdev?judul='],
   '/canvas/cardisplay':['Car Display','Gambar teks di layar display mobil','/canvas/cardisplay?text='],
   '/canvas/fakeff':['Fake FF','Gambar lobby Free Fire solo/duo/squad','/canvas/fakeff?mode=solo&nama1='],
+  '/canvas/nanobanana':['NanoBanana','Gambar AI dari prompt / edit gambar upload','POST /canvas/nanobanana'],
   '/stalker/tiktok':['TikTok Stalker','Profil, followers, following + likes','/stalker/tiktok?username=']
  };
  document.querySelectorAll('#cards .card').forEach(function(card){
@@ -2268,7 +2455,7 @@ showPageView();
   var methodEl=card.querySelector('.method');var methodText=methodEl?methodEl.textContent.trim():'GET';
   card.innerHTML='<h3>'+data[0]+'</h3><p class="desc">'+data[1]+'</p><div class="endpoint-row"><code>'+data[2]+'</code><span class="method">'+methodText+'</span><button class="try" onclick="'+tryOn+'">▶ TRY</button></div>'+(copyOn?'<button class="copyendpoint" onclick="'+copyOn+'">📋 Copy Endpoint</button>':'');
  });
- var titles={overlay:'Download TikTok',igOverlay:'Download Instagram',lyricOverlay:'Lyricdev',carOverlay:'Car Display',ffOverlay:'Fake FF',amOverlay:'AM Finder',tmOverlay:'TempMail',hdOverlay:'HD Gambar',stalkOverlay:'TikTok Stalker'};
+ var titles={overlay:'Download TikTok',igOverlay:'Download Instagram',lyricOverlay:'Lyricdev',carOverlay:'Car Display',ffOverlay:'Fake FF',amOverlay:'AM Finder',tmOverlay:'TempMail',hdOverlay:'HD Gambar',nbOverlay:'NanoBanana',stalkOverlay:'TikTok Stalker'};
  document.querySelectorAll('.overlay').forEach(function(ov){
   var sheet=ov.querySelector('.sheet'); if(!sheet)return;
   var head=sheet.querySelector('.sheet-head .path'); if(head&&titles[ov.id])head.textContent=titles[ov.id];

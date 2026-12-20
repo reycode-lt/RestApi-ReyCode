@@ -45,6 +45,7 @@ Setup pemilik: buat OAuth Client ID tipe Web application di Google Cloud Console
 | GET | `/canvas/lyricdev/:id` | Status render lyricdev |
 | GET | `/canvas/cardisplay?text=` | Gambar teks di layar display mobil, response JSON + URL gambar PNG |
 | GET | `/canvas/fakeff?mode=&nama1=&nama2=&lobby=` | Gambar lobby Free Fire palsu (solo/duo/squad4/squad5), response JSON + URL gambar PNG |
+| POST | `/canvas/nanobanana` | NanoBanana AI: form-data `prompt`, `mode` text2img/editimg, `file` upload untuk editimg, `model`, `aspectRatio`, `quality`, response JSON + URL gambar |
 | GET | `/stalker/tiktok?username=` | Profil TikTok lengkap dari username, response JSON + avatar |
 | GET | `/status` | Status server dan daftar endpoint |
 | GET | `/riwayat` | Halaman Riwayat hit; JSON bila `Accept: application/json` |
@@ -123,6 +124,7 @@ Buka `http://localhost:2006/docs`. Host, port, dan baseUrl diatur di `config.js`
 - `scrape/lyricdev.js` — antrean render lyricdev
 - `scrape/cardisplay.js` — canvas car display
 - `scrape/fakeff.js` — canvas fake FF lobby
+- `scrape/nanobanana.js` — NanoBanana text2img + editimg upload
 - `scrape/tiktokstalker.js` — profil TikTok dari username
 - `scrape/lyricsmotion.js` — mesin Lyrics Motion (credit Jeselynn, recode Kyuu)
 

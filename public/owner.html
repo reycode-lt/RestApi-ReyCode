@@ -40,6 +40,20 @@ label{display:block;font-weight:800;margin:12px 0 6px}
 .limitbal{display:inline-block;background:#17130c;color:#ffd21f;border:2px solid #141414;border-radius:999px;padding:2px 10px;font-weight:900;margin-top:6px}
 .audit{border-top:2px dashed #d8c9a3;padding:7px 0;font-weight:700;color:#555}
 .audit b{color:#141414}
+.stathead{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.stathead h2{margin:0}.stathead .btn{margin-left:auto}
+.statgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:12px}
+.statbox{background:#fff6df;border:2.5px solid #141414;border-radius:14px;box-shadow:3px 3px 0 #141414;padding:10px 8px;text-align:center}
+.statbox b{display:block;font-size:25px;line-height:1.05;font-weight:950}
+.statbox span{display:block;color:#555;font-weight:800;font-size:11px;margin-top:3px;line-height:1.3}
+.statbox.yellow{background:#ffd21f}.statbox.blue{background:#bfe3ff}.statbox.pinkbg{background:#ffd3e4}.statbox.dark{background:#17130c;color:#fff}.statbox.dark span{color:#ffd21f}
+.planline{display:flex;gap:7px;flex-wrap:wrap;margin-top:11px}
+.bar-row{display:grid;grid-template-columns:minmax(110px,1fr) 2fr 52px;gap:9px;align-items:center;margin-top:8px;font-weight:800;font-size:12.5px}
+.bar-row .path{font-family:"JetBrains Mono",monospace;font-size:11.5px;word-break:break-all}
+.bar-track{height:15px;background:#fff;border:2px solid #141414;border-radius:999px;overflow:hidden}
+.bar-fill{height:100%;background:#ffd21f;border-right:2px solid #141414;min-width:4px}
+.bar-fill.blue{background:#6db9ff}
+.bar-row .num{text-align:right;font-weight:950}
+@media(max-width:560px){.statgrid{grid-template-columns:repeat(2,1fr)}.statbox b{font-size:23px}.bar-row{grid-template-columns:minmax(92px,1fr) 1.4fr 44px}}
 .dialogwrap{position:fixed;inset:0;background:rgba(20,16,8,.55);z-index:90;display:none;place-items:center;padding:16px}
 .dialogwrap.show{display:grid}
 .dialog{background:#fffdf4;border:3px solid #141414;border-radius:18px;box-shadow:6px 6px 0 #ffd21f,6px 6px 0 3px #141414;padding:16px;max-width:420px;width:100%}
@@ -171,7 +185,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 <a class="logo" href="/docs"><span class="logoMark">R</span><span><b>ReyCode</b><small>API</small></span></a>
 <nav class="nav"><a class="pill" href="/docs">Docs</a><a class="pill" href="/dashboard">Dashboard</a><a class="pill" href="/profile">Profile</a><a class="pill active" href="/owner">Owner</a></nav>
 </header>
-<section class="hero"><h1>Panel Owner</h1><p>Atur masa aktif paket dan tambah saldo limit pembeli</p></section>
+<section class="hero"><h1>Panel Owner</h1><p>Statistik user, atur masa aktif paket, dan tambah saldo limit pembeli</p></section>
 <main id="content"><section class="card"><h2>Memuat...</h2><p class="muted">Sebentar yaa</p></section></main>
 <footer>ReyCode REST API • restapi.reycode.loc.cc</footer>
 </div>
@@ -179,7 +193,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 <div class="dialogwrap" id="dialogWrap" role="dialog" aria-modal="true"><div class="dialog"><h2>Tambah Limit?</h2><p id="dialogText"></p><div class="row"><button class="btn white" onclick="closeLimitDialog()">Batal</button><button class="btn" id="dialogYes" onclick="confirmAddLimit()">Ya, Tambah</button></div></div></div>
 <div class="toast" id="toast"></div>
 <script>
-let me=null,data=null,plan="premium",months=1,limitAmount=500,pendingLimit=null;
+let me=null,data=null,stats=null,plan="premium",months=1,limitAmount=500,pendingLimit=null;
 const $=id=>document.getElementById(id);
 const prices={free:0,premium:7000,vip:20000};
 const names={free:"Free",premium:"Premium",vip:"VIP"};
@@ -198,6 +212,7 @@ async function load(){
   return;
  }
  await loadUsers();
+ await loadStats();
  render();
 }
 async function loadUsers(){
@@ -205,11 +220,51 @@ async function loadUsers(){
  const json=await response.json().catch(()=>({}));
  data=response.ok&&json.status!==false?json.result:{users:[],grants:[]};
 }
+async function loadStats(){
+ try{
+  const response=await fetch("/api/owner/stats");
+  const json=await response.json().catch(()=>({}));
+  stats=response.ok&&json.status!==false?json.result:null;
+ }catch{stats=null}
+}
+async function refreshAll(){
+ await loadUsers();
+ await loadStats();
+ render();
+ toast("Statistik diperbarui");
+}
+function num(value){return Number(value||0).toLocaleString("id-ID")}
+function statsHtml(){
+ if(!stats)return '<section class="card"><h2>Statistik User</h2><p class="muted">Statistik belum terbaca, coba refresh yaa.</p><div class="row"><button class="btn" onclick="refreshAll()">Refresh</button></div></section>';
+ const boxes=[
+  [stats.totalUsers,"Total User","yellow"],
+  [stats.newToday,"User Baru Hari Ini","blue"],
+  [stats.loginToday,"Login Hari Ini","pinkbg"],
+  [stats.activeToday,"Aktif Request Hari Ini",""],
+  [stats.requestsToday,"Request Hari Ini","dark"],
+  [stats.totalRequests,"Total Request","yellow"],
+  [stats.totalExtraLimit,"Saldo Limit Beredar","blue"],
+  [stats.pendingUsers,"Pending Belum Login","pinkbg"]
+ ];
+ const top=stats.topEndpoints||[];
+ const topMax=top.length?Math.max(...top.map(item=>item.total)):1;
+ const days=stats.last7Days||[];
+ const dayMax=days.length?Math.max(1,...days.map(item=>item.total)):1;
+ const dayLabel=date=>new Date(date+"T00:00:00+07:00").toLocaleDateString("id-ID",{timeZone:"Asia/Jakarta",weekday:"short",day:"numeric",month:"short"});
+ return '<section class="card"><div class="stathead"><h2>Statistik User</h2><span class="badge premium">'+esc(stats.date)+'</span><button class="btn white" onclick="refreshAll()">Refresh</button></div>'+
+ '<div class="statgrid">'+boxes.map(box=>'<div class="statbox '+box[2]+'"><b>'+num(box[0])+'</b><span>'+box[1]+'</span></div>').join("")+'</div>'+
+ '<div class="planline"><span class="badge">FREE '+num(stats.plans.free)+'</span><span class="badge premium">PREMIUM '+num(stats.plans.premium)+'</span><span class="badge vip">VIP '+num(stats.plans.vip)+'</span>'+
+ (stats.pendingPlans&&(stats.pendingPlans.premium||stats.pendingPlans.vip)?'<span class="badge">PENDING PREMIUM '+num(stats.pendingPlans.premium)+' • VIP '+num(stats.pendingPlans.vip)+'</span>':"")+'</div>'+
+ '<label>Endpoint Paling Laris</label>'+(top.length?top.map(item=>'<div class="bar-row"><span class="path">'+esc(item.path)+'</span><span class="bar-track"><span class="bar-fill" style="display:block;width:'+Math.max(4,Math.round(item.total/topMax*100))+'%"></span></span><span class="num">'+num(item.total)+'</span></div>').join(""):'<p class="muted">Belum ada hit endpoint tercatat.</p>')+
+ '<label>Request 7 Hari Terakhir</label>'+(days.length?days.map(item=>'<div class="bar-row"><span>'+dayLabel(item.date)+'</span><span class="bar-track"><span class="bar-fill blue" style="display:block;width:'+Math.max(item.total?4:0,Math.round(item.total/dayMax*100))+'%"></span></span><span class="num">'+num(item.total)+'</span></div>').join(""):'<p class="muted">Belum ada data harian.</p>')+
+ (days.length<7?'<p class="muted">Pencatatan request harian mulai '+esc(stats.recordingSince)+', hari sebelumnya belum tersimpan jadi tidak ditampilkan.</p>':"")+
+ '</section>';
+}
 function render(){
  const keepPlanEmail=$("email")?$("email").value:"";
  const keepLimitEmail=$("limitEmail")?$("limitEmail").value:"";
  const keepSearch=$("search")?$("search").value:"";
- $("content").innerHTML=
+ $("content").innerHTML=statsHtml()+
  '<section class="card"><h2>Atur Paket Pembeli</h2>'+
  '<label>Email Google pembeli</label><input class="field" id="email" type="email" placeholder="pembeli@gmail.com" autocomplete="off">'+
  '<label>Paket</label><div class="pills">'+

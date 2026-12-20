@@ -17,14 +17,15 @@ const plans = {
   vip: { name: "VIP", quota: 10000, maxKeys: 10, custom: true, price: 20000, period: "bulan" }
 };
 const usersFile = path.join(__dirname, "database", "users.json");
-let db = { users: [], grants: [], orders: [], limitGrants: [], ownerAudit: [] };
+let db = { users: [], grants: [], orders: [], limitGrants: [], ownerAudit: [], dailyStats: {} };
 try {
-  db = JSON.parse(fs.readFileSync(usersFile, "utf8")) || { users: [], grants: [], orders: [], limitGrants: [], ownerAudit: [] };
+  db = JSON.parse(fs.readFileSync(usersFile, "utf8")) || { users: [], grants: [], orders: [], limitGrants: [], ownerAudit: [], dailyStats: {} };
   if (!Array.isArray(db.users)) db.users = [];
   if (!Array.isArray(db.grants)) db.grants = [];
   if (!Array.isArray(db.orders)) db.orders = [];
   if (!Array.isArray(db.limitGrants)) db.limitGrants = [];
   if (!Array.isArray(db.ownerAudit)) db.ownerAudit = [];
+  if (!db.dailyStats || typeof db.dailyStats !== "object" || Array.isArray(db.dailyStats)) db.dailyStats = {};
 } catch {}
 function saveDb() {
   fs.mkdirSync(path.dirname(usersFile), { recursive: true });
@@ -49,6 +50,21 @@ function sessionSecret() {
 const secret = sessionSecret();
 function todayWIB() {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+}
+function dateWIB(value) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta", year: "numeric", month: "2-digit", day: "2-digit" }).format(date);
+}
+function wibDateOffset(days) {
+  return dateWIB(Date.now() + days * 86400000);
+}
+function recordDaily(delta) {
+  if (!db.dailyStats || typeof db.dailyStats !== "object" || Array.isArray(db.dailyStats)) db.dailyStats = {};
+  const today = todayWIB();
+  db.dailyStats[today] = Math.max(0, Number(db.dailyStats[today] || 0) + delta);
+  const cutoff = wibDateOffset(-60);
+  for (const key of Object.keys(db.dailyStats)) if (key < cutoff) delete db.dailyStats[key];
 }
 function resetQuota(user) {
   const today = todayWIB();
@@ -466,6 +482,74 @@ async function handle(req, res, url, sendJSON, ok, fail) {
     try { await refreshOrder(order); } catch (error) { return fail(res, 502, error.message || "Status MeldaPay belum terbaca."); }
     return ok(res, { order: publicOrder(order) });
   }
+  if (url.pathname === "/api/owner/stats" && req.method === "GET") {
+    const user = sessionUser(req);
+    if (!user) return fail(res, 401, "Login Google dulu yaa.");
+    if (!isOwnerEmail(user.email)) return fail(res, 403, "Panel owner khusus pemilik situs.");
+    const today = todayWIB();
+    const planCounts = { free: 0, premium: 0, vip: 0 };
+    let newToday = 0;
+    let loginToday = 0;
+    let activeToday = 0;
+    let totalRequests = 0;
+    let totalExtraLimit = 0;
+    for (const item of db.users) {
+      normalizeUser(item);
+      if (planCounts[item.plan] === undefined) planCounts.free += 1;
+      else planCounts[item.plan] += 1;
+      if (dateWIB(item.createdAt) === today) newToday += 1;
+      if (dateWIB(item.lastLoginAt) === today) loginToday += 1;
+      if (item.requestDate === today && Number(item.requestsToday || 0) > 0) activeToday += 1;
+      totalRequests += Math.max(0, Number(item.totalRequests || 0));
+      totalExtraLimit += Math.max(0, Number(item.extraLimit || 0));
+    }
+    const registered = new Set(db.users.map((item) => String(item.email || "").toLowerCase()));
+    const pendingEmails = new Set();
+    const pendingPlans = { premium: 0, vip: 0 };
+    for (const item of (db.grants || [])) {
+      if (registered.has(item.email)) continue;
+      pendingEmails.add(item.email);
+      if (pendingPlans[item.plan] !== undefined && Date.parse(item.expiresAt) > Date.now()) pendingPlans[item.plan] += 1;
+    }
+    for (const item of (db.limitGrants || [])) {
+      if (registered.has(item.email)) continue;
+      pendingEmails.add(item.email);
+      totalExtraLimit += Math.max(0, Number(item.amount || 0));
+    }
+    let hitStats = {};
+    try {
+      hitStats = JSON.parse(fs.readFileSync(path.join(__dirname, "database", "hits.json"), "utf8")) || {};
+    } catch {}
+    const topEndpoints = Object.entries(hitStats)
+      .filter(([pathname]) => pathname.startsWith("/") && pathname !== "/status" && pathname !== "/riwayat")
+      .map(([pathname, stat]) => ({ path: pathname, total: Math.max(0, Number(stat && stat.total || 0)), lastHit: stat && stat.lastHit || null }))
+      .filter((item) => item.total > 0)
+      .sort((a, b) => b.total - a.total || a.path.localeCompare(b.path))
+      .slice(0, 5);
+    const daily = db.dailyStats && typeof db.dailyStats === "object" ? db.dailyStats : {};
+    const recordedDates = Object.keys(daily).filter((key) => /^\d{4}-\d{2}-\d{2}$/.test(key)).sort();
+    const last7Days = [];
+    for (let offset = -6; offset <= 0; offset += 1) {
+      const date = wibDateOffset(offset);
+      if (daily[date] !== undefined || date === today) last7Days.push({ date, total: Math.max(0, Number(daily[date] || 0)) });
+    }
+    return ok(res, {
+      date: today,
+      totalUsers: db.users.length,
+      newToday,
+      loginToday,
+      activeToday,
+      requestsToday: Math.max(0, Number(daily[today] || 0)),
+      totalRequests,
+      plans: planCounts,
+      pendingUsers: pendingEmails.size,
+      pendingPlans,
+      totalExtraLimit,
+      topEndpoints,
+      last7Days,
+      recordingSince: recordedDates[0] || today
+    });
+  }
   if (url.pathname === "/api/owner/users" && req.method === "GET") {
     const user = sessionUser(req);
     if (!user) return fail(res, 401, "Login Google dulu yaa.");
@@ -745,6 +829,14 @@ function chargeApiKey(check) {
     check.chargedSource = "extra";
   }
   user.totalRequests = (user.totalRequests || 0) + 1;
+  const today = todayWIB();
+  if (user.requestDate !== today) {
+    user.requestDate = today;
+    user.requestsToday = 0;
+  }
+  user.requestsToday = (user.requestsToday || 0) + 1;
+  user.lastRequestAt = new Date().toISOString();
+  recordDaily(1);
   if (check.item) check.item.lastUsed = new Date().toISOString();
   saveDb();
   return { ok: true, quota: plan.quota, quotaUsed: user.quotaUsed || 0, quotaLeft: Math.max(0, plan.quota - (user.quotaUsed || 0)) + Math.max(0, Number(user.extraLimit || 0)), extraLimit: Math.max(0, Number(user.extraLimit || 0)) };
@@ -757,6 +849,8 @@ function refundApiKey(check) {
   if (check.chargedSource === "extra") user.extraLimit = Math.max(0, Number(user.extraLimit || 0)) + 1;
   else if ((user.quotaUsed || 0) > 0) user.quotaUsed -= 1;
   if ((user.totalRequests || 0) > 0) user.totalRequests -= 1;
+  if (user.requestDate === todayWIB() && (user.requestsToday || 0) > 0) user.requestsToday -= 1;
+  recordDaily(-1);
   saveDb();
   return true;
 }

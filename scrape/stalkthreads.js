@@ -94,35 +94,27 @@ function parseCount(text, labels) {
   return null;
 }
 
-async function stalkthreads(input) {
-  const username = extractUsername(input);
-  if (!username || !/^[A-Za-z0-9._]{1,30}$/.test(username)) {
-    throw bad("Parameter username wajib diisi dengan username Threads yang valid.");
-  }
-  let resp;
-  try {
-    resp = await fetch("https://www.threads.com/@" + encodeURIComponent(username), {
-      signal: AbortSignal.timeout(20000),
-      headers: {
-        "User-Agent": "facebookexternalhit/1.1",
-        Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
-        "Accept-Language": "id-ID,id;q=0.9,en-US;q=0.8,en;q=0.7"
-      }
-    });
-  } catch {
-    throw bad("Profil Threads gagal dihubungi, coba lagi sebentar lagi.", 502);
-  }
-  const html = await resp.text().catch(() => "");
-  if (resp.status === 404) throw bad("Akun Threads \"" + username + "\" tidak ditemukan.", 404);
-  if (!resp.ok || !html) throw bad("Profil Threads gagal dibaca (HTTP " + resp.status + "), coba lagi sebentar lagi.", 502);
+function isLoginPage(ogTitle, ogDescription) {
+  const title = String(ogTitle || "").trim().toLowerCase();
+  const desc = String(ogDescription || "").toLowerCase();
+  if (/^threads\s*[•·|-]\s*login/.test(title) || title === "threads" || title === "login") return true;
+  if (/bergabung dengan threads|join threads|log in|masuk ke threads|login to threads/.test(desc) && !/pengikut|followers/.test(desc)) return true;
+  return false;
+}
+
+function parseProfile(html, username) {
   const text = unescapeJsonText(html);
   const ogTitle = metaContent(html, "og:title");
   const ogDescription = metaContent(html, "og:description");
   const ogImage = metaContent(html, "og:image");
-  const foundUsername = jsonString(text, ["username"]) || username;
+  if (isLoginPage(ogTitle, ogDescription)) return null;
+  const titleUser = (ogTitle.match(/\(@([A-Za-z0-9._]+)\)/) || [])[1] || "";
+  const foundUsername = jsonString(text, ["username"]) || titleUser || username;
+  if (foundUsername.toLowerCase() !== username.toLowerCase() && titleUser.toLowerCase() !== username.toLowerCase()) return null;
   const fullName = jsonString(text, ["full_name", "fullName"]) || ogTitle.replace(/\s*\(@[^)]+\).*$/, "").trim();
+  if (!fullName || /^threads\b/i.test(fullName)) return null;
   const ogBio = (ogDescription.match(/"([^"]+)"/) || [])[1] || "";
-  const bio = jsonString(text, ["biography", "bio"]) || ogBio || ogDescription;
+  const bio = jsonString(text, ["biography", "bio"]) || ogBio;
   const ogFollowers = parseCount(ogDescription, ["Pengikut", "Followers"]);
   const ogThreads = parseCount(ogDescription, ["Utas", "Threads"]);
   const profilePic = jsonString(text, ["profile_pic_url_hd", "profile_pic_url", "profilePicUrl"]) || ogImage;
@@ -130,15 +122,13 @@ async function stalkthreads(input) {
   const threadsCount = jsonNumber(text, ["thread_count", "threads_count", "media_count"]) ?? ogThreads;
   const pk = jsonString(text, ["pk", "user_id", "userId"]) || (jsonNumber(text, ["pk", "user_id"]) ? String(jsonNumber(text, ["pk", "user_id"])) : "");
   const id = jsonString(text, ["id"]) || pk;
-  if (!fullName && !profilePic && followers === null) {
-    throw bad("Akun Threads \"" + username + "\" tidak ditemukan atau profilnya tidak publik.", 404);
-  }
+  if (followers === null && !profilePic) return null;
   return {
     username: foundUsername,
     user_id: id || null,
     pk: pk || null,
-    full_name: fullName || "",
-    name: fullName || "",
+    full_name: fullName,
+    name: fullName,
     bio: bio || "",
     followers,
     followers_count: followers,
@@ -152,6 +142,45 @@ async function stalkthreads(input) {
     external_link: jsonString(text, ["external_url", "external_link", "bio_link"]) || null,
     profile_url: "https://www.threads.com/@" + foundUsername
   };
+}
+
+async function stalkthreads(input) {
+  const username = extractUsername(input);
+  if (!username || !/^[A-Za-z0-9._]{1,30}$/.test(username)) {
+    throw bad("Parameter username wajib diisi dengan username Threads yang valid.");
+  }
+  const routes = [
+    ["https://www.threads.com/@", "facebookexternalhit/1.1"],
+    ["https://www.threads.net/@", "facebookexternalhit/1.1"],
+    ["https://www.threads.com/@", "Twitterbot/1.0"]
+  ];
+  let sawLoginPage = false;
+  let lastStatus = 0;
+  for (const [base, ua] of routes) {
+    let resp;
+    try {
+      resp = await fetch(base + encodeURIComponent(username), {
+        signal: AbortSignal.timeout(20000),
+        headers: {
+          "User-Agent": ua,
+          Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+          "Accept-Language": "id-ID,id;q=0.9,en-US;q=0.8,en;q=0.7"
+        }
+      });
+    } catch {
+      continue;
+    }
+    lastStatus = resp.status;
+    const html = await resp.text().catch(() => "");
+    if (!resp.ok || !html) continue;
+    const profile = parseProfile(html, username);
+    if (profile) return profile;
+    if (isLoginPage(metaContent(html, "og:title"), metaContent(html, "og:description"))) sawLoginPage = true;
+  }
+  if (sawLoginPage) {
+    throw bad("Akun Threads \"" + username + "\" tidak ditemukan. Cek lagi ejaan username-nya ya.", 404);
+  }
+  throw bad("Profil Threads gagal dibaca" + (lastStatus ? " (HTTP " + lastStatus + ")" : "") + ", coba lagi sebentar lagi.", 502);
 }
 
 module.exports = stalkthreads;

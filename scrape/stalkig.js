@@ -47,7 +47,10 @@ function parseCount(text, labels) {
   for (const label of labels) {
     const match = String(text || "").match(new RegExp("([0-9][0-9.,]*)\\s*(rb|jt|K|M)?\\s*" + label, "i"));
     if (!match) continue;
-    let value = parseFloat(match[1].replace(/\.(?=\d{3}\b)/g, "").replace(",", "."));
+    const rawNum = match[1];
+    let value;
+    if (/^\d{1,3}([.,]\d{3})+$/.test(rawNum)) value = parseFloat(rawNum.replace(/[.,]/g, ""));
+    else value = parseFloat(rawNum.replace(/\.(?=\d{3}\b)/g, "").replace(",", "."));
     if (!Number.isFinite(value)) continue;
     const unit = (match[2] || "").toLowerCase();
     if (unit === "rb" || unit === "k") value *= 1000;
@@ -235,6 +238,167 @@ function fromOembed(data, username) {
   };
 }
 
+function numOrNull(v) {
+  return typeof v === "number" && Number.isFinite(v) ? v : null;
+}
+
+function deepWalk(root, visit, seen) {
+  if (!root || typeof root !== "object") return;
+  seen = seen || new Set();
+  if (seen.has(root)) return;
+  seen.add(root);
+  visit(root);
+  if (Array.isArray(root)) {
+    for (const item of root) deepWalk(item, visit, seen);
+  } else {
+    for (const value of Object.values(root)) deepWalk(value, visit, seen);
+  }
+}
+
+function collectFromData(data, username, acc) {
+  deepWalk(data, (obj) => {
+    if (Array.isArray(obj)) return;
+    if (obj.username && String(obj.username).toLowerCase() === username.toLowerCase()) {
+      const score = ["follower_count", "edge_followed_by", "biography", "media_count", "edge_owner_to_timeline_media", "is_verified", "profile_pic_url_hd"]
+        .filter((k) => obj[k] !== undefined && obj[k] !== null).length;
+      if (score >= 2 && (!acc.user || score > acc.userScore)) {
+        acc.user = obj;
+        acc.userScore = score;
+      }
+    }
+    for (const key of ["polaris_timeline_connection", "polaris_ordered_timeline_connection", "edge_owner_to_timeline_media"]) {
+      const conn = obj[key];
+      if (conn && Array.isArray(conn.edges) && conn.edges.length) {
+        const posts = mapEdges(conn, 12);
+        if (posts.length > acc.posts.length) acc.posts = posts;
+        if (typeof conn.count === "number") acc.postsCount = conn.count;
+      }
+    }
+    for (const key of ["polaris_clips_connection", "edge_felix_video_timeline", "clips_connection"]) {
+      const conn = obj[key];
+      if (conn && Array.isArray(conn.edges) && conn.edges.length) {
+        const reels = mapEdges(conn, 12);
+        if (reels.length > acc.reels.length) acc.reels = reels;
+      }
+    }
+    const taggedConn = obj.edge_user_to_photos_of_you || obj.polaris_tagged_connection;
+    if (taggedConn && Array.isArray(taggedConn.edges) && taggedConn.edges.length) {
+      const tagged = mapEdges(taggedConn, 12);
+      if (tagged.length > acc.tagged.length) acc.tagged = tagged;
+    }
+  });
+  return acc;
+}
+
+function profileFromCollected(acc, username, source) {
+  const user = acc.user;
+  if (!user) return null;
+  if (user.edge_followed_by || user.edge_owner_to_timeline_media) {
+    const legacy = fromWebProfile(user, username);
+    if (legacy) {
+      if (!legacy.posts.length && acc.posts.length && !legacy.private) legacy.posts = acc.posts;
+      if (!legacy.reels.length && acc.reels.length && !legacy.private) legacy.reels = acc.reels;
+      legacy.source = source;
+      return legacy;
+    }
+  }
+  const isPrivate = typeof user.is_private === "boolean" ? user.is_private : null;
+  const bioLinks = Array.isArray(user.bio_links) ? user.bio_links.map((l) => l && (l.url || l.lynx_url)).filter(Boolean) : [];
+  const avatar = user.profile_pic_url_hd || user.hd_profile_pic_url_info && user.hd_profile_pic_url_info.url || user.profile_pic_url || null;
+  const followers = numOrNull(user.follower_count) ?? countOf(user.edge_followed_by);
+  const following = numOrNull(user.following_count) ?? countOf(user.edge_follow);
+  const postsCount = numOrNull(user.media_count) ?? acc.postsCount ?? countOf(user.edge_owner_to_timeline_media);
+  if (followers === null && !user.biography && !acc.posts.length) return null;
+  return {
+    username: user.username,
+    user_id: user.pk || user.id || null,
+    full_name: user.full_name || "",
+    name: user.full_name || "",
+    bio: user.biography || "",
+    external_link: user.external_url || bioLinks[0] || null,
+    bio_links: bioLinks,
+    avatar,
+    profile_pic_url: avatar,
+    verified: typeof user.is_verified === "boolean" ? user.is_verified : null,
+    is_verified: typeof user.is_verified === "boolean" ? user.is_verified : null,
+    private: isPrivate,
+    is_private: isPrivate,
+    is_business: typeof user.is_business_account === "boolean" ? user.is_business_account : (typeof user.is_business === "boolean" ? user.is_business : null),
+    is_professional: typeof user.is_professional_account === "boolean" ? user.is_professional_account : null,
+    category: user.category_name || user.business_category_name || user.category || null,
+    followers,
+    followers_count: followers,
+    following,
+    following_count: following,
+    posts_count: postsCount,
+    highlight_count: numOrNull(user.highlight_reel_count),
+    highlights: [],
+    mutual_followers: [],
+    posts: isPrivate ? [] : acc.posts,
+    reels: isPrivate ? [] : acc.reels,
+    tagged: isPrivate ? [] : acc.tagged,
+    reposts: [],
+    profile_url: "https://www.instagram.com/" + user.username + "/",
+    source
+  };
+}
+
+function parseSsrHtml(html, username) {
+  const acc = { user: null, userScore: 0, posts: [], reels: [], tagged: [], postsCount: null };
+  const scripts = html.match(/<script[^>]*type="application\/json"[^>]*>([\s\S]*?)<\/script>/g) || [];
+  for (const tag of scripts) {
+    const body = tag.replace(/^<script[^>]*>/, "").replace(/<\/script>$/, "");
+    let json = null;
+    try { json = JSON.parse(body); } catch { continue; }
+    collectFromData(json, username, acc);
+  }
+  if (!acc.user) {
+    const unescaped = html.replace(/\\u0026/g, "&").replace(/\\\//g, "/");
+    for (const marker of ["xig_user_by_igid_v2", "xdt_api__v1__users__web_profile_info__connection"]) {
+      const at = unescaped.indexOf(marker);
+      if (at < 0) continue;
+      const slice = unescaped.slice(at, at + 400000);
+      const bio = (slice.match(/"biography":"((?:[^"\\]|\\.)*)"/) || [])[1];
+      if (bio) {
+        try { acc.user = { username, biography: JSON.parse('"' + bio + '"') }; } catch {}
+      }
+    }
+  }
+  return profileFromCollected(acc, username, "ssr_html");
+}
+
+function harvestDocIds(html) {
+  const out = [];
+  const re = /"queryID":"(\d+)"[\s\S]{0,300}?"queryName":"(Polaris[^"]*Profile[^"]*)"/g;
+  let m;
+  while ((m = re.exec(html)) !== null) out.push({ docId: m[1], name: m[2] });
+  return out;
+}
+
+function mergeProfile(base, extra) {
+  if (!base) return extra;
+  if (!extra) return base;
+  const merged = { ...base };
+  for (const key of Object.keys(extra)) {
+    const cur = merged[key];
+    const val = extra[key];
+    if ((cur === null || cur === undefined || cur === "" || (Array.isArray(cur) && !cur.length)) && val !== null && val !== undefined && val !== "" && !(Array.isArray(val) && !val.length)) {
+      merged[key] = val;
+    }
+  }
+  if (merged.private) {
+    merged.posts = [];
+    merged.reels = [];
+    merged.tagged = [];
+    merged.reposts = [];
+  }
+  return merged;
+}
+
+function isComplete(profile) {
+  return Boolean(profile && profile.followers !== null && profile.verified !== null && profile.private !== null && (profile.private || profile.posts.length));
+}
+
 async function getJson(url, headers) {
   const resp = await fetch(url, { signal: AbortSignal.timeout(20000), headers });
   const text = await resp.text().catch(() => "");
@@ -251,64 +415,137 @@ async function stalkig(input) {
   }
   const key = username.toLowerCase();
   const cached = cache.get(key);
-  if (cached && Date.now() - cached.at < (cached.data.source === "web_profile_info" ? CACHE_TTL : 2 * 60 * 1000)) return cached.data;
+  if (cached && Date.now() - cached.at < (isComplete(cached.data) ? CACHE_TTL : 2 * 60 * 1000)) return cached.data;
   let notFound = false;
   let lastStatus = 0;
+  let best = null;
+  const apiHeaders = (ua) => ({
+    "User-Agent": ua,
+    "x-ig-app-id": "936619743392459",
+    "x-asbd-id": "129477",
+    "x-ig-www-claim": "0",
+    "x-requested-with": "XMLHttpRequest",
+    Accept: "application/json",
+    "Accept-Language": "en-US,en;q=0.9,id;q=0.8",
+    Referer: "https://www.instagram.com/" + encodeURIComponent(username) + "/",
+    "sec-ch-ua": "\"Chromium\";v=\"131\", \"Google Chrome\";v=\"131\"",
+    "sec-ch-ua-mobile": "?0",
+    "sec-ch-ua-platform": "\"Windows\"",
+    "Sec-Fetch-Dest": "empty",
+    "Sec-Fetch-Mode": "cors",
+    "Sec-Fetch-Site": "same-origin"
+  });
   const hosts = ["https://www.instagram.com", "https://i.instagram.com"];
-  for (let i = 0; i < hosts.length; i++) {
+  for (let i = 0; i < hosts.length && !isComplete(best); i++) {
     try {
       const { status, json } = await getJson(
         hosts[i] + "/api/v1/users/web_profile_info/?username=" + encodeURIComponent(username),
-        {
-          "User-Agent": USER_AGENTS[i % USER_AGENTS.length],
-          "x-ig-app-id": "936619743392459",
-          Accept: "application/json",
-          "Accept-Language": "id-ID,id;q=0.9,en-US;q=0.8,en;q=0.7",
-          Referer: "https://www.instagram.com/" + encodeURIComponent(username) + "/"
-        }
+        apiHeaders(USER_AGENTS[i % USER_AGENTS.length])
       );
       lastStatus = status;
       const user = json && json.data && json.data.user;
       const profile = fromWebProfile(user, username);
-      if (profile) {
-        cache.set(key, { at: Date.now(), data: profile });
-        return profile;
-      }
+      if (profile) best = mergeProfile(best, profile);
       if (status === 404) notFound = true;
     } catch {}
   }
-  try {
-    const resp = await fetch("https://www.instagram.com/" + encodeURIComponent(username) + "/", {
-      signal: AbortSignal.timeout(20000),
-      redirect: "manual",
-      headers: {
-        "User-Agent": "facebookexternalhit/1.1",
-        Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
-        "Accept-Language": "id-ID,id;q=0.9,en-US;q=0.8,en;q=0.7"
-      }
-    });
-    lastStatus = resp.status;
-    if (resp.status === 404) notFound = true;
-    const html = await resp.text().catch(() => "");
-    const profile = html ? fromOgMeta(html, username) : null;
-    if (profile) {
-      cache.set(key, { at: Date.now(), data: profile });
-      return profile;
+  let ssrHtml = "";
+  const pageVariants = [
+    {
+      "User-Agent": USER_AGENTS[0],
+      Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
+      "Accept-Language": "en-US,en;q=0.9",
+      "Sec-Fetch-Dest": "document",
+      "Sec-Fetch-Mode": "navigate",
+      "Sec-Fetch-Site": "none",
+      "Upgrade-Insecure-Requests": "1"
+    },
+    {
+      "User-Agent": "facebookexternalhit/1.1",
+      Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+      "Accept-Language": "en-US,en;q=0.9,id;q=0.8"
+    },
+    {
+      "User-Agent": USER_AGENTS[2],
+      Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+      "Accept-Language": "id-ID,id;q=0.9,en-US;q=0.8,en;q=0.7",
+      "Sec-Fetch-Dest": "document",
+      "Sec-Fetch-Mode": "navigate",
+      "Sec-Fetch-Site": "none"
     }
-  } catch {}
-  try {
-    const { status, json } = await getJson(
-      "https://www.instagram.com/api/v1/oembed/?url=" + encodeURIComponent("https://www.instagram.com/" + username + "/"),
-      { "User-Agent": USER_AGENTS[0], Accept: "application/json" }
-    );
-    lastStatus = status;
-    const profile = fromOembed(json, username);
-    if (profile) {
-      cache.set(key, { at: Date.now(), data: profile });
-      return profile;
+  ];
+  for (const headers of pageVariants) {
+    if (isComplete(best)) break;
+    try {
+      const resp = await fetch("https://www.instagram.com/" + encodeURIComponent(username) + "/", {
+        signal: AbortSignal.timeout(25000),
+        redirect: "manual",
+        headers
+      });
+      lastStatus = resp.status;
+      if (resp.status === 404) notFound = true;
+      const html = await resp.text().catch(() => "");
+      if (!html) continue;
+      if (html.length > ssrHtml.length) ssrHtml = html;
+      const ssr = parseSsrHtml(html, username);
+      if (ssr) best = mergeProfile(best, ssr);
+      const og = fromOgMeta(html, username);
+      if (og) best = mergeProfile(best, og);
+    } catch {}
+  }
+  if (!isComplete(best)) {
+    const docIds = harvestDocIds(ssrHtml);
+    const known = [
+      { docId: "27981003384861049", name: "PolarisLoggedOutDesktopWWWProfileRootContentQuery" },
+      { docId: "27126064893724785", name: "PolarisLoggedOutDesktopWWWProfilePostsTabContentQuery" },
+      { docId: "27937681195819736", name: "PolarisProfilePageContentQuery" }
+    ];
+    const tries = [...docIds, ...known.filter((k) => !docIds.some((d) => d.docId === k.docId))].slice(0, 4);
+    for (const { docId, name } of tries) {
+      if (isComplete(best)) break;
+      try {
+        const body = new URLSearchParams({
+          doc_id: docId,
+          variables: JSON.stringify({ username, debug: null, enable_integrity_filters: true })
+        });
+        const resp = await fetch("https://www.instagram.com/api/graphql", {
+          method: "POST",
+          signal: AbortSignal.timeout(25000),
+          headers: {
+            ...apiHeaders(USER_AGENTS[0]),
+            "Content-Type": "application/x-www-form-urlencoded",
+            "x-fb-friendly-name": name
+          },
+          body: body.toString()
+        });
+        lastStatus = resp.status;
+        const text = await resp.text().catch(() => "");
+        let json = null;
+        try { json = JSON.parse(text); } catch {}
+        if (json && json.data) {
+          const acc = collectFromData(json.data, username, { user: null, userScore: 0, posts: [], reels: [], tagged: [], postsCount: null });
+          const profile = profileFromCollected(acc, username, "graphql");
+          if (profile) best = mergeProfile(best, profile);
+        }
+      } catch {}
     }
-    if (status === 404) notFound = true;
-  } catch {}
+  }
+  if (!best) {
+    try {
+      const { status, json } = await getJson(
+        "https://www.instagram.com/api/v1/oembed/?url=" + encodeURIComponent("https://www.instagram.com/" + username + "/"),
+        { "User-Agent": USER_AGENTS[0], Accept: "application/json" }
+      );
+      lastStatus = status;
+      const profile = fromOembed(json, username);
+      if (profile) best = profile;
+      if (status === 404) notFound = true;
+    } catch {}
+  }
+  if (best) {
+    cache.set(key, { at: Date.now(), data: best });
+    return best;
+  }
   if (notFound) {
     throw bad("Akun Instagram \"" + username + "\" tidak ditemukan. Cek lagi ejaan username-nya ya.", 404);
   }
@@ -319,3 +556,6 @@ module.exports = stalkig;
 module.exports.stalkig = stalkig;
 module.exports.extractUsername = extractUsername;
 module.exports.fromWebProfile = fromWebProfile;
+module.exports.parseSsrHtml = parseSsrHtml;
+module.exports.fromOgMeta = fromOgMeta;
+module.exports.parseCount = parseCount;

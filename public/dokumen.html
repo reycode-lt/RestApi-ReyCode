@@ -656,6 +656,8 @@ header{top:6px;padding:6px 12px 0}
 .sysinfo-grid span{display:block;font-size:10px;font-weight:800;color:#666;text-transform:uppercase;letter-spacing:.04em}
 .sysinfo-grid b{display:block;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sysinfo .refreshbtn{width:100%;margin-top:10px}
+.vps-banner{display:flex;align-items:center;gap:8px;background:#141414;color:#fff;border:2.5px solid var(--ink);border-radius:13px;padding:9px 10px;margin-bottom:9px}.vps-banner b{font-size:13px}.vps-banner span{font-size:10.5px;font-weight:800;color:var(--yellow);text-transform:uppercase}.vps-bars{display:grid;gap:7px;margin:9px 0}.vps-bar{background:#fff6df;border:2px solid var(--ink);border-radius:11px;padding:7px 8px}.vps-bar-head{display:flex;justify-content:space-between;gap:8px;font-size:10px;font-weight:900;text-transform:uppercase}.vps-track{height:9px;background:#fff;border:2px solid var(--ink);border-radius:99px;overflow:hidden;margin-top:5px}.vps-fill{height:100%;width:0;background:var(--yellow);border-radius:99px;transition:width .5s ease}.vps-fill.blue{background:var(--blue)}.vps-fill.pink{background:var(--pink)}
+
 @media(max-width:560px){.pageview-head h1{font-size:20px}.pageview .account-card,.pageview .pricing-card,.pageview .custombox{padding:12px;border-width:2.5px;border-radius:15px}.pageview .plan h3{min-width:64px}}
 </style>
 </head>
@@ -814,6 +816,7 @@ header{top:6px;padding:6px 12px 0}
 <section class="sysinfo" id="systemInfo">
 <div class="sysinfo-head"><span class="dot"></span><h3>System Info Server</h3><span class="planbadge" id="sysStatus" style="margin-left:auto;background:#22c55e">Online</span></div>
 <div class="sysinfo-clock"><b id="sysClock">--:--:--</b><span id="sysDate">Memuat jam WIB...</span></div>
+<div class="vps-banner"><span>◆ VPS</span><b id="sysVpsLabel">VPS ReyCode</b><span id="sysProtection" style="margin-left:auto">Cloudflare • HTTPS</span></div>
 <div class="sysinfo-grid">
 <div><span>Uptime</span><b id="sysUptime">-</b></div>
 <div><span>Memory</span><b id="sysMemory">-</b></div>
@@ -823,6 +826,19 @@ header{top:6px;padding:6px 12px 0}
 <div><span>Total Hit</span><b id="sysHits">-</b></div>
 <div><span>Login Google</span><b id="sysGoogle">-</b></div>
 <div><span>Reset Kuota</span><b>00:00 WIB</b></div>
+<div><span>CPU</span><b id="sysCpu">-</b></div>
+<div><span>Model CPU</span><b id="sysCpuModel">-</b></div>
+<div><span>RAM Server</span><b id="sysRam">-</b></div>
+<div><span>Disk Server</span><b id="sysDisk">-</b></div>
+<div><span>Uptime VPS</span><b id="sysVpsUptime">-</b></div>
+<div><span>Runtime</span><b id="sysRuntime">-</b></div>
+<div><span>Sistem Operasi</span><b id="sysOs">-</b></div>
+<div><span>Heap Node</span><b id="sysHeap">-</b></div>
+</div>
+<div class="vps-bars">
+<div class="vps-bar"><div class="vps-bar-head"><span>⚡ Beban CPU</span><span id="sysLoadText">-</span></div><div class="vps-track"><div class="vps-fill" id="sysLoadBar"></div></div></div>
+<div class="vps-bar"><div class="vps-bar-head"><span>🧠 RAM Terpakai</span><span id="sysRamText">-</span></div><div class="vps-track"><div class="vps-fill blue" id="sysRamBar"></div></div></div>
+<div class="vps-bar"><div class="vps-bar-head"><span>💾 Disk Terpakai</span><span id="sysDiskText">-</span></div><div class="vps-track"><div class="vps-fill pink" id="sysDiskBar"></div></div></div>
 </div>
 <button class="refreshbtn" onclick="loadSystemInfo(true)">🔄 Refresh Info Server</button>
 </section>
@@ -1179,6 +1195,23 @@ async function loadSystemInfo(force){
   document.getElementById('sysEndpoints').textContent=data.totalEndpoints||'-';
   document.getElementById('sysHits').textContent=Number(data.totalHits||0).toLocaleString('id-ID');
   document.getElementById('sysGoogle').textContent=data.googleLogin?'Aktif':'Belum aktif';
+  var sv=data.server||{};var disk=sv.disk||{};
+  document.getElementById('sysVpsLabel').textContent=sv.label||'VPS ReyCode';
+  document.getElementById('sysProtection').textContent=sv.protection||'Cloudflare • HTTPS';
+  document.getElementById('sysCpu').textContent=(sv.cpuCores||'-')+' Core'+(sv.cpuSpeedMHz?' • '+(sv.cpuSpeedMHz/1000).toFixed(1)+' GHz':'');
+  document.getElementById('sysCpuModel').textContent=sv.cpuModel||'-';document.getElementById('sysCpuModel').title=sv.cpuModel||'';
+  document.getElementById('sysRam').textContent=sv.ramTotalMB?((sv.ramTotalMB/1024).toFixed(1)+' GB • bebas '+(sv.ramFreeMB/1024).toFixed(1)+' GB'):'-';
+  document.getElementById('sysDisk').textContent=disk.totalGB?(disk.totalGB+' GB • bebas '+disk.freeGB+' GB'):'-';
+  document.getElementById('sysVpsUptime').textContent=sv.systemUptime?fmtUptime(sv.systemUptime):'-';
+  document.getElementById('sysRuntime').textContent=sv.runtime||'-';
+  document.getElementById('sysOs').textContent=sv.os||'-';
+  document.getElementById('sysHeap').textContent=sv.heapUsedMB?(sv.heapUsedMB+' / '+sv.heapTotalMB+' MB'):'-';
+  document.getElementById('sysLoadText').textContent=(sv.loadPercent||0)+'% • load '+(sv.load1||0)+' / '+(sv.load5||0)+' / '+(sv.load15||0);
+  document.getElementById('sysLoadBar').style.width=Math.min(100,sv.loadPercent||0)+'%';
+  document.getElementById('sysRamText').textContent=(sv.ramUsedPercent||0)+'%';
+  document.getElementById('sysRamBar').style.width=Math.min(100,sv.ramUsedPercent||0)+'%';
+  document.getElementById('sysDiskText').textContent=disk.usedPercent!==undefined?disk.usedPercent+'%':'-';
+  document.getElementById('sysDiskBar').style.width=Math.min(100,disk.usedPercent||0)+'%';
  }catch(e){
   document.getElementById('sysStatus').textContent='Tidak terbaca';
  }

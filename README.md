@@ -7,7 +7,7 @@ REST API by ReyCode, ditulis pakai Node.js. Desain comic cream manga ReyCode, lo
 
 ## Login Google & API Key
 
-Login pakai akun Google, API key langsung dibuat otomatis. Dashboard API Key dibuka lewat tombol Dashboard ke halaman `/dashboard` dan Beli Limit/Premium VIP lewat tombol mahkota ke halaman `/harga` (juga `/beli`), biar halaman docs dan menu hamburger tetap rapi; `/login` membuka halaman dashboard. Menu hamburger berisi tombol menu, kategori, dan System Info Server detail dengan jam realtime WIB.
+Login pakai akun Google, API key langsung dibuat otomatis. Dashboard API Key dibuka lewat tombol Dashboard ke halaman `/dashboard` dan Beli Limit/Premium VIP lewat tombol mahkota ke halaman `/harga` (juga `/beli`), biar halaman docs dan menu hamburger tetap rapi; `/login` membuka halaman dashboard. Menu hamburger berisi tombol menu, kategori, dan System Info Server detail dengan jam realtime WIB dan detail VPS aman (CPU, RAM, disk, uptime VPS, runtime, proteksi Cloudflare; tanpa IP/hostname/path/secret).
 
 | Paket | Harga | Kuota | API Key |
 | --- | --- | --- | --- |

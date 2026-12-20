@@ -1,6 +1,7 @@
 const http = require("http");
 const fs = require("fs");
 const path = require("path");
+const os = require("os");
 const config = require("./config");
 const tiktok = require("./scrape/tiktok");
 const instagram = require("./scrape/instagram");
@@ -67,6 +68,50 @@ const detailEndpoints = [
   { method: "GET", path: "/status", category: "System", name: "Status Server" },
   { method: "GET", path: "/riwayat", category: "System", name: "Riwayat Hit" }
 ];
+
+function cleanCpuModel(value) {
+  return String(value || "CPU Server").replace(/\((?:R|TM)\)/gi, "").replace(/\s+/g, " ").trim().slice(0, 64);
+}
+function serverDetail() {
+  const cpus = os.cpus() || [];
+  const load = os.loadavg();
+  const totalMemory = os.totalmem();
+  let freeMemory = os.freemem();
+  try {
+    const available = fs.readFileSync("/proc/meminfo", "utf8").match(/^MemAvailable:\s+(\d+)\s+kB/m);
+    if (available) freeMemory = Number(available[1]) * 1024;
+  } catch {}
+  const processMemory = process.memoryUsage();
+  let disk = null;
+  try {
+    const stat = fs.statfsSync(__dirname);
+    const total = Number(stat.blocks) * Number(stat.bsize);
+    const free = Number(stat.bavail) * Number(stat.bsize);
+    if (total > 0) disk = { totalGB: Math.round(total / 1073741824 * 10) / 10, freeGB: Math.round(free / 1073741824 * 10) / 10, usedPercent: Math.max(0, Math.min(100, Math.round((total - free) / total * 100))) };
+  } catch {}
+  return {
+    label: "VPS ReyCode",
+    runtime: "Node.js • Pterodactyl",
+    os: (os.type() === "Linux" ? "Linux" : os.type()) + " " + os.arch(),
+    cpuModel: cleanCpuModel(cpus[0] && cpus[0].model),
+    cpuCores: cpus.length || 1,
+    cpuSpeedMHz: cpus[0] && cpus[0].speed ? cpus[0].speed : null,
+    load1: Math.round((load[0] || 0) * 100) / 100,
+    load5: Math.round((load[1] || 0) * 100) / 100,
+    load15: Math.round((load[2] || 0) * 100) / 100,
+    loadPercent: Math.max(0, Math.min(100, Math.round((load[0] || 0) / Math.max(1, cpus.length) * 100))),
+    ramTotalMB: Math.round(totalMemory / 1048576),
+    ramFreeMB: Math.round(freeMemory / 1048576),
+    ramUsedPercent: totalMemory ? Math.max(0, Math.min(100, Math.round((totalMemory - freeMemory) / totalMemory * 100))) : 0,
+    processMemoryMB: Math.round(processMemory.rss / 1048576),
+    heapUsedMB: Math.round(processMemory.heapUsed / 1048576),
+    heapTotalMB: Math.round(processMemory.heapTotal / 1048576),
+    disk,
+    systemUptime: Math.floor(os.uptime()),
+    timezone: "Asia/Jakarta (WIB)",
+    protection: "Cloudflare • HTTPS"
+  };
+}
 function riwayatData() {
   const endpoints = trackedEndpoints.map((item) => {
     const stat = hitStats[item.path] || {};
@@ -171,6 +216,7 @@ const server = http.createServer(async (req, res) => {
         baseUrl: config.baseUrl,
         googleLogin: auth.googleConfigured(),
         meldapay: auth.meldapayConfigured(),
+        server: serverDetail(),
         pricing: auth.checkoutPricing(),
         plans: auth.plans,
         docs: config.baseUrl + "/docs",

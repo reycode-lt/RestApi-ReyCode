@@ -429,6 +429,7 @@ header{position:sticky;top:8px;z-index:40;background:transparent;border:0;backdr
 .drawer h4{font-family:"Plus Jakarta Sans",sans-serif;font-size:18px;font-weight:900;margin:16px 2px 9px;text-transform:uppercase}
 .drawer .menu-item{display:inline-flex;width:auto;margin:0 6px 9px 0;background:#fff;border:2.5px solid var(--ink);border-radius:999px;box-shadow:2.5px 2.5px 0 var(--ink);padding:7px 13px;color:var(--ink);text-decoration:none;font-size:13.5px}
 .drawer .menu-item.active{background:var(--yellow)}.drawer .menu-item .ic,.drawer .menu-item .count{display:none}
+.vps-panel{margin-top:12px;background:#141414;color:#fff;border:3px solid var(--ink);border-radius:16px;box-shadow:4px 4px 0 var(--yellow),4px 4px 0 3px var(--ink);padding:13px}.vps-panel-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.vps-panel-head b{font-size:16px}.vps-panel-head span{font-size:10.5px;font-weight:900;color:var(--yellow);text-transform:uppercase}.vps-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:11px}.vps-grid div{background:#fff6df;color:#141414;border:2px solid var(--ink);border-radius:12px;padding:8px;min-width:0}.vps-grid span{display:block;font-size:9.5px;font-weight:900;color:#666;text-transform:uppercase}.vps-grid b{display:block;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.vps-bars{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}.vps-bar{background:#fff;border:2px solid var(--ink);border-radius:12px;padding:8px;color:#141414}.vps-bar-head{display:flex;justify-content:space-between;gap:6px;font-size:10px;font-weight:900;text-transform:uppercase}.vps-track{height:9px;background:#fff6df;border:2px solid var(--ink);border-radius:99px;overflow:hidden;margin-top:5px}.vps-fill{height:100%;width:0;background:var(--yellow);transition:width .5s ease}.vps-fill.blue{background:var(--blue)}.vps-fill.pink{background:var(--pink)}@media(max-width:640px){.vps-grid{grid-template-columns:repeat(2,1fr)}.vps-bars{grid-template-columns:1fr}}
 @media(max-width:640px){.stat-grid{grid-template-columns:repeat(2,1fr)}.sys-row .info{flex-wrap:wrap;gap:6px}.sys-row .rmeta{flex-basis:100%}}
 
 </style>
@@ -482,6 +483,7 @@ header{top:6px;padding:6px 12px 0}
 <div class="stat pink"><div class="big" id="stTime" style="font-size:26px;padding-top:8px">...</div><b>Waktu Server</b><span>Asia/Jakarta (WIB)</span></div>
 <div class="stat yellow"><div class="big" id="stNode">...</div><b>Versi Node.js</b><span id="stMemory">Memori server</span></div>
 </div>
+<section class="vps-panel"><div class="vps-panel-head"><span>◆ Detail VPS</span><b id="vpsLabel">VPS ReyCode</b><span id="vpsProtection" style="margin-left:auto">Cloudflare • HTTPS</span></div><div class="vps-grid"><div><span>CPU</span><b id="vpsCpu">-</b></div><div><span>Model CPU</span><b id="vpsCpuModel">-</b></div><div><span>RAM Server</span><b id="vpsRam">-</b></div><div><span>Disk Server</span><b id="vpsDisk">-</b></div><div><span>Uptime VPS</span><b id="vpsUptime">-</b></div><div><span>Runtime</span><b id="vpsRuntime">-</b></div><div><span>Sistem Operasi</span><b id="vpsOs">-</b></div><div><span>Heap Node</span><b id="vpsHeap">-</b></div></div><div class="vps-bars"><div class="vps-bar"><div class="vps-bar-head"><span>⚡ Beban CPU</span><span id="vpsLoadText">-</span></div><div class="vps-track"><div class="vps-fill" id="vpsLoadBar"></div></div></div><div class="vps-bar"><div class="vps-bar-head"><span>🧠 RAM Terpakai</span><span id="vpsRamText">-</span></div><div class="vps-track"><div class="vps-fill blue" id="vpsRamBar"></div></div></div><div class="vps-bar"><div class="vps-bar-head"><span>💾 Disk Terpakai</span><span id="vpsDiskText">-</span></div><div class="vps-track"><div class="vps-fill pink" id="vpsDiskBar"></div></div></div></div></section>
 <button class="refreshbtn" onclick="loadSystem()">🔄 Muat Ulang Status</button>
 
 <div id="sysList"></div>
@@ -578,6 +580,23 @@ function loadSystem(){
     document.getElementById('stHits').textContent=Number(r.totalHits||0).toLocaleString('id-ID');
     document.getElementById('stNode').textContent=r.nodeVersion||'-';
     document.getElementById('stMemory').textContent=r.memoryMB?('Memori terpakai '+r.memoryMB+' MB'):'Memori server';
+    var sv=r.server||{};var disk=sv.disk||{};
+    document.getElementById('vpsLabel').textContent=sv.label||'VPS ReyCode';
+    document.getElementById('vpsProtection').textContent=sv.protection||'Cloudflare • HTTPS';
+    document.getElementById('vpsCpu').textContent=(sv.cpuCores||'-')+' Core'+(sv.cpuSpeedMHz?' • '+(sv.cpuSpeedMHz/1000).toFixed(1)+' GHz':'');
+    document.getElementById('vpsCpuModel').textContent=sv.cpuModel||'-';document.getElementById('vpsCpuModel').title=sv.cpuModel||'';
+    document.getElementById('vpsRam').textContent=sv.ramTotalMB?((sv.ramTotalMB/1024).toFixed(1)+' GB • bebas '+(sv.ramFreeMB/1024).toFixed(1)+' GB'):'-';
+    document.getElementById('vpsDisk').textContent=disk.totalGB?(disk.totalGB+' GB • bebas '+disk.freeGB+' GB'):'-';
+    document.getElementById('vpsUptime').textContent=sv.systemUptime?fmtUptime(sv.systemUptime):'-';
+    document.getElementById('vpsRuntime').textContent=sv.runtime||'-';
+    document.getElementById('vpsOs').textContent=sv.os||'-';
+    document.getElementById('vpsHeap').textContent=sv.heapUsedMB?(sv.heapUsedMB+' / '+sv.heapTotalMB+' MB'):'-';
+    document.getElementById('vpsLoadText').textContent=(sv.loadPercent||0)+'% • '+(sv.load1||0)+' / '+(sv.load5||0)+' / '+(sv.load15||0);
+    document.getElementById('vpsLoadBar').style.width=Math.min(100,sv.loadPercent||0)+'%';
+    document.getElementById('vpsRamText').textContent=(sv.ramUsedPercent||0)+'%';
+    document.getElementById('vpsRamBar').style.width=Math.min(100,sv.ramUsedPercent||0)+'%';
+    document.getElementById('vpsDiskText').textContent=disk.usedPercent!==undefined?disk.usedPercent+'%':'-';
+    document.getElementById('vpsDiskBar').style.width=Math.min(100,disk.usedPercent||0)+'%';
     if(r.serverTime){
       document.getElementById('stTime').textContent=new Date(r.serverTime).toLocaleString('id-ID',{timeZone:'Asia/Jakarta',day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit',second:'2-digit'});
     }

@@ -751,7 +751,7 @@ header{top:6px;padding:6px 12px 0}
 <h3>HD Gambar</h3><p class="desc">Upload gambar jadi HD 2x / 4x</p><div class="endpoint-row"><code>POST /tools/hd</code><span class="method">POST</span><button class="try" onclick="openHdSheet()">▶ TRY</button></div><button class="copyendpoint" onclick="copyCardEndpoint(this,'/tools/hd')">📋 Copy Endpoint</button>
 </article>
 
-<div class="cat-sec pink" id="cat-canvas" data-cathead="canvas"><span class="ic">◆</span><h2>Canvas</h2><span class="count">9 endpoint</span></div>
+<div class="cat-sec pink" id="cat-canvas" data-cathead="canvas"><span class="ic">◆</span><h2>Canvas</h2><span class="count">12 endpoint</span></div>
 <article class="card" data-cat="canvas" data-name="lyricdev lirik video lagu canvas">
 <h3>Lyricdev</h3><p class="desc">Video lirik 5-60 detik</p><div class="endpoint-row"><code>/canvas/lyricdev?judul=</code><span class="method">GET</span><button class="try" onclick="openLyricSheet()">▶ TRY</button></div><button class="copyendpoint" onclick="copyCardEndpoint(this,'/canvas/lyricdev?judul=')">📋 Copy Endpoint</button>
 </article>
@@ -788,6 +788,20 @@ header{top:6px;padding:6px 12px 0}
 
 <article class="card" data-cat="canvas" data-name="postig post instagram story canvas gambar username verified like komentar repost foto avatar">
 <h3>Post IG</h3><p class="desc">Gambar postingan Instagram + foto upload</p><div class="endpoint-row"><code>POST /canvas/postig</code><span class="method">POST</span><button class="try" onclick="openPostigSheet()">▶ TRY</button></div><button class="copyendpoint" onclick="copyCardEndpoint(this,'/canvas/postig')">📋 Copy Endpoint</button>
+</article>
+
+
+<article class="card" data-cat="canvas" data-name="ttqc tiktok quote chat canvas gambar username teks avatar">
+<h3>TT Quote Chat</h3><p class="desc">Gambar quote chat TikTok + avatar upload</p><div class="endpoint-row"><code>POST /canvas/ttqc</code><span class="method">POST</span><button class="try" onclick="openTtqcSheet()">▶ TRY</button></div><button class="copyendpoint" onclick="copyCardEndpoint(this,'/canvas/ttqc')">📋 Copy Endpoint</button>
+</article>
+
+<article class="card" data-cat="canvas" data-name="igstory ig story instagram canvas gambar nama username foto avatar">
+<h3>IG Story</h3><p class="desc">Gambar story Instagram + foto upload</p><div class="endpoint-row"><code>POST /canvas/igstory</code><span class="method">POST</span><button class="try" onclick="openIgstorySheet()">▶ TRY</button></div><button class="copyendpoint" onclick="copyCardEndpoint(this,'/canvas/igstory')">📋 Copy Endpoint</button>
+</article>
+
+
+<article class="card" data-cat="canvas" data-name="spotifycover spotify cover now playing canvas gambar lagu track">
+<h3>Spotify Cover</h3><p class="desc">Gambar Now Playing Spotify dari link track</p><div class="endpoint-row"><code>GET /canvas/spotifycover?url=</code><span class="method">GET</span><button class="try" onclick="openSpotifySheet()">▶ TRY</button></div><button class="copyendpoint" onclick="copyCardEndpoint(this,'/canvas/spotifycover?url=')">📋 Copy Endpoint</button>
 </article>
 
 <div class="cat-sec pink" id="cat-stalker" data-cathead="stalker"><span class="ic">◆</span><h2>Stalker</h2><span class="count">1 endpoint</span></div>
@@ -887,7 +901,7 @@ header{top:6px;padding:6px 12px 0}
 <a class="menu-item" href="#cat-download" onclick="closeDrawer()"><span class="ic">📁</span><b>Download</b><span class="count">4 endpoint</span></a>
 <a class="menu-item" href="#cat-search" onclick="closeDrawer()"><span class="ic">🔎</span><b>Search</b><span class="count">1 endpoint</span></a>
 <a class="menu-item" href="#cat-tools" onclick="closeDrawer()"><span class="ic">🧰</span><b>Tools</b><span class="count">3 endpoint</span></a>
-<a class="menu-item" href="#cat-canvas" onclick="closeDrawer()"><span class="ic">🎨</span><b>Canvas</b><span class="count">9 endpoint</span></a>
+<a class="menu-item" href="#cat-canvas" onclick="closeDrawer()"><span class="ic">🎨</span><b>Canvas</b><span class="count">12 endpoint</span></a>
 <a class="menu-item" href="#cat-stalker" onclick="closeDrawer()"><span class="ic">🕵️</span><b>Stalker</b><span class="count">1 endpoint</span></a>
 </aside>
 
@@ -1654,6 +1668,169 @@ header{top:6px;padding:6px 12px 0}
 <button class="copybtn" onclick="copyPostigCode(this)">Salin</button>
 </div>
 <pre id="postigCodeOut"></pre>
+</div>
+</div>
+
+
+<div class="overlay" id="ttqcOverlay" onclick="if(event.target===this)closeTtqcSheet()">
+<div class="sheet">
+<div class="grab"></div>
+<div class="sheet-head"><span class="method pink">POST</span><span class="path">/canvas/<em>ttqc</em></span><button class="close" onclick="closeTtqcSheet()">✕</button></div>
+<h3><u>Parameter</u> Request</h3>
+<table>
+<tr><th class="y">Parameter</th><th class="b">Contoh</th><th class="p">Wajib</th></tr>
+<tr><td><code>username</code></td><td>reycode.dgtl</td><td><span class="req">Wajib*</span></td></tr>
+<tr><td><code>text</code></td><td>Just friend kok cemburu 😂😂</td><td><span class="req">Wajib*</span></td></tr>
+<tr><td><code>file</code></td><td>upload avatar JPG/PNG/WebP maks 10 MB</td><td><span class="req">Wajib*</span></td></tr>
+</table>
+<label class="flabel" for="ttqcUsername">Username</label>
+<input class="field" id="ttqcUsername" placeholder="reycode.dgtl" maxlength="30" oninput="renderTtqcCode()">
+<label class="flabel" for="ttqcText">Teks</label>
+<textarea class="field" id="ttqcText" placeholder="Just friend kok cemburu 😂😂" maxlength="300" rows="2" oninput="renderTtqcCode()"></textarea>
+<label class="flabel">Upload Avatar (Wajib)</label>
+<input type="file" id="ttqcFile" accept="image/jpeg,image/png,image/webp" hidden onchange="chooseTtqcFile(event)">
+<button type="button" class="comicbtn" onclick="document.getElementById('ttqcFile').click()">Pilih Avatar</button>
+<p class="hint" id="ttqcFileName">Belum ada foto dipilih. JPG, PNG, atau WebP, maksimal 10 MB.</p>
+<img class="upload-preview hidden" id="ttqcPreview" alt="Preview avatar">
+<p class="hint">Foto upload langsung dari HP kamu, tidak pakai URL.</p>
+<div class="sheet-actions">
+<button class="reset" onclick="resetTtqcSheet()">↻ Reset</button>
+<button class="send" id="ttqcSendBtn" onclick="sendTtqcRequest()">✈ Submit Query</button>
+</div>
+<div class="copyrow">
+<button onclick="copyTtqcEndpoint(this)">📋 Copy Endpoint</button>
+<button onclick="copyTtqcJson(this)">📋 Salin Response</button>
+</div>
+<p class="resp-note">⚡ Response JSON + Gambar • Pakai API Key</p>
+<img class="carimage hidden" id="ttqcImage" alt="Hasil TT Quote Chat">
+<pre class="hidden" id="ttqcResult"></pre>
+<div class="tabs">
+<button class="tab on" data-ttqctab="curl" onclick="setTtqcTab('curl',this)">cURL</button>
+<button class="tab" data-ttqctab="node" onclick="setTtqcTab('node',this)">Node.js</button>
+<button class="tab" data-ttqctab="fetch" onclick="setTtqcTab('fetch',this)">JavaScript</button>
+<button class="tab" data-ttqctab="python" onclick="setTtqcTab('python',this)">Python</button>
+<button class="tab" data-ttqctab="php" onclick="setTtqcTab('php',this)">PHP</button>
+<button class="copybtn" onclick="copyTtqcCode(this)">Salin</button>
+</div>
+<pre id="ttqcCodeOut"></pre>
+</div>
+</div>
+
+<div class="overlay" id="igstoryOverlay" onclick="if(event.target===this)closeIgstorySheet()">
+<div class="sheet">
+<div class="grab"></div>
+<div class="sheet-head"><span class="method pink">POST</span><span class="path">/canvas/<em>igstory</em></span><button class="close" onclick="closeIgstorySheet()">✕</button></div>
+<h3><u>Parameter</u> Request</h3>
+<table>
+<tr><th class="y">Parameter</th><th class="b">Contoh</th><th class="p">Wajib</th></tr>
+<tr><td><code>name</code></td><td>Raihan Ananda</td><td><span class="req">Wajib*</span></td></tr>
+<tr><td><code>username</code></td><td>reycode.dgtl</td><td><span class="req">Wajib*</span></td></tr>
+<tr><td><code>file</code></td><td>upload foto utama JPG/PNG/WebP maks 10 MB</td><td><span class="req">Wajib*</span></td></tr>
+<tr><td><code>avatar</code></td><td>upload foto profil JPG/PNG/WebP maks 10 MB</td><td><span class="opt">Opsional</span></td></tr>
+</table>
+<label class="flabel" for="igstoryName">Nama</label>
+<input class="field" id="igstoryName" placeholder="Raihan Ananda" maxlength="40" oninput="renderIgstoryCode()">
+<label class="flabel" for="igstoryUsername">Username</label>
+<input class="field" id="igstoryUsername" placeholder="reycode.dgtl" maxlength="30" oninput="renderIgstoryCode()">
+<label class="flabel">Upload Foto Utama (Wajib)</label>
+<input type="file" id="igstoryFile" accept="image/jpeg,image/png,image/webp" hidden onchange="chooseIgstoryFile(event)">
+<button type="button" class="comicbtn" onclick="document.getElementById('igstoryFile').click()">Pilih Foto Utama</button>
+<p class="hint" id="igstoryFileName">Belum ada foto dipilih. JPG, PNG, atau WebP, maksimal 10 MB.</p>
+<img class="upload-preview hidden" id="igstoryPreview" alt="Preview foto utama">
+<label class="flabel">Upload Avatar (Opsional)</label>
+<input type="file" id="igstoryAvatar" accept="image/jpeg,image/png,image/webp" hidden onchange="chooseIgstoryAvatar(event)">
+<button type="button" class="comicbtn" onclick="document.getElementById('igstoryAvatar').click()">Pilih Avatar</button>
+<p class="hint" id="igstoryAvatarName">Kosong = pakai foto utama. JPG, PNG, atau WebP, maksimal 10 MB.</p>
+<img class="upload-preview hidden" id="igstoryAvatarPreview" alt="Preview avatar">
+<p class="hint">Foto upload langsung dari HP kamu, tidak pakai URL.</p>
+<div class="sheet-actions">
+<button class="reset" onclick="resetIgstorySheet()">↻ Reset</button>
+<button class="send" id="igstorySendBtn" onclick="sendIgstoryRequest()">✈ Submit Query</button>
+</div>
+<div class="copyrow">
+<button onclick="copyIgstoryEndpoint(this)">📋 Copy Endpoint</button>
+<button onclick="copyIgstoryJson(this)">📋 Salin Response</button>
+</div>
+<p class="resp-note">⚡ Response JSON + Gambar • Pakai API Key</p>
+<img class="carimage hidden" id="igstoryImage" alt="Hasil IG Story">
+<pre class="hidden" id="igstoryResult"></pre>
+<div class="tabs">
+<button class="tab on" data-igstorytab="curl" onclick="setIgstoryTab('curl',this)">cURL</button>
+<button class="tab" data-igstorytab="node" onclick="setIgstoryTab('node',this)">Node.js</button>
+<button class="tab" data-igstorytab="fetch" onclick="setIgstoryTab('fetch',this)">JavaScript</button>
+<button class="tab" data-igstorytab="python" onclick="setIgstoryTab('python',this)">Python</button>
+<button class="tab" data-igstorytab="php" onclick="setIgstoryTab('php',this)">PHP</button>
+<button class="copybtn" onclick="copyIgstoryCode(this)">Salin</button>
+</div>
+<pre id="igstoryCodeOut"></pre>
+</div>
+</div>
+
+
+<div class="overlay" id="spotifyOverlay" onclick="if(event.target===this)closeSpotifySheet()">
+<div class="sheet">
+<div class="grab"></div>
+<div class="sheet-head"><span class="method pink">GET</span><span class="path">/canvas/<em>spotifycover</em></span><button class="close" onclick="closeSpotifySheet()">✕</button></div>
+<h3><u>Parameter</u> Request</h3>
+<table>
+<tr><th class="y">Parameter</th><th class="b">Contoh</th><th class="p">Wajib</th></tr>
+<tr><td><code>url</code></td><td>link track Spotify</td><td><span class="req">Wajib*</span></td></tr>
+<tr><td><code>variant</code></td><td>v1 No Pole / v2 Starboy</td><td><span class="opt">Opsional</span></td></tr>
+<tr><td><code>progress</code></td><td>0.5</td><td><span class="opt">Opsional</span></td></tr>
+<tr><td><code>volume</code></td><td>0.43</td><td><span class="opt">Opsional</span></td></tr>
+<tr><td><code>device</code></td><td>iPhone</td><td><span class="opt">Opsional</span></td></tr>
+<tr><td><code>paused</code></td><td>0 = play, 1 = pause</td><td><span class="opt">Opsional</span></td></tr>
+</table>
+<label class="flabel" for="spotifyUrl">Link Spotify</label>
+<input class="field" id="spotifyUrl" placeholder="https://open.spotify.com/track/..." oninput="renderSpotifyCode()">
+<label class="flabel">Varian</label>
+<div style="display:flex;gap:9px;flex-wrap:wrap">
+<button type="button" class="cattab on" data-spotifyvariant="v1" onclick="setSpotifyVariant('v1',this)">V1 No Pole</button>
+<button type="button" class="cattab" data-spotifyvariant="v2" onclick="setSpotifyVariant('v2',this)">V2 Starboy</button>
+</div>
+<label class="flabel">Progress</label>
+<div style="display:flex;gap:9px;flex-wrap:wrap">
+<button type="button" class="cattab" data-spotifyprogress="0" onclick="setSpotifyProgress(0,this)">0%</button>
+<button type="button" class="cattab" data-spotifyprogress="0.25" onclick="setSpotifyProgress(0.25,this)">25%</button>
+<button type="button" class="cattab on" data-spotifyprogress="0.5" onclick="setSpotifyProgress(0.5,this)">50%</button>
+<button type="button" class="cattab" data-spotifyprogress="0.75" onclick="setSpotifyProgress(0.75,this)">75%</button>
+<button type="button" class="cattab" data-spotifyprogress="1" onclick="setSpotifyProgress(1,this)">100%</button>
+</div>
+<label class="flabel">Volume</label>
+<div style="display:flex;gap:9px;flex-wrap:wrap">
+<button type="button" class="cattab" data-spotifyvolume="0" onclick="setSpotifyVolume(0,this)">0%</button>
+<button type="button" class="cattab" data-spotifyvolume="0.25" onclick="setSpotifyVolume(0.25,this)">25%</button>
+<button type="button" class="cattab on" data-spotifyvolume="0.43" onclick="setSpotifyVolume(0.43,this)">43%</button>
+<button type="button" class="cattab" data-spotifyvolume="0.75" onclick="setSpotifyVolume(0.75,this)">75%</button>
+<button type="button" class="cattab" data-spotifyvolume="1" onclick="setSpotifyVolume(1,this)">100%</button>
+</div>
+<label class="flabel" for="spotifyDevice">Device</label>
+<input class="field" id="spotifyDevice" placeholder="iPhone" maxlength="30" oninput="renderSpotifyCode()">
+<label class="flabel">Status</label>
+<div style="display:flex;gap:9px;flex-wrap:wrap">
+<button type="button" class="cattab on" data-spotifypaused="0" onclick="setSpotifyPaused(0,this)">Play</button>
+<button type="button" class="cattab" data-spotifypaused="1" onclick="setSpotifyPaused(1,this)">Pause</button>
+</div>
+<div class="sheet-actions">
+<button class="reset" onclick="resetSpotifySheet()">↻ Reset</button>
+<button class="send" id="spotifySendBtn" onclick="sendSpotifyRequest()">✈ Submit Query</button>
+</div>
+<div class="copyrow">
+<button onclick="copySpotifyEndpoint(this)">📋 Copy Endpoint</button>
+<button onclick="copySpotifyJson(this)">📋 Salin Response</button>
+</div>
+<p class="resp-note">⚡ Response JSON + Gambar • Pakai API Key</p>
+<img class="carimage hidden" id="spotifyImage" alt="Hasil Spotify Cover">
+<pre class="hidden" id="spotifyResult"></pre>
+<div class="tabs">
+<button class="tab on" data-spotifytab="curl" onclick="setSpotifyTab('curl',this)">cURL</button>
+<button class="tab" data-spotifytab="node" onclick="setSpotifyTab('node',this)">Node.js</button>
+<button class="tab" data-spotifytab="fetch" onclick="setSpotifyTab('fetch',this)">JavaScript</button>
+<button class="tab" data-spotifytab="python" onclick="setSpotifyTab('python',this)">Python</button>
+<button class="tab" data-spotifytab="php" onclick="setSpotifyTab('php',this)">PHP</button>
+<button class="copybtn" onclick="copySpotifyCode(this)">Salin</button>
+</div>
+<pre id="spotifyCodeOut"></pre>
 </div>
 </div>
 
@@ -3312,6 +3489,290 @@ function sendPostigRequest(){
 }
 if(location.hash==='#postig')openPostigSheet();
 renderPostigCode();
+
+
+var ttqcTab='curl';
+var ttqcLastJson=null;
+var ttqcPreviewUrl='';
+var ttqcAvatarPreviewUrl='';
+function ttqcEndpointUrl(){return withApiKey(location.origin+'/canvas/ttqc');}
+function ttqcHasAvatar(){var el=document.getElementById('ttqcAvatar');return !!(el&&el.files&&el.files[0]);}
+function ttqcValues(){
+  var values=[];
+  values.push(['username',document.getElementById('ttqcUsername').value.trim()||"reycode.dgtl"]);
+  values.push(['text',document.getElementById('ttqcText').value.trim()||"Just friend kok cemburu 😂😂"]);
+  return values;
+}
+function ttqcEsc(text){return String(text).replace(/\\/g,'\\\\').replace(/"/g,'\\"');}
+function ttqcCodeText(){
+  var url=ttqcEndpointUrl();
+  var values=ttqcValues();
+  var hasAvatar=ttqcHasAvatar();
+  if(ttqcTab==='curl')return 'curl -X POST "'+url+'"'+values.map(function(pair){return ' -F "'+pair[0]+'='+ttqcEsc(pair[1])+'"';}).join('')+' -F "file=@foto.jpg"'+(hasAvatar?' -F "avatar=@avatar.jpg"':'');
+  if(ttqcTab==='node')return 'const fs = require("fs");\n\nconst form = new FormData();\n'+values.map(function(pair){return 'form.append("'+pair[0]+'", "'+ttqcEsc(pair[1])+'");';}).join('\n')+'\nform.append("file", new Blob([fs.readFileSync("foto.jpg")], { type: "image/jpeg" }), "foto.jpg");'+(hasAvatar?'\nform.append("avatar", new Blob([fs.readFileSync("avatar.jpg")], { type: "image/jpeg" }), "avatar.jpg");':'')+'\nconst res = await fetch("'+url+'", { method: "POST", body: form });\nconst data = await res.json();\nconsole.log(data.result.image);';
+  if(ttqcTab==='python')return 'import requests\n\nfiles = {"file": open("foto.jpg", "rb")'+(hasAvatar?', "avatar": open("avatar.jpg", "rb")':'')+'}\ndata = {'+values.map(function(pair){return '"'+pair[0]+'": "'+ttqcEsc(pair[1])+'"';}).join(', ')+'}\nres = requests.post("'+url+'", files=files, data=data).json()\nprint(res["result"]["image"])';
+  if(ttqcTab==='php')return '<?php\n$ch = curl_init("'+url+'");\ncurl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_POSTFIELDS => ['+values.map(function(pair){return '"'+pair[0]+'" => "'+ttqcEsc(pair[1])+'"';}).join(', ')+', "file" => new CURLFile("foto.jpg")'+(hasAvatar?', "avatar" => new CURLFile("avatar.jpg")':'')+']]);\n$data = json_decode(curl_exec($ch), true);\nprint_r($data["result"]);';
+  return 'const form = new FormData();\n'+values.map(function(pair){return 'form.append("'+pair[0]+'", "'+ttqcEsc(pair[1])+'");';}).join('\n')+'\nform.append("file", fileInput.files[0]);'+(hasAvatar?'\nform.append("avatar", avatarInput.files[0]);':'')+'\nconst res = await fetch("'+url+'", { method: "POST", body: form });\nconst data = await res.json();\nconsole.log(data.result.image);';
+}
+function renderTtqcCode(){var el=document.getElementById('ttqcCodeOut');if(el)el.textContent=ttqcCodeText();}
+function setTtqcTab(name,btn){ttqcTab=name;document.querySelectorAll('[data-ttqctab]').forEach(function(t){t.classList.remove('on')});btn.classList.add('on');renderTtqcCode();}
+function copyTtqcCode(btn){copyText(ttqcCodeText(),btn,'Salin');}
+function copyTtqcEndpoint(btn){copyText(ttqcEndpointUrl(),btn,'📋 Copy Endpoint');}
+function copyTtqcJson(btn){
+  var text=ttqcLastJson?JSON.stringify(ttqcLastJson,null,2):document.getElementById('ttqcResult').textContent;
+  if(!text){text=JSON.stringify({status:true,creator:'ReyCode',result:{image:location.origin+'/canvas/ttqc/image/xxxx.png'}},null,2);}
+  copyText(text,btn,'📋 Salin Response');
+}
+function openTtqcSheet(){document.getElementById('ttqcOverlay').classList.add('open');document.body.style.overflow='hidden';renderTtqcCode();}
+function closeTtqcSheet(){document.getElementById('ttqcOverlay').classList.remove('open');document.body.style.overflow='';}
+function chooseTtqcFile(event){
+  var file=event.target.files&&event.target.files[0];
+  var name=document.getElementById('ttqcFileName');
+  var img=document.getElementById('ttqcPreview');
+  if(ttqcPreviewUrl){URL.revokeObjectURL(ttqcPreviewUrl);ttqcPreviewUrl='';}
+  if(!file){name.textContent='Belum ada foto dipilih. JPG, PNG, atau WebP, maksimal 10 MB.';img.classList.add('hidden');img.removeAttribute('src');renderTtqcCode();return;}
+  name.textContent=file.name+' • '+(file.size/1024/1024).toFixed(2)+' MB';
+  ttqcPreviewUrl=URL.createObjectURL(file);
+  img.src=ttqcPreviewUrl;
+  img.classList.remove('hidden');
+  renderTtqcCode();
+}
+function resetTtqcSheet(){
+  document.getElementById('ttqcUsername').value='';
+  document.getElementById('ttqcText').value='';
+  document.getElementById('ttqcFile').value='';
+  chooseTtqcFile({target:{files:[]}});
+  ttqcLastJson=null;
+  var r=document.getElementById('ttqcResult');
+  r.classList.add('hidden');r.textContent='';
+  var img=document.getElementById('ttqcImage');
+  img.classList.add('hidden');img.removeAttribute('src');
+  renderTtqcCode();
+}
+function showTtqcData(data){
+  ttqcLastJson=data;
+  var r=document.getElementById('ttqcResult');
+  r.classList.remove('hidden');
+  r.textContent=JSON.stringify(data,null,2);
+  var image=data&&data.result&&data.result.image;
+  var img=document.getElementById('ttqcImage');
+  if(image){if(img.getAttribute('src')!==image)img.src=image;img.classList.remove('hidden');}
+  renderTtqcCode();
+}
+function sendTtqcRequest(){
+  var usernameVal=document.getElementById('ttqcUsername').value.trim();
+  if(!usernameVal){showTtqcData({status:false,creator:'ReyCode',message:"Username wajib diisi."});return;}
+  var textVal=document.getElementById('ttqcText').value.trim();
+  if(!textVal){showTtqcData({status:false,creator:'ReyCode',message:"Teks wajib diisi."});return;}
+  var input=document.getElementById('ttqcFile');
+  var file=input.files&&input.files[0];
+  if(!file){showTtqcData({status:false,creator:'ReyCode',message:"Foto avatar wajib diupload."});return;}
+  if(file.size>10*1024*1024){showTtqcData({status:false,creator:'ReyCode',message:'Foto maksimal 10 MB.'});return;}
+  var form=new FormData();
+  form.append('username',usernameVal);
+  form.append('text',textVal);
+  form.append('file',file);
+  var btn=document.getElementById('ttqcSendBtn');
+  btn.disabled=true;btn.textContent='Membuat TT Quote Chat...';
+  var r=document.getElementById('ttqcResult');
+  r.classList.remove('hidden');startConsoleProgress(r,'Render TT Quote Chat...');
+  apiFetch(ttqcEndpointUrl(),{method:'POST',body:form})
+    .then(function(res){return parseApiJson(res)})
+    .then(function(data){showTtqcData(data);})
+    .catch(function(e){showTtqcData({status:false,creator:'ReyCode',message:'Gagal menghubungi server, coba lagi sebentar lagi yaa.'});})
+    .finally(function(){btn.disabled=false;btn.textContent='✈ Submit Query';});
+}
+if(location.hash==='#ttqc')openTtqcSheet();
+renderTtqcCode();
+
+var igstoryTab='curl';
+var igstoryLastJson=null;
+var igstoryPreviewUrl='';
+var igstoryAvatarPreviewUrl='';
+function igstoryEndpointUrl(){return withApiKey(location.origin+'/canvas/igstory');}
+function igstoryHasAvatar(){var el=document.getElementById('igstoryAvatar');return !!(el&&el.files&&el.files[0]);}
+function igstoryValues(){
+  var values=[];
+  values.push(['name',document.getElementById('igstoryName').value.trim()||"Raihan Ananda"]);
+  values.push(['username',document.getElementById('igstoryUsername').value.trim()||"reycode.dgtl"]);
+  return values;
+}
+function igstoryEsc(text){return String(text).replace(/\\/g,'\\\\').replace(/"/g,'\\"');}
+function igstoryCodeText(){
+  var url=igstoryEndpointUrl();
+  var values=igstoryValues();
+  var hasAvatar=igstoryHasAvatar();
+  if(igstoryTab==='curl')return 'curl -X POST "'+url+'"'+values.map(function(pair){return ' -F "'+pair[0]+'='+igstoryEsc(pair[1])+'"';}).join('')+' -F "file=@foto.jpg"'+(hasAvatar?' -F "avatar=@avatar.jpg"':'');
+  if(igstoryTab==='node')return 'const fs = require("fs");\n\nconst form = new FormData();\n'+values.map(function(pair){return 'form.append("'+pair[0]+'", "'+igstoryEsc(pair[1])+'");';}).join('\n')+'\nform.append("file", new Blob([fs.readFileSync("foto.jpg")], { type: "image/jpeg" }), "foto.jpg");'+(hasAvatar?'\nform.append("avatar", new Blob([fs.readFileSync("avatar.jpg")], { type: "image/jpeg" }), "avatar.jpg");':'')+'\nconst res = await fetch("'+url+'", { method: "POST", body: form });\nconst data = await res.json();\nconsole.log(data.result.image);';
+  if(igstoryTab==='python')return 'import requests\n\nfiles = {"file": open("foto.jpg", "rb")'+(hasAvatar?', "avatar": open("avatar.jpg", "rb")':'')+'}\ndata = {'+values.map(function(pair){return '"'+pair[0]+'": "'+igstoryEsc(pair[1])+'"';}).join(', ')+'}\nres = requests.post("'+url+'", files=files, data=data).json()\nprint(res["result"]["image"])';
+  if(igstoryTab==='php')return '<?php\n$ch = curl_init("'+url+'");\ncurl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_POSTFIELDS => ['+values.map(function(pair){return '"'+pair[0]+'" => "'+igstoryEsc(pair[1])+'"';}).join(', ')+', "file" => new CURLFile("foto.jpg")'+(hasAvatar?', "avatar" => new CURLFile("avatar.jpg")':'')+']]);\n$data = json_decode(curl_exec($ch), true);\nprint_r($data["result"]);';
+  return 'const form = new FormData();\n'+values.map(function(pair){return 'form.append("'+pair[0]+'", "'+igstoryEsc(pair[1])+'");';}).join('\n')+'\nform.append("file", fileInput.files[0]);'+(hasAvatar?'\nform.append("avatar", avatarInput.files[0]);':'')+'\nconst res = await fetch("'+url+'", { method: "POST", body: form });\nconst data = await res.json();\nconsole.log(data.result.image);';
+}
+function renderIgstoryCode(){var el=document.getElementById('igstoryCodeOut');if(el)el.textContent=igstoryCodeText();}
+function setIgstoryTab(name,btn){igstoryTab=name;document.querySelectorAll('[data-igstorytab]').forEach(function(t){t.classList.remove('on')});btn.classList.add('on');renderIgstoryCode();}
+function copyIgstoryCode(btn){copyText(igstoryCodeText(),btn,'Salin');}
+function copyIgstoryEndpoint(btn){copyText(igstoryEndpointUrl(),btn,'📋 Copy Endpoint');}
+function copyIgstoryJson(btn){
+  var text=igstoryLastJson?JSON.stringify(igstoryLastJson,null,2):document.getElementById('igstoryResult').textContent;
+  if(!text){text=JSON.stringify({status:true,creator:'ReyCode',result:{image:location.origin+'/canvas/igstory/image/xxxx.png'}},null,2);}
+  copyText(text,btn,'📋 Salin Response');
+}
+function openIgstorySheet(){document.getElementById('igstoryOverlay').classList.add('open');document.body.style.overflow='hidden';renderIgstoryCode();}
+function closeIgstorySheet(){document.getElementById('igstoryOverlay').classList.remove('open');document.body.style.overflow='';}
+function chooseIgstoryFile(event){
+  var file=event.target.files&&event.target.files[0];
+  var name=document.getElementById('igstoryFileName');
+  var img=document.getElementById('igstoryPreview');
+  if(igstoryPreviewUrl){URL.revokeObjectURL(igstoryPreviewUrl);igstoryPreviewUrl='';}
+  if(!file){name.textContent='Belum ada foto dipilih. JPG, PNG, atau WebP, maksimal 10 MB.';img.classList.add('hidden');img.removeAttribute('src');renderIgstoryCode();return;}
+  name.textContent=file.name+' • '+(file.size/1024/1024).toFixed(2)+' MB';
+  igstoryPreviewUrl=URL.createObjectURL(file);
+  img.src=igstoryPreviewUrl;
+  img.classList.remove('hidden');
+  renderIgstoryCode();
+}
+function igstoryHasAvatar(){var input=document.getElementById('igstoryAvatar');return !!(input.files&&input.files[0]);}
+function chooseIgstoryAvatar(event){
+  var file=event.target.files&&event.target.files[0];
+  var name=document.getElementById('igstoryAvatarName');
+  var img=document.getElementById('igstoryAvatarPreview');
+  if(igstoryAvatarPreviewUrl){URL.revokeObjectURL(igstoryAvatarPreviewUrl);igstoryAvatarPreviewUrl='';}
+  if(!file){name.textContent='Kosong = pakai foto utama. JPG, PNG, atau WebP, maksimal 10 MB.';img.classList.add('hidden');img.removeAttribute('src');renderIgstoryCode();return;}
+  name.textContent=file.name+' • '+(file.size/1024/1024).toFixed(2)+' MB';
+  igstoryAvatarPreviewUrl=URL.createObjectURL(file);
+  img.src=igstoryAvatarPreviewUrl;
+  img.classList.remove('hidden');
+  renderIgstoryCode();
+}
+function resetIgstorySheet(){
+  document.getElementById('igstoryName').value='';
+  document.getElementById('igstoryUsername').value='';
+  document.getElementById('igstoryFile').value='';
+  chooseIgstoryFile({target:{files:[]}});
+  document.getElementById('igstoryAvatar').value='';
+  chooseIgstoryAvatar({target:{files:[]}});
+  igstoryLastJson=null;
+  var r=document.getElementById('igstoryResult');
+  r.classList.add('hidden');r.textContent='';
+  var img=document.getElementById('igstoryImage');
+  img.classList.add('hidden');img.removeAttribute('src');
+  renderIgstoryCode();
+}
+function showIgstoryData(data){
+  igstoryLastJson=data;
+  var r=document.getElementById('igstoryResult');
+  r.classList.remove('hidden');
+  r.textContent=JSON.stringify(data,null,2);
+  var image=data&&data.result&&data.result.image;
+  var img=document.getElementById('igstoryImage');
+  if(image){if(img.getAttribute('src')!==image)img.src=image;img.classList.remove('hidden');}
+  renderIgstoryCode();
+}
+function sendIgstoryRequest(){
+  var nameVal=document.getElementById('igstoryName').value.trim();
+  if(!nameVal){showIgstoryData({status:false,creator:'ReyCode',message:"Nama wajib diisi."});return;}
+  var usernameVal=document.getElementById('igstoryUsername').value.trim();
+  if(!usernameVal){showIgstoryData({status:false,creator:'ReyCode',message:"Username wajib diisi."});return;}
+  var input=document.getElementById('igstoryFile');
+  var file=input.files&&input.files[0];
+  if(!file){showIgstoryData({status:false,creator:'ReyCode',message:"Foto utama wajib diupload."});return;}
+  if(file.size>10*1024*1024){showIgstoryData({status:false,creator:'ReyCode',message:'Foto maksimal 10 MB.'});return;}
+  var avatarInput=document.getElementById('igstoryAvatar');
+  var avatar=avatarInput.files&&avatarInput.files[0];
+  if(avatar&&avatar.size>10*1024*1024){showIgstoryData({status:false,creator:'ReyCode',message:'Foto avatar maksimal 10 MB.'});return;}
+  var form=new FormData();
+  form.append('name',nameVal);
+  form.append('username',usernameVal);
+  form.append('file',file);
+  if(avatar)form.append('avatar',avatar);
+  var btn=document.getElementById('igstorySendBtn');
+  btn.disabled=true;btn.textContent='Membuat IG Story...';
+  var r=document.getElementById('igstoryResult');
+  r.classList.remove('hidden');startConsoleProgress(r,'Render IG Story...');
+  apiFetch(igstoryEndpointUrl(),{method:'POST',body:form})
+    .then(function(res){return parseApiJson(res)})
+    .then(function(data){showIgstoryData(data);})
+    .catch(function(e){showIgstoryData({status:false,creator:'ReyCode',message:'Gagal menghubungi server, coba lagi sebentar lagi yaa.'});})
+    .finally(function(){btn.disabled=false;btn.textContent='✈ Submit Query';});
+}
+if(location.hash==='#igstory')openIgstorySheet();
+renderIgstoryCode();
+
+
+var spotifyTab='curl';
+var spotifyLastJson=null;
+var spotifyVariant='v1';
+var spotifyProgress=0.5;
+var spotifyVolume=0.43;
+var spotifyPaused=0;
+function spotifyEndpointUrl(){
+  var url=document.getElementById('spotifyUrl').value.trim()||'https://open.spotify.com/track/6b3Ewe7Sdi1Q4ULmwF7Yf5';
+  var device=document.getElementById('spotifyDevice').value.trim()||'iPhone';
+  return withApiKey(location.origin+'/canvas/spotifycover?url='+encodeURIComponent(url)+'&variant='+spotifyVariant+'&progress='+spotifyProgress+'&volume='+spotifyVolume+'&device='+encodeURIComponent(device)+'&paused='+spotifyPaused);
+}
+function spotifyCodeText(){
+  var url=spotifyEndpointUrl();
+  if(spotifyTab==='curl')return 'curl "'+url+'"';
+  if(spotifyTab==='node')return 'const axios = require("axios");\n\nconst { data } = await axios.get("'+url+'");\nconsole.log(data.result.image);';
+  if(spotifyTab==='python')return 'import requests\n\ndata = requests.get("'+url+'").json()\nprint(data["result"]["image"])';
+  if(spotifyTab==='php')return '<?php\n$data = json_decode(file_get_contents("'+url+'"), true);\nprint_r($data["result"]);';
+  return 'const res = await fetch("'+url+'");\nconst data = await res.json();\nconsole.log(data.result.image);';
+}
+function renderSpotifyCode(){var el=document.getElementById('spotifyCodeOut');if(el)el.textContent=spotifyCodeText();}
+function setSpotifyTab(name,btn){spotifyTab=name;document.querySelectorAll('[data-spotifytab]').forEach(function(t){t.classList.remove('on')});btn.classList.add('on');renderSpotifyCode();}
+function setSpotifyVariant(value,btn){spotifyVariant=value;document.querySelectorAll('[data-spotifyvariant]').forEach(function(t){t.classList.remove('on')});btn.classList.add('on');renderSpotifyCode();}
+function setSpotifyProgress(value,btn){spotifyProgress=value;document.querySelectorAll('[data-spotifyprogress]').forEach(function(t){t.classList.remove('on')});btn.classList.add('on');renderSpotifyCode();}
+function setSpotifyVolume(value,btn){spotifyVolume=value;document.querySelectorAll('[data-spotifyvolume]').forEach(function(t){t.classList.remove('on')});btn.classList.add('on');renderSpotifyCode();}
+function setSpotifyPaused(value,btn){spotifyPaused=value;document.querySelectorAll('[data-spotifypaused]').forEach(function(t){t.classList.remove('on')});btn.classList.add('on');renderSpotifyCode();}
+function copySpotifyCode(btn){copyText(spotifyCodeText(),btn,'Salin');}
+function copySpotifyEndpoint(btn){copyText(spotifyEndpointUrl(),btn,'📋 Copy Endpoint');}
+function copySpotifyJson(btn){
+  var text=spotifyLastJson?JSON.stringify(spotifyLastJson,null,2):document.getElementById('spotifyResult').textContent;
+  if(!text){text=JSON.stringify({status:true,creator:'ReyCode',result:{image:location.origin+'/canvas/spotifycover/image/xxxx.png',title:'bye',artist:'Altare',variant:'v1'}},null,2);}
+  copyText(text,btn,'📋 Salin Response');
+}
+function openSpotifySheet(){document.getElementById('spotifyOverlay').classList.add('open');document.body.style.overflow='hidden';renderSpotifyCode();}
+function closeSpotifySheet(){document.getElementById('spotifyOverlay').classList.remove('open');document.body.style.overflow='';}
+function resetSpotifySheet(){
+  document.getElementById('spotifyUrl').value='';
+  document.getElementById('spotifyDevice').value='';
+  spotifyVariant='v1';spotifyProgress=0.5;spotifyVolume=0.43;spotifyPaused=0;
+  document.querySelectorAll('[data-spotifyvariant]').forEach(function(t){t.classList.toggle('on',t.getAttribute('data-spotifyvariant')==='v1')});
+  document.querySelectorAll('[data-spotifyprogress]').forEach(function(t){t.classList.toggle('on',t.getAttribute('data-spotifyprogress')==='0.5')});
+  document.querySelectorAll('[data-spotifyvolume]').forEach(function(t){t.classList.toggle('on',t.getAttribute('data-spotifyvolume')==='0.43')});
+  document.querySelectorAll('[data-spotifypaused]').forEach(function(t){t.classList.toggle('on',t.getAttribute('data-spotifypaused')==='0')});
+  spotifyLastJson=null;
+  var r=document.getElementById('spotifyResult');
+  r.classList.add('hidden');r.textContent='';
+  var img=document.getElementById('spotifyImage');
+  img.classList.add('hidden');img.removeAttribute('src');
+  renderSpotifyCode();
+}
+function showSpotifyData(data){
+  spotifyLastJson=data;
+  var r=document.getElementById('spotifyResult');
+  r.classList.remove('hidden');
+  r.textContent=JSON.stringify(data,null,2);
+  var image=data&&data.result&&data.result.image;
+  var img=document.getElementById('spotifyImage');
+  if(image){if(img.getAttribute('src')!==image)img.src=image;img.classList.remove('hidden');}
+  renderSpotifyCode();
+}
+function sendSpotifyRequest(){
+  var url=document.getElementById('spotifyUrl').value.trim();
+  if(!url){showSpotifyData({status:false,creator:'ReyCode',message:'Link Spotify wajib diisi.'});return;}
+  var btn=document.getElementById('spotifySendBtn');
+  btn.disabled=true;btn.textContent='Membuat Spotify Cover...';
+  var r=document.getElementById('spotifyResult');
+  r.classList.remove('hidden');startConsoleProgress(r,'Render Spotify Cover...');
+  apiFetch(spotifyEndpointUrl())
+    .then(function(res){return parseApiJson(res)})
+    .then(function(data){showSpotifyData(data);})
+    .catch(function(e){showSpotifyData({status:false,creator:'ReyCode',message:'Gagal menghubungi server, coba lagi sebentar lagi yaa.'});})
+    .finally(function(){btn.disabled=false;btn.textContent='✈ Submit Query';});
+}
+if(location.hash==='#spotifycover')openSpotifySheet();
+renderSpotifyCode();
 
 var stalkTab='curl';
 var stalkLastJson=null;

@@ -54,6 +54,9 @@ Setup pemilik: buat OAuth Client ID tipe Web application di Google Cloud Console
 | POST | `/canvas/fakecallios` | Fake Call WhatsApp iOS (credit Rin imup): form-data `name` (support emoji Apple), `duration` MM:SS/HH:MM:SS, `file` foto profil upload wajib, response JSON + URL gambar PNG |
 | POST | `/canvas/igqc` | IG Quote Chat: form-data `text` (support emoji, maks 500), `time` opsional (kosong = waktu WIB sekarang), `file` foto upload opsional, salah satu text/file wajib, response JSON + URL gambar PNG 878x1791 |
 | POST | `/canvas/postig` | Post IG: form-data `username` wajib (maks 30), `like`/`comment`/`repost` opsional (default 100/31/489), `verified` 1/0 (default 1), `caption` opsional (maks 300, emoji Apple + hashtag/mention biru), `time` opsional (maks 30, contoh "2 jam yang lalu"), `file` foto utama upload wajib, `avatar` foto profil upload opsional (kosong = foto utama), response JSON + URL gambar PNG 1080x1400 (tinggi bertambah kalau ada caption/time) |
+| POST | `/canvas/ttqc` | TT Quote Chat TikTok: form-data `username` wajib (maks 30), `text` wajib (maks 300, emoji Apple), `file` avatar upload wajib, response JSON + URL gambar PNG 1080x2280 |
+| POST | `/canvas/igstory` | IG Story: form-data `name` wajib (maks 40), `username` wajib (maks 30, @ ditambah otomatis), `file` foto utama upload wajib, `avatar` foto profil upload opsional (kosong = foto utama), response JSON + URL gambar PNG 898x1600 |
+| GET | `/canvas/spotifycover?url=&variant=v1\|v2&progress=0.5&volume=0.43&device=iPhone&paused=0` | Spotify Cover Now Playing: link track Spotify, varian v1 No Pole 736x1308 / v2 Starboy 672x1195, progress/volume 0-1, device maks 30, paused 0/1, response JSON + URL gambar PNG |
 | GET | `/stalker/tiktok?username=` | Profil TikTok lengkap dari username, response JSON + avatar |
 | GET | `/status` | Status server dan daftar endpoint |
 | GET | `/riwayat` | Halaman Riwayat hit; JSON bila `Accept: application/json` |
@@ -137,6 +140,9 @@ Buka `http://localhost:2006/docs`. Host, port, dan baseUrl diatur di `config.js`
 - `scrape/fakecall.js` — canvas Fake Call Android + iOS (credit Rin imup, template + emoji Apple di `scrape/assets/`, font Roboto di `scrape/fonts/`, hasil di `results/fakecall/`, 24 jam; file biner asset/font tidak ikut snapshot GitHub, salin manual ke lokasi tersebut)
 - `scrape/igqc.js` — canvas IG Quote Chat (template + emoji Apple di `scrape/assets/`, font Inter di `scrape/fonts/`, hasil di `results/igqc/`, 24 jam; file biner asset/font tidak ikut snapshot GitHub, salin manual ke lokasi tersebut)
 - `scrape/postig.js` — canvas Post IG gaya feed dark digambar langsung (ikon SVG outline di `scrape/assets/postig/`, font Inter Regular/Medium/SemiBold di `scrape/fonts/`, emoji Apple `scrape/assets/emoji-apple.json`, hasil di `results/postig/`, 24 jam; file biner font tidak ikut snapshot GitHub, salin manual ke lokasi tersebut)
+- `scrape/ttqc.js` — canvas TT Quote Chat TikTok (template `scrape/assets/ttqc.png`, font Plus Jakarta Sans + FontAwesome di `scrape/fonts/`, emoji Apple `scrape/assets/emoji-apple.json`, hasil di `results/ttqc/`, 24 jam; file biner asset/font tidak ikut snapshot GitHub, salin manual ke lokasi tersebut)
+- `scrape/igstory.js` — canvas IG Story (template `scrape/assets/igstory.png`, font Inter SemiBold/Regular di `scrape/fonts/`, hasil di `results/igstory/`, 24 jam; file biner asset/font tidak ikut snapshot GitHub, salin manual ke lokasi tersebut)
+- `scrape/spotifycover.js` — canvas Spotify Cover Now Playing (data embed Spotify, cover cache `scrape/cache/spotify/` maks 50 file, font Segoe UI di `scrape/fonts/`, hasil di `results/spotifycover/`, 24 jam; file biner font tidak ikut snapshot GitHub, salin manual ke lokasi tersebut)
 - `scrape/tiktokstalker.js` — profil TikTok dari username
 - `scrape/youtube.js` — ytsearch, ytdownload MP4, ytmusik MP3 (hasil di `results/youtube/`, 24 jam)
 - `scrape/lyricsmotion.js` — mesin Lyrics Motion (credit Jeselynn, recode Kyuu)

@@ -715,123 +715,75 @@ header{top:6px;padding:6px 12px 0}
 <div id="cards">
 <div class="cat-sec" id="cat-download" data-cathead="download"><span class="ic">◆</span><h2>Download</h2><span class="count">4 endpoint</span></div>
 <article class="card" data-cat="download" data-name="tiktok download video foto audio">
-<div class="card-top"><span class="method">GET</span><span class="path">/download/<em>tiktok</em></span><span class="active-badge">● Active</span></div>
-<p class="desc">Download video TikTok tanpa watermark dalam kualitas terbaik. Support video, foto slide &amp; audio.</p>
-<div class="meta"><div><b>1</b><span>Parameter</span></div><div><b>⚡ Cepat</b><span>Response JSON</span></div><div><b>API Key</b><span>Free 250/hari ★</span></div></div>
-<div class="card-actions"><button class="try" onclick="openSheet()">Coba Endpoint →</button><button class="jsonbtn" onclick="openSheet()">&lt;/&gt; JSON</button><button class="copyendpoint" onclick="copyCardEndpoint(this,'/download/tiktok?url=')">📋 Copy Endpoint</button></div>
+<h3>Download TikTok</h3><p class="desc">Video, audio, cover + stats</p><div class="endpoint-row"><code>/download/tiktok?url=</code><span class="method">GET</span><button class="try" onclick="openSheet()">▶ TRY</button></div><button class="copyendpoint" onclick="copyCardEndpoint(this,'/download/tiktok?url=')">📋 Copy Endpoint</button>
 </article>
 
 
 <article class="card" data-cat="download" data-name="instagram download reel foto carousel video">
-<div class="card-top"><span class="method">GET</span><span class="path">/download/<em>instagram</em></span><span class="active-badge">● Active</span></div>
-<p class="desc">Download reel, foto, dan carousel Instagram publik. Hasilnya JSON berisi media, thumbnail, caption, dan username.</p>
-<div class="meta"><div><b>1</b><span>Parameter</span></div><div><b>📸 Media</b><span>Response JSON</span></div><div><b>API Key</b><span>Free 250/hari ★</span></div></div>
-<div class="card-actions"><button class="try" onclick="openIgSheet()">Coba Endpoint →</button><button class="jsonbtn" onclick="openIgSheet()">&lt;/&gt; JSON</button><button class="copyendpoint" onclick="copyCardEndpoint(this,'/download/instagram?url=')">📋 Copy Endpoint</button></div>
+<h3>Download Instagram</h3><p class="desc">Reel, foto, caption + stats</p><div class="endpoint-row"><code>/download/instagram?url=</code><span class="method">GET</span><button class="try" onclick="openIgSheet()">▶ TRY</button></div><button class="copyendpoint" onclick="copyCardEndpoint(this,'/download/instagram?url=')">📋 Copy Endpoint</button>
 </article>
 
 <article class="card" data-cat="download" data-name="youtube download ytdownload yt video mp4 360 480 720">
-<div class="card-top"><span class="method">GET</span><span class="path">/download/<em>ytdownload</em></span><span class="active-badge">● Active</span></div>
-<p class="desc">Download video YouTube publik jadi MP4 kualitas 360p, 480p, atau 720p. Maksimal durasi 15 menit, hasilnya JSON + link video yang bisa langsung diputar dan diunduh.</p>
-<div class="meta"><div><b>2</b><span>Parameter</span></div><div><b>🎬 Video</b><span>Response JSON</span></div><div><b>API Key</b><span>Free 250/hari ★</span></div></div>
-<div class="card-actions"><button class="try" onclick="openYtDlSheet()">Coba Endpoint →</button><button class="jsonbtn" onclick="openYtDlSheet()">&lt;/&gt; JSON</button><button class="copyendpoint" onclick="copyCardEndpoint(this,'/download/ytdownload?url=&quality=720')">📋 Copy Endpoint</button></div>
+<h3>YouTube Download</h3><p class="desc">Video MP4 360p / 480p / 720p</p><div class="endpoint-row"><code>/download/ytdownload?url=&quality=720</code><span class="method">GET</span><button class="try" onclick="openYtDlSheet()">▶ TRY</button></div><button class="copyendpoint" onclick="copyCardEndpoint(this,'/download/ytdownload?url=&quality=720')">📋 Copy Endpoint</button>
 </article>
 
 <article class="card" data-cat="download" data-name="youtube musik ytmusik yt audio mp3 lagu download">
-<div class="card-top"><span class="method">GET</span><span class="path">/download/<em>ytmusik</em></span><span class="active-badge">● Active</span></div>
-<p class="desc">Download audio YouTube publik jadi MP3 128kbps. Maksimal durasi 15 menit, hasilnya JSON + link audio yang bisa langsung diputar dan diunduh.</p>
-<div class="meta"><div><b>1</b><span>Parameter</span></div><div><b>🎵 Audio</b><span>Response JSON</span></div><div><b>API Key</b><span>Free 250/hari ★</span></div></div>
-<div class="card-actions"><button class="try" onclick="openYtMusSheet()">Coba Endpoint →</button><button class="jsonbtn" onclick="openYtMusSheet()">&lt;/&gt; JSON</button><button class="copyendpoint" onclick="copyCardEndpoint(this,'/download/ytmusik?url=')">📋 Copy Endpoint</button></div>
+<h3>YouTube Musik</h3><p class="desc">Audio MP3 128kbps</p><div class="endpoint-row"><code>/download/ytmusik?url=</code><span class="method">GET</span><button class="try" onclick="openYtMusSheet()">▶ TRY</button></div><button class="copyendpoint" onclick="copyCardEndpoint(this,'/download/ytmusik?url=')">📋 Copy Endpoint</button>
 </article>
 
 <div class="cat-sec blue" id="cat-search" data-cathead="search"><span class="ic">◆</span><h2>Search</h2><span class="count">1 endpoint</span></div>
 <article class="card" data-cat="search" data-name="youtube search ytsearch cari video yt query">
-<div class="card-top"><span class="method blue">GET</span><span class="path">/search/<em>ytsearch</em></span><span class="active-badge">● Active</span></div>
-<p class="desc">Cari video YouTube dari kata kunci. Hasilnya JSON berisi judul, channel, durasi, views, tanggal upload, dan thumbnail.</p>
-<div class="meta"><div><b>2</b><span>Parameter</span></div><div><b>🔎 Hasil</b><span>Response JSON</span></div><div><b>API Key</b><span>Free 250/hari ★</span></div></div>
-<div class="card-actions"><button class="try" onclick="openYtSearchSheet()">Coba Endpoint →</button><button class="jsonbtn" onclick="openYtSearchSheet()">&lt;/&gt; JSON</button><button class="copyendpoint" onclick="copyCardEndpoint(this,'/search/ytsearch?query=&limit=10')">📋 Copy Endpoint</button></div>
+<h3>YouTube Search</h3><p class="desc">Cari video, channel + thumbnail</p><div class="endpoint-row"><code>/search/ytsearch?query=&limit=10</code><span class="method">GET</span><button class="try" onclick="openYtSearchSheet()">▶ TRY</button></div><button class="copyendpoint" onclick="copyCardEndpoint(this,'/search/ytsearch?query=&limit=10')">📋 Copy Endpoint</button>
 </article>
 
 <div class="cat-sec blue" id="cat-tools" data-cathead="tools"><span class="ic">◆</span><h2>Tools</h2><span class="count">3 endpoint</span></div>
 <article class="card" data-cat="tools" data-name="amfinder preset alight motion xml zip drive tools">
-<div class="card-top"><span class="method blue">GET</span><span class="path">/tools/<em>amfinder</em></span><span class="active-badge">● Active</span></div>
-<p class="desc">Cari link preset Alight Motion dari video TikTok atau YouTube. Hasilnya JSON berisi preset XML/ZIP/Drive dari komentar creator.</p>
-<div class="meta"><div><b>1</b><span>Parameter</span></div><div><b>🎬 Preset</b><span>Response JSON</span></div><div><b>API Key</b><span>Free 250/hari ★</span></div></div>
-<div class="card-actions"><button class="try" onclick="openAmSheet()">Coba Endpoint →</button><button class="jsonbtn" onclick="openAmSheet()">&lt;/&gt; JSON</button><button class="copyendpoint" onclick="copyCardEndpoint(this,'/tools/amfinder?url=')">📋 Copy Endpoint</button></div>
+<h3>AM Finder</h3><p class="desc">Cari preset dari TikTok / YouTube</p><div class="endpoint-row"><code>/tools/amfinder?url=</code><span class="method">GET</span><button class="try" onclick="openAmSheet()">▶ TRY</button></div><button class="copyendpoint" onclick="copyCardEndpoint(this,'/tools/amfinder?url=')">📋 Copy Endpoint</button>
 </article>
 
 
 <article class="card" data-cat="tools" data-name="tempmail email sementara inbox otp tools">
-<div class="card-top"><span class="method blue">GET</span><span class="path">/tools/<em>tempmail</em></span><span class="active-badge">● Active</span></div>
-<p class="desc">Email sementara ReyCode dalam satu endpoint pakai action: buat alamat, cek inbox, baca email, dan daftar domain.</p>
-<div class="meta"><div><b>1</b><span>Action</span></div><div><b>📩 Inbox</b><span>Response JSON</span></div><div><b>API Key</b><span>Free 250/hari ★</span></div></div>
-<div class="card-actions"><button class="try" onclick="openTmSheet()">Coba Endpoint →</button><button class="jsonbtn" onclick="openTmSheet()">&lt;/&gt; JSON</button><button class="copyendpoint" onclick="copyCardEndpoint(this,'/tools/tempmail?action=create')">📋 Copy Endpoint</button></div>
+<h3>TempMail</h3><p class="desc">Email sementara + cek inbox</p><div class="endpoint-row"><code>/tools/tempmail?action=</code><span class="method">GET</span><button class="try" onclick="openTmSheet()">▶ TRY</button></div><button class="copyendpoint" onclick="copyCardEndpoint(this,'/tools/tempmail?action=create')">📋 Copy Endpoint</button>
 </article>
 
 
 <article class="card" data-cat="tools" data-name="hd gambar upscale tingkatkan resolusi foto upload tools">
-<div class="card-top"><span class="method blue">POST</span><span class="path">/tools/<em>hd</em></span><span class="active-badge">● Active</span></div>
-<p class="desc">Tingkatkan gambar jadi HD 2x atau 4x. Upload file gambarnya langsung, hasilnya JSON + gambar yang bisa langsung dilihat dan diunduh.</p>
-<div class="meta"><div><b>2</b><span>Parameter</span></div><div><b>🖼️ Gambar</b><span>Response JSON</span></div><div><b>API Key</b><span>Free 250/hari ★</span></div></div>
-<div class="card-actions"><button class="try" onclick="openHdSheet()">Coba Endpoint →</button><button class="jsonbtn" onclick="openHdSheet()">&lt;/&gt; JSON</button><button class="copyendpoint" onclick="copyCardEndpoint(this,'/tools/hd')">📋 Copy Endpoint</button></div>
+<h3>HD Gambar</h3><p class="desc">Upload gambar jadi HD 2x / 4x</p><div class="endpoint-row"><code>POST /tools/hd</code><span class="method">POST</span><button class="try" onclick="openHdSheet()">▶ TRY</button></div><button class="copyendpoint" onclick="copyCardEndpoint(this,'/tools/hd')">📋 Copy Endpoint</button>
 </article>
 
 <div class="cat-sec pink" id="cat-canvas" data-cathead="canvas"><span class="ic">◆</span><h2>Canvas</h2><span class="count">7 endpoint</span></div>
 <article class="card" data-cat="canvas" data-name="lyricdev lirik video lagu canvas">
-<div class="card-top"><span class="method pink">GET</span><span class="path">/canvas/<em>lyricdev</em></span><span class="active-badge">● Active</span></div>
-<p class="desc">Buat video lirik gaya code editor dari judul lagu. Hasilnya JSON + video yang bisa langsung diputar.</p>
-<div class="meta"><div><b>3</b><span>Parameter</span></div><div><b>🎬 Video</b><span>Response JSON</span></div><div><b>API Key</b><span>Free 250/hari ★</span></div></div>
-<div class="card-actions"><button class="try" onclick="openLyricSheet()">Coba Endpoint →</button><button class="jsonbtn" onclick="openLyricSheet()">&lt;/&gt; JSON</button><button class="copyendpoint" onclick="copyCardEndpoint(this,'/canvas/lyricdev?judul=')">📋 Copy Endpoint</button></div>
+<h3>Lyricdev</h3><p class="desc">Video lirik 5-60 detik</p><div class="endpoint-row"><code>/canvas/lyricdev?judul=</code><span class="method">GET</span><button class="try" onclick="openLyricSheet()">▶ TRY</button></div><button class="copyendpoint" onclick="copyCardEndpoint(this,'/canvas/lyricdev?judul=')">📋 Copy Endpoint</button>
 </article>
 
 <article class="card" data-cat="canvas" data-name="cardisplay car display mobil canvas gambar teks">
-<div class="card-top"><span class="method pink">GET</span><span class="path">/canvas/<em>cardisplay</em></span><span class="active-badge">● Active</span></div>
-<p class="desc">Buat gambar teks menyala di layar display mobil. Hasilnya JSON + gambar PNG yang bisa langsung dilihat.</p>
-<div class="meta"><div><b>1</b><span>Parameter</span></div><div><b>🚗 Gambar</b><span>Response JSON</span></div><div><b>API Key</b><span>Free 250/hari ★</span></div></div>
-<div class="card-actions"><button class="try" onclick="openCarSheet()">Coba Endpoint →</button><button class="jsonbtn" onclick="openCarSheet()">&lt;/&gt; JSON</button><button class="copyendpoint" onclick="copyCardEndpoint(this,'/canvas/cardisplay?text=')">📋 Copy Endpoint</button></div>
+<h3>Car Display</h3><p class="desc">Gambar teks di layar display mobil</p><div class="endpoint-row"><code>/canvas/cardisplay?text=</code><span class="method">GET</span><button class="try" onclick="openCarSheet()">▶ TRY</button></div><button class="copyendpoint" onclick="copyCardEndpoint(this,'/canvas/cardisplay?text=')">📋 Copy Endpoint</button>
 </article>
 
 <article class="card" data-cat="canvas" data-name="fakeff fake ff lobby free fire squad duo solo canvas gambar">
-<div class="card-top"><span class="method pink">GET</span><span class="path">/canvas/<em>fakeff</em></span><span class="active-badge">● Active</span></div>
-<p class="desc">Buat gambar lobby Free Fire palsu mode solo, duo, squad 4, atau squad 5. Hasilnya JSON + gambar PNG yang bisa langsung dilihat.</p>
-<div class="meta"><div><b>3</b><span>Parameter</span></div><div><b>🎮 Gambar</b><span>Response JSON</span></div><div><b>API Key</b><span>Free 250/hari ★</span></div></div>
-<div class="card-actions"><button class="try" onclick="openFfSheet()">Coba Endpoint →</button><button class="jsonbtn" onclick="openFfSheet()">&lt;/&gt; JSON</button><button class="copyendpoint" onclick="copyCardEndpoint(this,'/canvas/fakeff?mode=solo&nama1=')">📋 Copy Endpoint</button></div>
+<h3>Fake FF</h3><p class="desc">Gambar lobby Free Fire solo/duo/squad</p><div class="endpoint-row"><code>/canvas/fakeff?mode=solo&nama1=</code><span class="method">GET</span><button class="try" onclick="openFfSheet()">▶ TRY</button></div><button class="copyendpoint" onclick="copyCardEndpoint(this,'/canvas/fakeff?mode=solo&nama1=')">📋 Copy Endpoint</button>
 </article>
 
 <article class="card" data-cat="canvas" data-name="nanobanana nano banana ai gambar text2img editimg edit foto prompt canvas">
-<div class="card-top"><span class="method pink">POST</span><span class="path">/canvas/<em>nanobanana</em></span><span class="active-badge">● Active</span></div>
-<p class="desc">Buat gambar AI dari prompt (text2img) atau edit gambar upload pakai prompt (editimg). Hasilnya JSON + gambar yang bisa langsung dilihat dan diunduh.</p>
-<div class="meta"><div><b>5</b><span>Parameter</span></div><div><b>🍌 Gambar AI</b><span>Response JSON</span></div><div><b>API Key</b><span>Free 250/hari ★</span></div></div>
-<div class="card-actions"><button class="try" onclick="openNbSheet()">Coba Endpoint →</button><button class="jsonbtn" onclick="openNbSheet()">&lt;/&gt; JSON</button><button class="copyendpoint" onclick="copyCardEndpoint(this,'/canvas/nanobanana')">📋 Copy Endpoint</button></div>
+<h3>NanoBanana</h3><p class="desc">Gambar AI dari prompt / edit gambar upload</p><div class="endpoint-row"><code>POST /canvas/nanobanana</code><span class="method">POST</span><button class="try" onclick="openNbSheet()">▶ TRY</button></div><button class="copyendpoint" onclick="copyCardEndpoint(this,'/canvas/nanobanana')">📋 Copy Endpoint</button>
 </article>
 
 <article class="card" data-cat="canvas" data-name="ktj kartu keterangan jomok rongawi canvas gambar kartu nama foto level">
-<div class="card-top"><span class="method pink">POST</span><span class="path">/canvas/<em>ktj</em></span><span class="active-badge">● Active</span></div>
-<p class="desc">Buat Kartu Keterangan Jomok Kekaisaran Rongawi. Semua field opsional, kosong berarti acak. Bisa upload foto sendiri, hasilnya JSON + gambar PNG yang bisa langsung dilihat dan diunduh.</p>
-<div class="meta"><div><b>9</b><span>Parameter</span></div><div><b>🪪 Kartu</b><span>Response JSON</span></div><div><b>API Key</b><span>Free 250/hari ★</span></div></div>
-<div class="card-actions"><button class="try" onclick="openKtjSheet()">Coba Endpoint →</button><button class="jsonbtn" onclick="openKtjSheet()">&lt;/&gt; JSON</button><button class="copyendpoint" onclick="copyCardEndpoint(this,'/canvas/ktj')">📋 Copy Endpoint</button></div>
+<h3>KTJ Kartu Jomok</h3><p class="desc">Kartu Keterangan Jomok Rongawi + foto upload</p><div class="endpoint-row"><code>POST /canvas/ktj</code><span class="method">POST</span><button class="try" onclick="openKtjSheet()">▶ TRY</button></div><button class="copyendpoint" onclick="copyCardEndpoint(this,'/canvas/ktj')">📋 Copy Endpoint</button>
 </article>
 
 
 <article class="card" data-cat="canvas" data-name="fakecallandro fake call android whatsapp panggilan canvas gambar nama durasi foto">
-<div class="card-top"><span class="method pink">POST</span><span class="path">/canvas/<em>fakecallandro</em></span><span class="active-badge">● Active</span></div>
-<p class="desc">Buat gambar fake call WhatsApp Android dari nama, durasi, dan foto profil upload. Nama support emoji, hasilnya JSON + gambar PNG yang bisa langsung dilihat dan diunduh.</p>
-<div class="meta"><div><b>3</b><span>Parameter</span></div><div><b>📞 Gambar</b><span>Response JSON</span></div><div><b>API Key</b><span>Free 250/hari ★</span></div></div>
-<div class="card-actions"><button class="try" onclick="openFcAndroSheet()">Coba Endpoint →</button><button class="jsonbtn" onclick="openFcAndroSheet()">&lt;/&gt; JSON</button><button class="copyendpoint" onclick="copyCardEndpoint(this,'/canvas/fakecallandro')">📋 Copy Endpoint</button></div>
+<h3>Fake Call Android</h3><p class="desc">Gambar fake call WhatsApp Android + foto upload</p><div class="endpoint-row"><code>POST /canvas/fakecallandro</code><span class="method">POST</span><button class="try" onclick="openFcAndroSheet()">▶ TRY</button></div><button class="copyendpoint" onclick="copyCardEndpoint(this,'/canvas/fakecallandro')">📋 Copy Endpoint</button>
 </article>
 
 <article class="card" data-cat="canvas" data-name="fakecallios fake call ios whatsapp panggilan canvas gambar nama durasi foto">
-<div class="card-top"><span class="method pink">POST</span><span class="path">/canvas/<em>fakecallios</em></span><span class="active-badge">● Active</span></div>
-<p class="desc">Buat gambar fake call WhatsApp iOS dari nama, durasi, dan foto profil upload. Nama support emoji Apple, hasilnya JSON + gambar PNG yang bisa langsung dilihat dan diunduh.</p>
-<div class="meta"><div><b>3</b><span>Parameter</span></div><div><b>📱 Gambar</b><span>Response JSON</span></div><div><b>API Key</b><span>Free 250/hari ★</span></div></div>
-<div class="card-actions"><button class="try" onclick="openFcIosSheet()">Coba Endpoint →</button><button class="jsonbtn" onclick="openFcIosSheet()">&lt;/&gt; JSON</button><button class="copyendpoint" onclick="copyCardEndpoint(this,'/canvas/fakecallios')">📋 Copy Endpoint</button></div>
+<h3>Fake Call iOS</h3><p class="desc">Gambar fake call WhatsApp iOS + foto upload</p><div class="endpoint-row"><code>POST /canvas/fakecallios</code><span class="method">POST</span><button class="try" onclick="openFcIosSheet()">▶ TRY</button></div><button class="copyendpoint" onclick="copyCardEndpoint(this,'/canvas/fakecallios')">📋 Copy Endpoint</button>
 </article>
 
 <div class="cat-sec pink" id="cat-stalker" data-cathead="stalker"><span class="ic">◆</span><h2>Stalker</h2><span class="count">1 endpoint</span></div>
 <article class="card" data-cat="stalker" data-name="tiktok stalker stalk profil username followers">
-<div class="card-top"><span class="method pink">GET</span><span class="path">/stalker/<em>tiktok</em></span><span class="active-badge">● Active</span></div>
-<p class="desc">Lihat profil TikTok lengkap dari username: nama, bio, avatar, followers, following, likes, dan jumlah video.</p>
-<div class="meta"><div><b>1</b><span>Parameter</span></div><div><b>🕵️ Profil</b><span>Response JSON</span></div><div><b>API Key</b><span>Free 250/hari ★</span></div></div>
-<div class="card-actions"><button class="try" onclick="openStalkSheet()">Coba Endpoint →</button><button class="jsonbtn" onclick="openStalkSheet()">&lt;/&gt; JSON</button><button class="copyendpoint" onclick="copyCardEndpoint(this,'/stalker/tiktok?username=')">📋 Copy Endpoint</button></div>
+<h3>TikTok Stalker</h3><p class="desc">Profil, followers, following + likes</p><div class="endpoint-row"><code>/stalker/tiktok?username=</code><span class="method">GET</span><button class="try" onclick="openStalkSheet()">▶ TRY</button></div><button class="copyendpoint" onclick="copyCardEndpoint(this,'/stalker/tiktok?username=')">📋 Copy Endpoint</button>
 </article>
 
 </div>
@@ -3172,18 +3124,21 @@ showPageView();
   '/canvas/fakeff':['Fake FF','Gambar lobby Free Fire solo/duo/squad','/canvas/fakeff?mode=solo&nama1='],
   '/canvas/nanobanana':['NanoBanana','Gambar AI dari prompt / edit gambar upload','POST /canvas/nanobanana'],
   '/canvas/ktj':['KTJ Kartu Jomok','Kartu Keterangan Jomok Rongawi + foto upload','POST /canvas/ktj'],
+  '/canvas/fakecallandro':['Fake Call Android','Gambar fake call WhatsApp Android + foto upload','POST /canvas/fakecallandro'],
+  '/canvas/fakecallios':['Fake Call iOS','Gambar fake call WhatsApp iOS + foto upload','POST /canvas/fakecallios'],
   '/stalker/tiktok':['TikTok Stalker','Profil, followers, following + likes','/stalker/tiktok?username=']
  };
  document.querySelectorAll('#cards .card').forEach(function(card){
   var pathEl=card.querySelector('.path'); if(!pathEl)return;
-  var raw=pathEl.textContent.trim(); var data=info[raw]; if(!data)return;
+  var raw=pathEl.textContent.trim(); var data=info[raw];
+  if(!data){var descEl=card.querySelector('.desc');var mEl=card.querySelector('.method');data=[raw.split('/').pop(),descEl?descEl.textContent.trim().split('. ')[0]:'',(mEl?mEl.textContent.trim()+' ':'')+raw];}
   var tryBtn=card.querySelector('.try'); var copyBtn=card.querySelector('.copyendpoint');
   var tryOn=tryBtn?tryBtn.getAttribute('onclick'):'';
   var copyOn=copyBtn?copyBtn.getAttribute('onclick'):'';
   var methodEl=card.querySelector('.method');var methodText=methodEl?methodEl.textContent.trim():'GET';
   card.innerHTML='<h3>'+data[0]+'</h3><p class="desc">'+data[1]+'</p><div class="endpoint-row"><code>'+data[2]+'</code><span class="method">'+methodText+'</span><button class="try" onclick="'+tryOn+'">▶ TRY</button></div>'+(copyOn?'<button class="copyendpoint" onclick="'+copyOn+'">📋 Copy Endpoint</button>':'');
  });
- var titles={overlay:'Download TikTok',igOverlay:'Download Instagram',ytDlOverlay:'YouTube Download',ytMusOverlay:'YouTube Musik',ytSearchOverlay:'YouTube Search',lyricOverlay:'Lyricdev',carOverlay:'Car Display',ffOverlay:'Fake FF',amOverlay:'AM Finder',tmOverlay:'TempMail',hdOverlay:'HD Gambar',nbOverlay:'NanoBanana',ktjOverlay:'KTJ Kartu Jomok',stalkOverlay:'TikTok Stalker'};
+ var titles={overlay:'Download TikTok',igOverlay:'Download Instagram',ytDlOverlay:'YouTube Download',ytMusOverlay:'YouTube Musik',ytSearchOverlay:'YouTube Search',lyricOverlay:'Lyricdev',carOverlay:'Car Display',ffOverlay:'Fake FF',amOverlay:'AM Finder',tmOverlay:'TempMail',hdOverlay:'HD Gambar',nbOverlay:'NanoBanana',ktjOverlay:'KTJ Kartu Jomok',fcandroOverlay:'Fake Call Android',fciosOverlay:'Fake Call iOS',stalkOverlay:'TikTok Stalker'};
  document.querySelectorAll('.overlay').forEach(function(ov){
   var sheet=ov.querySelector('.sheet'); if(!sheet)return;
   var head=sheet.querySelector('.sheet-head .path'); if(head&&titles[ov.id])head.textContent=titles[ov.id];

@@ -59,7 +59,7 @@ Setup pemilik: buat OAuth Client ID tipe Web application di Google Cloud Console
 | GET | `/docs` | Dokumentasi interaktif |
 | GET | `/system` | Halaman System: status server, uptime, total endpoint, total hit, daftar endpoint lengkap |
 
-Dokumentasi menampilkan endpoint per kategori (Download, Search, Tools, Canvas, Stalker) lewat tab kategori di atas daftar comic awal. Tiap kartu dan modal Coba Endpoint punya Copy Endpoint; modal punya contoh cURL, Node.js, Fetch, dan Python yang sudah termasuk API key, plus tombol Salin Response.
+Dokumentasi menampilkan endpoint per kategori (Download, Search, Tools, Canvas, Stalker) lewat tab kategori di atas daftar comic awal. Tiap kartu dan modal TRY punya Copy Endpoint; modal punya contoh cURL, Node.js, Fetch, dan Python yang sudah termasuk API key, plus tombol Salin Response.
 
 ## Contoh
 

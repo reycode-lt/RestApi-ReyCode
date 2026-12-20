@@ -21,6 +21,7 @@ const loadingHTML = fs.readFileSync(path.join(__dirname, "public", "index.html")
 const systemHTML = fs.readFileSync(path.join(__dirname, "public", "system.html"), "utf8");
 const profileHTML = fs.readFileSync(path.join(__dirname, "public", "profile.html"), "utf8");
 const ownerHTML = fs.readFileSync(path.join(__dirname, "public", "owner.html"), "utf8");
+const riwayatHTML = fs.readFileSync(path.join(__dirname, "public", "riwayat.html"), "utf8");
 const trackedEndpoints = [
   { method: "GET", path: "/download/tiktok", category: "Download", name: "TikTok Download" },
   { method: "GET", path: "/download/instagram", category: "Download", name: "Instagram Download" },
@@ -197,8 +198,16 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(200, { "Content-Type": "image/svg+xml", "Cache-Control": "public, max-age=86400" });
       return res.end(faviconSVG);
     }
-    if (url.pathname === "/riwayat") {
+    if (url.pathname === "/api/riwayat") {
       return ok(res, riwayatData());
+    }
+    if (url.pathname === "/riwayat") {
+      const accept = String(req.headers.accept || "");
+      if (url.searchParams.get("format") === "json" || (accept.includes("application/json") && !accept.includes("text/html"))) {
+        return ok(res, riwayatData());
+      }
+      res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache" });
+      return res.end(riwayatHTML);
     }
     if (url.pathname === "/status") {
       recordHit(url.pathname);
@@ -225,7 +234,7 @@ const server = http.createServer(async (req, res) => {
           const stat = hitStats[item.path];
           return { method: item.method, path: item.path, category: item.category, name: item.name, status: "Active", total: stat ? Number(stat.total || 0) : (item.path === "/riwayat" ? null : 0), lastHit: stat ? stat.lastHit || null : null };
         }),
-        endpoints: ["GET /download/tiktok?url=", "GET /download/instagram?url=", "GET /tools/amfinder?url=", "GET /tools/tempmail?action=create|inbox|mail|domains", "GET /canvas/lyricdev?judul=&start=&end=", "GET /canvas/lyricdev/:id", "GET /canvas/cardisplay?text=", "GET /canvas/fakeff?mode=&nama1=&nama2=&lobby=", "GET /stalker/tiktok?username=", "GET /status", "GET /riwayat", "POST /api/checkout", "GET /api/checkout/:id", "GET /api/orders"]
+        endpoints: ["GET /download/tiktok?url=", "GET /download/instagram?url=", "GET /tools/amfinder?url=", "GET /tools/tempmail?action=create|inbox|mail|domains", "GET /canvas/lyricdev?judul=&start=&end=", "GET /canvas/lyricdev/:id", "GET /canvas/cardisplay?text=", "GET /canvas/fakeff?mode=&nama1=&nama2=&lobby=", "GET /stalker/tiktok?username=", "GET /status", "GET /riwayat", "GET /api/riwayat", "POST /api/checkout", "GET /api/checkout/:id", "GET /api/orders"]
       });
     }
     if (url.pathname.startsWith("/auth/") || url.pathname === "/api/me" || url.pathname.startsWith("/api/profile") || url.pathname.startsWith("/api/keys") || url.pathname.startsWith("/api/owner") || url.pathname.startsWith("/api/checkout") || url.pathname === "/api/orders" || url.pathname === "/api/payment/callback" || url.pathname.startsWith("/avatar/")) {

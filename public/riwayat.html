@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Riwayat — ReyCode API</title>
+<meta name="description" content="Riwayat hit endpoint ReyCode REST API.">
+<link rel="icon" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=JetBrains+Mono:wght@600;800&family=Plus+Jakarta+Sans:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:'Plus Jakarta Sans',sans-serif;color:#17130c;background:#fff8e7;background-image:radial-gradient(#f3d98b 1.6px,transparent 1.7px),radial-gradient(#f6c6d8 1.6px,transparent 1.7px);background-size:22px 22px,26px 26px;background-position:0 0,11px 13px;padding-bottom:112px}
+header{position:sticky;top:0;z-index:40;padding:8px 10px 0}.head{max-width:640px;margin:auto;background:#fffdf4;border:2.5px solid #17130c;border-radius:20px;box-shadow:4px 4px 0 #17130c;padding:8px 10px;display:flex;align-items:center;gap:8px}.logo{width:40px;height:40px;border:2.5px solid #17130c;border-radius:12px;background:#17130c;color:#ffd21f;display:grid;place-items:center;font-weight:950;box-shadow:2px 2px 0 #ffd21f}.brand{font-size:18px;font-weight:950;line-height:1}.brand small{display:block;font-size:8.5px;letter-spacing:.07em;margin-top:3px}.apibadge{background:#17130c;color:#fff;border:2px solid #17130c;border-radius:999px;padding:3px 9px;font-size:11px;font-weight:950;box-shadow:2px 2px 0 #ffd21f}.online{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:11px;font-weight:900}.online i{width:9px;height:9px;border-radius:50%;background:#22c55e;border:2px solid #17130c}
+.wrap{max-width:640px;margin:auto;padding:16px 10px 0}.hero{background:#17130c;color:#fff;border:3px solid #17130c;border-radius:22px;box-shadow:6px 6px 0 #ffd21f;padding:18px;position:relative;overflow:hidden}.hero:after{content:"RIWAYAT";position:absolute;right:-8px;bottom:-18px;font-family:Bangers,cursive;font-size:72px;color:rgba(255,210,31,.16);letter-spacing:.04em}.hero h1{font-family:Bangers,cursive;font-size:42px;line-height:.95;margin:0;color:#ffd21f;letter-spacing:.03em}.hero p{margin:7px 0 0;color:#eee;font-size:13px;font-weight:700;position:relative;z-index:1}.total{margin-top:14px;background:#ffd21f;border:3px solid #17130c;border-radius:20px;box-shadow:5px 5px 0 #17130c;padding:15px;display:flex;align-items:center;gap:14px}.total .big{font-family:Bangers,cursive;font-size:52px;line-height:1}.total b{display:block;font-size:15px}.total span{font-size:12.5px;font-weight:750;color:#4d4636}.toolbar{display:flex;gap:9px;margin:14px 0 11px}.search{flex:1;min-width:0;background:#fff;border:2.5px solid #17130c;border-radius:999px;box-shadow:3px 3px 0 #17130c;padding:11px 15px;font:inherit;font-size:13px;font-weight:750;outline:none}.refresh{border:2.5px solid #17130c;border-radius:999px;background:#1d9bf0;color:#fff;box-shadow:3px 3px 0 #17130c;padding:0 16px;font:inherit;font-weight:950;cursor:pointer}.refresh:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #17130c}
+.list{display:grid;gap:10px}.row{background:#fffdf4;border:2.5px solid #17130c;border-radius:18px;box-shadow:4px 4px 0 #1d9bf0;padding:13px}.rowtop{display:flex;align-items:flex-start;gap:10px}.method{background:#22c55e;color:#fff;border:2px solid #17130c;border-radius:999px;padding:3px 9px;font-size:11px;font-weight:950;box-shadow:2px 2px 0 #17130c}.info{flex:1;min-width:0}.path{font-family:'JetBrains Mono',monospace;font-size:13.5px;font-weight:800;word-break:break-all}.meta{margin-top:4px;color:#665d4c;font-size:12px;font-weight:750;line-height:1.45}.hits{background:#ff5d8f;color:#fff;border:2px solid #17130c;border-radius:999px;box-shadow:2px 2px 0 #17130c;padding:5px 11px;font-size:12px;font-weight:950;white-space:nowrap}.track{height:9px;background:#fff0bd;border:2px solid #17130c;border-radius:999px;overflow:hidden;margin-top:11px}.fill{height:100%;background:#ffd21f;border-right:2px solid #17130c;min-width:0}.empty{background:#fff;border:2.5px dashed #17130c;border-radius:18px;padding:20px;text-align:center;font-weight:850}.note{text-align:center;color:#665d4c;font-size:12px;font-weight:750;margin:14px 0 0}
+@media(max-width:560px){.brand{font-size:16px}.online span{display:none}.hero h1{font-size:37px}.total .big{font-size:44px}.toolbar{gap:7px}.refresh{padding:0 13px}}
+</style>
+<style id="reycode-navbar">
+.bottomnav{position:fixed!important;left:50%!important;transform:translateX(-50%)!important;bottom:10px!important;z-index:80!important;width:min(640px,calc(100vw - 18px))!important;background:rgba(255,253,244,.97)!important;border:2.5px solid #17130c!important;border-radius:24px!important;box-shadow:5px 5px 0 #17130c!important;display:grid!important;grid-template-columns:repeat(5,1fr)!important;padding:7px 7px 6px!important;gap:3px!important;overflow:visible!important;backdrop-filter:blur(10px)}
+.bottomnav a{position:relative!important;border:0!important;background:transparent!important;color:#6b6252!important;border-radius:17px!important;padding:6px 1px 5px!important;font:inherit!important;font-size:11px!important;font-weight:900!important;line-height:1!important;display:grid!important;place-items:center!important;gap:3px!important;cursor:pointer!important;text-decoration:none!important;min-width:0!important;transition:transform .16s ease,background .16s ease,color .16s ease}
+.bottomnav a:active{transform:translateY(2px) scale(.97)}
+.bottomnav .bic{width:25px!important;height:25px!important;display:grid!important;place-items:center!important;color:inherit!important}
+.bottomnav .bic svg{width:23px;height:23px;display:block;fill:none;stroke:currentColor;stroke-width:2.25;stroke-linecap:round;stroke-linejoin:round}
+.bottomnav .blabel{white-space:nowrap}
+.bottomnav a.on{background:#ffd21f!important;color:#17130c!important;box-shadow:inset 0 0 0 2px #17130c,2px 2px 0 #17130c!important}
+.bottomnav a.on .bic{transform:translateY(-1px)}
+.bottomnav .crownnav{top:-18px!important;width:56px!important;height:56px!important;margin:0 auto -18px!important;padding:0!important;background:#17130c!important;color:#ffd21f!important;border:2.5px solid #17130c!important;border-radius:50%!important;box-shadow:3px 3px 0 #ffd21f,5px 5px 0 #17130c!important;display:grid!important;place-items:center!important}
+.bottomnav .crownnav .bic{width:29px!important;height:29px!important;color:#ffd21f!important}
+.bottomnav .crownnav .bic svg{width:28px;height:28px;stroke-width:2}
+.bottomnav .crownnav .blabel{position:absolute!important;top:59px!important;left:50%!important;transform:translateX(-50%)!important;color:#6b6252!important;font-size:11px!important}
+.bottomnav .crownnav.on{background:#ffd21f!important;color:#17130c!important;box-shadow:3px 3px 0 #17130c!important}
+.bottomnav .crownnav.on .bic{color:#17130c!important}
+.bottomnav .crownnav.on .blabel{color:#17130c!important;background:#ffd21f;border:2px solid #17130c;border-radius:999px;padding:2px 7px;top:57px!important}
+.menu-item .ic svg{width:22px;height:22px;display:block;fill:none;stroke:#17130c;stroke-width:2.25;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:560px){.bottomnav{bottom:8px!important;width:calc(100vw - 14px)!important;border-radius:22px!important;padding:6px 5px 5px!important}.bottomnav a{font-size:10.5px!important;border-radius:15px!important}.bottomnav .bic{width:23px!important;height:23px!important}.bottomnav .bic svg{width:21px;height:21px}.bottomnav .crownnav{width:52px!important;height:52px!important;top:-16px!important;margin-bottom:-16px!important}.bottomnav .crownnav .blabel{top:55px!important;font-size:10.5px!important}.bottomnav .crownnav.on .blabel{top:53px!important}}
+</style>
+</head>
+<body>
+<header><div class="head"><div class="logo">&lt;/&gt;</div><div class="brand">ReyCode<small>BUY LIMIT + PREMIUM VIP</small></div><span class="apibadge">API</span><span class="online"><i></i><span>Online</span></span></div></header>
+<main class="wrap">
+<section class="hero"><h1>Riwayat Hit</h1><p>Semua endpoint yang pernah dipakai, tercatat rapi di halaman ini.</p></section>
+<section class="total"><div class="big" id="total">0</div><div><b>Total Hit Semua Endpoint</b><span id="note">Memuat riwayat...</span></div></section>
+<div class="toolbar"><input class="search" id="search" type="search" placeholder="Cari endpoint..." aria-label="Cari endpoint"><button class="refresh" id="refresh" type="button">Muat Ulang</button></div>
+<section class="list" id="list"><div class="empty">Memuat riwayat...</div></section>
+<p class="note">Data JSON tetap bisa diambil dari endpoint /riwayat dengan header Accept application/json, atau /api/riwayat.</p>
+</main>
+<nav class="bottomnav" aria-label="Navigasi bawah"><a href="/docs"><span class="bic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5"/><path d="M6.5 10v9h11v-9"/><path d="M10 19v-5h4v5"/></svg></span><span class="blabel">Home</span></a><a href="/dashboard"><span class="bic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4.5"/><path d="m11.2 11.8 8.3-8.3"/><path d="m15.5 7.5 3 3"/><path d="m18 5 2.5 2.5"/></svg></span><span class="blabel">API Key</span></a><a href="/harga" class="crownnav"><span class="bic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 18 1.4-9L10 13l2-7 2 7 4.6-4L20 18Z"/><path d="M5 21h14"/></svg></span><span class="blabel">Beli</span></a><a href="/riwayat" class="on" aria-current="page"><span class="bic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 5.5A9 9 0 1 1 3.6 14"/><path d="M3.5 4v5h5"/><path d="M12 7v5l3.5 2"/></svg></span><span class="blabel">Riwayat</span></a><a href="/profile"><span class="bic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20c1.4-3.6 4-5.4 7.5-5.4s6.1 1.8 7.5 5.4"/></svg></span><span class="blabel">Profil</span></a></nav>
+<script>
+var endpoints=[];
+function fmtWaktu(iso){if(!iso)return 'Belum pernah di-hit';var d=new Date(iso);if(isNaN(d.getTime()))return 'Belum pernah di-hit';return 'Terakhir '+d.toLocaleString('id-ID',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});}
+function render(){
+ var q=document.getElementById('search').value.trim().toLowerCase();
+ var shown=endpoints.filter(function(item){return !q||(item.method+' '+item.path+' '+item.category+' '+item.name).toLowerCase().indexOf(q)>-1;});
+ var list=document.getElementById('list');list.innerHTML='';
+ if(!shown.length){var empty=document.createElement('div');empty.className='empty';empty.textContent=q?'Endpoint tidak ditemukan.':'Belum ada riwayat hit.';list.appendChild(empty);return;}
+ var max=Math.max.apply(null,shown.map(function(item){return Number(item.total||0);}).concat([1]));
+ shown.forEach(function(item){
+  var row=document.createElement('article');row.className='row';
+  var top=document.createElement('div');top.className='rowtop';
+  var method=document.createElement('span');method.className='method';method.textContent=item.method;
+  var info=document.createElement('div');info.className='info';
+  var path=document.createElement('div');path.className='path';path.textContent=item.path;
+  var meta=document.createElement('div');meta.className='meta';meta.textContent=item.category+' • '+item.name+' • '+fmtWaktu(item.lastHit);
+  var hits=document.createElement('span');hits.className='hits';hits.textContent=Number(item.total||0).toLocaleString('id-ID')+' Hit';
+  info.appendChild(path);info.appendChild(meta);top.appendChild(method);top.appendChild(info);top.appendChild(hits);
+  var track=document.createElement('div');track.className='track';
+  var fill=document.createElement('div');fill.className='fill';fill.style.width=Math.round(Number(item.total||0)/max*100)+'%';
+  track.appendChild(fill);row.appendChild(top);row.appendChild(track);list.appendChild(row);
+ });
+}
+function loadRiwayat(){
+ document.getElementById('note').textContent='Memuat riwayat...';
+ fetch('/api/riwayat',{headers:{Accept:'application/json'}}).then(function(res){return res.json();}).then(function(data){
+  var result=(data&&data.result)||{};endpoints=result.endpoints||[];
+  document.getElementById('total').textContent=Number(result.total||0).toLocaleString('id-ID');
+  document.getElementById('note').textContent=endpoints.length+' endpoint tercatat • urut dari yang paling sering dipakai.';
+  render();
+ }).catch(function(){
+  document.getElementById('note').textContent='Riwayat gagal dimuat, coba muat ulang.';
+  document.getElementById('list').innerHTML='<div class="empty">Riwayat gagal dimuat.</div>';
+ });
+}
+document.getElementById('search').addEventListener('input',render);
+document.getElementById('refresh').addEventListener('click',loadRiwayat);
+loadRiwayat();
+</script>
+</body>
+</html>

@@ -19,7 +19,7 @@ Panel owner di `/owner` (khusus email di `OWNER_EMAILS`): atur paket pembeli per
 
 Beli limit otomatis pakai MeldaPay QRIS: **Rp1.000 = 50 limit** (kelipatan 50, maksimal 5.000, saldo tambahan tidak hangus harian dan dipakai setelah kuota harian habis). Premium/VIP bisa dibeli sekalian dengan durasi yang bisa diedit **7-90 hari** (Premium Rp7rb/30 hari, VIP Rp20rb/30 hari, harga menyesuaikan otomatis dibulatkan ke Rp500 terdekat). Checkout `POST /api/checkout`, status `GET /api/checkout/:id`, riwayat `GET /api/orders`; pembayaran terdeteksi paid langsung menambah limit/masa aktif tanpa campur tangan owner. Isi `MELDAPAY_APIKEY` di `.env` server REST API (jangan commit) lalu restart.
 
-Kuota reset jam 00:00 WIB dan berkurang tiap hit API yang berhasil, termasuk owner/VIP (request gagal tidak mengurangi kuota). Response endpoint berapikey membawa header `X-Quota-Limit`, `X-Quota-Used`, dan `X-Quota-Left`. Key salah/kosong balas `401`, kuota habis balas `429`. `/status` dan `/riwayat` tetap publik.
+Kuota reset jam 00:00 WIB dan berkurang tiap hit API yang berhasil, termasuk owner/VIP (request gagal tidak mengurangi kuota). Response endpoint berapikey membawa header `X-Quota-Limit`, `X-Quota-Used`, dan `X-Quota-Left`. Key salah/kosong balas `401`, kuota habis balas `429`. `/status` dan data riwayat tetap publik. Halaman Riwayat ada di `/riwayat`; data JSON bisa diambil dari `/api/riwayat` atau `/riwayat` dengan header `Accept: application/json`. Navbar bawah berisi Home, API Key, Beli, Riwayat, dan Profil dengan ikon SVG.
 
 Pakai key di URL atau header:
 
@@ -46,7 +46,8 @@ Setup pemilik: buat OAuth Client ID tipe Web application di Google Cloud Console
 | GET | `/canvas/fakeff?mode=&nama1=&nama2=&lobby=` | Gambar lobby Free Fire palsu (solo/duo/squad4/squad5), response JSON + URL gambar PNG |
 | GET | `/stalker/tiktok?username=` | Profil TikTok lengkap dari username, response JSON + avatar |
 | GET | `/status` | Status server dan daftar endpoint |
-| GET | `/riwayat` | Riwayat hit tiap endpoint dan total hit |
+| GET | `/riwayat` | Halaman Riwayat hit; JSON bila `Accept: application/json` |
+| GET | `/api/riwayat` | Data JSON riwayat hit tiap endpoint dan total hit |
 | GET | `/docs` | Dokumentasi interaktif |
 | GET | `/system` | Halaman System: status server, uptime, total endpoint, total hit, daftar endpoint lengkap |
 

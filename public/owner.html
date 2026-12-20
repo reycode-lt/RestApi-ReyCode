@@ -37,6 +37,13 @@ label{display:block;font-weight:800;margin:12px 0 6px}
 .badge{display:inline-block;border:2px solid #141414;border-radius:999px;padding:2px 10px;font-size:11px;font-weight:900;background:#6db9ff;vertical-align:middle}
 .badge.premium{background:#ffd21f}.badge.vip{background:#ff8fc7}
 .meta{color:#555;font-weight:600;margin-top:5px;line-height:1.5}
+.limitbal{display:inline-block;background:#17130c;color:#ffd21f;border:2px solid #141414;border-radius:999px;padding:2px 10px;font-weight:900;margin-top:6px}
+.audit{border-top:2px dashed #d8c9a3;padding:7px 0;font-weight:700;color:#555}
+.audit b{color:#141414}
+.dialogwrap{position:fixed;inset:0;background:rgba(20,16,8,.55);z-index:90;display:none;place-items:center;padding:16px}
+.dialogwrap.show{display:grid}
+.dialog{background:#fffdf4;border:3px solid #141414;border-radius:18px;box-shadow:6px 6px 0 #ffd21f,6px 6px 0 3px #141414;padding:16px;max-width:420px;width:100%}
+.dialog h2{margin:0 0 8px}.dialog p{font-weight:700;color:#555;line-height:1.55;margin:0}
 .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(90px);background:#141414;color:#fff;border:3px solid #141414;border-radius:999px;padding:11px 18px;font-weight:800;box-shadow:4px 4px 0 #ffd21f;transition:.25s;z-index:60;max-width:92vw;text-align:center}
 .toast.show{transform:translateX(-50%)}
 .bottomnav{position:fixed;left:50%;transform:translateX(-50%);bottom:9px;z-index:55;width:min(616px,calc(100vw - 20px));background:#fff;border:3px solid #141414;border-radius:16px;box-shadow:5px 5px 0 #1d9bf0,5px 5px 0 3px #141414;display:grid;grid-template-columns:repeat(5,1fr);padding:5px;gap:4px}
@@ -164,14 +171,15 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 <a class="logo" href="/docs"><span class="logoMark">R</span><span><b>ReyCode</b><small>API</small></span></a>
 <nav class="nav"><a class="pill" href="/docs">Docs</a><a class="pill" href="/dashboard">Dashboard</a><a class="pill" href="/profile">Profile</a><a class="pill active" href="/owner">Owner</a></nav>
 </header>
-<section class="hero"><h1>Panel Owner</h1><p>Atur masa aktif paket pembeli per bulan</p></section>
+<section class="hero"><h1>Panel Owner</h1><p>Atur masa aktif paket dan tambah saldo limit pembeli</p></section>
 <main id="content"><section class="card"><h2>Memuat...</h2><p class="muted">Sebentar yaa</p></section></main>
 <footer>ReyCode REST API • restapi.reycode.loc.cc</footer>
 </div>
 <nav class="bottomnav" aria-label="Navigasi bawah"><a href="/docs"><span class="bic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5"/><path d="M6.5 10v9h11v-9"/><path d="M10 19v-5h4v5"/></svg></span><span class="blabel">Home</span></a><a href="/dashboard"><span class="bic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4.5"/><path d="m11.2 11.8 8.3-8.3"/><path d="m15.5 7.5 3 3"/><path d="m18 5 2.5 2.5"/></svg></span><span class="blabel">API Key</span></a><a href="/harga" class="crownnav"><span class="bic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 18 1.4-9L10 13l2-7 2 7 4.6-4L20 18Z"/><path d="M5 21h14"/></svg></span><span class="blabel">Beli</span></a><a href="/riwayat"><span class="bic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 5.5A9 9 0 1 1 3.6 14"/><path d="M3.5 4v5h5"/><path d="M12 7v5l3.5 2"/></svg></span><span class="blabel">Riwayat</span></a><a href="/profile"><span class="bic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20c1.4-3.6 4-5.4 7.5-5.4s6.1 1.8 7.5 5.4"/></svg></span><span class="blabel">Profil</span></a></nav>
+<div class="dialogwrap" id="dialogWrap" role="dialog" aria-modal="true"><div class="dialog"><h2>Tambah Limit?</h2><p id="dialogText"></p><div class="row"><button class="btn white" onclick="closeLimitDialog()">Batal</button><button class="btn" id="dialogYes" onclick="confirmAddLimit()">Ya, Tambah</button></div></div></div>
 <div class="toast" id="toast"></div>
 <script>
-let me=null,data=null,plan="premium",months=1;
+let me=null,data=null,plan="premium",months=1,limitAmount=500,pendingLimit=null;
 const $=id=>document.getElementById(id);
 const prices={free:0,premium:7000,vip:20000};
 const names={free:"Free",premium:"Premium",vip:"VIP"};
@@ -198,6 +206,9 @@ async function loadUsers(){
  data=response.ok&&json.status!==false?json.result:{users:[],grants:[]};
 }
 function render(){
+ const keepPlanEmail=$("email")?$("email").value:"";
+ const keepLimitEmail=$("limitEmail")?$("limitEmail").value:"";
+ const keepSearch=$("search")?$("search").value:"";
  $("content").innerHTML=
  '<section class="card"><h2>Atur Paket Pembeli</h2>'+
  '<label>Email Google pembeli</label><input class="field" id="email" type="email" placeholder="pembeli@gmail.com" autocomplete="off">'+
@@ -211,11 +222,65 @@ function render(){
  '<div class="total" id="totalBox"></div>')+
  '<div class="row"><button class="btn" id="saveBtn" onclick="savePlan()">'+(plan==="free"?"Cabut Paket":"Aktifkan "+names[plan])+'</button></div>'+
  '<p class="muted">Kalau paket yang sama masih aktif, masa aktifnya diperpanjang dari tanggal berakhir. Email yang belum pernah login juga bisa, aktif pas dia login Google.</p></section>'+
+ '<section class="card" id="limitCard"><h2>Tambah Limit</h2>'+
+ '<label>Email Google pembeli</label><input class="field" id="limitEmail" type="email" placeholder="pembeli@gmail.com" autocomplete="off">'+
+ '<label>Jumlah limit</label><div class="pills" id="limitChips">'+[50,250,500,1000,5000].map(v=>'<button class="pick'+(limitAmount===v?" on":"")+'" data-limit="'+v+'" onclick="pickLimit('+v+')">'+v.toLocaleString("id-ID")+'</button>').join("")+'</div>'+
+ '<input class="field" id="limitCustom" type="number" min="1" max="100000" value="'+limitAmount+'" style="margin-top:9px" oninput="customLimit(this.value)">'+
+ '<div class="row"><button class="btn" id="limitBtn" onclick="askAddLimit()">Tambah Limit</button></div>'+
+ '<p class="muted">Saldo limit tidak hangus harian dan dipakai setelah kuota harian habis. Email yang belum pernah login juga bisa, saldonya masuk pas dia login Google.</p>'+
+ auditHtml()+'</section>'+
  '<section class="card pink"><h2>Daftar User</h2>'+
  '<input class="field" id="search" placeholder="Cari nama / email..." oninput="renderUsers()">'+
  '<div id="userList" style="margin-top:12px"></div></section>';
+ if($("email"))$("email").value=keepPlanEmail;
+ if($("limitEmail"))$("limitEmail").value=keepLimitEmail;
+ if($("search"))$("search").value=keepSearch;
  renderTotal();
  renderUsers();
+}
+function auditHtml(){
+ const items=(data&&data.audit)||[];
+ if(!items.length)return "";
+ return '<label>Aktivitas terakhir</label>'+items.map(item=>'<div class="audit"><b>+'+Number(item.amount||0).toLocaleString("id-ID")+' limit</b> ke '+esc(item.email)+(item.pending?" (belum login)":"")+'<br>'+new Date(item.createdAt).toLocaleString("id-ID",{timeZone:"Asia/Jakarta",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})+' WIB</div>').join("");
+}
+function pickLimit(value){
+ limitAmount=value;
+ document.querySelectorAll("#limitChips .pick").forEach(btn=>btn.classList.toggle("on",Number(btn.dataset.limit)===value));
+ if($("limitCustom"))$("limitCustom").value=value;
+}
+function customLimit(value){
+ limitAmount=Math.max(0,Math.min(100000,Number(value)||0));
+ document.querySelectorAll("#limitChips .pick").forEach(btn=>btn.classList.toggle("on",Number(btn.dataset.limit)===limitAmount));
+}
+function fillLimit(email){
+ if($("limitEmail"))$("limitEmail").value=email;
+ const card=$("limitCard");if(card)card.scrollIntoView({behavior:"smooth",block:"start"});
+}
+function askAddLimit(){
+ const email=$("limitEmail").value.trim().toLowerCase();
+ const amount=Number($("limitCustom").value);
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){toast("Isi email pembeli yang valid dulu yaa");return}
+ if(!Number.isInteger(amount)||amount<1||amount>100000){toast("Jumlah limit harus 1-100.000 yaa");return}
+ pendingLimit={email:email,amount:amount};
+ $("dialogText").innerHTML="Tambah <b>"+amount.toLocaleString("id-ID")+" limit</b> ke <b>"+esc(email)+"</b>? Saldo limitnya langsung bertambah dan tidak hangus harian.";
+ $("dialogWrap").classList.add("show");
+}
+function closeLimitDialog(){pendingLimit=null;$("dialogWrap").classList.remove("show")}
+async function confirmAddLimit(){
+ if(!pendingLimit)return;
+ const payload=pendingLimit;
+ const yes=$("dialogYes");yes.disabled=true;
+ try{
+  const response=await fetch("/api/owner/limit",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+  const json=await response.json().catch(()=>({}));
+  if(!response.ok||json.status===false){toast(json.message||"Gagal, coba lagi yaa");yes.disabled=false;return}
+  closeLimitDialog();
+  toast(json.result.message);
+  const planEmail=$("email")?$("email").value:"";
+  await loadUsers();render();
+  if($("email"))$("email").value=planEmail;
+  if($("limitEmail"))$("limitEmail").value=payload.email;
+ }catch{toast("Gagal, coba lagi yaa");yes.disabled=false}
 }
 function renderTotal(){
  const box=$("totalBox");if(!box)return;
@@ -251,8 +316,9 @@ function userCard(u,pending){
  const expiry=u.planExpiresAt?fmtDay(u.planExpiresAt)+" ("+u.planDaysLeft+" hari lagi)":"Selamanya";
  return '<div class="user"><b>'+esc(u.name||u.email)+'</b> <span class="badge '+esc(u.plan)+'">'+esc(u.planName.toUpperCase())+'</span>'+(pending?' <span class="badge">BELUM LOGIN</span>':"")+
  '<div class="email">'+esc(u.email)+'</div>'+
- '<div class="meta">Berakhir: '+expiry+(pending?"":"<br>Kuota hari ini: "+Number(u.totalQuotaLeft??u.quotaLeft??0).toLocaleString("id-ID")+" sisa (tambahan "+Number(u.extraLimit||0).toLocaleString("id-ID")+") • Total request: "+Number(u.totalRequests||0).toLocaleString("id-ID"))+'</div>'+
- '<div class="row"><button class="btn white" onclick="fillEmail(\''+esc(u.email)+'\',\''+esc(u.plan)+'\')">Atur</button>'+
+ '<div class="meta">Berakhir: '+expiry+(pending?"":"<br>Kuota hari ini: "+Number(u.totalQuotaLeft??u.quotaLeft??0).toLocaleString("id-ID")+" sisa • Total request: "+Number(u.totalRequests||0).toLocaleString("id-ID"))+'</div>'+
+ '<span class="limitbal">Saldo limit: '+Number(u.extraLimit||0).toLocaleString("id-ID")+'</span>'+
+ '<div class="row"><button class="btn white" onclick="fillEmail(\''+esc(u.email)+'\',\''+esc(u.plan)+'\')">Atur</button><button class="btn" onclick="fillLimit(\''+esc(u.email)+'\')">+ Limit</button>'+
  (u.plan!=="free"&&!u.isOwner?'<button class="btn" onclick="extendOne(\''+esc(u.email)+'\',\''+esc(u.plan)+'\')">+1 Bulan</button><button class="btn pink" onclick="revoke(\''+esc(u.email)+'\')">Cabut</button>':"")+
  '</div></div>';
 }

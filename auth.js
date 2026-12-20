@@ -17,12 +17,14 @@ const plans = {
   vip: { name: "VIP", quota: 10000, maxKeys: 10, custom: true, price: 20000, period: "bulan" }
 };
 const usersFile = path.join(__dirname, "database", "users.json");
-let db = { users: [], grants: [], orders: [] };
+let db = { users: [], grants: [], orders: [], limitGrants: [], ownerAudit: [] };
 try {
-  db = JSON.parse(fs.readFileSync(usersFile, "utf8")) || { users: [], grants: [], orders: [] };
+  db = JSON.parse(fs.readFileSync(usersFile, "utf8")) || { users: [], grants: [], orders: [], limitGrants: [], ownerAudit: [] };
   if (!Array.isArray(db.users)) db.users = [];
   if (!Array.isArray(db.grants)) db.grants = [];
   if (!Array.isArray(db.orders)) db.orders = [];
+  if (!Array.isArray(db.limitGrants)) db.limitGrants = [];
+  if (!Array.isArray(db.ownerAudit)) db.ownerAudit = [];
 } catch {}
 function saveDb() {
   fs.mkdirSync(path.dirname(usersFile), { recursive: true });
@@ -171,8 +173,19 @@ function avatarHash(user) {
 function avatarPath(user, ext) {
   return path.join(__dirname, "database", "avatars", avatarHash(user) + "." + (ext || user.avatarExt || "jpg"));
 }
+function applyPendingLimit(user) {
+  if (!user || !Array.isArray(db.limitGrants) || !db.limitGrants.length) return;
+  const email = String(user.email || "").toLowerCase();
+  const pending = db.limitGrants.filter((item) => item.email === email);
+  if (!pending.length) return;
+  const amount = pending.reduce((sum, item) => sum + Math.max(0, Number(item.amount || 0)), 0);
+  if (amount > 0) user.extraLimit = Math.max(0, Number(user.extraLimit || 0)) + amount;
+  db.limitGrants = db.limitGrants.filter((item) => item.email !== email);
+  saveDb();
+}
 function normalizeUser(user) {
   if (!user) return user;
+  applyPendingLimit(user);
   if (!plans[user.plan]) user.plan = "free";
   if (!user.googleName) user.googleName = user.name || "";
   if (!user.googlePicture) user.googlePicture = user.customPicture ? "" : user.picture || "";
@@ -463,16 +476,29 @@ async function handle(req, res, url, sendJSON, ok, fail) {
       return data;
     }).sort((a, b) => String(a.email).localeCompare(String(b.email)));
     const registered = new Set(db.users.map((item) => String(item.email || "").toLowerCase()));
-    const grants = (db.grants || []).filter((item) => !registered.has(item.email)).map((item) => ({
-      email: item.email,
-      plan: item.plan,
-      planName: plans[item.plan] ? plans[item.plan].name : item.plan,
-      planStartedAt: item.startedAt,
-      planExpiresAt: item.expiresAt,
-      planDaysLeft: Math.max(0, Math.ceil((Date.parse(item.expiresAt) - Date.now()) / 86400000)),
-      pending: true
-    }));
-    return ok(res, { users, grants, plans });
+    const pendingByEmail = new Map();
+    for (const item of (db.grants || [])) {
+      if (registered.has(item.email)) continue;
+      pendingByEmail.set(item.email, {
+        email: item.email,
+        plan: item.plan,
+        planName: plans[item.plan] ? plans[item.plan].name : item.plan,
+        planStartedAt: item.startedAt,
+        planExpiresAt: item.expiresAt,
+        planDaysLeft: Math.max(0, Math.ceil((Date.parse(item.expiresAt) - Date.now()) / 86400000)),
+        extraLimit: 0,
+        pending: true
+      });
+    }
+    for (const item of (db.limitGrants || [])) {
+      if (registered.has(item.email)) continue;
+      const entry = pendingByEmail.get(item.email) || { email: item.email, plan: "free", planName: plans.free.name, planStartedAt: null, planExpiresAt: null, planDaysLeft: null, extraLimit: 0, pending: true };
+      entry.extraLimit += Math.max(0, Number(item.amount || 0));
+      pendingByEmail.set(item.email, entry);
+    }
+    const grants = [...pendingByEmail.values()].sort((a, b) => String(a.email).localeCompare(String(b.email)));
+    const audit = (db.ownerAudit || []).slice(-10).reverse();
+    return ok(res, { users, grants, plans, audit });
   }
   if (url.pathname === "/api/owner/plan" && req.method === "POST") {
     const user = sessionUser(req);
@@ -511,6 +537,39 @@ async function handle(req, res, url, sendJSON, ok, fail) {
     }
     saveDb();
     return ok(res, { email, plan, planName: plans[plan].name, months, price: plans[plan].price, totalPrice: plans[plan].price * months, planStartedAt: startedAt, planExpiresAt: expiresAt, pending: !target, message: plans[plan].name + " " + months + " bulan aktif buat " + email + (target ? "." : ", berlaku pas dia login Google.") });
+  }
+  if (url.pathname === "/api/owner/limit" && req.method === "POST") {
+    const user = sessionUser(req);
+    if (!user) return fail(res, 401, "Login Google dulu yaa.");
+    if (!isOwnerEmail(user.email)) return fail(res, 403, "Panel owner khusus pemilik situs.");
+    const body = await readBody(req);
+    const email = String(body.email || "").trim().toLowerCase();
+    const amount = Number(body.amount);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail(res, 400, "Email pembeli tidak valid.");
+    if (!Number.isInteger(amount) || amount < 1 || amount > 100000) return fail(res, 400, "Jumlah limit harus angka bulat 1-100.000.");
+    const target = db.users.find((item) => String(item.email || "").toLowerCase() === email) || null;
+    let extraLimit;
+    if (target) {
+      normalizeUser(target);
+      target.extraLimit = Math.max(0, Number(target.extraLimit || 0)) + amount;
+      extraLimit = target.extraLimit;
+    } else {
+      if (!Array.isArray(db.limitGrants)) db.limitGrants = [];
+      const existing = db.limitGrants.find((item) => item.email === email);
+      if (existing) {
+        existing.amount = Math.max(0, Number(existing.amount || 0)) + amount;
+        existing.updatedAt = new Date().toISOString();
+        extraLimit = existing.amount;
+      } else {
+        db.limitGrants.push({ email, amount, updatedAt: new Date().toISOString() });
+        extraLimit = amount;
+      }
+    }
+    if (!Array.isArray(db.ownerAudit)) db.ownerAudit = [];
+    db.ownerAudit.push({ id: crypto.randomBytes(8).toString("hex"), type: "owner_limit", email, amount, pending: !target, by: String(user.email || "").toLowerCase(), createdAt: new Date().toISOString() });
+    if (db.ownerAudit.length > 200) db.ownerAudit = db.ownerAudit.slice(-200);
+    saveDb();
+    return ok(res, { email, amount, extraLimit, pending: !target, message: "Limit +" + amount.toLocaleString("id-ID") + " masuk ke " + email + (target ? "." : ", berlaku pas dia login Google.") + " Saldo limit sekarang " + extraLimit.toLocaleString("id-ID") + "." });
   }
   if (url.pathname === "/auth/google") {
     if (!googleConfigured()) return fail(res, 503, "Login Google belum dipasang pemilik situs. Isi GOOGLE_CLIENT_ID dan GOOGLE_CLIENT_SECRET di file .env lalu restart.");

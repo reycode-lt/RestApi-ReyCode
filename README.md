@@ -15,7 +15,7 @@ Login pakai akun Google, API key langsung dibuat otomatis. Dashboard API Key dib
 | Premium | Rp7rb/bulan | 1.000 request/hari | 3 key, bisa custom `reycode_kata_bebas` |
 | VIP | Rp20rb/bulan | 10.000 request/hari | 10 key, bisa custom `reycode_kata_bebas` |
 
-Panel owner di `/owner` (khusus email di `OWNER_EMAILS`): atur paket pembeli per bulan (1-36 bulan, perpanjang dari tanggal berakhir kalau masih aktif), cabut ke Free, dan lihat daftar user + masa aktifnya. Email yang belum pernah login juga bisa dikasih paket dulu, aktif pas dia login Google. Paket berbayar otomatis turun ke Free pas masa aktifnya habis.
+Panel owner di `/owner` (khusus email di `OWNER_EMAILS`): atur paket pembeli per bulan (1-36 bulan, perpanjang dari tanggal berakhir kalau masih aktif), cabut ke Free, tambah saldo limit manual (`POST /api/owner/limit`, 1-100.000 per aksi, chips 50/250/500/1.000/5.000 + custom, dialog konfirmasi, audit aktivitas terakhir), dan lihat daftar user + masa aktif + saldo limitnya. Email yang belum pernah login juga bisa dikasih paket/limit dulu, aktif pas dia login Google. Paket berbayar otomatis turun ke Free pas masa aktifnya habis.
 
 Beli limit otomatis pakai MeldaPay QRIS: **Rp1.000 = 50 limit** (kelipatan 50, maksimal 5.000, saldo tambahan tidak hangus harian dan dipakai setelah kuota harian habis). Premium/VIP bisa dibeli sekalian dengan durasi yang bisa diedit **7-90 hari** (Premium Rp7rb/30 hari, VIP Rp20rb/30 hari, harga menyesuaikan otomatis dibulatkan ke Rp500 terdekat). Checkout `POST /api/checkout`, status `GET /api/checkout/:id`, riwayat `GET /api/orders`; pembayaran terdeteksi paid langsung menambah limit/masa aktif tanpa campur tangan owner. Isi `MELDAPAY_APIKEY` di `.env` server REST API (jangan commit) lalu restart.
 

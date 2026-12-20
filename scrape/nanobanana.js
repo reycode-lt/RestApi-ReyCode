@@ -1,12 +1,17 @@
 const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
+const http = require("http");
+const https = require("https");
+const tls = require("tls");
 const config = require("../config");
 const hd = require("./hd");
 
 const BASE_API = "https://api.easemate.ai";
 const SITE_URL = "https://www.easemate.ai";
 const PRODUCT_CODE = "888";
+const PROXY_API_URL = process.env.NANOBANANA_PROXY_API_URL || "https://api.ikyyxd.my.id/v2l/proxy-free/ikyy-xsample";
+const MAX_PROXY_TRIES = 8;
 const RESULT_DIR = path.join(__dirname, "..", "results", "nanobanana");
 const KEEP_MS = 24 * 60 * 60 * 1000;
 const MAX_BYTES = 10 * 1024 * 1024;
@@ -27,6 +32,111 @@ function httpError(statusCode, message) {
   const err = new Error(message);
   err.statusCode = statusCode;
   return err;
+}
+
+let proxyCache = { at: 0, list: [] };
+
+function parseProxy(entry) {
+  if (!entry) return null;
+  if (typeof entry === "object" && entry.host && entry.port) {
+    const port = Number(entry.port);
+    if (!port || port < 1 || port > 65535) return null;
+    return { host: String(entry.host), port, user: String(entry.user || entry.username || ""), pass: String(entry.pass || entry.password || "") };
+  }
+  const text = String(entry).trim();
+  if (/^https?:\/\//i.test(text)) {
+    try {
+      const url = new URL(text);
+      const port = Number(url.port || (url.protocol === "https:" ? 443 : 80));
+      if (!url.hostname || !port) return null;
+      return { host: url.hostname, port, user: decodeURIComponent(url.username || ""), pass: decodeURIComponent(url.password || "") };
+    } catch {
+      return null;
+    }
+  }
+  const parts = text.split(":");
+  if (parts.length >= 2) {
+    const port = Number(parts[1]);
+    if (!parts[0] || !port || port < 1 || port > 65535) return null;
+    return { host: parts[0], port, user: parts[2] || "", pass: parts.slice(3).join(":") || "" };
+  }
+  return null;
+}
+
+async function fetchProxyList(force) {
+  if (!force && proxyCache.list.length && Date.now() - proxyCache.at < 10 * 60 * 1000) return proxyCache.list;
+  const res = await fetchWithTimeout(PROXY_API_URL, { headers: { Accept: "application/json" } }, 20000);
+  if (!res.ok) throw httpError(502, "Daftar proxy NanoBanana lagi tidak tersedia, coba lagi sebentar lagi.");
+  const data = await res.json().catch(() => null);
+  const raw = Array.isArray(data) ? data : data && (data.data || data.proxies || data.result);
+  const list = (Array.isArray(raw) ? raw : []).map(parseProxy).filter(Boolean).slice(0, 200);
+  if (!list.length) throw httpError(502, "Daftar proxy NanoBanana lagi kosong, coba lagi sebentar lagi.");
+  proxyCache = { at: Date.now(), list };
+  return list;
+}
+
+function proxiedRequest(targetUrl, options) {
+  const proxy = options.proxy;
+  const timeoutMs = options.timeoutMs || 30000;
+  if (!proxy) return fetchWithTimeout(targetUrl, options, timeoutMs);
+  const url = new URL(targetUrl);
+  const isHttps = url.protocol === "https:";
+  const targetPort = Number(url.port || (isHttps ? 443 : 80));
+  return new Promise((resolve, reject) => {
+    let done = false;
+    const finish = (fn, value) => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      fn(value);
+    };
+    const timer = setTimeout(() => finish(reject, httpError(504, "Proxy NanoBanana timeout, lagi ganti proxy lain.")), timeoutMs);
+    const connectHeaders = { Host: url.hostname + ":" + targetPort };
+    if (proxy.user) connectHeaders["Proxy-Authorization"] = "Basic " + Buffer.from(proxy.user + ":" + proxy.pass).toString("base64");
+    const connReq = http.request({ host: proxy.host, port: proxy.port, method: "CONNECT", path: url.hostname + ":" + targetPort, headers: connectHeaders });
+    connReq.on("connect", (res, socket) => {
+      if (res.statusCode !== 200) {
+        socket.destroy();
+        return finish(reject, httpError(502, "Proxy NanoBanana gagal tersambung, lagi ganti proxy lain."));
+      }
+      const sendHttp = (transportSocket) => {
+        const headers = { ...(options.headers || {}), Host: url.host, "Accept-Encoding": "identity", Connection: "close" };
+        const body = options.body == null ? null : Buffer.isBuffer(options.body) ? options.body : Buffer.from(String(options.body));
+        if (body && !headers["Content-Length"] && !headers["content-length"]) headers["Content-Length"] = String(body.length);
+        const mod = isHttps ? https : http;
+        const req = mod.request({ hostname: url.hostname, port: targetPort, path: url.pathname + url.search, method: options.method || "GET", headers, createConnection: () => transportSocket }, (resp) => {
+          const chunks = [];
+          resp.on("data", (chunk) => chunks.push(chunk));
+          resp.on("end", () => {
+            const raw = Buffer.concat(chunks);
+            finish(resolve, {
+              ok: resp.statusCode >= 200 && resp.statusCode < 300,
+              status: resp.statusCode,
+              text: async () => raw.toString("utf8"),
+              json: async () => JSON.parse(raw.toString("utf8")),
+              arrayBuffer: async () => raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.byteLength)
+            });
+          });
+        });
+        req.on("error", () => finish(reject, httpError(502, "Proxy NanoBanana putus, lagi ganti proxy lain.")));
+        if (body) req.write(body);
+        req.end();
+      };
+      if (isHttps) {
+        const tlsSocket = tls.connect({ socket, servername: url.hostname }, () => sendHttp(tlsSocket));
+        tlsSocket.on("error", () => finish(reject, httpError(502, "Proxy NanoBanana gagal TLS, lagi ganti proxy lain.")));
+      } else {
+        sendHttp(socket);
+      }
+    });
+    connReq.on("error", () => finish(reject, httpError(502, "Proxy NanoBanana gagal tersambung, lagi ganti proxy lain.")));
+    connReq.end();
+  });
+}
+
+function isRetryableProxyError(err) {
+  const message = String((err && err.message) || err || "");
+  return Boolean(err && (err.code === 6101 || err.statusCode === 502 || err.statusCode === 504)) || /free tokens|used all your|token.*habis|proxy|timeout|ECONNRESET|ETIMEDOUT|socket/i.test(message);
 }
 
 async function fetchWithTimeout(url, options, timeoutMs) {
@@ -177,9 +287,10 @@ async function initWasm(visitorId) {
 }
 
 class NanoBananaClient {
-  constructor() {
+  constructor(proxy) {
     this.visitorId = crypto.randomUUID().replace(/-/g, "");
     this.identityId = "";
+    this.proxy = proxy || null;
   }
   async _post(endpoint, body) {
     const ctx = await initWasm(this.visitorId);
@@ -202,15 +313,20 @@ class NanoBananaClient {
       Referer: SITE_URL + "/"
     };
     if (this.identityId) headers["identity-id"] = this.identityId;
-    const res = await fetchWithTimeout(BASE_API + endpoint, {
+    const res = await proxiedRequest(BASE_API + endpoint, {
       method: "POST",
       headers,
-      body: JSON.stringify(body || {})
-    }, 60000);
+      body: JSON.stringify(body || {}),
+      proxy: this.proxy,
+      timeoutMs: 45000
+    });
     const json = await res.json().catch(() => null);
     if (!json || json.code !== 200) {
       const message = json && json.message ? String(json.message) : "HTTP " + res.status;
-      throw httpError(502, "NanoBanana gagal: " + message.slice(0, 180));
+      const err = httpError(502, "NanoBanana gagal: " + message.slice(0, 180));
+      err.code = json && json.code;
+      err.upstreamMessage = message;
+      throw err;
     }
     return json.data;
   }
@@ -274,7 +390,7 @@ class NanoBananaClient {
     }
     throw httpError(504, "NanoBanana masih proses terlalu lama, coba lagi sebentar lagi.");
   }
-  async generate(prompt, file, options) {
+  async startGenerate(prompt, file, options) {
     await this.ensureIdentity();
     const objectInfo = file ? [await this.uploadImage(file)] : [];
     const task = await this._post("/api2/async/create_generate_image", {
@@ -284,6 +400,10 @@ class NanoBananaClient {
       parameters: JSON.stringify({ prompt, aspectRatio: options.aspectRatio, quality: options.quality })
     });
     if (!task || !task.taskId) throw httpError(502, "NanoBanana gagal memulai proses, coba lagi sebentar lagi.");
+    return task;
+  }
+  async generate(prompt, file, options) {
+    const task = await this.startGenerate(prompt, file, options);
     return this.pollResult(task.taskId, task.task_type);
   }
 }
@@ -333,8 +453,25 @@ async function create(fields, file) {
   if (!ASPECT_RATIOS.includes(aspectRatio)) throw httpError(400, "Parameter aspectRatio cuma boleh " + ASPECT_RATIOS.join(", ") + ".");
   const quality = String((fields && fields.quality) || "1K").trim().toUpperCase();
   if (!QUALITIES.includes(quality)) throw httpError(400, "Parameter quality cuma boleh 1K, 2K, atau 4K.");
-  const client = new NanoBananaClient();
-  const resultUrl = await client.generate(prompt, mode === "editimg" ? file : null, { model, aspectRatio, quality });
+  const proxies = await fetchProxyList(false);
+  const startIndex = Math.floor(Math.random() * proxies.length);
+  let resultUrl = null;
+  let lastError = null;
+  for (let attempt = 0; attempt < Math.min(MAX_PROXY_TRIES, proxies.length); attempt++) {
+    const proxy = proxies[(startIndex + attempt) % proxies.length];
+    const client = new NanoBananaClient(proxy);
+    try {
+      const task = await client.startGenerate(prompt, mode === "editimg" ? file : null, { model, aspectRatio, quality });
+      resultUrl = await client.pollResult(task.taskId, task.task_type);
+      break;
+    } catch (err) {
+      lastError = err;
+      const started = /membuat gambar|masih proses|tidak terbaca/i.test(String((err && err.message) || ""));
+      if (started || !isRetryableProxyError(err) || attempt === Math.min(MAX_PROXY_TRIES, proxies.length) - 1) throw err;
+      console.error("[NANOBANANA PROXY ROTATE] attempt " + (attempt + 1) + " gagal: " + String((err && err.message) || err).slice(0, 160));
+    }
+  }
+  if (!resultUrl) throw lastError || httpError(502, "NanoBanana gagal, coba lagi sebentar lagi.");
   const downloadRes = await fetchWithTimeout(resultUrl, {}, 60000);
   if (!downloadRes.ok) throw httpError(502, "Unduh hasil NanoBanana gagal, coba lagi sebentar lagi.");
   const out = Buffer.from(await downloadRes.arrayBuffer());

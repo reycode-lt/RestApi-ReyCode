@@ -1,6 +1,7 @@
 const DOMAINS = ["reycode.loc.cc", "reycode.my.id", "reycode.web.id", "monikalabs.web.id", "web-api.my.id"];
 const RESERVED = new Set(["www", "api", "restapi", "warungpanel", "panel", "node", "mail", "ftp", "admin", "owner", "dashboard", "login", "harga", "beli", "profile", "system", "riwayat", "tempmail", "workflow", "mc", "installpanel", "subdomain", "reycode", "monika", "support", "help", "ns1", "ns2", "mx", "smtp", "pop", "imap", "webmail", "cpanel", "whm", "autodiscover", "email", "dev", "staging", "test"]);
 const attempts = new Map();
+const zoneCache = new Map();
 
 function cfToken() {
   return process.env.CLOUDFLARE_API_TOKEN || process.env.CF_API_TOKEN || "";
@@ -39,9 +40,12 @@ async function cfFetch(pathname, options, token) {
 function realCf(token) {
   return {
     async zoneId(domain) {
+      if (zoneCache.has(domain)) return zoneCache.get(domain);
       const zones = await cfFetch("/zones?name=" + encodeURIComponent(domain), null, token);
-      if (!zones || !zones.length) throw new Error("Zone " + domain + " tidak ditemukan di Cloudflare.");
-      return zones[0].id;
+      const zone = (zones || []).find((item) => String(item.name || "").toLowerCase() === domain);
+      if (!zone) throw new Error("Zone " + domain + " tidak ditemukan di Cloudflare.");
+      zoneCache.set(domain, zone.id);
+      return zone.id;
     },
     async existing(zoneId, fqdn) {
       const records = await cfFetch("/zones/" + zoneId + "/dns_records?name=" + encodeURIComponent(fqdn), null, token);

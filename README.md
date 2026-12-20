@@ -7,7 +7,7 @@ REST API by ReyCode, ditulis pakai Node.js. Desain comic cream manga ReyCode, lo
 
 ## Login Google & API Key
 
-Login pakai akun Google, API key langsung dibuat otomatis. Dashboard API Key dan Pilih Paket ada di menu hamburger (☰) di dokumentasi, biar halaman docs tetap rapi; `/dashboard`, `/login`, dan `/harga` membuka menu itu langsung ke bagiannya.
+Login pakai akun Google, API key langsung dibuat otomatis. Dashboard API Key dibuka lewat tombol Dashboard ke halaman `/dashboard` dan Pilih Paket lewat tombol Harga ke halaman `/harga`, biar halaman docs dan menu hamburger tetap rapi; `/login` membuka halaman dashboard. Menu hamburger berisi tombol menu, kategori, dan System Info Server detail dengan jam realtime WIB.
 
 | Paket | Harga | Kuota | API Key |
 | --- | --- | --- | --- |
@@ -108,7 +108,7 @@ Buka `http://localhost:2006/docs`. Host, port, dan baseUrl diatur di `config.js`
 - `package.json` — npm start
 - `auth.js` — login Google, API key, kuota harian
 - `public/index.html` — loading comic awal, lanjut ke `/docs`
-- `public/dokumen.html` — dokumentasi comic cream manga, kategori, dashboard API key + pilih paket di menu hamburger
+- `public/dokumen.html` — dokumentasi comic cream manga, kategori, dashboard API key di `/dashboard`, pilih paket di `/harga`, System Info Server + jam realtime WIB di menu hamburger
 - `public/profile.html` — halaman profile, foto, masa aktif, kuota, API key
 - `public/owner.html` — panel owner, atur masa aktif paket pembeli per bulan
 - `public/system.html` — halaman System
@@ -123,6 +123,6 @@ Buka `http://localhost:2006/docs`. Host, port, dan baseUrl diatur di `config.js`
 
 Supported By Muse • By ReyCodeDGTL
 
-- UI cream manga per kategori: docs per kategori (Download/Tools/Canvas/Stalker), dashboard API key + pilih paket di hamburger, modal TRY (cURL/JavaScript/Python/PHP/Node.js + Salin Response + Submit Query), profile, system, dan bottom nav Home/Docs/Snippets/Dashboard/Status.
+- UI cream manga per kategori: docs per kategori (Download/Tools/Canvas/Stalker), dashboard API key + pilih paket sebagai halaman tombol sendiri, System Info Server + jam realtime WIB di hamburger, modal TRY (cURL/JavaScript/Python/PHP/Node.js + Salin Response + Submit Query), profile, system, dan bottom nav Home/Docs/Snippets/Dashboard/Status.
 - Ukuran UI sedang (docs/profile/system lebih ramping) + fix lyricdev: status/video tetap kebaca setelah restart, kuota balik kalau render gagal, cooldown hanya setelah sukses, polling web retry + validasi start/end.
 - Harga paket per bulan: Premium Rp7rb/bulan, VIP Rp20rb/bulan + panel owner `/owner` buat atur masa aktif pembeli per bulan.

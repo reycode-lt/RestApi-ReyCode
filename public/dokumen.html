@@ -523,11 +523,54 @@ header{top:6px;padding:6px 12px 0}
 .riwayat-total .big{font-size:34px}
 .riwayat-row .rpath{font-size:13px}
 @media(max-width:560px){.head .brand{font-size:14.5px}.accountbtn{max-width:92px}.wrap{padding:0 9px}header{padding:5px 9px 0}.card{padding:11px 12px}.endpoint-row code{font-size:11.5px}}
+
+.pageview{display:none;padding:14px 0 8px}
+.pageview.show{display:block}
+.pageview-head{display:flex;align-items:center;gap:10px;margin:2px 0 12px}
+.pageview-head h1{font-size:24px;margin:0;text-transform:uppercase;letter-spacing:.02em}
+.pageview-head p{margin:2px 0 0;color:#555;font-size:12.5px;font-weight:700}
+.backbtn{flex:0 0 auto;background:#fff;border:2.5px solid var(--ink);border-radius:999px;box-shadow:3px 3px 0 var(--ink);padding:7px 12px;color:var(--ink);text-decoration:none;font-weight:900;font-size:12.5px}
+.pageview .account-card,.pageview .pricing-card{background:#fff;border:3px solid var(--ink);border-radius:18px;box-shadow:5px 5px 0 var(--blue),5px 5px 0 3px var(--ink);padding:15px}
+.pageview .pricing-card{box-shadow:5px 5px 0 var(--yellow),5px 5px 0 3px var(--ink)}
+.pageview .account-head{display:flex;align-items:center;gap:9px}
+.pageview .account-head h2{font-size:19px;margin:0;text-transform:uppercase}
+.pageview .account-head .ic{width:38px!important;height:38px!important;font-size:16px!important;border-radius:12px!important}
+.pageview .planbadge{margin-left:auto;background:var(--blue);color:#fff;border:2.5px solid var(--ink);border-radius:999px;box-shadow:2.5px 2.5px 0 var(--ink);padding:4px 12px;font-weight:900;font-size:12px}
+.pageview .account-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.pageview .account-stats div{background:#fff6df;border:2.5px solid var(--ink);border-radius:13px;padding:9px}
+.pageview .account-stats b{display:block;font-size:16px}
+.pageview .account-stats span{font-size:11px;color:#555;font-weight:700}
+.pageview .keybox{background:#141414;color:var(--yellow);border:3px solid var(--ink);border-radius:13px;padding:11px 12px;margin-top:11px;font-family:"JetBrains Mono",monospace;font-size:13px;word-break:break-all}
+.pageview .keybox small{display:block;color:#ddd;font-family:"Plus Jakarta Sans",sans-serif;margin-top:4px}
+.pageview .account-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:11px}
+.pageview .comicbtn{border:2.5px solid var(--ink);border-radius:999px;box-shadow:3px 3px 0 var(--ink);background:var(--yellow);padding:8px 15px;font:inherit;font-weight:900;font-size:13.5px;cursor:pointer;color:var(--ink);text-decoration:none;display:inline-block}
+.pageview .comicbtn.white{background:#fff}.pageview .comicbtn.pink{background:var(--pink)}.pageview .comicbtn.blue{background:var(--blue);color:#fff}.pageview .comicbtn.dark{background:#141414;color:#fff}
+.pageview .plans{display:grid;gap:9px;margin-top:11px}
+.pageview .plan{display:flex;align-items:center;gap:10px;background:#fff;border:2.5px solid var(--ink);border-radius:14px;padding:11px 13px}
+.pageview .plan.selected{background:#fff0a6}
+.pageview .plan h3{margin:0;font-size:15px;text-transform:uppercase;min-width:76px}
+.pageview .plan p{margin:0;color:#555;font-size:12.5px;font-weight:600;flex:1;line-height:1.45}
+.pageview .plan .price{font-weight:900;font-size:15px;white-space:nowrap}
+.pageview .custombox{margin-top:14px;background:#fff;border:3px solid var(--ink);border-radius:18px;box-shadow:5px 5px 0 var(--green),5px 5px 0 3px var(--ink);padding:15px}
+.sysinfo{margin-top:14px;background:#fff;border:3px solid var(--ink);border-radius:18px;box-shadow:5px 5px 0 var(--green),5px 5px 0 3px var(--ink);padding:13px}
+.sysinfo-head{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.sysinfo-head h3{margin:0;font-size:16px;text-transform:uppercase}
+.sysinfo-head .dot{width:10px;height:10px;border-radius:50%;background:#22c55e;border:2px solid var(--ink);flex:0 0 auto}
+.sysinfo-clock{background:#141414;color:#fff;border:2.5px solid var(--ink);border-radius:14px;padding:10px 12px;margin-bottom:9px}
+.sysinfo-clock b{display:block;font-family:"JetBrains Mono",monospace;font-size:24px;line-height:1.1;color:var(--yellow)}
+.sysinfo-clock span{font-size:11.5px;font-weight:700;color:#ddd}
+.sysinfo-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.sysinfo-grid div{background:#fff6df;border:2px solid var(--ink);border-radius:11px;padding:7px 8px;min-width:0}
+.sysinfo-grid span{display:block;font-size:10px;font-weight:800;color:#666;text-transform:uppercase;letter-spacing:.04em}
+.sysinfo-grid b{display:block;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sysinfo .refreshbtn{width:100%;margin-top:10px}
+@media(max-width:560px){.pageview-head h1{font-size:20px}.pageview .account-card,.pageview .pricing-card,.pageview .custombox{padding:12px;border-width:2.5px;border-radius:15px}.pageview .plan h3{min-width:64px}}
 </style>
 </head>
 <body>
 <header><div class="head"><button class="iconbtn" onclick="openDrawer()" aria-label="Menu">☰</button><div class="logo">R</div><div class="brand">ReyCode</div><span class="apibadge">API</span><div class="sp"></div><span class="online"><i></i><span>Online</span></span><a class="accountbtn" id="accountBtn" href="/auth/google"><span class="avatar">R</span><span>Login Google</span></a></div></header>
 <main class="wrap">
+<div id="docsView">
 <section class="hero">
 <span class="pill">★ DOKUMENTASI REST API</span>
 <div class="hero-flex">
@@ -620,20 +663,9 @@ header{top:6px;padding:6px 12px 0}
 <button class="refreshbtn" onclick="loadRiwayat()">🔄 Muat Ulang Riwayat</button>
 </section>
 
-<footer>ReyCode API • restapi.reycode.loc.cc</footer>
-</main>
-<nav class="bottomnav" aria-label="Navigasi bawah"><a href="/docs"><span class="bic">⌂</span><span>Home</span></a><a class="on" href="/docs"><span class="bic">▤</span><span>Docs</span></a><a href="/docs#snippets"><span class="bic"></></span><span>Snippets</span></a><a href="/dashboard"><span class="bic">☰</span><span>Dashboard</span></a><a href="/system"><span class="bic">▥</span><span>Status</span></a></nav>
-<div class="drawer-dim" id="drawerDim" onclick="closeDrawer()"></div>
-<aside class="drawer" id="drawer" aria-label="Menu">
-<div class="drawer-head"><div class="logo">R</div><div class="brand">ReyCode</div><span class="apibadge">API</span><div class="sp" style="flex:1"></div><button class="close" onclick="closeDrawer()" aria-label="Tutup menu">✕</button></div>
-<h4>Menu</h4>
-<a class="menu-item active" href="/docs" onclick="closeDrawer();window.scrollTo({top:0,behavior:'smooth'});return false"><span class="ic">📚</span><b>Dokumen</b><span class="count">Docs</span></a>
-<a class="menu-item" href="#dashboard" onclick="scrollDrawerTo('dashboard');return false"><span class="ic">🔑</span><b>Dashboard</b><span class="count">API Key</span></a>
-<a class="menu-item" href="#harga" onclick="scrollDrawerTo('harga');return false"><span class="ic">⭐</span><b>Harga</b><span class="count">Paket</span></a>
-<a class="menu-item" href="/profile"><span class="ic">👤</span><b>Profile</b><span class="count">Akun</span></a>
-<a class="menu-item" id="ownerMenu" href="/owner" style="display:none"><span class="ic">👑</span><b>Panel Owner</b><span class="count">Masa Aktif</span></a>
-<a class="menu-item" href="/system"><span class="ic">⚙️</span><b>System</b><span class="count">Baru</span></a>
-<a class="menu-item" href="#riwayat" onclick="closeDrawer()"><span class="ic">🕐</span><b>Riwayat</b><span class="count">Hit</span></a>
+</div>
+<div class="pageview" id="dashboardView">
+<div class="pageview-head"><a class="backbtn" href="/docs">← Docs</a><div><h1>Dashboard</h1><p>API key, sisa limit, dan custom key kamu.</p></div></div>
 <section class="account-card" id="dashboard">
 <div class="account-head"><span class="ic" style="font-size:22px;width:46px;height:46px;display:grid;place-items:center;background:#ffd21f;border:3px solid #141414;border-radius:14px;box-shadow:3px 3px 0 #141414">🔑</span><h2>Dashboard API Key</h2><span class="planbadge" id="planBadge">FREE</span></div>
 <div class="account-stats"><div><b id="quotaLeft">250</b><span>Sisa limit hari ini</span></div><div><b id="quotaPlan">Free</b><span>Paket kamu</span></div><div><b>00:00</b><span>Reset WIB</span></div></div>
@@ -645,6 +677,9 @@ header{top:6px;padding:6px 12px 0}
 <div class="account-actions"><button class="comicbtn white" onclick="checkCustomKey()">Cek Tersedia</button><button class="comicbtn" id="createCustomBtn" onclick="createCustomKey()">Buat Key</button></div>
 </div>
 </section>
+</div>
+<div class="pageview" id="hargaView">
+<div class="pageview-head"><a class="backbtn" href="/docs">← Docs</a><div><h1>Harga</h1><p>Pilih paket per bulan, upgrade lewat WhatsApp.</p></div></div>
 <section class="pricing-card" id="harga">
 <div class="account-head"><span class="ic" style="font-size:22px;width:46px;height:46px;display:grid;place-items:center;background:#ff8fb3;border:3px solid #141414;border-radius:14px;box-shadow:3px 3px 0 #141414">⭐</span><h2>Pilih Paket</h2></div>
 <div class="plans">
@@ -654,6 +689,36 @@ header{top:6px;padding:6px 12px 0}
 </div>
 <div class="account-actions"><a class="comicbtn pink" href="https://wa.me/6281260512743?text=Halo%20ReyCode%2C%20mau%20upgrade%20REST%20API" target="_blank" rel="noopener">Upgrade via WhatsApp</a></div>
 <p class="hint">Limit berkurang tiap hit API yang berhasil, termasuk owner. Request gagal tidak mengurangi limit.</p>
+</section>
+</div>
+<footer>ReyCode API • restapi.reycode.loc.cc</footer>
+</main>
+<nav class="bottomnav" aria-label="Navigasi bawah"><a href="/docs"><span class="bic">⌂</span><span>Home</span></a><a class="on" href="/docs"><span class="bic">▤</span><span>Docs</span></a><a href="/docs#snippets"><span class="bic"></></span><span>Snippets</span></a><a href="/dashboard"><span class="bic">☰</span><span>Dashboard</span></a><a href="/system"><span class="bic">▥</span><span>Status</span></a></nav>
+<div class="drawer-dim" id="drawerDim" onclick="closeDrawer()"></div>
+<aside class="drawer" id="drawer" aria-label="Menu">
+<div class="drawer-head"><div class="logo">R</div><div class="brand">ReyCode</div><span class="apibadge">API</span><div class="sp" style="flex:1"></div><button class="close" onclick="closeDrawer()" aria-label="Tutup menu">✕</button></div>
+<h4>Menu</h4>
+<a class="menu-item active" href="/docs" onclick="closeDrawer();window.scrollTo({top:0,behavior:'smooth'});return false"><span class="ic">📚</span><b>Dokumen</b><span class="count">Docs</span></a>
+<a class="menu-item" href="/dashboard"><span class="ic">🔑</span><b>Dashboard</b><span class="count">API Key</span></a>
+<a class="menu-item" href="/harga"><span class="ic">⭐</span><b>Harga</b><span class="count">Paket</span></a>
+<a class="menu-item" href="/profile"><span class="ic">👤</span><b>Profile</b><span class="count">Akun</span></a>
+<a class="menu-item" id="ownerMenu" href="/owner" style="display:none"><span class="ic">👑</span><b>Panel Owner</b><span class="count">Masa Aktif</span></a>
+<a class="menu-item" href="/system"><span class="ic">⚙️</span><b>System</b><span class="count">Baru</span></a>
+<a class="menu-item" href="#riwayat" onclick="closeDrawer()"><span class="ic">🕐</span><b>Riwayat</b><span class="count">Hit</span></a>
+<section class="sysinfo" id="systemInfo">
+<div class="sysinfo-head"><span class="dot"></span><h3>System Info Server</h3><span class="planbadge" id="sysStatus" style="margin-left:auto;background:#22c55e">Online</span></div>
+<div class="sysinfo-clock"><b id="sysClock">--:--:--</b><span id="sysDate">Memuat jam WIB...</span></div>
+<div class="sysinfo-grid">
+<div><span>Uptime</span><b id="sysUptime">-</b></div>
+<div><span>Memory</span><b id="sysMemory">-</b></div>
+<div><span>Node.js</span><b id="sysNode">-</b></div>
+<div><span>Versi API</span><b id="sysVersion">-</b></div>
+<div><span>Endpoint</span><b id="sysEndpoints">-</b></div>
+<div><span>Total Hit</span><b id="sysHits">-</b></div>
+<div><span>Login Google</span><b id="sysGoogle">-</b></div>
+<div><span>Reset Kuota</span><b>00:00 WIB</b></div>
+</div>
+<button class="refreshbtn" onclick="loadSystemInfo(true)">🔄 Refresh Info Server</button>
 </section>
 <h4>Kategori</h4>
 <a class="menu-item" href="#cat-download" onclick="closeDrawer()"><span class="ic">📁</span><b>Download</b><span class="count">2 endpoint</span></a>
@@ -969,9 +1034,53 @@ header{top:6px;padding:6px 12px 0}
 </div>
 
 <script>
-function openDrawer(){document.getElementById('drawer').classList.add('open');document.getElementById('drawerDim').classList.add('open');document.body.style.overflow='hidden';}
+function openDrawer(){loadSystemInfo(false);document.getElementById('drawer').classList.add('open');document.getElementById('drawerDim').classList.add('open');document.body.style.overflow='hidden';}
 function closeDrawer(){document.getElementById('drawer').classList.remove('open');document.getElementById('drawerDim').classList.remove('open');document.body.style.overflow='';}
-function scrollDrawerTo(id){openDrawer();setTimeout(function(){var el=document.getElementById(id);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});},60);}
+function showPageView(){
+ var view='docs';
+ if(location.pathname==='/dashboard'||location.pathname==='/login'||location.hash==='#dashboard')view='dashboard';
+ if(location.pathname==='/harga'||location.hash==='#harga')view='harga';
+ document.getElementById('docsView').style.display=view==='docs'?'':'none';
+ document.getElementById('dashboardView').classList.toggle('show',view==='dashboard');
+ document.getElementById('hargaView').classList.toggle('show',view==='harga');
+ document.title=view==='dashboard'?'Dashboard API Key — ReyCode API':view==='harga'?'Harga Paket — ReyCode API':'ReyCode API — Dokumentasi';
+ document.querySelectorAll('.bottomnav a').forEach(function(a){
+  var label=a.textContent.trim();
+  a.classList.toggle('on',view==='dashboard'?label.indexOf('Dashboard')>-1:view==='docs'&&label.indexOf('Docs')>-1);
+ });
+ window.scrollTo(0,0);
+}
+var sysInfoBase=null;
+var sysInfoLoadedAt=0;
+function fmtUptime(sec){sec=Math.max(0,Math.floor(sec));var d=Math.floor(sec/86400),h=Math.floor(sec%86400/3600),m=Math.floor(sec%3600/60),x=sec%60;return (d?d+' hari ':'')+String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(x).padStart(2,'0');}
+function tickSystemClock(){
+ var now=new Date();
+ var clock=document.getElementById('sysClock');
+ var date=document.getElementById('sysDate');
+ if(clock)clock.textContent=new Intl.DateTimeFormat('id-ID',{timeZone:'Asia/Jakarta',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).format(now).replace(/\./g,':')+' WIB';
+ if(date)date.textContent=new Intl.DateTimeFormat('id-ID',{timeZone:'Asia/Jakarta',weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(now);
+ if(sysInfoBase!==null){var up=document.getElementById('sysUptime');if(up)up.textContent=fmtUptime(sysInfoBase+(Date.now()-sysInfoLoadedAt)/1000);}
+}
+async function loadSystemInfo(force){
+ if(!force&&sysInfoLoadedAt&&Date.now()-sysInfoLoadedAt<30000)return;
+ try{
+  var data=(await (await fetch('/status')).json()).result;
+  sysInfoBase=Number(data.uptime||0);sysInfoLoadedAt=Date.now();
+  document.getElementById('sysStatus').textContent=data.status||'Online';
+  document.getElementById('sysMemory').textContent=(data.memoryMB||'-')+' MB';
+  document.getElementById('sysNode').textContent=data.nodeVersion||'-';
+  document.getElementById('sysVersion').textContent='v'+(data.version||'-');
+  document.getElementById('sysEndpoints').textContent=data.totalEndpoints||'-';
+  document.getElementById('sysHits').textContent=Number(data.totalHits||0).toLocaleString('id-ID');
+  document.getElementById('sysGoogle').textContent=data.googleLogin?'Aktif':'Belum aktif';
+ }catch(e){
+  document.getElementById('sysStatus').textContent='Tidak terbaca';
+ }
+ tickSystemClock();
+}
+setInterval(tickSystemClock,1000);
+tickSystemClock();
+showPageView();
 document.addEventListener('keydown',function(e){if(e.key==='Escape')closeDrawer();});
 
 var currentMe=null;
@@ -1797,8 +1906,7 @@ renderStalkCode();
 
 setupApiKeyFields();
 loadMe();
-if(location.pathname==='/dashboard'||location.pathname==='/login'||location.hash==='#dashboard')setTimeout(function(){scrollDrawerTo('dashboard');},100);
-if(location.pathname==='/harga'||location.hash==='#harga')setTimeout(function(){scrollDrawerTo('harga');},100);
+showPageView();
 </script>
 <!-- cream-perkategori-js -->
 <script>
@@ -1851,15 +1959,12 @@ if(location.pathname==='/harga'||location.hash==='#harga')setTimeout(function(){
   nav.querySelectorAll('a').forEach(function(a){
    var label=a.textContent.trim();
    a.addEventListener('click',function(e){
-    if(label.indexOf('Dashboard')>-1){e.preventDefault();openDrawer();scrollDrawerTo('dashboard');}
-    else if(label.indexOf('Snippets')>-1){e.preventDefault();var b=document.querySelector('#cards .card .try');if(b)b.click();}
-    else if(label.indexOf('Home')>-1){e.preventDefault();setCategory('all');document.getElementById('search').value='';filterCards();window.scrollTo({top:0,behavior:'smooth'});}
-    else if(label.indexOf('Docs')>-1){e.preventDefault();setCategory('all');document.getElementById('search').value='';filterCards();window.scrollTo({top:0,behavior:'smooth'});}
+    if(label.indexOf('Snippets')>-1&&document.getElementById('docsView').style.display!=='none'){e.preventDefault();var b=document.querySelector('#cards .card .try');if(b)b.click();}
+    else if(label.indexOf('Home')>-1&&document.getElementById('docsView').style.display!=='none'){e.preventDefault();setCategory('all');document.getElementById('search').value='';filterCards();window.scrollTo({top:0,behavior:'smooth'});}
+    else if(label.indexOf('Docs')>-1&&document.getElementById('docsView').style.display!=='none'){e.preventDefault();setCategory('all');document.getElementById('search').value='';filterCards();window.scrollTo({top:0,behavior:'smooth'});}
    });
   });
  }
- if(location.pathname==='/dashboard'||location.pathname==='/login'||location.hash==='#dashboard'){openDrawer();scrollDrawerTo('dashboard');}
- if(location.pathname==='/harga'||location.hash==='#harga'){openDrawer();scrollDrawerTo('harga');}
 })();
 </script>
 </body>

@@ -818,7 +818,7 @@ header{position:sticky;top:0;z-index:60;background:#fff3d6!important;backdrop-fi
 <h3>Spotify Cover</h3><p class="desc">Gambar Now Playing Spotify dari link track</p><div class="endpoint-row"><code>GET /canvas/spotifycover?url=</code><span class="method">GET</span><button class="try" onclick="openSpotifySheet()">▶ TRY</button></div><button class="copyendpoint" onclick="copyCardEndpoint(this,'/canvas/spotifycover?url=')">📋 Copy Endpoint</button>
 </article>
 
-<div class="cat-sec pink" id="cat-stalker" data-cathead="stalker"><span class="ic">◆</span><h2>Stalker</h2><span class="count">5 endpoint</span></div>
+<div class="cat-sec pink" id="cat-stalker" data-cathead="stalker"><span class="ic">◆</span><h2>Stalker</h2><span class="count">6 endpoint</span></div>
 <article class="card" data-cat="stalker" data-name="tiktok stalker stalk profil username followers">
 <h3>TikTok Stalker</h3><p class="desc">Profil, followers, following + likes</p><div class="endpoint-row"><code>/stalker/tiktok?username=</code><span class="method">GET</span><button class="try" onclick="openStalkSheet()">▶ TRY</button></div><button class="copyendpoint" onclick="copyCardEndpoint(this,'/stalker/tiktok?username=')">📋 Copy Endpoint</button>
 </article>
@@ -833,6 +833,9 @@ header{position:sticky;top:0;z-index:60;background:#fff3d6!important;backdrop-fi
 </article>
 <article class="card" data-cat="stalker" data-name="ff free fire stalker stalk profil id nickname level region guild">
 <h3>Free Fire Stalker</h3><p class="desc">Profil FF lengkap, avatar, banner, rank + guild</p><div class="endpoint-row"><code>/stalker/ff?id=&amp;region=ID</code><span class="method">GET</span><button class="try" onclick="openStalkFfSheet()">▶ TRY</button></div><button class="copyendpoint" onclick="copyCardEndpoint(this,'/stalker/ff?id=&region=ID')">📋 Copy Endpoint</button>
+</article>
+<article class="card" data-cat="stalker" data-name="roblox stalker stalk profil username avatar friends groups games badges">
+<h3>Roblox Stalker</h3><p class="desc">Profil Roblox, avatar, friends, groups + games</p><div class="endpoint-row"><code>/stalker/roblox?username=</code><span class="method">GET</span><button class="try" onclick="openStalkRobloxSheet()">▶ TRY</button></div><button class="copyendpoint" onclick="copyCardEndpoint(this,'/stalker/roblox?username=')">📋 Copy Endpoint</button>
 </article>
 
 </div>
@@ -930,7 +933,7 @@ header{position:sticky;top:0;z-index:60;background:#fff3d6!important;backdrop-fi
 <a class="menu-item" href="#cat-search" onclick="closeDrawer()"><span class="ic">🔎</span><b>Search</b><span class="count">1 endpoint</span></a>
 <a class="menu-item" href="#cat-tools" onclick="closeDrawer()"><span class="ic">🧰</span><b>Tools</b><span class="count">3 endpoint</span></a>
 <a class="menu-item" href="#cat-canvas" onclick="closeDrawer()"><span class="ic">🎨</span><b>Canvas</b><span class="count">12 endpoint</span></a>
-<a class="menu-item" href="#cat-stalker" onclick="closeDrawer()"><span class="ic">🕵️</span><b>Stalker</b><span class="count">4 endpoint</span></a>
+<a class="menu-item" href="#cat-stalker" onclick="closeDrawer()"><span class="ic">🕵️</span><b>Stalker</b><span class="count">6 endpoint</span></a>
 </aside>
 
 
@@ -2030,6 +2033,41 @@ header{position:sticky;top:0;z-index:60;background:#fff3d6!important;backdrop-fi
 <button class="copybtn" onclick="copyStalkFfCode(this)">Salin</button>
 </div>
 <pre id="stalkFfCodeOut"></pre>
+</div>
+</div>
+
+<div class="overlay" id="stalkRobloxOverlay" onclick="if(event.target===this)closeStalkRobloxSheet()">
+<div class="sheet">
+<div class="grab"></div>
+<div class="sheet-head"><span class="method pink">GET</span><span class="path">/stalker/<em>roblox</em></span><button class="close" onclick="closeStalkRobloxSheet()">✕</button></div>
+<h3><u>Parameter</u> Request</h3>
+<table>
+<tr><th class="y">Parameter</th><th class="b">Contoh</th><th class="p">Wajib</th></tr>
+<tr><td><code>username</code></td><td>acuyykernzz</td><td><span class="req">Wajib*</span></td></tr>
+</table>
+<label class="flabel" for="stalkRobloxInput">Username / ID Roblox <i>*</i></label>
+<input class="field" id="stalkRobloxInput" placeholder="acuyykernzz">
+<p class="hint">Username, ID angka, atau link profil roblox.com.</p>
+<div class="sheet-actions">
+<button class="reset" onclick="resetStalkRobloxSheet()">↻ Reset</button>
+<button class="send" id="stalkRobloxSendBtn" onclick="sendStalkRobloxRequest()">✈ Submit Query</button>
+</div>
+<div class="copyrow">
+<button onclick="copyStalkRobloxEndpoint(this)">📋 Copy Endpoint</button>
+<button onclick="copyStalkRobloxJson(this)">📋 Salin Response</button>
+</div>
+<p class="resp-note">⚡ Response JSON + Avatar • Pakai API Key</p>
+<img class="stalkavatar hidden" id="stalkRobloxAvatar" alt="Avatar Roblox">
+<img class="stalkavatar hidden" id="stalkRobloxBanner" alt="Avatar Full Roblox">
+<pre class="hidden" id="stalkRobloxResult"></pre>
+<div class="tabs">
+<button class="tab on" data-rbloxtab="curl" onclick="setStalkRobloxTab('curl',this)">cURL</button>
+<button class="tab" data-rbloxtab="node" onclick="setStalkRobloxTab('node',this)">Node.js</button>
+<button class="tab" data-rbloxtab="fetch" onclick="setStalkRobloxTab('fetch',this)">JavaScript</button>
+<button class="tab" data-rbloxtab="python" onclick="setStalkRobloxTab('python',this)">Python</button>
+<button class="copybtn" onclick="copyStalkRobloxCode(this)">Salin</button>
+</div>
+<pre id="stalkRobloxCodeOut"></pre>
 </div>
 </div>
 
@@ -4325,6 +4363,84 @@ document.getElementById('stalkFfInput').addEventListener('input',renderStalkFfCo
 if(location.hash==='#ffstalker'||location.hash==='#stalkff')openStalkFfSheet();
 renderStalkFfCode();
 
+var stalkRobloxTab='curl';
+var stalkRobloxLastJson=null;
+function stalkRobloxEndpointUrl(){
+  var u=document.getElementById('stalkRobloxInput').value.trim()||'acuyykernzz';
+  return withApiKey(location.origin+'/stalker/roblox?username='+encodeURIComponent(u));
+}
+function stalkRobloxCodeText(){
+  var url=stalkRobloxEndpointUrl();
+  if(stalkRobloxTab==='curl')return 'curl "'+url+'"';
+  if(stalkRobloxTab==='node')return 'const axios = require("axios");\n\nconst { data } = await axios.get("'+url+'");\nconsole.log(data.result);';
+  if(stalkRobloxTab==='python')return 'import requests\n\ndata = requests.get(\"'+url+'\").json()\nprint(data[\"result\"])';
+  if(stalkRobloxTab==='php')return '<?php\n$data = json_decode(file_get_contents("'+url+'"), true);\nprint_r($data["result"]);';
+  return 'const res = await fetch("'+url+'");\nconst data = await res.json();\nconsole.log(data.result);';
+}
+function renderStalkRobloxCode(){var el=document.getElementById('stalkRobloxCodeOut');if(el)el.textContent=stalkRobloxCodeText();}
+function setStalkRobloxTab(name,btn){
+  stalkRobloxTab=name;
+  document.querySelectorAll('[data-rbloxtab]').forEach(function(t){t.classList.remove('on')});
+  btn.classList.add('on');
+  renderStalkRobloxCode();
+}
+function copyStalkRobloxCode(btn){copyText(stalkRobloxCodeText(),btn,'Salin');}
+function copyStalkRobloxEndpoint(btn){copyText(stalkRobloxEndpointUrl(),btn,'📋 Copy Endpoint');}
+function copyStalkRobloxJson(btn){
+  var text=stalkRobloxLastJson?JSON.stringify(stalkRobloxLastJson,null,2):document.getElementById('stalkRobloxResult').textContent;
+  copyText(text||'{}',btn,'📋 Salin Response');
+}
+function openStalkRobloxSheet(){
+  document.getElementById('stalkRobloxOverlay').classList.add('open');
+  document.body.style.overflow='hidden';
+  renderStalkRobloxCode();
+}
+function closeStalkRobloxSheet(){
+  document.getElementById('stalkRobloxOverlay').classList.remove('open');
+  document.body.style.overflow='';
+}
+function resetStalkRobloxSheet(){
+  document.getElementById('stalkRobloxInput').value='';
+  stalkRobloxLastJson=null;
+  var r=document.getElementById('stalkRobloxResult');
+  r.classList.add('hidden');r.textContent='';
+  ['stalkRobloxAvatar','stalkRobloxBanner'].forEach(function(id){var img=document.getElementById(id);if(img){img.classList.add('hidden');img.removeAttribute('src');}});
+  renderStalkRobloxCode();
+}
+function showStalkRobloxData(data){
+  stalkRobloxLastJson=data;
+  var r=document.getElementById('stalkRobloxResult');
+  r.classList.remove('hidden');
+  var result=data&&data.result?data.result:{};
+  var avatar=document.getElementById('stalkRobloxAvatar');
+  var banner=document.getElementById('stalkRobloxBanner');
+  if(avatar){if(result.avatar_headshot){avatar.src=result.avatar_headshot;avatar.classList.remove('hidden');}else{avatar.classList.add('hidden');avatar.removeAttribute('src');}}
+  if(banner){if(result.avatar_full){banner.src=result.avatar_full;banner.classList.remove('hidden');}else{banner.classList.add('hidden');banner.removeAttribute('src');}}
+  r.textContent=JSON.stringify(data,null,2);
+  renderStalkRobloxCode();
+  r.scrollIntoView({behavior:'smooth',block:'center'});
+}
+function sendStalkRobloxRequest(){
+  var u=document.getElementById('stalkRobloxInput').value.trim();
+  var btn=document.getElementById('stalkRobloxSendBtn');
+  var r=document.getElementById('stalkRobloxResult');
+  r.classList.remove('hidden');
+  if(!u){showStalkRobloxData({status:false,creator:'ReyCode',message:'Parameter wajib diisi.'});return;}
+  btn.disabled=true;btn.textContent='Mencari...';
+  startConsoleProgress(r,'Mencari profil Roblox...');
+  r.scrollIntoView({behavior:'smooth',block:'center'});
+  var ctl=window.AbortController?new AbortController():null;
+  var timer=ctl?setTimeout(function(){ctl.abort();},20000):null;
+  apiFetch(stalkRobloxEndpointUrl(),ctl?{signal:ctl.signal}:undefined)
+    .then(function(res){return parseApiJson(res)})
+    .then(function(data){showStalkRobloxData(data);})
+    .catch(function(e){showStalkRobloxData({status:false,creator:'ReyCode',message:(e&&e.name==='AbortError')?'Pencarian profil Roblox timeout, coba lagi sebentar lagi ya.':String(e&&e.message?e.message:e)});})
+    .finally(function(){if(timer)clearTimeout(timer);btn.disabled=false;btn.textContent='✈ Submit Query';});
+}
+document.getElementById('stalkRobloxInput').addEventListener('input',renderStalkRobloxCode);
+if(location.hash==='#robloxstalker'||location.hash==='#stalkroblox')openStalkRobloxSheet();
+renderStalkRobloxCode();
+
 setupApiKeyFields();
 
 var buyState={limit:50,planOn:false,plan:'premium',days:30,orderId:null,poll:null};
@@ -4437,7 +4553,8 @@ showPageView();
   '/stalker/x':['X Stalker','Detail akun X, followers + following','/stalker/x?username='],
   '/stalker/threads':['Threads Stalker','Profil Threads, followers + jumlah utas','/stalker/threads?username='],
   '/stalker/instagram':['Instagram Stalker','Profil IG lengkap, bio, postingan + reels','/stalker/instagram?username='],
-  '/stalker/ff':['Free Fire Stalker','Profil FF lengkap, avatar, banner, rank + guild','/stalker/ff?id=&region=ID']
+  '/stalker/ff':['Free Fire Stalker','Profil FF lengkap, avatar, banner, rank + guild','/stalker/ff?id=&region=ID'],
+  '/stalker/roblox':['Roblox Stalker','Profil Roblox, avatar, friends, groups + games','/stalker/roblox?username=']
  };
  document.querySelectorAll('#cards .card').forEach(function(card){
   var pathEl=card.querySelector('.path'); if(!pathEl)return;
@@ -4449,7 +4566,7 @@ showPageView();
   var methodEl=card.querySelector('.method');var methodText=methodEl?methodEl.textContent.trim():'GET';
   card.innerHTML='<h3>'+data[0]+'</h3><p class="desc">'+data[1]+'</p><div class="endpoint-row"><code>'+data[2]+'</code><span class="method">'+methodText+'</span><button class="try" onclick="'+tryOn+'">▶ TRY</button></div>'+(copyOn?'<button class="copyendpoint" onclick="'+copyOn+'">📋 Copy Endpoint</button>':'');
  });
- var titles={overlay:'Download TikTok',igOverlay:'Download Instagram',ytDlOverlay:'YouTube Download',ytMusOverlay:'YouTube Musik',ytSearchOverlay:'YouTube Search',lyricOverlay:'Lyricdev',carOverlay:'Car Display',ffOverlay:'Fake FF',amOverlay:'AM Finder',tmOverlay:'TempMail',hdOverlay:'HD Gambar',nbOverlay:'NanoBanana',ktjOverlay:'KTJ Kartu Jomok',fcandroOverlay:'Fake Call Android',fciosOverlay:'Fake Call iOS',igqcOverlay:'IG Quote Chat',postigOverlay:'Post IG',stalkOverlay:'TikTok Stalker',stalkXOverlay:'X Stalker',stalkThreadsOverlay:'Threads Stalker',stalkIgOverlay:'Instagram Stalker',stalkFfOverlay:'Free Fire Stalker'};
+ var titles={overlay:'Download TikTok',igOverlay:'Download Instagram',ytDlOverlay:'YouTube Download',ytMusOverlay:'YouTube Musik',ytSearchOverlay:'YouTube Search',lyricOverlay:'Lyricdev',carOverlay:'Car Display',ffOverlay:'Fake FF',amOverlay:'AM Finder',tmOverlay:'TempMail',hdOverlay:'HD Gambar',nbOverlay:'NanoBanana',ktjOverlay:'KTJ Kartu Jomok',fcandroOverlay:'Fake Call Android',fciosOverlay:'Fake Call iOS',igqcOverlay:'IG Quote Chat',postigOverlay:'Post IG',stalkOverlay:'TikTok Stalker',stalkXOverlay:'X Stalker',stalkThreadsOverlay:'Threads Stalker',stalkIgOverlay:'Instagram Stalker',stalkFfOverlay:'Free Fire Stalker',stalkRobloxOverlay:'Roblox Stalker'};
  document.querySelectorAll('.overlay').forEach(function(ov){
   var sheet=ov.querySelector('.sheet'); if(!sheet)return;
   var head=sheet.querySelector('.sheet-head .path'); if(head&&titles[ov.id])head.textContent=titles[ov.id];

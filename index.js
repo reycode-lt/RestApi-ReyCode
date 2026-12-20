@@ -11,6 +11,7 @@ const tempmail = require("./scrape/tempmail");
 const cardisplay = require("./scrape/cardisplay");
 const fakeff = require("./scrape/fakeff");
 const tiktokstalker = require("./scrape/tiktokstalker");
+const hd = require("./scrape/hd");
 const auth = require("./auth");
 
 const startTime = Date.now();
@@ -27,6 +28,7 @@ const trackedEndpoints = [
   { method: "GET", path: "/download/instagram", category: "Download", name: "Instagram Download" },
   { method: "GET", path: "/tools/amfinder", category: "Tools", name: "AM Finder" },
   { method: "GET", path: "/tools/tempmail", category: "Tools", name: "TempMail" },
+  { method: "POST", path: "/tools/hd", category: "Tools", name: "HD Gambar" },
   { method: "GET", path: "/canvas/lyricdev", category: "Canvas", name: "Lyricdev" },
   { method: "GET", path: "/canvas/cardisplay", category: "Canvas", name: "Car Display" },
   { method: "GET", path: "/canvas/fakeff", category: "Canvas", name: "Fake FF Lobby" },
@@ -62,6 +64,7 @@ const detailEndpoints = [
   { method: "GET", path: "/download/instagram", category: "Download", name: "Instagram Download" },
   { method: "GET", path: "/tools/amfinder", category: "Tools", name: "AM Finder" },
   { method: "GET", path: "/tools/tempmail", category: "Tools", name: "TempMail" },
+  { method: "POST", path: "/tools/hd", category: "Tools", name: "HD Gambar" },
   { method: "GET", path: "/canvas/lyricdev", category: "Canvas", name: "Lyricdev" },
   { method: "GET", path: "/canvas/cardisplay", category: "Canvas", name: "Car Display" },
   { method: "GET", path: "/canvas/fakeff", category: "Canvas", name: "Fake FF Lobby" },
@@ -157,6 +160,84 @@ function fail(res, code, message) {
   sendJSON(res, code, { status: false, creator: "ReyCode", message });
 }
 
+
+function parseMultipart(req) {
+  return new Promise((resolve, reject) => {
+    const type = String(req.headers["content-type"] || "");
+    const match = type.match(/boundary=(?:"([^"]+)"|([^;]+))/i);
+    if (!/multipart\/form-data/i.test(type) || !match) {
+      const err = new Error("Upload pakai form-data yaa, field file berisi gambar.");
+      err.statusCode = 400;
+      return reject(err);
+    }
+    const boundary = Buffer.from("--" + (match[1] || match[2]).trim());
+    const chunks = [];
+    let total = 0;
+    let settled = false;
+    req.on("data", (chunk) => {
+      total += chunk.length;
+      if (total > hd.MAX_BYTES + 1024 * 1024) {
+        if (!settled) {
+          settled = true;
+          const err = new Error("Gambar maksimal 10 MB.");
+          err.statusCode = 413;
+          reject(err);
+        }
+        req.destroy();
+        return;
+      }
+      chunks.push(chunk);
+    });
+    req.on("end", () => {
+      if (settled) return;
+      settled = true;
+      try {
+        const body = Buffer.concat(chunks);
+        const fields = {};
+        let file = null;
+        let start = body.indexOf(boundary);
+        while (start !== -1) {
+          start += boundary.length;
+          if (body[start] === 45 && body[start + 1] === 45) break;
+          if (body[start] === 13 && body[start + 1] === 10) start += 2;
+          const headerEnd = body.indexOf("\r\n\r\n", start);
+          if (headerEnd === -1) break;
+          const header = body.toString("utf8", start, headerEnd);
+          const dataStart = headerEnd + 4;
+          const next = body.indexOf(boundary, dataStart);
+          if (next === -1) break;
+          let dataEnd = next;
+          if (body[dataEnd - 2] === 13 && body[dataEnd - 1] === 10) dataEnd -= 2;
+          const nameMatch = header.match(/name="([^"]+)"/i);
+          const filenameMatch = header.match(/filename="([^"]*)"/i);
+          const name = nameMatch ? nameMatch[1] : "";
+          const data = body.subarray(dataStart, dataEnd);
+          if (filenameMatch && filenameMatch[1]) {
+            if (!file || ["file", "image", "photo"].includes(name)) {
+              file = { field: name, filename: filenameMatch[1], data: Buffer.from(data) };
+            }
+          } else if (name) {
+            fields[name] = data.toString("utf8").trim();
+          }
+          start = next;
+        }
+        resolve({ fields, file });
+      } catch {
+        const err = new Error("Form upload tidak terbaca, coba lagi yaa.");
+        err.statusCode = 400;
+        reject(err);
+      }
+    });
+    req.on("error", () => {
+      if (settled) return;
+      settled = true;
+      const err = new Error("Upload terputus, coba lagi yaa.");
+      err.statusCode = 400;
+      reject(err);
+    });
+  });
+}
+
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, config.baseUrl);
   if (req.method === "OPTIONS") {
@@ -234,15 +315,17 @@ const server = http.createServer(async (req, res) => {
           const stat = hitStats[item.path];
           return { method: item.method, path: item.path, category: item.category, name: item.name, status: "Active", total: stat ? Number(stat.total || 0) : (item.path === "/riwayat" ? null : 0), lastHit: stat ? stat.lastHit || null : null };
         }),
-        endpoints: ["GET /download/tiktok?url=", "GET /download/instagram?url=", "GET /tools/amfinder?url=", "GET /tools/tempmail?action=create|inbox|mail|domains", "GET /canvas/lyricdev?judul=&start=&end=", "GET /canvas/lyricdev/:id", "GET /canvas/cardisplay?text=", "GET /canvas/fakeff?mode=&nama1=&nama2=&lobby=", "GET /stalker/tiktok?username=", "GET /status", "GET /riwayat", "GET /api/riwayat", "POST /api/checkout", "GET /api/checkout/:id", "GET /api/orders"]
+        endpoints: ["GET /download/tiktok?url=", "GET /download/instagram?url=", "GET /tools/amfinder?url=", "GET /tools/tempmail?action=create|inbox|mail|domains", "POST /tools/hd (form-data file, multiplier=2|4)", "GET /canvas/lyricdev?judul=&start=&end=", "GET /canvas/lyricdev/:id", "GET /canvas/cardisplay?text=", "GET /canvas/fakeff?mode=&nama1=&nama2=&lobby=", "GET /stalker/tiktok?username=", "GET /status", "GET /riwayat", "GET /api/riwayat", "POST /api/checkout", "GET /api/checkout/:id", "GET /api/orders"]
       });
     }
     if (url.pathname.startsWith("/auth/") || url.pathname === "/api/me" || url.pathname.startsWith("/api/profile") || url.pathname.startsWith("/api/keys") || url.pathname.startsWith("/api/owner") || url.pathname.startsWith("/api/checkout") || url.pathname === "/api/orders" || url.pathname === "/api/payment/callback" || url.pathname.startsWith("/avatar/")) {
       return auth.handle(req, res, url, sendJSON, ok, fail);
     }
-    const protectedPaths = ["/download/tiktok", "/download/instagram", "/tools/amfinder", "/tools/tempmail", "/canvas/lyricdev", "/tools/lyricdev", "/canvas/cardisplay", "/canvas/fakeff", "/stalker/tiktok"];
+    const protectedPaths = ["/download/tiktok", "/download/instagram", "/tools/amfinder", "/tools/tempmail", "/tools/hd", "/canvas/lyricdev", "/tools/lyricdev", "/canvas/cardisplay", "/canvas/fakeff", "/stalker/tiktok"];
     if (protectedPaths.includes(url.pathname)) {
-      if (req.method !== "GET") return fail(res, 405, "Method tidak didukung, pakai GET.");
+      if (url.pathname === "/tools/hd") {
+        if (req.method !== "POST") return fail(res, 405, "Method tidak didukung, pakai POST upload form-data field file.");
+      } else if (req.method !== "GET") return fail(res, 405, "Method tidak didukung, pakai GET.");
       quotaCheck = auth.requireApiKey(req, url, false);
       if (!quotaCheck.ok) return fail(res, quotaCheck.code, quotaCheck.message);
     }
@@ -288,6 +371,19 @@ const server = http.createServer(async (req, res) => {
       }
       try {
         return okQ( await tempmail(url.searchParams));
+      } catch (err) {
+        return fail(res, err.statusCode || 500, err.message || "Terjadi kesalahan di server.");
+      }
+    }
+    if (url.pathname === "/tools/hd") {
+      if (!allow(clientIP(req), 10, 60000)) {
+        return fail(res, 429, "Terlalu banyak request, coba lagi sebentar lagi.");
+      }
+      try {
+        const upload = await parseMultipart(req);
+        if (!upload.file) return fail(res, 400, "File gambar wajib diupload. Pakai form-data field file.");
+        const multiplier = upload.fields.multiplier || upload.fields.scale || url.searchParams.get("multiplier") || url.searchParams.get("scale") || 2;
+        return okQ(await hd.upscale(upload.file, multiplier));
       } catch (err) {
         return fail(res, err.statusCode || 500, err.message || "Terjadi kesalahan di server.");
       }
@@ -351,6 +447,21 @@ const server = http.createServer(async (req, res) => {
       } catch (err) {
         return fail(res, err.statusCode || 500, err.message || "Terjadi kesalahan di server.");
       }
+    }
+    const hdImage = url.pathname.match(/^\/tools\/hd\/image\/([a-f0-9]+)\.(jpg|png|webp)$/);
+    if (hdImage) {
+      const file = hd.outputFile(hdImage[1], hdImage[2]);
+      if (!file) return fail(res, 404, "Gambar HD tidak ditemukan atau sudah kedaluwarsa.");
+      const stat = fs.statSync(file);
+      const type = hdImage[2] === "png" ? "image/png" : hdImage[2] === "webp" ? "image/webp" : "image/jpeg";
+      res.writeHead(200, {
+        "Content-Type": type,
+        "Content-Length": stat.size,
+        "Cache-Control": "public, max-age=86400",
+        "Content-Disposition": 'inline; filename="reycode-hd.' + hdImage[2] + '"',
+        "Access-Control-Allow-Origin": "*"
+      });
+      return fs.createReadStream(file).pipe(res);
     }
     const carImage = url.pathname.match(/^\/canvas\/cardisplay\/image\/([a-f0-9]+)\.png$/);
     if (carImage) {

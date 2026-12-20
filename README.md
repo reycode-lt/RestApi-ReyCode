@@ -40,6 +40,7 @@ Setup pemilik: buat OAuth Client ID tipe Web application di Google Cloud Console
 | GET | `/download/tiktok?url=` | Download video TikTok tanpa watermark (FHD/HD/SD), foto slide, dan audio |
 | GET | `/tools/amfinder?url=` | Cari preset Alight Motion dari link TikTok/YouTube |
 | GET | `/tools/tempmail?action=create\|inbox\|mail\|domains` | Email sementara ReyCode, satu endpoint pakai action |
+| POST | `/tools/hd` | Upload gambar (form-data `file`, `multiplier` 2/4) jadi HD, response JSON + URL gambar |
 | GET | `/canvas/lyricdev?judul=&start=&end=` | Video lirik gaya code editor, response JSON + URL video |
 | GET | `/canvas/lyricdev/:id` | Status render lyricdev |
 | GET | `/canvas/cardisplay?text=` | Gambar teks di layar display mobil, response JSON + URL gambar PNG |
@@ -118,6 +119,7 @@ Buka `http://localhost:2006/docs`. Host, port, dan baseUrl diatur di `config.js`
 - `scrape/tiktok.js` — scrape TikTok download
 - `scrape/amfinder.js` — AM Finder preset Alight Motion
 - `scrape/tempmail.js` — TempMail ReyCode pakai action
+- `scrape/hd.js` — HD gambar dari upload file
 - `scrape/lyricdev.js` — antrean render lyricdev
 - `scrape/cardisplay.js` — canvas car display
 - `scrape/fakeff.js` — canvas fake FF lobby

@@ -721,7 +721,7 @@ header{top:6px;padding:6px 12px 0}
 <div class="card-actions"><button class="try" onclick="openIgSheet()">Coba Endpoint →</button><button class="jsonbtn" onclick="openIgSheet()">&lt;/&gt; JSON</button><button class="copyendpoint" onclick="copyCardEndpoint(this,'/download/instagram?url=')">📋 Copy Endpoint</button></div>
 </article>
 
-<div class="cat-sec blue" id="cat-tools" data-cathead="tools"><span class="ic">◆</span><h2>Tools</h2><span class="count">2 endpoint</span></div>
+<div class="cat-sec blue" id="cat-tools" data-cathead="tools"><span class="ic">◆</span><h2>Tools</h2><span class="count">3 endpoint</span></div>
 <article class="card" data-cat="tools" data-name="amfinder preset alight motion xml zip drive tools">
 <div class="card-top"><span class="method blue">GET</span><span class="path">/tools/<em>amfinder</em></span><span class="active-badge">● Active</span></div>
 <p class="desc">Cari link preset Alight Motion dari video TikTok atau YouTube. Hasilnya JSON berisi preset XML/ZIP/Drive dari komentar creator.</p>
@@ -735,6 +735,14 @@ header{top:6px;padding:6px 12px 0}
 <p class="desc">Email sementara ReyCode dalam satu endpoint pakai action: buat alamat, cek inbox, baca email, dan daftar domain.</p>
 <div class="meta"><div><b>1</b><span>Action</span></div><div><b>📩 Inbox</b><span>Response JSON</span></div><div><b>API Key</b><span>Free 250/hari ★</span></div></div>
 <div class="card-actions"><button class="try" onclick="openTmSheet()">Coba Endpoint →</button><button class="jsonbtn" onclick="openTmSheet()">&lt;/&gt; JSON</button><button class="copyendpoint" onclick="copyCardEndpoint(this,'/tools/tempmail?action=create')">📋 Copy Endpoint</button></div>
+</article>
+
+
+<article class="card" data-cat="tools" data-name="hd gambar upscale tingkatkan resolusi foto upload tools">
+<div class="card-top"><span class="method blue">POST</span><span class="path">/tools/<em>hd</em></span><span class="active-badge">● Active</span></div>
+<p class="desc">Tingkatkan gambar jadi HD 2x atau 4x. Upload file gambarnya langsung, hasilnya JSON + gambar yang bisa langsung dilihat dan diunduh.</p>
+<div class="meta"><div><b>2</b><span>Parameter</span></div><div><b>🖼️ Gambar</b><span>Response JSON</span></div><div><b>API Key</b><span>Free 250/hari ★</span></div></div>
+<div class="card-actions"><button class="try" onclick="openHdSheet()">Coba Endpoint →</button><button class="jsonbtn" onclick="openHdSheet()">&lt;/&gt; JSON</button><button class="copyendpoint" onclick="copyCardEndpoint(this,'/tools/hd')">📋 Copy Endpoint</button></div>
 </article>
 
 <div class="cat-sec pink" id="cat-canvas" data-cathead="canvas"><span class="ic">◆</span><h2>Canvas</h2><span class="count">3 endpoint</span></div>
@@ -857,7 +865,7 @@ header{top:6px;padding:6px 12px 0}
 </section>
 <h4>Kategori</h4>
 <a class="menu-item" href="#cat-download" onclick="closeDrawer()"><span class="ic">📁</span><b>Download</b><span class="count">2 endpoint</span></a>
-<a class="menu-item" href="#cat-tools" onclick="closeDrawer()"><span class="ic">🧰</span><b>Tools</b><span class="count">2 endpoint</span></a>
+<a class="menu-item" href="#cat-tools" onclick="closeDrawer()"><span class="ic">🧰</span><b>Tools</b><span class="count">3 endpoint</span></a>
 <a class="menu-item" href="#cat-canvas" onclick="closeDrawer()"><span class="ic">🎨</span><b>Canvas</b><span class="count">3 endpoint</span></a>
 <a class="menu-item" href="#cat-stalker" onclick="closeDrawer()"><span class="ic">🕵️</span><b>Stalker</b><span class="count">1 endpoint</span></a>
 </aside>
@@ -1134,6 +1142,50 @@ header{top:6px;padding:6px 12px 0}
 </div>
 </div>
 
+
+<div class="overlay" id="hdOverlay" onclick="if(event.target===this)closeHdSheet()">
+<div class="sheet">
+<div class="grab"></div>
+<div class="sheet-head"><span class="method blue">POST</span><span class="path">/tools/<em>hd</em></span><button class="close" onclick="closeHdSheet()">✕</button></div>
+<h3><u>Parameter</u> Request</h3>
+<table>
+<tr><th class="y">Parameter</th><th class="b">Contoh</th><th class="p">Wajib</th></tr>
+<tr><td><code>file</code></td><td>upload gambar JPG/PNG/WebP maks 10 MB</td><td><span class="req">Wajib*</span></td></tr>
+<tr><td><code>multiplier</code></td><td>2 atau 4</td><td><span class="opt">Opsional</span></td></tr>
+</table>
+<label class="flabel">Upload Gambar <i>*</i></label>
+<input type="file" id="hdFile" accept="image/jpeg,image/png,image/webp" hidden onchange="chooseHdFile(event)">
+<button type="button" class="comicbtn" id="hdPickBtn" onclick="document.getElementById('hdFile').click()">Pilih Gambar</button>
+<p class="hint" id="hdFileName">Belum ada gambar dipilih. JPG, PNG, atau WebP, maksimal 10 MB.</p>
+<img class="carimage hidden" id="hdPreview" alt="Preview gambar">
+<label class="flabel">Multiplier</label>
+<div style="display:flex;gap:9px">
+<button type="button" class="cattab on" data-hdmult="2" onclick="setHdMultiplier(2,this)">2x</button>
+<button type="button" class="cattab" data-hdmult="4" onclick="setHdMultiplier(4,this)">4x</button>
+</div>
+<p class="hint">Upload gambarnya langsung dari HP kamu, tidak pakai URL.</p>
+<div class="sheet-actions">
+<button class="reset" onclick="resetHdSheet()">↻ Reset</button>
+<button class="send" id="hdSendBtn" onclick="sendHdRequest()">✈ Submit Query</button>
+</div>
+<div class="copyrow">
+<button onclick="copyHdEndpoint(this)">📋 Copy Endpoint</button>
+<button onclick="copyHdJson(this)">📋 Salin Response</button>
+</div>
+<p class="resp-note">⚡ Response JSON + Gambar • Pakai API Key</p>
+<img class="carimage hidden" id="hdImage" alt="Hasil HD">
+<pre class="hidden" id="hdResult"></pre>
+<div class="tabs">
+<button class="tab on" data-htab="curl" onclick="setHdTab('curl',this)">cURL</button>
+<button class="tab" data-htab="node" onclick="setHdTab('node',this)">Node.js</button>
+<button class="tab" data-htab="fetch" onclick="setHdTab('fetch',this)">JavaScript</button>
+<button class="tab" data-htab="python" onclick="setHdTab('python',this)">Python</button>
+<button class="copybtn" onclick="copyHdCode(this)">Salin</button>
+</div>
+<pre id="hdCodeOut"></pre>
+</div>
+</div>
+
 <div class="overlay" id="stalkOverlay" onclick="if(event.target===this)closeStalkSheet()">
 <div class="sheet">
 <div class="grab"></div>
@@ -1241,8 +1293,8 @@ var activeCategory='all';
 function escAccount(text){return String(text||'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function toast(text){var el=document.getElementById('toast');if(!el){el=document.createElement('div');el.id='toast';el.className='toast';document.body.appendChild(el);}el.textContent=text;el.classList.add('show');setTimeout(function(){el.classList.remove('show');},2600);}
 function withApiKey(url){var key=currentApiKey||'reycode_keyxxxxxxxx';return url+(url.indexOf('?')>-1?'&':'?')+'apikey='+encodeURIComponent(key);}
-function apiFetch(url){return fetch(url).then(function(res){if(res.headers.get('x-quota-left')!==null)loadMe();return res;});}
-function renderAllCode(){[renderCode,renderIgCode,renderLyricCode,renderCarCode,renderFfCode,renderAmCode,renderTmCode,renderStalkCode].forEach(function(fn){try{fn();}catch(e){}});}
+function apiFetch(url,options){return fetch(url,options).then(function(res){if(res.headers.get('x-quota-left')!==null)loadMe();return res;});}
+function renderAllCode(){[renderCode,renderIgCode,renderLyricCode,renderCarCode,renderFfCode,renderAmCode,renderTmCode,renderHdCode,renderStalkCode].forEach(function(fn){try{fn();}catch(e){}});}
 function syncApiKeyFields(){document.querySelectorAll('.apikey-field').forEach(function(input){if(document.activeElement!==input)input.value=currentApiKey;});}
 function setApiKeyValue(value){currentApiKey=String(value||'').trim();syncApiKeyFields();renderAllCode();}
 function copyCardEndpoint(btn,path){copyText(withApiKey(location.origin+path),btn,'📋 Copy Endpoint');}
@@ -1928,6 +1980,105 @@ if(location.hash==='#instagram')openIgSheet();
 
 renderCode();
 
+
+var hdTab='curl';
+var hdLastJson=null;
+var hdMultiplier=2;
+var hdPreviewUrl='';
+function hdEndpointUrl(){return withApiKey(location.origin+'/tools/hd');}
+function hdCodeText(){
+  var url=hdEndpointUrl();
+  if(hdTab==='curl')return 'curl -X POST "'+url+'" -F "file=@gambar.jpg" -F "multiplier='+hdMultiplier+'"';
+  if(hdTab==='node')return 'const fs = require("fs");\n\nconst form = new FormData();\nform.append("file", new Blob([fs.readFileSync("gambar.jpg")], { type: "image/jpeg" }), "gambar.jpg");\nform.append("multiplier", "'+hdMultiplier+'");\nconst res = await fetch("'+url+'", { method: "POST", body: form });\nconst data = await res.json();\nconsole.log(data.result.image);';
+  if(hdTab==='python')return 'import requests\n\nfiles = {"file": open("gambar.jpg", "rb")}\ndata = {"multiplier": "'+hdMultiplier+'"}\nres = requests.post("'+url+'", files=files, data=data).json()\nprint(res["result"]["image"])';
+  if(hdTab==='php')return '<?php\n$ch = curl_init("'+url+'");\ncurl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_POSTFIELDS => ["file" => new CURLFile("gambar.jpg"), "multiplier" => "'+hdMultiplier+'"]]);\n$data = json_decode(curl_exec($ch), true);\nprint_r($data["result"]);';
+  return 'const form = new FormData();\nform.append("file", fileInput.files[0]);\nform.append("multiplier", "'+hdMultiplier+'");\nconst res = await fetch("'+url+'", { method: "POST", body: form });\nconst data = await res.json();\nconsole.log(data.result.image);';
+}
+function renderHdCode(){var el=document.getElementById('hdCodeOut');if(el)el.textContent=hdCodeText();}
+function setHdTab(name,btn){
+  hdTab=name;
+  document.querySelectorAll('[data-htab]').forEach(function(t){t.classList.remove('on')});
+  btn.classList.add('on');
+  renderHdCode();
+}
+function setHdMultiplier(value,btn){
+  hdMultiplier=value;
+  document.querySelectorAll('[data-hdmult]').forEach(function(t){t.classList.remove('on')});
+  btn.classList.add('on');
+  renderHdCode();
+}
+function copyHdCode(btn){copyText(hdCodeText(),btn,'Salin');}
+function copyHdEndpoint(btn){copyText(hdEndpointUrl(),btn,'📋 Copy Endpoint');}
+function copyHdJson(btn){
+  var text=hdLastJson?JSON.stringify(hdLastJson,null,2):document.getElementById('hdResult').textContent;
+  if(!text){text=JSON.stringify({status:true,creator:'ReyCode',result:{image:location.origin+'/tools/hd/image/xxxx.jpg',multiplier:hdMultiplier}},null,2);}
+  copyText(text,btn,'📋 Salin Response');
+}
+function openHdSheet(){
+  document.getElementById('hdOverlay').classList.add('open');
+  document.body.style.overflow='hidden';
+  renderHdCode();
+}
+function closeHdSheet(){
+  document.getElementById('hdOverlay').classList.remove('open');
+  document.body.style.overflow='';
+}
+function chooseHdFile(event){
+  var file=event.target.files&&event.target.files[0];
+  var name=document.getElementById('hdFileName');
+  var img=document.getElementById('hdPreview');
+  if(hdPreviewUrl){URL.revokeObjectURL(hdPreviewUrl);hdPreviewUrl='';}
+  if(!file){name.textContent='Belum ada gambar dipilih. JPG, PNG, atau WebP, maksimal 10 MB.';img.classList.add('hidden');img.removeAttribute('src');return;}
+  name.textContent=file.name+' • '+(file.size/1024/1024).toFixed(2)+' MB';
+  hdPreviewUrl=URL.createObjectURL(file);
+  img.src=hdPreviewUrl;
+  img.classList.remove('hidden');
+}
+function resetHdSheet(){
+  document.getElementById('hdFile').value='';
+  chooseHdFile({target:{files:[]}});
+  hdLastJson=null;
+  var r=document.getElementById('hdResult');
+  r.classList.add('hidden');r.textContent='';
+  var img=document.getElementById('hdImage');
+  img.classList.add('hidden');img.removeAttribute('src');
+  renderHdCode();
+}
+function showHdData(data){
+  hdLastJson=data;
+  var r=document.getElementById('hdResult');
+  r.classList.remove('hidden');
+  r.textContent=JSON.stringify(data,null,2);
+  var image=data&&data.result&&data.result.image;
+  var img=document.getElementById('hdImage');
+  if(image){
+    if(img.getAttribute('src')!==image)img.src=image;
+    img.classList.remove('hidden');
+  }
+  renderHdCode();
+}
+function sendHdRequest(){
+  var input=document.getElementById('hdFile');
+  var file=input.files&&input.files[0];
+  var r=document.getElementById('hdResult');
+  var btn=document.getElementById('hdSendBtn');
+  r.classList.remove('hidden');
+  if(!file){showHdData({status:false,creator:'ReyCode',message:'Pilih gambar dulu yaa.'});return;}
+  if(file.size>10*1024*1024){showHdData({status:false,creator:'ReyCode',message:'Gambar maksimal 10 MB.'});return;}
+  var form=new FormData();
+  form.append('file',file);
+  form.append('multiplier',String(hdMultiplier));
+  btn.disabled=true;btn.textContent='Memproses HD...';
+  r.textContent='Loading...';
+  apiFetch(hdEndpointUrl(),{method:'POST',body:form})
+    .then(function(res){return res.json()})
+    .then(function(data){showHdData(data);})
+    .catch(function(e){showHdData({status:false,creator:'ReyCode',message:String(e)});})
+    .finally(function(){btn.disabled=false;btn.textContent='✈ Submit Query';});
+}
+if(location.hash==='#hd')openHdSheet();
+renderHdCode();
+
 var stalkTab='curl';
 var stalkLastJson=null;
 function stalkEndpointUrl(){
@@ -2102,6 +2253,7 @@ showPageView();
   '/download/instagram':['Download Instagram','Reel, foto, caption + stats','/download/instagram?url='],
   '/tools/amfinder':['AM Finder','Cari preset dari TikTok / YouTube','/tools/amfinder?url='],
   '/tools/tempmail':['TempMail','Email sementara + cek inbox','/tools/tempmail?action='],
+  '/tools/hd':['HD Gambar','Upload gambar jadi HD 2x / 4x','POST /tools/hd'],
   '/canvas/lyricdev':['Lyricdev','Video lirik 5-60 detik','/canvas/lyricdev?judul='],
   '/canvas/cardisplay':['Car Display','Gambar teks di layar display mobil','/canvas/cardisplay?text='],
   '/canvas/fakeff':['Fake FF','Gambar lobby Free Fire solo/duo/squad','/canvas/fakeff?mode=solo&nama1='],
@@ -2113,9 +2265,10 @@ showPageView();
   var tryBtn=card.querySelector('.try'); var copyBtn=card.querySelector('.copyendpoint');
   var tryOn=tryBtn?tryBtn.getAttribute('onclick'):'';
   var copyOn=copyBtn?copyBtn.getAttribute('onclick'):'';
-  card.innerHTML='<h3>'+data[0]+'</h3><p class="desc">'+data[1]+'</p><div class="endpoint-row"><code>'+data[2]+'</code><span class="method">GET</span><button class="try" onclick="'+tryOn+'">▶ TRY</button></div>'+(copyOn?'<button class="copyendpoint" onclick="'+copyOn+'">📋 Copy Endpoint</button>':'');
+  var methodEl=card.querySelector('.method');var methodText=methodEl?methodEl.textContent.trim():'GET';
+  card.innerHTML='<h3>'+data[0]+'</h3><p class="desc">'+data[1]+'</p><div class="endpoint-row"><code>'+data[2]+'</code><span class="method">'+methodText+'</span><button class="try" onclick="'+tryOn+'">▶ TRY</button></div>'+(copyOn?'<button class="copyendpoint" onclick="'+copyOn+'">📋 Copy Endpoint</button>':'');
  });
- var titles={overlay:'Download TikTok',igOverlay:'Download Instagram',lyricOverlay:'Lyricdev',carOverlay:'Car Display',ffOverlay:'Fake FF',amOverlay:'AM Finder',tmOverlay:'TempMail',stalkOverlay:'TikTok Stalker'};
+ var titles={overlay:'Download TikTok',igOverlay:'Download Instagram',lyricOverlay:'Lyricdev',carOverlay:'Car Display',ffOverlay:'Fake FF',amOverlay:'AM Finder',tmOverlay:'TempMail',hdOverlay:'HD Gambar',stalkOverlay:'TikTok Stalker'};
  document.querySelectorAll('.overlay').forEach(function(ov){
   var sheet=ov.querySelector('.sheet'); if(!sheet)return;
   var head=sheet.querySelector('.sheet-head .path'); if(head&&titles[ov.id])head.textContent=titles[ov.id];

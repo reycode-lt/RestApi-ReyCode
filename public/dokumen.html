@@ -4342,7 +4342,7 @@ function sendStalkGarenaRequest(){
   startConsoleProgress(r,'Mengecek username Garena...');
   r.scrollIntoView({behavior:'smooth',block:'center'});
   var ctl=window.AbortController?new AbortController():null;
-  var timer=ctl?setTimeout(function(){ctl.abort();},35000):null;
+  var timer=ctl?setTimeout(function(){ctl.abort();},12000):null;
   apiFetch(stalkGarenaEndpointUrl(),ctl?{signal:ctl.signal}:undefined)
     .then(function(res){return parseApiJson(res)})
     .then(function(data){showStalkGarenaData(data);})
@@ -4413,11 +4413,13 @@ function sendStalkFfRequest(){
   btn.disabled=true;btn.textContent='Mencari...';
   startConsoleProgress(r,'Mencari profil Free Fire...');
   r.scrollIntoView({behavior:'smooth',block:'center'});
-  apiFetch(stalkFfEndpointUrl())
+  var ctl=window.AbortController?new AbortController():null;
+  var timer=ctl?setTimeout(function(){ctl.abort();},20000):null;
+  apiFetch(stalkFfEndpointUrl(),ctl?{signal:ctl.signal}:undefined)
     .then(function(res){return parseApiJson(res)})
     .then(function(data){showStalkFfData(data);})
-    .catch(function(e){showStalkFfData({status:false,creator:'ReyCode',message:String(e)});})
-    .finally(function(){btn.disabled=false;btn.textContent='✈ Submit Query';});
+    .catch(function(e){showStalkFfData({status:false,creator:'ReyCode',message:(e&&e.name==='AbortError')?'Pencarian profil Free Fire timeout, coba lagi sebentar lagi ya.':String(e&&e.message?e.message:e)});})
+    .finally(function(){if(timer)clearTimeout(timer);btn.disabled=false;btn.textContent='✈ Submit Query';});
 }
 document.getElementById('stalkFfInput').addEventListener('input',renderStalkFfCode);
 if(location.hash==='#ffstalker'||location.hash==='#stalkff')openStalkFfSheet();

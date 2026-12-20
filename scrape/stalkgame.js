@@ -14,17 +14,26 @@ function sleep(ms) {
 function cacheGet(key) {
   const hit = cache.get(key);
   if (!hit) return null;
-  if (Date.now() - hit.at > 10 * 60 * 1000) {
+  if (Date.now() - hit.at > (hit.ttl || 10 * 60 * 1000)) {
     cache.delete(key);
     return null;
   }
   return hit.value;
 }
 
-function cacheSet(key, value) {
+function cacheSet(key, value, ttl) {
   if (cache.size > 200) cache.clear();
-  cache.set(key, { at: Date.now(), value });
+  cache.set(key, { at: Date.now(), value, ttl: ttl || 10 * 60 * 1000 });
   return value;
+}
+
+function withDeadline(promise, ms) {
+  return Promise.race([
+    promise,
+    sleep(ms).then(() => {
+      throw bad("deadline", 504);
+    })
+  ]);
 }
 
 async function fetchJson(url, options, timeoutMs) {
@@ -44,56 +53,90 @@ async function garena(input) {
   }
   const key = "garena:" + username.toLowerCase();
   const cached = cacheGet(key);
-  if (cached) return cached;
+  if (cached) {
+    if (cached.errorMessage) throw bad(cached.errorMessage, 502);
+    return cached;
+  }
   const attempts = [
     ["auth.garena.com", "10100"],
     ["sso.garena.com", "10100"],
     ["auth.garena.com", "100082"],
     ["sso.garena.com", "100082"]
   ];
-  let blocked = false;
-  for (let i = 0; i < attempts.length; i++) {
-    const [host, appId] = attempts[i];
-    try {
-      const url = "https://" + host + "/api/prelogin?app_id=" + appId + "&account=" + encodeURIComponent(username) + "&format=json&id=" + Date.now();
-      const { status, data, text } = await fetchJson(url, {
-        headers: { "User-Agent": UA, Accept: "application/json, text/plain, */*", Referer: "https://" + host + "/" }
-      }, 6000);
-      if (status === 403 || /captcha-delivery/i.test(text)) {
-        blocked = true;
-      } else if (data && data.error === "error_no_account") {
-        return cacheSet(key, {
-          username,
-          exists: false,
-          available: true,
-          nickname: null,
-          avatar: null,
-          region: null,
-          message: "Username Garena \"" + username + "\" tidak ditemukan, kemungkinan masih tersedia untuk didaftarkan.",
-          source: "garena_prelogin"
-        });
-      } else if (data && (data.v1 || data.v2)) {
-        return cacheSet(key, {
-          username,
-          exists: true,
-          available: false,
-          nickname: null,
-          avatar: null,
-          region: null,
-          message: "Akun Garena \"" + username + "\" terdaftar.",
-          source: "garena_prelogin"
-        });
-      } else if (data && data.error === "error_params") {
-        throw bad("Username Garena tidak valid.", 400);
+  const started = Date.now();
+  const outcome = await new Promise((resolve) => {
+    let pending = attempts.length;
+    let blocked = false;
+    let settled = false;
+    const finish = (value) => {
+      if (settled) return;
+      settled = true;
+      resolve(value);
+    };
+    const timer = setTimeout(() => finish({ blocked }), 8000);
+    const done = () => {
+      pending--;
+      if (pending <= 0) {
+        clearTimeout(timer);
+        finish({ blocked });
       }
-    } catch (err) {
-      if (err.statusCode) throw err;
+    };
+    for (const [host, appId] of attempts) {
+      (async () => {
+        try {
+          const url = "https://" + host + "/api/prelogin?app_id=" + appId + "&account=" + encodeURIComponent(username) + "&format=json&id=" + Date.now();
+          const { status, data, text } = await fetchJson(url, {
+            headers: { "User-Agent": UA, Accept: "application/json, text/plain, */*", Referer: "https://" + host + "/" }
+          }, 3000);
+          if (status === 403 || /captcha-delivery/i.test(text)) {
+            blocked = true;
+          } else if (data && data.error === "error_no_account") {
+            clearTimeout(timer);
+            finish({
+              result: {
+                username,
+                exists: false,
+                available: true,
+                nickname: null,
+                avatar: null,
+                region: null,
+                message: "Username Garena \"" + username + "\" tidak ditemukan, kemungkinan masih tersedia untuk didaftarkan.",
+                source: "garena_prelogin"
+              }
+            });
+            return;
+          } else if (data && (data.v1 || data.v2)) {
+            clearTimeout(timer);
+            finish({
+              result: {
+                username,
+                exists: true,
+                available: false,
+                nickname: null,
+                avatar: null,
+                region: null,
+                message: "Akun Garena \"" + username + "\" terdaftar.",
+                source: "garena_prelogin"
+              }
+            });
+            return;
+          } else if (data && data.error === "error_params") {
+            clearTimeout(timer);
+            finish({ invalid: true });
+            return;
+          }
+        } catch {}
+        done();
+      })();
     }
-    if (i < attempts.length - 1) await sleep(400);
-  }
-  throw bad(blocked
+  });
+  if (outcome.result) return cacheSet(key, outcome.result);
+  if (outcome.invalid) throw bad("Username Garena tidak valid.", 400);
+  const message = outcome.blocked
     ? "Garena lagi membatasi pengecekan dari server ini (verifikasi bot). Coba lagi beberapa menit lagi ya."
-    : "Pengecekan akun Garena gagal, coba lagi sebentar lagi.", 502);
+    : "Pengecekan akun Garena gagal, coba lagi sebentar lagi.";
+  cacheSet(key, { errorMessage: message, elapsedMs: Date.now() - started }, 60 * 1000);
+  throw bad(message, 502);
 }
 
 function cleanValue(value) {
@@ -149,7 +192,7 @@ function normalizeFf(data, id, region) {
 async function ffFromProfile(id, region) {
   const { status, data } = await fetchJson("https://auraffxserverinfocheckerapi.onrender.com/api/player?uid=" + encodeURIComponent(id), {
     headers: { "User-Agent": UA, Accept: "application/json" }
-  }, 70000);
+  }, 60000);
   if (data && data.success && (data.name || data.nickname)) return normalizeFf(data, id, region);
   if (status === 400 && data && /not found/i.test(String(data.error || ""))) {
     throw bad("ID Free Fire \"" + id + "\" tidak ditemukan. Cek lagi ID dan region-nya ya.", 404);
@@ -170,7 +213,7 @@ async function ffFromCodashop(id, region) {
     method: "POST",
     headers: { "User-Agent": UA, "Content-Type": "application/x-www-form-urlencoded", Origin: "https://www.codashop.com", Referer: "https://www.codashop.com/id/free-fire" },
     body: form
-  }, 20000);
+  }, 8000);
   if (!data) return null;
   const fields = data.confirmationFields || {};
   const nickname = (fields.roles && fields.roles[0] && fields.roles[0].role) || fields.username || null;
@@ -191,7 +234,7 @@ async function ffFromGopay(id, region) {
     method: "POST",
     headers: { "User-Agent": UA, "Content-Type": "application/json", Origin: "https://gopay.co.id", Referer: "https://gopay.co.id/games/free-fire" },
     body: JSON.stringify({ code: "FREEFIRE", data: { userId: id, zoneId: "" } })
-  }, 20000);
+  }, 8000);
   const nickname = data && data.data && (data.data.userAccount || data.data.username || data.data.nickname);
   if (!nickname) return null;
   return { id, uid: id, nickname, name: nickname, region, region_name: null, region_flag: null, level: null, exp: null, likes: null, signature: null, bio: null, avatar_id: null, banner_id: null, badge_id: null, bp_badges: null, prime_level: null, celebrity_status: null, credit_score: null, season_id: null, release_version: null, created_at: null, last_login: null, battle_royale: null, clash_squad: null, guild: null, pet: null, equipment: null, source: "gopay_validation" };
@@ -208,24 +251,70 @@ async function ff(input, regionInput) {
   }
   const key = "ff:" + id;
   const cached = cacheGet(key);
-  if (cached) return cached;
-  let lastError = null;
-  for (const attempt of [ffFromProfile, ffFromCodashop, ffFromGopay]) {
-    try {
-      const result = await attempt(id, region);
-      if (result && result.nickname) return cacheSet(key, result);
-      if (result && result.exists) lastError = result;
-    } catch (err) {
-      if (err.statusCode === 404 && attempt === ffFromProfile) {
-        lastError = err;
-        continue;
-      }
-      if (err.statusCode === 404) throw err;
+  if (cached && cached.nickname && cached.level !== null && cached.level !== undefined) return cached;
+  const started = Date.now();
+  const profilePromise = ffFromProfile(id, region).then((result) => {
+    if (result && result.nickname) cacheSet(key, result);
+    return result;
+  });
+  profilePromise.catch(() => {});
+  const quickPromises = [ffFromCodashop(id, region), ffFromGopay(id, region)];
+  quickPromises.forEach((p) => p.catch(() => {}));
+  const quickFirst = new Promise((resolve) => {
+    let pending = quickPromises.length;
+    let existsResult = null;
+    let notFound = null;
+    for (const p of quickPromises) {
+      p.then((result) => {
+        if (result && result.nickname) resolve({ result });
+        else {
+          if (result && result.exists) existsResult = result;
+          if (--pending <= 0) resolve({ result: existsResult, notFound });
+        }
+      }).catch((err) => {
+        if (err.statusCode === 404) notFound = err;
+        if (--pending <= 0) resolve({ result: existsResult, notFound });
+      });
     }
+  });
+  const profileOutcome = profilePromise.then(
+    (result) => ({ result }),
+    (err) => ({ err })
+  );
+  const first = await Promise.race([
+    profileOutcome.then((o) => ({ kind: "profile", ...o })),
+    quickFirst.then((o) => ({ kind: "quick", ...o })),
+    sleep(15000).then(() => ({ kind: "deadline" }))
+  ]);
+  if (first.kind === "profile" && first.result && first.result.nickname) {
+    return cacheSet(key, first.result);
   }
-  if (lastError && lastError.exists) return cacheSet(key, lastError);
-  if (lastError && lastError.statusCode === 404) throw lastError;
-  throw bad("Profil Free Fire gagal dibaca, coba lagi sebentar lagi.", 502);
+  if (first.kind === "quick" && first.result && first.result.nickname) {
+    const graceMs = Math.max(0, Math.min(3000, 15000 - (Date.now() - started)));
+    const enriched = await Promise.race([
+      profileOutcome,
+      sleep(graceMs).then(() => null)
+    ]);
+    if (enriched && enriched.result && enriched.result.nickname) {
+      return cacheSet(key, enriched.result);
+    }
+    return cacheSet(key, first.result, 2 * 60 * 1000);
+  }
+  const remaining = Math.max(0, 15000 - (Date.now() - started));
+  const settled = await Promise.race([
+    Promise.all([profileOutcome, quickFirst]).then(([p, q]) => ({ p, q })),
+    sleep(remaining).then(() => null)
+  ]);
+  if (settled) {
+    if (settled.p.result && settled.p.result.nickname) return cacheSet(key, settled.p.result);
+    if (settled.q.result && settled.q.result.nickname) return cacheSet(key, settled.q.result, 2 * 60 * 1000);
+    if (settled.q.result && settled.q.result.exists) return cacheSet(key, settled.q.result, 2 * 60 * 1000);
+    const notFound = (settled.p.err && settled.p.err.statusCode === 404 && settled.p.err) || settled.q.notFound;
+    if (notFound && settled.q.notFound) throw settled.q.notFound;
+    if (notFound) throw notFound;
+  }
+  if (cached) return cached;
+  throw bad("Profil Free Fire lagi lambat dibaca, coba lagi sebentar lagi ya.", 502);
 }
 
 module.exports = { garena, ff };

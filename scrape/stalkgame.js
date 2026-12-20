@@ -58,7 +58,7 @@ async function garena(input) {
       const url = "https://" + host + "/api/prelogin?app_id=" + appId + "&account=" + encodeURIComponent(username) + "&format=json&id=" + Date.now();
       const { status, data, text } = await fetchJson(url, {
         headers: { "User-Agent": UA, Accept: "application/json, text/plain, */*", Referer: "https://" + host + "/" }
-      }, 15000);
+      }, 6000);
       if (status === 403 || /captcha-delivery/i.test(text)) {
         blocked = true;
       } else if (data && data.error === "error_no_account") {
@@ -89,7 +89,7 @@ async function garena(input) {
     } catch (err) {
       if (err.statusCode) throw err;
     }
-    if (i < attempts.length - 1) await sleep(1200);
+    if (i < attempts.length - 1) await sleep(400);
   }
   throw bad(blocked
     ? "Garena lagi membatasi pengecekan dari server ini (verifikasi bot). Coba lagi beberapa menit lagi ya."

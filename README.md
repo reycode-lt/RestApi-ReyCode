@@ -61,7 +61,7 @@ Setup pemilik: buat OAuth Client ID tipe Web application di Google Cloud Console
 | GET | `/stalker/x?username=` | Detail akun X publik dari username/@/link x.com, response JSON + avatar |
 | GET | `/stalker/threads?username=` | Profil Threads publik dari username/@/link threads.com, response JSON + avatar |
 | GET | `/stalker/instagram?username=` | Profil Instagram publik lengkap dari username/@/link instagram.com: bio, followers/following/posts, highlight, postingan + reels terbaru publik ter-enrich (thumbnail, likes, comments, views bila publik, timestamp, dimensi, carousel, owner, lokasi), tagged/reposts bila publik, response JSON + avatar |
-| GET | `/stalker/garena?username=` | Cek akun Garena dari username: terdaftar/tersedia (tanpa password), nickname/avatar/region null bila tidak publik, response JSON |
+| GET | `/stalker/garena?username=` | Cek akun Garena dari username: terdaftar/tersedia (tanpa password), nickname/avatar/region null bila tidak publik, timeout pengecekan jelas dan verifikasi bot Garena dibalas JSON 502, response JSON |
 | GET | `/stalker/ff?id=&region=ID` | Stalk Free Fire dari ID: nickname, region, level, exp, likes, signature, avatar/banner/badge ID, rank BR/CS, guild, pet, equipment bila publik, response JSON |
 | GET | `/status` | Status server dan daftar endpoint |
 | GET | `/riwayat` | Halaman Riwayat hit; JSON bila `Accept: application/json` |

@@ -686,6 +686,20 @@ header{top:6px;padding:6px 12px 0}
 .sheet .carimage{max-height:340px;object-fit:contain}
 @media(max-width:560px){.sheet img.upload-preview{width:84px!important;height:84px!important;max-width:84px!important}.sheet pre.response-pre{min-height:220px;max-height:420px}}
 </style>
+<style id="anti-overlap-scroll">
+html,body{overflow-x:clip}
+body{background-attachment:scroll}
+header{position:sticky;top:0;z-index:60;background:#fff3d6!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;padding:6px 9px 8px;isolation:isolate}
+.head{background:#fff;position:relative;z-index:1}
+#cards,.wrap{position:relative;z-index:0}
+.card{position:relative;z-index:0;isolation:isolate;background:#fff;transform:none!important;animation:none!important;will-change:auto!important;contain:layout style}
+.cat-sec{position:relative;z-index:1;background:transparent}
+.searchbar{position:relative;z-index:1}
+.bottomnav{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:#fffdf4!important}
+.sheet-head{z-index:5}
+.sheet pre.response-pre{position:relative;z-index:0}
+@media(max-width:560px){header{padding:5px 7px 7px}}
+</style>
 </head>
 <body>
 <header><div class="head"><button class="iconbtn" onclick="openDrawer()" aria-label="Menu">☰</button><div class="logo">&lt;/&gt;</div><div><div class="brand">ReyCode</div><div style="font-size:9px;font-weight:950;letter-spacing:.06em">BUY LIMIT + PREMIUM VIP</div></div><span class="apibadge">API</span><div class="sp"></div><span class="online"><i></i><span>Online</span></span><a class="accountbtn" id="accountBtn" href="/auth/google"><span class="avatar">R</span><span>Login Google</span></a></div></header>
@@ -1987,10 +2001,10 @@ header{top:6px;padding:6px 12px 0}
 </div>
 </div>
 
-<div class="overlay" id="stalkGarenaOverlay" onclick="if(event.target===this)closestalkGarenaSheet()">
+<div class="overlay" id="stalkGarenaOverlay" onclick="if(event.target===this)closeStalkGarenaSheet()">
 <div class="sheet">
 <div class="grab"></div>
-<div class="sheet-head"><span class="method pink">GET</span><span class="path">/stalker/<em>garena</em></span><button class="close" onclick="closestalkGarenaSheet()">✕</button></div>
+<div class="sheet-head"><span class="method pink">GET</span><span class="path">/stalker/<em>garena</em></span><button class="close" onclick="closeStalkGarenaSheet()">✕</button></div>
 <h3><u>Parameter</u> Request</h3>
 <table>
 <tr><th class="y">Parameter</th><th class="b">Contoh</th><th class="p">Wajib</th></tr>
@@ -2000,30 +2014,30 @@ header{top:6px;padding:6px 12px 0}
 <input class="field" id="stalkGarenaInput" placeholder="reycode">
 <p class="hint">Cek username Garena terdaftar atau masih tersedia. Tanpa password.</p>
 <div class="sheet-actions">
-<button class="reset" onclick="resetstalkGarenaSheet()">↻ Reset</button>
-<button class="send" id="stalkGarenaSendBtn" onclick="sendstalkGarenaRequest()">✈ Submit Query</button>
+<button class="reset" onclick="resetStalkGarenaSheet()">↻ Reset</button>
+<button class="send" id="stalkGarenaSendBtn" onclick="sendStalkGarenaRequest()">✈ Submit Query</button>
 </div>
 <div class="copyrow">
-<button onclick="copystalkGarenaEndpoint(this)">📋 Copy Endpoint</button>
-<button onclick="copystalkGarenaJson(this)">📋 Salin Response</button>
+<button onclick="copyStalkGarenaEndpoint(this)">📋 Copy Endpoint</button>
+<button onclick="copyStalkGarenaJson(this)">📋 Salin Response</button>
 </div>
 <p class="resp-note">⚡ Response JSON • Pakai API Key</p>
 <pre class="hidden" id="stalkGarenaResult"></pre>
 <div class="tabs">
-<button class="tab on" data-gtab="curl" onclick="setstalkGarenaTab('curl',this)">cURL</button>
-<button class="tab" data-gtab="node" onclick="setstalkGarenaTab('node',this)">Node.js</button>
-<button class="tab" data-gtab="fetch" onclick="setstalkGarenaTab('fetch',this)">JavaScript</button>
-<button class="tab" data-gtab="python" onclick="setstalkGarenaTab('python',this)">Python</button>
-<button class="copybtn" onclick="copystalkGarenaCode(this)">Salin</button>
+<button class="tab on" data-gtab="curl" onclick="setStalkGarenaTab('curl',this)">cURL</button>
+<button class="tab" data-gtab="node" onclick="setStalkGarenaTab('node',this)">Node.js</button>
+<button class="tab" data-gtab="fetch" onclick="setStalkGarenaTab('fetch',this)">JavaScript</button>
+<button class="tab" data-gtab="python" onclick="setStalkGarenaTab('python',this)">Python</button>
+<button class="copybtn" onclick="copyStalkGarenaCode(this)">Salin</button>
 </div>
 <pre id="stalkGarenaCodeOut"></pre>
 </div>
 </div>
 
-<div class="overlay" id="stalkFfOverlay" onclick="if(event.target===this)closestalkFfSheet()">
+<div class="overlay" id="stalkFfOverlay" onclick="if(event.target===this)closeStalkFfSheet()">
 <div class="sheet">
 <div class="grab"></div>
-<div class="sheet-head"><span class="method pink">GET</span><span class="path">/stalker/<em>ff</em></span><button class="close" onclick="closestalkFfSheet()">✕</button></div>
+<div class="sheet-head"><span class="method pink">GET</span><span class="path">/stalker/<em>ff</em></span><button class="close" onclick="closeStalkFfSheet()">✕</button></div>
 <h3><u>Parameter</u> Request</h3>
 <table>
 <tr><th class="y">Parameter</th><th class="b">Contoh</th><th class="p">Wajib</th></tr>
@@ -2033,21 +2047,21 @@ header{top:6px;padding:6px 12px 0}
 <input class="field" id="stalkFfInput" placeholder="116502997">
 <p class="hint">ID angka Free Fire. Region default ID, bisa tambah &amp;region=SG dan sebagainya.</p>
 <div class="sheet-actions">
-<button class="reset" onclick="resetstalkFfSheet()">↻ Reset</button>
-<button class="send" id="stalkFfSendBtn" onclick="sendstalkFfRequest()">✈ Submit Query</button>
+<button class="reset" onclick="resetStalkFfSheet()">↻ Reset</button>
+<button class="send" id="stalkFfSendBtn" onclick="sendStalkFfRequest()">✈ Submit Query</button>
 </div>
 <div class="copyrow">
-<button onclick="copystalkFfEndpoint(this)">📋 Copy Endpoint</button>
-<button onclick="copystalkFfJson(this)">📋 Salin Response</button>
+<button onclick="copyStalkFfEndpoint(this)">📋 Copy Endpoint</button>
+<button onclick="copyStalkFfJson(this)">📋 Salin Response</button>
 </div>
 <p class="resp-note">⚡ Response JSON • Pakai API Key</p>
 <pre class="hidden" id="stalkFfResult"></pre>
 <div class="tabs">
-<button class="tab on" data-fftab="curl" onclick="setstalkFfTab('curl',this)">cURL</button>
-<button class="tab" data-fftab="node" onclick="setstalkFfTab('node',this)">Node.js</button>
-<button class="tab" data-fftab="fetch" onclick="setstalkFfTab('fetch',this)">JavaScript</button>
-<button class="tab" data-fftab="python" onclick="setstalkFfTab('python',this)">Python</button>
-<button class="copybtn" onclick="copystalkFfCode(this)">Salin</button>
+<button class="tab on" data-fftab="curl" onclick="setStalkFfTab('curl',this)">cURL</button>
+<button class="tab" data-fftab="node" onclick="setStalkFfTab('node',this)">Node.js</button>
+<button class="tab" data-fftab="fetch" onclick="setStalkFfTab('fetch',this)">JavaScript</button>
+<button class="tab" data-fftab="python" onclick="setStalkFfTab('python',this)">Python</button>
+<button class="copybtn" onclick="copyStalkFfCode(this)">Salin</button>
 </div>
 <pre id="stalkFfCodeOut"></pre>
 </div>
@@ -4316,6 +4330,7 @@ function showStalkGarenaData(data){
   r.classList.remove('hidden');
   r.textContent=JSON.stringify(data,null,2);
   renderStalkGarenaCode();
+  r.scrollIntoView({behavior:'smooth',block:'center'});
 }
 function sendStalkGarenaRequest(){
   var u=document.getElementById('stalkGarenaInput').value.trim();
@@ -4324,12 +4339,15 @@ function sendStalkGarenaRequest(){
   r.classList.remove('hidden');
   if(!u){showStalkGarenaData({status:false,creator:'ReyCode',message:'Parameter wajib diisi.'});return;}
   btn.disabled=true;btn.textContent='Mencari...';
-  startConsoleProgress(r,'Memproses request...');
-  apiFetch(stalkGarenaEndpointUrl())
+  startConsoleProgress(r,'Mengecek username Garena...');
+  r.scrollIntoView({behavior:'smooth',block:'center'});
+  var ctl=window.AbortController?new AbortController():null;
+  var timer=ctl?setTimeout(function(){ctl.abort();},35000):null;
+  apiFetch(stalkGarenaEndpointUrl(),ctl?{signal:ctl.signal}:undefined)
     .then(function(res){return parseApiJson(res)})
     .then(function(data){showStalkGarenaData(data);})
-    .catch(function(e){showStalkGarenaData({status:false,creator:'ReyCode',message:String(e)});})
-    .finally(function(){btn.disabled=false;btn.textContent='✈ Submit Query';});
+    .catch(function(e){showStalkGarenaData({status:false,creator:'ReyCode',message:(e&&e.name==='AbortError')?'Pengecekan Garena timeout, server Garena lagi lambat atau membatasi pengecekan (verifikasi bot). Coba lagi beberapa menit lagi ya.':String(e&&e.message?e.message:e)});})
+    .finally(function(){if(timer)clearTimeout(timer);btn.disabled=false;btn.textContent='✈ Submit Query';});
 }
 document.getElementById('stalkGarenaInput').addEventListener('input',renderStalkGarenaCode);
 if(location.hash==='#garenastalker'||location.hash==='#stalkgarena')openStalkGarenaSheet();
@@ -4384,6 +4402,7 @@ function showStalkFfData(data){
   r.classList.remove('hidden');
   r.textContent=JSON.stringify(data,null,2);
   renderStalkFfCode();
+  r.scrollIntoView({behavior:'smooth',block:'center'});
 }
 function sendStalkFfRequest(){
   var u=document.getElementById('stalkFfInput').value.trim();
@@ -4392,7 +4411,8 @@ function sendStalkFfRequest(){
   r.classList.remove('hidden');
   if(!u){showStalkFfData({status:false,creator:'ReyCode',message:'Parameter wajib diisi.'});return;}
   btn.disabled=true;btn.textContent='Mencari...';
-  startConsoleProgress(r,'Memproses request...');
+  startConsoleProgress(r,'Mencari profil Free Fire...');
+  r.scrollIntoView({behavior:'smooth',block:'center'});
   apiFetch(stalkFfEndpointUrl())
     .then(function(res){return parseApiJson(res)})
     .then(function(data){showStalkFfData(data);})

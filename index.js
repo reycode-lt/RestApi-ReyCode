@@ -393,6 +393,7 @@ const server = http.createServer(async (req, res) => {
         baseUrl: config.baseUrl,
         googleLogin: auth.googleConfigured(),
         meldapay: auth.meldapayConfigured(),
+        subdomainConfigured: subdomain.configured(),
         server: serverDetail(),
         pricing: auth.checkoutPricing(),
         plans: auth.plans,

@@ -4,7 +4,7 @@ const attempts = new Map();
 const zoneCache = new Map();
 
 function cfToken() {
-  return process.env.CLOUDFLARE_API_TOKEN || process.env.CF_API_TOKEN || "";
+  return process.env.CF_API_TOKEN || process.env.CLOUDFLARE_API_TOKEN || "";
 }
 
 function validIp(value) {
@@ -127,4 +127,4 @@ async function handle(req, res, url, auth, ok, fail) {
   return fail(res, 404, "Endpoint subdomain tidak ditemukan.");
 }
 
-module.exports = { handle, createSubdomain, validate, DOMAINS, RESERVED };
+module.exports = { handle, createSubdomain, validate, DOMAINS, RESERVED, configured: () => Boolean(cfToken()) };

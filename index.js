@@ -13,6 +13,7 @@ const fakeff = require("./scrape/fakeff");
 const tiktokstalker = require("./scrape/tiktokstalker");
 const hd = require("./scrape/hd");
 const nanobanana = require("./scrape/nanobanana");
+const youtube = require("./scrape/youtube");
 const auth = require("./auth");
 
 const startTime = Date.now();
@@ -27,6 +28,9 @@ const riwayatHTML = fs.readFileSync(path.join(__dirname, "public", "riwayat.html
 const trackedEndpoints = [
   { method: "GET", path: "/download/tiktok", category: "Download", name: "TikTok Download" },
   { method: "GET", path: "/download/instagram", category: "Download", name: "Instagram Download" },
+  { method: "GET", path: "/download/ytdownload", category: "Download", name: "YouTube Download" },
+  { method: "GET", path: "/download/ytmusik", category: "Download", name: "YouTube Musik" },
+  { method: "GET", path: "/search/ytsearch", category: "Search", name: "YouTube Search" },
   { method: "GET", path: "/tools/amfinder", category: "Tools", name: "AM Finder" },
   { method: "GET", path: "/tools/tempmail", category: "Tools", name: "TempMail" },
   { method: "POST", path: "/tools/hd", category: "Tools", name: "HD Gambar" },
@@ -64,6 +68,9 @@ function recordHit(pathname) {
 const detailEndpoints = [
   { method: "GET", path: "/download/tiktok", category: "Download", name: "TikTok Download" },
   { method: "GET", path: "/download/instagram", category: "Download", name: "Instagram Download" },
+  { method: "GET", path: "/download/ytdownload", category: "Download", name: "YouTube Download" },
+  { method: "GET", path: "/download/ytmusik", category: "Download", name: "YouTube Musik" },
+  { method: "GET", path: "/search/ytsearch", category: "Search", name: "YouTube Search" },
   { method: "GET", path: "/tools/amfinder", category: "Tools", name: "AM Finder" },
   { method: "GET", path: "/tools/tempmail", category: "Tools", name: "TempMail" },
   { method: "POST", path: "/tools/hd", category: "Tools", name: "HD Gambar" },
@@ -318,13 +325,13 @@ const server = http.createServer(async (req, res) => {
           const stat = hitStats[item.path];
           return { method: item.method, path: item.path, category: item.category, name: item.name, status: "Active", total: stat ? Number(stat.total || 0) : (item.path === "/riwayat" ? null : 0), lastHit: stat ? stat.lastHit || null : null };
         }),
-        endpoints: ["GET /download/tiktok?url=", "GET /download/instagram?url=", "GET /tools/amfinder?url=", "GET /tools/tempmail?action=create|inbox|mail|domains", "POST /tools/hd (form-data file, multiplier=2|4)", "GET /canvas/lyricdev?judul=&start=&end=", "GET /canvas/lyricdev/:id", "GET /canvas/cardisplay?text=", "GET /canvas/fakeff?mode=&nama1=&nama2=&lobby=", "POST /canvas/nanobanana (form-data prompt, mode=text2img|editimg, file untuk editimg, model, aspectRatio, quality)", "GET /stalker/tiktok?username=", "GET /status", "GET /riwayat", "GET /api/riwayat", "POST /api/checkout", "GET /api/checkout/:id", "GET /api/orders"]
+        endpoints: ["GET /download/tiktok?url=", "GET /download/instagram?url=", "GET /download/ytdownload?url=&quality=360|480|720", "GET /download/ytmusik?url=", "GET /search/ytsearch?query=&limit=10", "GET /tools/amfinder?url=", "GET /tools/tempmail?action=create|inbox|mail|domains", "POST /tools/hd (form-data file, multiplier=2|4)", "GET /canvas/lyricdev?judul=&start=&end=", "GET /canvas/lyricdev/:id", "GET /canvas/cardisplay?text=", "GET /canvas/fakeff?mode=&nama1=&nama2=&lobby=", "POST /canvas/nanobanana (form-data prompt, mode=text2img|editimg, file untuk editimg, model, aspectRatio, quality)", "GET /stalker/tiktok?username=", "GET /status", "GET /riwayat", "GET /api/riwayat", "POST /api/checkout", "GET /api/checkout/:id", "GET /api/orders"]
       });
     }
     if (url.pathname.startsWith("/auth/") || url.pathname === "/api/me" || url.pathname.startsWith("/api/profile") || url.pathname.startsWith("/api/keys") || url.pathname.startsWith("/api/owner") || url.pathname.startsWith("/api/checkout") || url.pathname === "/api/orders" || url.pathname === "/api/payment/callback" || url.pathname.startsWith("/avatar/")) {
       return auth.handle(req, res, url, sendJSON, ok, fail);
     }
-    const protectedPaths = ["/download/tiktok", "/download/instagram", "/tools/amfinder", "/tools/tempmail", "/tools/hd", "/canvas/lyricdev", "/tools/lyricdev", "/canvas/cardisplay", "/canvas/fakeff", "/canvas/nanobanana", "/stalker/tiktok"];
+    const protectedPaths = ["/download/tiktok", "/download/instagram", "/download/ytdownload", "/download/ytmusik", "/search/ytsearch", "/tools/amfinder", "/tools/tempmail", "/tools/hd", "/canvas/lyricdev", "/tools/lyricdev", "/canvas/cardisplay", "/canvas/fakeff", "/canvas/nanobanana", "/stalker/tiktok"];
     if (protectedPaths.includes(url.pathname)) {
       if (url.pathname === "/tools/hd" || url.pathname === "/canvas/nanobanana") {
         if (req.method !== "POST") return fail(res, 405, "Method tidak didukung, pakai POST form-data.");
@@ -352,6 +359,42 @@ const server = http.createServer(async (req, res) => {
       if (!raw) return fail(res, 400, "Parameter url wajib diisi.");
       try {
         return okQ( await instagram(raw));
+      } catch (err) {
+        return fail(res, err.statusCode || 500, err.message || "Terjadi kesalahan di server.");
+      }
+    }
+    if (url.pathname === "/download/ytdownload") {
+      if (!allow(clientIP(req) + ":ytdownload", 5, 60000)) {
+        return fail(res, 429, "Terlalu banyak request, coba lagi sebentar lagi.");
+      }
+      const raw = String(url.searchParams.get("url") || "").trim();
+      if (!raw) return fail(res, 400, "Parameter url wajib diisi.");
+      try {
+        return okQ(await youtube.download(raw, "video", url.searchParams.get("quality")));
+      } catch (err) {
+        return fail(res, err.statusCode || 500, err.message || "Terjadi kesalahan di server.");
+      }
+    }
+    if (url.pathname === "/download/ytmusik") {
+      if (!allow(clientIP(req) + ":ytmusik", 5, 60000)) {
+        return fail(res, 429, "Terlalu banyak request, coba lagi sebentar lagi.");
+      }
+      const raw = String(url.searchParams.get("url") || "").trim();
+      if (!raw) return fail(res, 400, "Parameter url wajib diisi.");
+      try {
+        return okQ(await youtube.download(raw, "audio"));
+      } catch (err) {
+        return fail(res, err.statusCode || 500, err.message || "Terjadi kesalahan di server.");
+      }
+    }
+    if (url.pathname === "/search/ytsearch") {
+      if (!allow(clientIP(req) + ":ytsearch", 30, 60000)) {
+        return fail(res, 429, "Terlalu banyak request, coba lagi sebentar lagi.");
+      }
+      const query = String(url.searchParams.get("query") || url.searchParams.get("q") || "").trim();
+      if (!query) return fail(res, 400, "Parameter query wajib diisi.");
+      try {
+        return okQ(await youtube.search(query, url.searchParams.get("limit")));
       } catch (err) {
         return fail(res, err.statusCode || 500, err.message || "Terjadi kesalahan di server.");
       }
@@ -462,6 +505,45 @@ const server = http.createServer(async (req, res) => {
       } catch (err) {
         return fail(res, err.statusCode || 500, err.message || "Terjadi kesalahan di server.");
       }
+    }
+    const ytFile = url.pathname.match(/^\/download\/youtube\/file\/([a-f0-9]+)\.(mp4|mp3)$/);
+    if (ytFile) {
+      const file = youtube.outputFile(ytFile[1], ytFile[2]);
+      if (!file) return fail(res, 404, "File hasil tidak ditemukan atau sudah kedaluwarsa.");
+      const stat = fs.statSync(file);
+      const type = ytFile[2] === "mp4" ? "video/mp4" : "audio/mpeg";
+      const range = req.headers.range;
+      const match = range && range.match(/bytes=(\d*)-(\d*)/);
+      if (match) {
+        const start = match[1] ? Number(match[1]) : Math.max(0, stat.size - Number(match[2] || 0));
+        let end = match[2] && match[1] ? Math.min(Number(match[2]), stat.size - 1) : stat.size - 1;
+        if (match[1]) end = Math.min(end, start + 2 * 1024 * 1024 - 1);
+        if (start > end || start >= stat.size) {
+          res.writeHead(416, { "Content-Range": "bytes */" + stat.size });
+          return res.end();
+        }
+        res.writeHead(206, {
+          "Content-Type": type,
+          "Content-Length": end - start + 1,
+          "Content-Range": "bytes " + start + "-" + end + "/" + stat.size,
+          "Accept-Ranges": "bytes",
+          "Cache-Control": "public, max-age=86400",
+          "Content-Disposition": 'inline; filename="reycode-youtube.' + ytFile[2] + '"',
+          "X-Accel-Buffering": "no",
+          "Access-Control-Allow-Origin": "*"
+        });
+        return fs.createReadStream(file, { start, end }).pipe(res);
+      }
+      res.writeHead(200, {
+        "Content-Type": type,
+        "Content-Length": stat.size,
+        "Accept-Ranges": "bytes",
+        "Cache-Control": "public, max-age=86400",
+        "Content-Disposition": 'inline; filename="reycode-youtube.' + ytFile[2] + '"',
+        "X-Accel-Buffering": "no",
+        "Access-Control-Allow-Origin": "*"
+      });
+      return fs.createReadStream(file).pipe(res);
     }
     const hdImage = url.pathname.match(/^\/tools\/hd\/image\/([a-f0-9]+)\.(jpg|png|webp)$/);
     if (hdImage) {

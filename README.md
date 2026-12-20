@@ -37,6 +37,9 @@ Setup pemilik: buat OAuth Client ID tipe Web application di Google Cloud Console
 | Method | Endpoint | Keterangan |
 | --- | --- | --- |
 | GET | `/download/instagram?url=` | Download reel/foto Instagram + stats |
+| GET | `/download/ytdownload?url=&quality=360\|480\|720` | Download video YouTube publik MP4 (maks 15 menit, hasil disimpan 24 jam) |
+| GET | `/download/ytmusik?url=` | Download audio YouTube publik MP3 128kbps (maks 15 menit, hasil disimpan 24 jam) |
+| GET | `/search/ytsearch?query=&limit=10` | Cari video YouTube: judul, channel, durasi, views, thumbnail |
 | GET | `/download/tiktok?url=` | Download video TikTok tanpa watermark (FHD/HD/SD), foto slide, dan audio |
 | GET | `/tools/amfinder?url=` | Cari preset Alight Motion dari link TikTok/YouTube |
 | GET | `/tools/tempmail?action=create\|inbox\|mail\|domains` | Email sementara ReyCode, satu endpoint pakai action |
@@ -53,7 +56,7 @@ Setup pemilik: buat OAuth Client ID tipe Web application di Google Cloud Console
 | GET | `/docs` | Dokumentasi interaktif |
 | GET | `/system` | Halaman System: status server, uptime, total endpoint, total hit, daftar endpoint lengkap |
 
-Dokumentasi menampilkan endpoint per kategori (Download, Tools, Canvas, Stalker) lewat tab kategori di atas daftar comic awal. Tiap kartu dan modal Coba Endpoint punya Copy Endpoint; modal punya contoh cURL, Node.js, Fetch, dan Python yang sudah termasuk API key, plus tombol Salin Response.
+Dokumentasi menampilkan endpoint per kategori (Download, Search, Tools, Canvas, Stalker) lewat tab kategori di atas daftar comic awal. Tiap kartu dan modal Coba Endpoint punya Copy Endpoint; modal punya contoh cURL, Node.js, Fetch, dan Python yang sudah termasuk API key, plus tombol Salin Response.
 
 ## Contoh
 
@@ -126,6 +129,7 @@ Buka `http://localhost:2006/docs`. Host, port, dan baseUrl diatur di `config.js`
 - `scrape/fakeff.js` — canvas fake FF lobby
 - `scrape/nanobanana.js` — NanoBanana text2img + editimg upload
 - `scrape/tiktokstalker.js` — profil TikTok dari username
+- `scrape/youtube.js` — ytsearch, ytdownload MP4, ytmusik MP3 (hasil di `results/youtube/`, 24 jam)
 - `scrape/lyricsmotion.js` — mesin Lyrics Motion (credit Jeselynn, recode Kyuu)
 
 Supported By Muse • By ReyCodeDGTL

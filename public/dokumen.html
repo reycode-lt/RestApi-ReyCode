@@ -706,13 +706,14 @@ header{top:6px;padding:6px 12px 0}
 <nav class="cattabs" aria-label="Kategori endpoint">
 <button class="cattab on" data-cattab="all" onclick="setCategory('all',this)">Semua</button>
 <button class="cattab" data-cattab="download" onclick="setCategory('download',this)">📁 Download</button>
+<button class="cattab" data-cattab="search" onclick="setCategory('search',this)">🔎 Search</button>
 <button class="cattab" data-cattab="tools" onclick="setCategory('tools',this)">🧰 Tools</button>
 <button class="cattab" data-cattab="canvas" onclick="setCategory('canvas',this)">🎨 Canvas</button>
 <button class="cattab" data-cattab="stalker" onclick="setCategory('stalker',this)">🕵️ Stalker</button>
 </nav>
 
 <div id="cards">
-<div class="cat-sec" id="cat-download" data-cathead="download"><span class="ic">◆</span><h2>Download</h2><span class="count">2 endpoint</span></div>
+<div class="cat-sec" id="cat-download" data-cathead="download"><span class="ic">◆</span><h2>Download</h2><span class="count">4 endpoint</span></div>
 <article class="card" data-cat="download" data-name="tiktok download video foto audio">
 <div class="card-top"><span class="method">GET</span><span class="path">/download/<em>tiktok</em></span><span class="active-badge">● Active</span></div>
 <p class="desc">Download video TikTok tanpa watermark dalam kualitas terbaik. Support video, foto slide &amp; audio.</p>
@@ -726,6 +727,28 @@ header{top:6px;padding:6px 12px 0}
 <p class="desc">Download reel, foto, dan carousel Instagram publik. Hasilnya JSON berisi media, thumbnail, caption, dan username.</p>
 <div class="meta"><div><b>1</b><span>Parameter</span></div><div><b>📸 Media</b><span>Response JSON</span></div><div><b>API Key</b><span>Free 250/hari ★</span></div></div>
 <div class="card-actions"><button class="try" onclick="openIgSheet()">Coba Endpoint →</button><button class="jsonbtn" onclick="openIgSheet()">&lt;/&gt; JSON</button><button class="copyendpoint" onclick="copyCardEndpoint(this,'/download/instagram?url=')">📋 Copy Endpoint</button></div>
+</article>
+
+<article class="card" data-cat="download" data-name="youtube download ytdownload yt video mp4 360 480 720">
+<div class="card-top"><span class="method">GET</span><span class="path">/download/<em>ytdownload</em></span><span class="active-badge">● Active</span></div>
+<p class="desc">Download video YouTube publik jadi MP4 kualitas 360p, 480p, atau 720p. Maksimal durasi 15 menit, hasilnya JSON + link video yang bisa langsung diputar dan diunduh.</p>
+<div class="meta"><div><b>2</b><span>Parameter</span></div><div><b>🎬 Video</b><span>Response JSON</span></div><div><b>API Key</b><span>Free 250/hari ★</span></div></div>
+<div class="card-actions"><button class="try" onclick="openYtDlSheet()">Coba Endpoint →</button><button class="jsonbtn" onclick="openYtDlSheet()">&lt;/&gt; JSON</button><button class="copyendpoint" onclick="copyCardEndpoint(this,'/download/ytdownload?url=&quality=720')">📋 Copy Endpoint</button></div>
+</article>
+
+<article class="card" data-cat="download" data-name="youtube musik ytmusik yt audio mp3 lagu download">
+<div class="card-top"><span class="method">GET</span><span class="path">/download/<em>ytmusik</em></span><span class="active-badge">● Active</span></div>
+<p class="desc">Download audio YouTube publik jadi MP3 128kbps. Maksimal durasi 15 menit, hasilnya JSON + link audio yang bisa langsung diputar dan diunduh.</p>
+<div class="meta"><div><b>1</b><span>Parameter</span></div><div><b>🎵 Audio</b><span>Response JSON</span></div><div><b>API Key</b><span>Free 250/hari ★</span></div></div>
+<div class="card-actions"><button class="try" onclick="openYtMusSheet()">Coba Endpoint →</button><button class="jsonbtn" onclick="openYtMusSheet()">&lt;/&gt; JSON</button><button class="copyendpoint" onclick="copyCardEndpoint(this,'/download/ytmusik?url=')">📋 Copy Endpoint</button></div>
+</article>
+
+<div class="cat-sec blue" id="cat-search" data-cathead="search"><span class="ic">◆</span><h2>Search</h2><span class="count">1 endpoint</span></div>
+<article class="card" data-cat="search" data-name="youtube search ytsearch cari video yt query">
+<div class="card-top"><span class="method blue">GET</span><span class="path">/search/<em>ytsearch</em></span><span class="active-badge">● Active</span></div>
+<p class="desc">Cari video YouTube dari kata kunci. Hasilnya JSON berisi judul, channel, durasi, views, tanggal upload, dan thumbnail.</p>
+<div class="meta"><div><b>2</b><span>Parameter</span></div><div><b>🔎 Hasil</b><span>Response JSON</span></div><div><b>API Key</b><span>Free 250/hari ★</span></div></div>
+<div class="card-actions"><button class="try" onclick="openYtSearchSheet()">Coba Endpoint →</button><button class="jsonbtn" onclick="openYtSearchSheet()">&lt;/&gt; JSON</button><button class="copyendpoint" onclick="copyCardEndpoint(this,'/search/ytsearch?query=&limit=10')">📋 Copy Endpoint</button></div>
 </article>
 
 <div class="cat-sec blue" id="cat-tools" data-cathead="tools"><span class="ic">◆</span><h2>Tools</h2><span class="count">3 endpoint</span></div>
@@ -878,7 +901,8 @@ header{top:6px;padding:6px 12px 0}
 <button class="refreshbtn" onclick="loadSystemInfo(true)">🔄 Refresh Info Server</button>
 </section>
 <h4>Kategori</h4>
-<a class="menu-item" href="#cat-download" onclick="closeDrawer()"><span class="ic">📁</span><b>Download</b><span class="count">2 endpoint</span></a>
+<a class="menu-item" href="#cat-download" onclick="closeDrawer()"><span class="ic">📁</span><b>Download</b><span class="count">4 endpoint</span></a>
+<a class="menu-item" href="#cat-search" onclick="closeDrawer()"><span class="ic">🔎</span><b>Search</b><span class="count">1 endpoint</span></a>
 <a class="menu-item" href="#cat-tools" onclick="closeDrawer()"><span class="ic">🧰</span><b>Tools</b><span class="count">3 endpoint</span></a>
 <a class="menu-item" href="#cat-canvas" onclick="closeDrawer()"><span class="ic">🎨</span><b>Canvas</b><span class="count">4 endpoint</span></a>
 <a class="menu-item" href="#cat-stalker" onclick="closeDrawer()"><span class="ic">🕵️</span><b>Stalker</b><span class="count">1 endpoint</span></a>
@@ -950,6 +974,107 @@ header{top:6px;padding:6px 12px 0}
 <button class="copybtn" onclick="copyIgCode(this)">Salin</button>
 </div>
 <pre id="igCodeOut"></pre>
+</div>
+</div>
+
+<div class="overlay" id="ytDlOverlay" onclick="if(event.target===this)closeYtDlSheet()">
+<div class="sheet">
+<div class="grab"></div>
+<div class="sheet-head"><span class="method">GET</span><span class="path">/download/<em>ytdownload</em></span><button class="close" onclick="closeYtDlSheet()">✕</button></div>
+<h3><u>Parameter</u> Request</h3>
+<table>
+<tr><th class="y">Parameter</th><th class="b">Contoh</th><th class="p">Wajib</th></tr>
+<tr><td><code>url</code></td><td>https://youtu.be/xxxx</td><td><span class="req">Wajib*</span></td></tr>
+<tr><td><code>quality</code></td><td>360 / 480 / 720</td><td><span class="opt">Opsional</span></td></tr>
+</table>
+<label class="flabel" for="ytDlUrl">URL YouTube <i>*</i></label>
+<input class="field" id="ytDlUrl" placeholder="https://youtu.be/xxxx">
+<label class="flabel">Kualitas</label>
+<div style="display:flex;gap:9px">
+<button type="button" class="cattab" data-ytquality="360" onclick="setYtDlQuality(360,this)">360p</button>
+<button type="button" class="cattab" data-ytquality="480" onclick="setYtDlQuality(480,this)">480p</button>
+<button type="button" class="cattab on" data-ytquality="720" onclick="setYtDlQuality(720,this)">720p</button>
+</div>
+<p class="hint">Video publik maksimal 15 menit. Proses download di server bisa makan waktu, jangan tutup halaman ini yaa.</p>
+<div class="sheet-actions">
+<button class="reset" onclick="resetYtDlSheet()">↻ Reset</button>
+<button class="send" id="ytDlSendBtn" onclick="sendYtDlRequest()">✈ Submit Query</button>
+</div>
+<div class="copyrow">
+<button onclick="copyYtDlEndpoint(this)">📋 Copy Endpoint</button>
+<button onclick="copyYtDlJson(this)">📋 Salin Response</button>
+</div>
+<p class="resp-note">⚡ Response JSON • Pakai API Key</p>
+<pre class="hidden" id="ytDlResult"></pre>
+<div class="tabs">
+<button class="tab on" data-YtDltab="curl" onclick="setYtDlTab('curl',this)">cURL</button><button class="tab" data-YtDltab="node" onclick="setYtDlTab('node',this)">Node.js</button><button class="tab" data-YtDltab="fetch" onclick="setYtDlTab('fetch',this)">JavaScript</button><button class="tab" data-YtDltab="python" onclick="setYtDlTab('python',this)">Python</button><button class="copybtn" onclick="copyYtDlCode(this)">Salin</button>
+</div>
+<pre id="ytDlCodeOut"></pre>
+</div>
+</div>
+
+<div class="overlay" id="ytMusOverlay" onclick="if(event.target===this)closeYtMusSheet()">
+<div class="sheet">
+<div class="grab"></div>
+<div class="sheet-head"><span class="method">GET</span><span class="path">/download/<em>ytmusik</em></span><button class="close" onclick="closeYtMusSheet()">✕</button></div>
+<h3><u>Parameter</u> Request</h3>
+<table>
+<tr><th class="y">Parameter</th><th class="b">Contoh</th><th class="p">Wajib</th></tr>
+<tr><td><code>url</code></td><td>https://youtu.be/xxxx</td><td><span class="req">Wajib*</span></td></tr>
+</table>
+<label class="flabel" for="ytMusUrl">URL YouTube <i>*</i></label>
+<input class="field" id="ytMusUrl" placeholder="https://youtu.be/xxxx">
+<p class="hint">Audio MP3 128kbps dari video publik maksimal 15 menit. Proses di server bisa makan waktu, jangan tutup halaman ini yaa.</p>
+<div class="sheet-actions">
+<button class="reset" onclick="resetYtMusSheet()">↻ Reset</button>
+<button class="send" id="ytMusSendBtn" onclick="sendYtMusRequest()">✈ Submit Query</button>
+</div>
+<div class="copyrow">
+<button onclick="copyYtMusEndpoint(this)">📋 Copy Endpoint</button>
+<button onclick="copyYtMusJson(this)">📋 Salin Response</button>
+</div>
+<p class="resp-note">⚡ Response JSON • Pakai API Key</p>
+<pre class="hidden" id="ytMusResult"></pre>
+<div class="tabs">
+<button class="tab on" data-YtMustab="curl" onclick="setYtMusTab('curl',this)">cURL</button><button class="tab" data-YtMustab="node" onclick="setYtMusTab('node',this)">Node.js</button><button class="tab" data-YtMustab="fetch" onclick="setYtMusTab('fetch',this)">JavaScript</button><button class="tab" data-YtMustab="python" onclick="setYtMusTab('python',this)">Python</button><button class="copybtn" onclick="copyYtMusCode(this)">Salin</button>
+</div>
+<pre id="ytMusCodeOut"></pre>
+</div>
+</div>
+
+<div class="overlay" id="ytSearchOverlay" onclick="if(event.target===this)closeYtSearchSheet()">
+<div class="sheet">
+<div class="grab"></div>
+<div class="sheet-head"><span class="method">GET</span><span class="path">/search/<em>ytsearch</em></span><button class="close" onclick="closeYtSearchSheet()">✕</button></div>
+<h3><u>Parameter</u> Request</h3>
+<table>
+<tr><th class="y">Parameter</th><th class="b">Contoh</th><th class="p">Wajib</th></tr>
+<tr><td><code>query</code></td><td>lofi hip hop</td><td><span class="req">Wajib*</span></td></tr>
+<tr><td><code>limit</code></td><td>5 / 10 / 20</td><td><span class="opt">Opsional</span></td></tr>
+</table>
+<label class="flabel" for="ytSearchQuery">Query <i>*</i></label>
+<input class="field" id="ytSearchQuery" placeholder="lofi hip hop">
+<label class="flabel">Limit Hasil</label>
+<div style="display:flex;gap:9px">
+<button type="button" class="cattab" data-ytlimit="5" onclick="setYtSearchLimit(5,this)">5</button>
+<button type="button" class="cattab on" data-ytlimit="10" onclick="setYtSearchLimit(10,this)">10</button>
+<button type="button" class="cattab" data-ytlimit="20" onclick="setYtSearchLimit(20,this)">20</button>
+</div>
+<p class="hint">Cari video YouTube dari kata kunci, hasilnya daftar video lengkap dengan channel dan thumbnail.</p>
+<div class="sheet-actions">
+<button class="reset" onclick="resetYtSearchSheet()">↻ Reset</button>
+<button class="send" id="ytSearchSendBtn" onclick="sendYtSearchRequest()">✈ Submit Query</button>
+</div>
+<div class="copyrow">
+<button onclick="copyYtSearchEndpoint(this)">📋 Copy Endpoint</button>
+<button onclick="copyYtSearchJson(this)">📋 Salin Response</button>
+</div>
+<p class="resp-note">⚡ Response JSON • Pakai API Key</p>
+<pre class="hidden" id="ytSearchResult"></pre>
+<div class="tabs">
+<button class="tab on" data-YtSearchtab="curl" onclick="setYtSearchTab('curl',this)">cURL</button><button class="tab" data-YtSearchtab="node" onclick="setYtSearchTab('node',this)">Node.js</button><button class="tab" data-YtSearchtab="fetch" onclick="setYtSearchTab('fetch',this)">JavaScript</button><button class="tab" data-YtSearchtab="python" onclick="setYtSearchTab('python',this)">Python</button><button class="copybtn" onclick="copyYtSearchCode(this)">Salin</button>
+</div>
+<pre id="ytSearchCodeOut"></pre>
 </div>
 </div>
 
@@ -1416,7 +1541,7 @@ function startConsoleProgress(el,label){
   render();
   el._consoleTimer=setInterval(render,1000);
 }
-function renderAllCode(){[renderCode,renderIgCode,renderLyricCode,renderCarCode,renderFfCode,renderAmCode,renderTmCode,renderHdCode,renderNbCode,renderStalkCode].forEach(function(fn){try{fn();}catch(e){}});}
+function renderAllCode(){[renderCode,renderIgCode,renderYtDlCode,renderYtMusCode,renderYtSearchCode,renderLyricCode,renderCarCode,renderFfCode,renderAmCode,renderTmCode,renderHdCode,renderNbCode,renderStalkCode].forEach(function(fn){try{fn();}catch(e){}});}
 function syncApiKeyFields(){document.querySelectorAll('.apikey-field').forEach(function(input){if(document.activeElement!==input)input.value=currentApiKey;});}
 function setApiKeyValue(value){currentApiKey=String(value||'').trim();syncApiKeyFields();renderAllCode();}
 function copyCardEndpoint(btn,path){copyText(withApiKey(location.origin+path),btn,'📋 Copy Endpoint');}
@@ -2100,6 +2225,124 @@ function sendIgRequest(){
 }
 if(location.hash==='#instagram')openIgSheet();
 
+var ytDlTab='curl';
+var ytDlQuality=720;
+function ytDlEndpointUrl(){
+  var u=document.getElementById('ytDlUrl').value.trim()||'https://youtu.be/xxxx';
+  return withApiKey(location.origin+'/download/ytdownload?url='+encodeURIComponent(u)+'&quality='+ytDlQuality);
+}
+function ytDlCodeText(){
+  var url=ytDlEndpointUrl();
+  if(ytDlTab==='curl')return 'curl "'+url+'"';
+  if(ytDlTab==='node')return 'const axios = require("axios");\n\nconst { data } = await axios.get("'+url+'");\nconsole.log(data.result.video);';
+  if(ytDlTab==='python')return 'import requests\n\ndata = requests.get("'+url+'").json()\nprint(data["result"]["video"])';
+  if(ytDlTab==='php')return '<?php\n$data = json_decode(file_get_contents("'+url+'"), true);\nprint_r($data["result"]);';
+  return 'const res = await fetch("'+url+'");\nconst data = await res.json();\nconsole.log(data.result.video);';
+}
+function renderYtDlCode(){document.getElementById('ytDlCodeOut').textContent=ytDlCodeText();}
+function setYtDlTab(name,btn){ytDlTab=name;document.querySelectorAll('[data-YtDltab]').forEach(function(t){t.classList.remove('on')});btn.classList.add('on');renderYtDlCode();}
+function setYtDlQuality(value,btn){ytDlQuality=value;document.querySelectorAll('[data-ytquality]').forEach(function(t){t.classList.toggle('on',Number(t.getAttribute('data-ytquality'))===value)});renderYtDlCode();}
+function copyYtDlCode(btn){navigator.clipboard.writeText(ytDlCodeText()).then(function(){btn.textContent='Tersalin ✓';setTimeout(function(){btn.textContent='Salin'},1500);});}
+function copyYtDlEndpoint(btn){navigator.clipboard.writeText(ytDlEndpointUrl()).then(function(){btn.textContent='📋 Tersalin ✓';setTimeout(function(){btn.textContent='📋 Copy Endpoint'},1500);});}
+function copyYtDlJson(btn){var r=document.getElementById('ytDlResult');navigator.clipboard.writeText(r.textContent||'').then(function(){btn.textContent='📋 Tersalin ✓';setTimeout(function(){btn.textContent='📋 Salin Response'},1500);});}
+function openYtDlSheet(){document.getElementById('ytDlOverlay').classList.add('open');document.body.style.overflow='hidden';renderYtDlCode();}
+function closeYtDlSheet(){document.getElementById('ytDlOverlay').classList.remove('open');document.body.style.overflow='';}
+function resetYtDlSheet(){document.getElementById('ytDlUrl').value='';var r=document.getElementById('ytDlResult');r.classList.add('hidden');r.textContent='';renderYtDlCode();}
+function sendYtDlRequest(){
+  var u=document.getElementById('ytDlUrl').value.trim();
+  var r=document.getElementById('ytDlResult');
+  var btn=document.getElementById('ytDlSendBtn');
+  r.classList.remove('hidden');
+  if(!u){r.textContent=JSON.stringify({status:false,creator:'ReyCode',message:'Parameter url wajib diisi.'},null,2);return;}
+  btn.disabled=true;btn.textContent='Mengirim...';
+  startConsoleProgress(r,'Download video YouTube '+ytDlQuality+'p di server, bisa makan waktu...');
+  apiFetch(ytDlEndpointUrl())
+    .then(function(res){return parseApiJson(res)})
+    .then(function(data){r.textContent=JSON.stringify(data,null,2);renderYtDlCode();})
+    .catch(function(e){r.textContent=JSON.stringify({status:false,creator:'ReyCode',message:String(e)},null,2);})
+    .finally(function(){btn.disabled=false;btn.textContent='✈ Submit Query';});
+}
+document.getElementById('ytDlUrl').addEventListener('input',renderYtDlCode);
+if(location.hash==='#ytdownload')openYtDlSheet();
+
+var ytMusTab='curl';
+function ytMusEndpointUrl(){
+  var u=document.getElementById('ytMusUrl').value.trim()||'https://youtu.be/xxxx';
+  return withApiKey(location.origin+'/download/ytmusik?url='+encodeURIComponent(u));
+}
+function ytMusCodeText(){
+  var url=ytMusEndpointUrl();
+  if(ytMusTab==='curl')return 'curl "'+url+'"';
+  if(ytMusTab==='node')return 'const axios = require("axios");\n\nconst { data } = await axios.get("'+url+'");\nconsole.log(data.result.audio);';
+  if(ytMusTab==='python')return 'import requests\n\ndata = requests.get("'+url+'").json()\nprint(data["result"]["audio"])';
+  if(ytMusTab==='php')return '<?php\n$data = json_decode(file_get_contents("'+url+'"), true);\nprint_r($data["result"]);';
+  return 'const res = await fetch("'+url+'");\nconst data = await res.json();\nconsole.log(data.result.audio);';
+}
+function renderYtMusCode(){document.getElementById('ytMusCodeOut').textContent=ytMusCodeText();}
+function setYtMusTab(name,btn){ytMusTab=name;document.querySelectorAll('[data-YtMustab]').forEach(function(t){t.classList.remove('on')});btn.classList.add('on');renderYtMusCode();}
+function copyYtMusCode(btn){navigator.clipboard.writeText(ytMusCodeText()).then(function(){btn.textContent='Tersalin ✓';setTimeout(function(){btn.textContent='Salin'},1500);});}
+function copyYtMusEndpoint(btn){navigator.clipboard.writeText(ytMusEndpointUrl()).then(function(){btn.textContent='📋 Tersalin ✓';setTimeout(function(){btn.textContent='📋 Copy Endpoint'},1500);});}
+function copyYtMusJson(btn){var r=document.getElementById('ytMusResult');navigator.clipboard.writeText(r.textContent||'').then(function(){btn.textContent='📋 Tersalin ✓';setTimeout(function(){btn.textContent='📋 Salin Response'},1500);});}
+function openYtMusSheet(){document.getElementById('ytMusOverlay').classList.add('open');document.body.style.overflow='hidden';renderYtMusCode();}
+function closeYtMusSheet(){document.getElementById('ytMusOverlay').classList.remove('open');document.body.style.overflow='';}
+function resetYtMusSheet(){document.getElementById('ytMusUrl').value='';var r=document.getElementById('ytMusResult');r.classList.add('hidden');r.textContent='';renderYtMusCode();}
+function sendYtMusRequest(){
+  var u=document.getElementById('ytMusUrl').value.trim();
+  var r=document.getElementById('ytMusResult');
+  var btn=document.getElementById('ytMusSendBtn');
+  r.classList.remove('hidden');
+  if(!u){r.textContent=JSON.stringify({status:false,creator:'ReyCode',message:'Parameter url wajib diisi.'},null,2);return;}
+  btn.disabled=true;btn.textContent='Mengirim...';
+  startConsoleProgress(r,'Download audio MP3 di server, bisa makan waktu...');
+  apiFetch(ytMusEndpointUrl())
+    .then(function(res){return parseApiJson(res)})
+    .then(function(data){r.textContent=JSON.stringify(data,null,2);renderYtMusCode();})
+    .catch(function(e){r.textContent=JSON.stringify({status:false,creator:'ReyCode',message:String(e)},null,2);})
+    .finally(function(){btn.disabled=false;btn.textContent='✈ Submit Query';});
+}
+document.getElementById('ytMusUrl').addEventListener('input',renderYtMusCode);
+if(location.hash==='#ytmusik')openYtMusSheet();
+
+var ytSearchTab='curl';
+var ytSearchLimit=10;
+function ytSearchEndpointUrl(){
+  var q=document.getElementById('ytSearchQuery').value.trim()||'lofi hip hop';
+  return withApiKey(location.origin+'/search/ytsearch?query='+encodeURIComponent(q)+'&limit='+ytSearchLimit);
+}
+function ytSearchCodeText(){
+  var url=ytSearchEndpointUrl();
+  if(ytSearchTab==='curl')return 'curl "'+url+'"';
+  if(ytSearchTab==='node')return 'const axios = require("axios");\n\nconst { data } = await axios.get("'+url+'");\nconsole.log(data.result.results);';
+  if(ytSearchTab==='python')return 'import requests\n\ndata = requests.get("'+url+'").json()\nprint(data["result"]["results"])';
+  if(ytSearchTab==='php')return '<?php\n$data = json_decode(file_get_contents("'+url+'"), true);\nprint_r($data["result"]["results"]);';
+  return 'const res = await fetch("'+url+'");\nconst data = await res.json();\nconsole.log(data.result.results);';
+}
+function renderYtSearchCode(){document.getElementById('ytSearchCodeOut').textContent=ytSearchCodeText();}
+function setYtSearchTab(name,btn){ytSearchTab=name;document.querySelectorAll('[data-YtSearchtab]').forEach(function(t){t.classList.remove('on')});btn.classList.add('on');renderYtSearchCode();}
+function setYtSearchLimit(value,btn){ytSearchLimit=value;document.querySelectorAll('[data-ytlimit]').forEach(function(t){t.classList.toggle('on',Number(t.getAttribute('data-ytlimit'))===value)});renderYtSearchCode();}
+function copyYtSearchCode(btn){navigator.clipboard.writeText(ytSearchCodeText()).then(function(){btn.textContent='Tersalin ✓';setTimeout(function(){btn.textContent='Salin'},1500);});}
+function copyYtSearchEndpoint(btn){navigator.clipboard.writeText(ytSearchEndpointUrl()).then(function(){btn.textContent='📋 Tersalin ✓';setTimeout(function(){btn.textContent='📋 Copy Endpoint'},1500);});}
+function copyYtSearchJson(btn){var r=document.getElementById('ytSearchResult');navigator.clipboard.writeText(r.textContent||'').then(function(){btn.textContent='📋 Tersalin ✓';setTimeout(function(){btn.textContent='📋 Salin Response'},1500);});}
+function openYtSearchSheet(){document.getElementById('ytSearchOverlay').classList.add('open');document.body.style.overflow='hidden';renderYtSearchCode();}
+function closeYtSearchSheet(){document.getElementById('ytSearchOverlay').classList.remove('open');document.body.style.overflow='';}
+function resetYtSearchSheet(){document.getElementById('ytSearchQuery').value='';var r=document.getElementById('ytSearchResult');r.classList.add('hidden');r.textContent='';renderYtSearchCode();}
+function sendYtSearchRequest(){
+  var q=document.getElementById('ytSearchQuery').value.trim();
+  var r=document.getElementById('ytSearchResult');
+  var btn=document.getElementById('ytSearchSendBtn');
+  r.classList.remove('hidden');
+  if(!q){r.textContent=JSON.stringify({status:false,creator:'ReyCode',message:'Parameter query wajib diisi.'},null,2);return;}
+  btn.disabled=true;btn.textContent='Mengirim...';
+  startConsoleProgress(r,'Mencari video di YouTube...');
+  apiFetch(ytSearchEndpointUrl())
+    .then(function(res){return parseApiJson(res)})
+    .then(function(data){r.textContent=JSON.stringify(data,null,2);renderYtSearchCode();})
+    .catch(function(e){r.textContent=JSON.stringify({status:false,creator:'ReyCode',message:String(e)},null,2);})
+    .finally(function(){btn.disabled=false;btn.textContent='✈ Submit Query';});
+}
+document.getElementById('ytSearchQuery').addEventListener('input',renderYtSearchCode);
+if(location.hash==='#ytsearch')openYtSearchSheet();
+
 renderCode();
 
 
@@ -2467,6 +2710,9 @@ showPageView();
  var info={
   '/download/tiktok':['Download TikTok','Video, audio, cover + stats','/download/tiktok?url='],
   '/download/instagram':['Download Instagram','Reel, foto, caption + stats','/download/instagram?url='],
+  '/download/ytdownload':['YouTube Download','Video MP4 360p / 480p / 720p','/download/ytdownload?url=&quality=720'],
+  '/download/ytmusik':['YouTube Musik','Audio MP3 128kbps','/download/ytmusik?url='],
+  '/search/ytsearch':['YouTube Search','Cari video, channel + thumbnail','/search/ytsearch?query=&limit=10'],
   '/tools/amfinder':['AM Finder','Cari preset dari TikTok / YouTube','/tools/amfinder?url='],
   '/tools/tempmail':['TempMail','Email sementara + cek inbox','/tools/tempmail?action='],
   '/tools/hd':['HD Gambar','Upload gambar jadi HD 2x / 4x','POST /tools/hd'],
@@ -2485,7 +2731,7 @@ showPageView();
   var methodEl=card.querySelector('.method');var methodText=methodEl?methodEl.textContent.trim():'GET';
   card.innerHTML='<h3>'+data[0]+'</h3><p class="desc">'+data[1]+'</p><div class="endpoint-row"><code>'+data[2]+'</code><span class="method">'+methodText+'</span><button class="try" onclick="'+tryOn+'">▶ TRY</button></div>'+(copyOn?'<button class="copyendpoint" onclick="'+copyOn+'">📋 Copy Endpoint</button>':'');
  });
- var titles={overlay:'Download TikTok',igOverlay:'Download Instagram',lyricOverlay:'Lyricdev',carOverlay:'Car Display',ffOverlay:'Fake FF',amOverlay:'AM Finder',tmOverlay:'TempMail',hdOverlay:'HD Gambar',nbOverlay:'NanoBanana',stalkOverlay:'TikTok Stalker'};
+ var titles={overlay:'Download TikTok',igOverlay:'Download Instagram',ytDlOverlay:'YouTube Download',ytMusOverlay:'YouTube Musik',ytSearchOverlay:'YouTube Search',lyricOverlay:'Lyricdev',carOverlay:'Car Display',ffOverlay:'Fake FF',amOverlay:'AM Finder',tmOverlay:'TempMail',hdOverlay:'HD Gambar',nbOverlay:'NanoBanana',stalkOverlay:'TikTok Stalker'};
  document.querySelectorAll('.overlay').forEach(function(ov){
   var sheet=ov.querySelector('.sheet'); if(!sheet)return;
   var head=sheet.querySelector('.sheet-head .path'); if(head&&titles[ov.id])head.textContent=titles[ov.id];

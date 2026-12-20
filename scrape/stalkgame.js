@@ -46,106 +46,66 @@ async function fetchJson(url, options, timeoutMs) {
   return { status: resp.status, data, text };
 }
 
-async function garena(input) {
-  const username = String(input || "").trim().replace(/^@+/, "").split(/[/?#\s]/)[0];
-  if (!/^[A-Za-z][A-Za-z0-9_]{3,11}$/.test(username)) {
-    throw bad("Username Garena tidak valid. Pakai 4-12 karakter, mulai huruf, hanya huruf/angka/underscore.", 400);
-  }
-  const key = "garena:" + username.toLowerCase();
-  const cached = cacheGet(key);
-  if (cached) {
-    if (cached.errorMessage) throw bad(cached.errorMessage, 502);
-    return cached;
-  }
-  const attempts = [
-    ["auth.garena.com", "10100"],
-    ["sso.garena.com", "10100"],
-    ["auth.garena.com", "100082"],
-    ["sso.garena.com", "100082"]
-  ];
-  const started = Date.now();
-  const outcome = await new Promise((resolve) => {
-    let pending = attempts.length;
-    let blocked = false;
-    let settled = false;
-    const finish = (value) => {
-      if (settled) return;
-      settled = true;
-      resolve(value);
-    };
-    const timer = setTimeout(() => finish({ blocked }), 8000);
-    const done = () => {
-      pending--;
-      if (pending <= 0) {
-        clearTimeout(timer);
-        finish({ blocked });
-      }
-    };
-    for (const [host, appId] of attempts) {
-      (async () => {
-        try {
-          const url = "https://" + host + "/api/prelogin?app_id=" + appId + "&account=" + encodeURIComponent(username) + "&format=json&id=" + Date.now();
-          const { status, data, text } = await fetchJson(url, {
-            headers: { "User-Agent": UA, Accept: "application/json, text/plain, */*", Referer: "https://" + host + "/" }
-          }, 3000);
-          if (status === 403 || /captcha-delivery/i.test(text)) {
-            blocked = true;
-          } else if (data && data.error === "error_no_account") {
-            clearTimeout(timer);
-            finish({
-              result: {
-                username,
-                exists: false,
-                available: true,
-                nickname: null,
-                avatar: null,
-                region: null,
-                message: "Username Garena \"" + username + "\" tidak ditemukan, kemungkinan masih tersedia untuk didaftarkan.",
-                source: "garena_prelogin"
-              }
-            });
-            return;
-          } else if (data && (data.v1 || data.v2)) {
-            clearTimeout(timer);
-            finish({
-              result: {
-                username,
-                exists: true,
-                available: false,
-                nickname: null,
-                avatar: null,
-                region: null,
-                message: "Akun Garena \"" + username + "\" terdaftar.",
-                source: "garena_prelogin"
-              }
-            });
-            return;
-          } else if (data && data.error === "error_params") {
-            clearTimeout(timer);
-            finish({ invalid: true });
-            return;
-          }
-        } catch {}
-        done();
-      })();
-    }
-  });
-  if (outcome.result) return cacheSet(key, outcome.result);
-  if (outcome.invalid) throw bad("Username Garena tidak valid.", 400);
-  const message = outcome.blocked
-    ? "Garena lagi membatasi pengecekan dari server ini (verifikasi bot). Coba lagi beberapa menit lagi ya."
-    : "Pengecekan akun Garena gagal, coba lagi sebentar lagi.";
-  cacheSet(key, { errorMessage: message, elapsedMs: Date.now() - started }, 60 * 1000);
-  throw bad(message, 502);
-}
-
 function cleanValue(value) {
   if (value === undefined || value === null || value === "None" || value === "") return null;
   return value;
 }
 
+const FF_ICON_BASE = "https://cdn.jsdelivr.net/gh/AfnanTawsif/ff-catalog@main/Item-icons/";
+const PET_NAMES = {
+  1300000001: "Kitty",
+  1300000113: "Dreki"
+};
+
+function ffIconUrl(itemId) {
+  const id = cleanValue(itemId);
+  if (!id || !/^\d+$/.test(String(id))) return null;
+  return FF_ICON_BASE + String(id) + ".webp";
+}
+
+function ffIconUrls(itemIds) {
+  if (!Array.isArray(itemIds)) return [];
+  return itemIds.map((itemId) => ({ id: cleanValue(itemId), url: ffIconUrl(itemId) })).filter((item) => item.id);
+}
+
+function petName(pet, data) {
+  const fromSource = cleanValue(data.pet_name || (pet && pet.name));
+  if (fromSource && fromSource !== "Active Pet") return fromSource;
+  const petId = cleanValue(data.pet_id || (pet && pet.id));
+  return PET_NAMES[petId] || null;
+}
+
+function normalizePet(data) {
+  const pet = data.pet && typeof data.pet === "object" ? data.pet : null;
+  const petId = cleanValue(data.pet_id || (pet && pet.id));
+  if (!pet && !petId) return null;
+  const skinId = cleanValue(data.pet_skin_id || (pet && pet.skin_id));
+  return {
+    id: petId,
+    name: petName(pet, data),
+    level: cleanValue(data.pet_level || (pet && pet.level)),
+    exp: cleanValue(data.pet_exp || (pet && pet.exp)),
+    is_selected: cleanValue(data.pet_is_selected !== undefined && data.pet_is_selected !== null ? Boolean(data.pet_is_selected) : pet && pet.is_selected),
+    skill_id: cleanValue(data.pet_selected_skill_id || (pet && pet.skill_id)),
+    skin_id: skinId,
+    type: cleanValue(data.pet_type || (pet && pet.type)),
+    image_url: ffIconUrl(petId),
+    skin_url: ffIconUrl(skinId)
+  };
+}
+
+function normalizeEquipment(data) {
+  const equipment = data.equipment && typeof data.equipment === "object" ? { ...data.equipment } : null;
+  if (!equipment) return null;
+  equipment.outfit_images = ffIconUrls(equipment.outfits);
+  equipment.weapon_images = ffIconUrls(equipment.weapons);
+  return equipment;
+}
+
 function normalizeFf(data, id, region) {
   const guild = data.guild && typeof data.guild === "object" ? data.guild : {};
+  const avatarId = cleanValue(data.equipped_avatar_id || data.avatar_id);
+  const bannerId = cleanValue(data.equipped_banner_id || data.banner_id);
   return {
     id: String(data.uid || data.id || id),
     uid: String(data.uid || data.id || id),
@@ -160,14 +120,28 @@ function normalizeFf(data, id, region) {
     signature: cleanValue(data.signature),
     bio: cleanValue(data.signature),
     avatar_id: cleanValue(data.avatar_id),
-    banner_id: cleanValue(data.banner_id),
+    equipped_avatar_id: avatarId,
+    avatar_url: cleanValue(data.avatar_url) || ffIconUrl(avatarId),
+    banner_id: bannerId,
+    banner_url: cleanValue(data.banner_image || data.banner_url) || ffIconUrl(bannerId),
     badge_id: cleanValue(data.badge_id),
     bp_badges: cleanValue(data.bp_badges),
     prime_level: cleanValue(data.prime_level),
     celebrity_status: cleanValue(data.celebrity_status),
+    title_id: cleanValue(data.title),
+    pin_id: cleanValue(data.pin_id),
+    gender: cleanValue(data.gender),
+    language: cleanValue(data.language),
+    mode_prefer: cleanValue(data.mode_prefer),
+    honor_score: cleanValue(data.honor_score),
+    days_old: cleanValue(data.days_old),
+    diamond_cost: cleanValue(data.diamond_cost),
+    has_elite_pass: cleanValue(data.has_elite_pass),
+    booyah_pass: cleanValue(data.booyah_pass),
+    fire_pass: cleanValue(data.fire_pass),
     credit_score: cleanValue(data.credit_score),
     season_id: cleanValue(data.season_id),
-    release_version: cleanValue(data.release_version),
+    release_version: cleanValue(data.release_version || data.most_recent_ob),
     created_at: cleanValue(data.created_at),
     last_login: cleanValue(data.last_login),
     battle_royale: data.battle_royale || null,
@@ -181,10 +155,27 @@ function normalizeFf(data, id, region) {
       owner_id: cleanValue(guild.owner_id),
       leader_name: cleanValue(guild.leader_name),
       leader_uid: cleanValue(guild.leader_uid),
-      leader_level: cleanValue(guild.leader_level)
+      leader_level: cleanValue(guild.leader_level),
+      leader_likes: cleanValue(guild.leader_likes),
+      leader_region: cleanValue(guild.leader_region),
+      leader_avatar_id: cleanValue(guild.leader_avatar_id),
+      leader_avatar_url: ffIconUrl(guild.leader_avatar_id),
+      leader_banner_id: cleanValue(guild.leader_banner_id),
+      leader_banner_url: ffIconUrl(guild.leader_banner_id),
+      leader_badge_id: cleanValue(guild.leader_badge_id),
+      leader_bp_badges: cleanValue(guild.leader_bp_badges),
+      leader_br_rank: cleanValue(guild.leader_br_rank),
+      leader_br_max_rank: cleanValue(guild.leader_br_max_rank),
+      leader_br_points: cleanValue(guild.leader_br_points),
+      leader_cs_rank: cleanValue(guild.leader_cs_rank),
+      leader_cs_max_rank: cleanValue(guild.leader_cs_max_rank),
+      leader_cs_points: cleanValue(guild.leader_cs_points),
+      leader_created_at: cleanValue(guild.leader_created_at),
+      leader_last_login: cleanValue(guild.leader_last_login),
+      leader_has_elite_pass: cleanValue(guild.leader_has_elite_pass)
     } : null,
-    pet: data.pet || (data.pet_id ? { id: data.pet_id, level: cleanValue(data.pet_level), skin_id: cleanValue(data.pet_skin_id) } : null),
-    equipment: data.equipment || null,
+    pet: normalizePet(data),
+    equipment: normalizeEquipment(data),
     source: "ff_public_profile"
   };
 }
@@ -218,13 +209,13 @@ async function ffFromCodashop(id, region) {
   const fields = data.confirmationFields || {};
   const nickname = (fields.roles && fields.roles[0] && fields.roles[0].role) || fields.username || null;
   if (data.errorCode === "" && nickname) {
-    return { id, uid: id, nickname, name: nickname, region, region_name: null, region_flag: null, level: null, exp: null, likes: null, signature: null, bio: null, avatar_id: null, banner_id: null, badge_id: null, bp_badges: null, prime_level: null, celebrity_status: null, credit_score: null, season_id: null, release_version: null, created_at: null, last_login: null, battle_royale: null, clash_squad: null, guild: null, pet: null, equipment: null, source: "codashop_validation" };
+    return { id, uid: id, nickname, name: nickname, region, region_name: null, region_flag: null, level: null, exp: null, likes: null, signature: null, bio: null, avatar_id: null, equipped_avatar_id: null, avatar_url: null, banner_id: null, banner_url: null, badge_id: null, bp_badges: null, prime_level: null, celebrity_status: null, title_id: null, pin_id: null, gender: null, language: null, mode_prefer: null, honor_score: null, days_old: null, diamond_cost: null, has_elite_pass: null, booyah_pass: null, fire_pass: null, credit_score: null, season_id: null, release_version: null, created_at: null, last_login: null, battle_royale: null, clash_squad: null, guild: null, pet: null, equipment: null, source: "codashop_validation" };
   }
   if (Number(data.errorCode) === 12) {
     throw bad("ID Free Fire \"" + id + "\" tidak ditemukan. Cek lagi ID dan region-nya ya.", 404);
   }
   if (Number(data.errorCode) === 24) {
-    return { id, uid: id, nickname: null, name: null, region, region_name: null, region_flag: null, level: null, exp: null, likes: null, signature: null, bio: null, avatar_id: null, banner_id: null, badge_id: null, bp_badges: null, prime_level: null, celebrity_status: null, credit_score: null, season_id: null, release_version: null, created_at: null, last_login: null, battle_royale: null, clash_squad: null, guild: null, pet: null, equipment: null, exists: true, message: "ID terdaftar, tapi nickname tidak bisa dibaca dari region topup ini.", source: "codashop_validation" };
+    return { id, uid: id, nickname: null, name: null, region, region_name: null, region_flag: null, level: null, exp: null, likes: null, signature: null, bio: null, avatar_id: null, equipped_avatar_id: null, avatar_url: null, banner_id: null, banner_url: null, badge_id: null, bp_badges: null, prime_level: null, celebrity_status: null, title_id: null, pin_id: null, gender: null, language: null, mode_prefer: null, honor_score: null, days_old: null, diamond_cost: null, has_elite_pass: null, booyah_pass: null, fire_pass: null, credit_score: null, season_id: null, release_version: null, created_at: null, last_login: null, battle_royale: null, clash_squad: null, guild: null, pet: null, equipment: null, exists: true, message: "ID terdaftar, tapi nickname tidak bisa dibaca dari region topup ini.", source: "codashop_validation" };
   }
   return null;
 }
@@ -237,7 +228,7 @@ async function ffFromGopay(id, region) {
   }, 8000);
   const nickname = data && data.data && (data.data.userAccount || data.data.username || data.data.nickname);
   if (!nickname) return null;
-  return { id, uid: id, nickname, name: nickname, region, region_name: null, region_flag: null, level: null, exp: null, likes: null, signature: null, bio: null, avatar_id: null, banner_id: null, badge_id: null, bp_badges: null, prime_level: null, celebrity_status: null, credit_score: null, season_id: null, release_version: null, created_at: null, last_login: null, battle_royale: null, clash_squad: null, guild: null, pet: null, equipment: null, source: "gopay_validation" };
+  return { id, uid: id, nickname, name: nickname, region, region_name: null, region_flag: null, level: null, exp: null, likes: null, signature: null, bio: null, avatar_id: null, equipped_avatar_id: null, avatar_url: null, banner_id: null, banner_url: null, badge_id: null, bp_badges: null, prime_level: null, celebrity_status: null, title_id: null, pin_id: null, gender: null, language: null, mode_prefer: null, honor_score: null, days_old: null, diamond_cost: null, has_elite_pass: null, booyah_pass: null, fire_pass: null, credit_score: null, season_id: null, release_version: null, created_at: null, last_login: null, battle_royale: null, clash_squad: null, guild: null, pet: null, equipment: null, source: "gopay_validation" };
 }
 
 async function ff(input, regionInput) {
@@ -317,4 +308,4 @@ async function ff(input, regionInput) {
   throw bad("Profil Free Fire lagi lambat dibaca, coba lagi sebentar lagi ya.", 502);
 }
 
-module.exports = { garena, ff };
+module.exports = { ff };

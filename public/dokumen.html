@@ -804,7 +804,7 @@ header{top:6px;padding:6px 12px 0}
 <h3>Spotify Cover</h3><p class="desc">Gambar Now Playing Spotify dari link track</p><div class="endpoint-row"><code>GET /canvas/spotifycover?url=</code><span class="method">GET</span><button class="try" onclick="openSpotifySheet()">▶ TRY</button></div><button class="copyendpoint" onclick="copyCardEndpoint(this,'/canvas/spotifycover?url=')">📋 Copy Endpoint</button>
 </article>
 
-<div class="cat-sec pink" id="cat-stalker" data-cathead="stalker"><span class="ic">◆</span><h2>Stalker</h2><span class="count">4 endpoint</span></div>
+<div class="cat-sec pink" id="cat-stalker" data-cathead="stalker"><span class="ic">◆</span><h2>Stalker</h2><span class="count">6 endpoint</span></div>
 <article class="card" data-cat="stalker" data-name="tiktok stalker stalk profil username followers">
 <h3>TikTok Stalker</h3><p class="desc">Profil, followers, following + likes</p><div class="endpoint-row"><code>/stalker/tiktok?username=</code><span class="method">GET</span><button class="try" onclick="openStalkSheet()">▶ TRY</button></div><button class="copyendpoint" onclick="copyCardEndpoint(this,'/stalker/tiktok?username=')">📋 Copy Endpoint</button>
 </article>
@@ -816,6 +816,12 @@ header{top:6px;padding:6px 12px 0}
 </article>
 <article class="card" data-cat="stalker" data-name="instagram stalker stalk ig profil username followers bio postingan reels">
 <h3>Instagram Stalker</h3><p class="desc">Profil IG lengkap, bio, postingan + reels</p><div class="endpoint-row"><code>/stalker/instagram?username=</code><span class="method">GET</span><button class="try" onclick="openStalkIgSheet()">▶ TRY</button></div><button class="copyendpoint" onclick="copyCardEndpoint(this,'/stalker/instagram?username=')">📋 Copy Endpoint</button>
+</article>
+<article class="card" data-cat="stalker" data-name="garena stalker stalk cek akun username tersedia">
+<h3>Garena Stalker</h3><p class="desc">Cek username Garena terdaftar / tersedia</p><div class="endpoint-row"><code>/stalker/garena?username=</code><span class="method">GET</span><button class="try" onclick="openStalkGarenaSheet()">▶ TRY</button></div><button class="copyendpoint" onclick="copyCardEndpoint(this,'/stalker/garena?username=')">📋 Copy Endpoint</button>
+</article>
+<article class="card" data-cat="stalker" data-name="ff free fire stalker stalk profil id nickname level region guild">
+<h3>Free Fire Stalker</h3><p class="desc">Profil FF dari ID, nickname, level + guild</p><div class="endpoint-row"><code>/stalker/ff?id=&amp;region=ID</code><span class="method">GET</span><button class="try" onclick="openStalkFfSheet()">▶ TRY</button></div><button class="copyendpoint" onclick="copyCardEndpoint(this,'/stalker/ff?id=&region=ID')">📋 Copy Endpoint</button>
 </article>
 
 </div>
@@ -1978,6 +1984,72 @@ header{top:6px;padding:6px 12px 0}
 <button class="copybtn" onclick="copyStalkIgCode(this)">Salin</button>
 </div>
 <pre id="stalkIgCodeOut"></pre>
+</div>
+</div>
+
+<div class="overlay" id="stalkGarenaOverlay" onclick="if(event.target===this)closestalkGarenaSheet()">
+<div class="sheet">
+<div class="grab"></div>
+<div class="sheet-head"><span class="method pink">GET</span><span class="path">/stalker/<em>garena</em></span><button class="close" onclick="closestalkGarenaSheet()">✕</button></div>
+<h3><u>Parameter</u> Request</h3>
+<table>
+<tr><th class="y">Parameter</th><th class="b">Contoh</th><th class="p">Wajib</th></tr>
+<tr><td><code>username</code></td><td>reycode</td><td><span class="req">Wajib*</span></td></tr>
+</table>
+<label class="flabel" for="stalkGarenaInput">Username Garena <i>*</i></label>
+<input class="field" id="stalkGarenaInput" placeholder="reycode">
+<p class="hint">Cek username Garena terdaftar atau masih tersedia. Tanpa password.</p>
+<div class="sheet-actions">
+<button class="reset" onclick="resetstalkGarenaSheet()">↻ Reset</button>
+<button class="send" id="stalkGarenaSendBtn" onclick="sendstalkGarenaRequest()">✈ Submit Query</button>
+</div>
+<div class="copyrow">
+<button onclick="copystalkGarenaEndpoint(this)">📋 Copy Endpoint</button>
+<button onclick="copystalkGarenaJson(this)">📋 Salin Response</button>
+</div>
+<p class="resp-note">⚡ Response JSON • Pakai API Key</p>
+<pre class="hidden" id="stalkGarenaResult"></pre>
+<div class="tabs">
+<button class="tab on" data-gtab="curl" onclick="setstalkGarenaTab('curl',this)">cURL</button>
+<button class="tab" data-gtab="node" onclick="setstalkGarenaTab('node',this)">Node.js</button>
+<button class="tab" data-gtab="fetch" onclick="setstalkGarenaTab('fetch',this)">JavaScript</button>
+<button class="tab" data-gtab="python" onclick="setstalkGarenaTab('python',this)">Python</button>
+<button class="copybtn" onclick="copystalkGarenaCode(this)">Salin</button>
+</div>
+<pre id="stalkGarenaCodeOut"></pre>
+</div>
+</div>
+
+<div class="overlay" id="stalkFfOverlay" onclick="if(event.target===this)closestalkFfSheet()">
+<div class="sheet">
+<div class="grab"></div>
+<div class="sheet-head"><span class="method pink">GET</span><span class="path">/stalker/<em>ff</em></span><button class="close" onclick="closestalkFfSheet()">✕</button></div>
+<h3><u>Parameter</u> Request</h3>
+<table>
+<tr><th class="y">Parameter</th><th class="b">Contoh</th><th class="p">Wajib</th></tr>
+<tr><td><code>id</code></td><td>116502997</td><td><span class="req">Wajib*</span></td></tr>
+</table>
+<label class="flabel" for="stalkFfInput">ID Free Fire <i>*</i></label>
+<input class="field" id="stalkFfInput" placeholder="116502997">
+<p class="hint">ID angka Free Fire. Region default ID, bisa tambah &amp;region=SG dan sebagainya.</p>
+<div class="sheet-actions">
+<button class="reset" onclick="resetstalkFfSheet()">↻ Reset</button>
+<button class="send" id="stalkFfSendBtn" onclick="sendstalkFfRequest()">✈ Submit Query</button>
+</div>
+<div class="copyrow">
+<button onclick="copystalkFfEndpoint(this)">📋 Copy Endpoint</button>
+<button onclick="copystalkFfJson(this)">📋 Salin Response</button>
+</div>
+<p class="resp-note">⚡ Response JSON • Pakai API Key</p>
+<pre class="hidden" id="stalkFfResult"></pre>
+<div class="tabs">
+<button class="tab on" data-fftab="curl" onclick="setstalkFfTab('curl',this)">cURL</button>
+<button class="tab" data-fftab="node" onclick="setstalkFfTab('node',this)">Node.js</button>
+<button class="tab" data-fftab="fetch" onclick="setstalkFfTab('fetch',this)">JavaScript</button>
+<button class="tab" data-fftab="python" onclick="setstalkFfTab('python',this)">Python</button>
+<button class="copybtn" onclick="copystalkFfCode(this)">Salin</button>
+</div>
+<pre id="stalkFfCodeOut"></pre>
 </div>
 </div>
 
@@ -4195,6 +4267,142 @@ document.getElementById('stalkIgUsername').addEventListener('input',renderStalkI
 if(location.hash==='#instagramstalker'||location.hash==='#stalkig'||location.hash==='#igstalker')openStalkIgSheet();
 renderStalkIgCode();
 
+var stalkGarenaTab='curl';
+var stalkGarenaLastJson=null;
+function stalkGarenaEndpointUrl(){
+  var u=document.getElementById('stalkGarenaInput').value.trim()||'reycode';
+  return withApiKey(location.origin+'/stalker/garena?username='+encodeURIComponent(u));
+}
+function stalkGarenaCodeText(){
+  var url=stalkGarenaEndpointUrl();
+  if(stalkGarenaTab==='curl')return 'curl "'+url+'"';
+  if(stalkGarenaTab==='node')return 'const axios = require("axios");\n\nconst { data } = await axios.get("'+url+'");\nconsole.log(data.result);';
+  if(stalkGarenaTab==='python')return 'import requests\n\ndata = requests.get(\"'+url+'\").json()\nprint(data[\"result\"])';
+  if(stalkGarenaTab==='php')return '<?php\n$data = json_decode(file_get_contents("'+url+'"), true);\nprint_r($data["result"]);';
+  return 'const res = await fetch("'+url+'");\nconst data = await res.json();\nconsole.log(data.result);';
+}
+function renderStalkGarenaCode(){var el=document.getElementById('stalkGarenaCodeOut');if(el)el.textContent=stalkGarenaCodeText();}
+function setStalkGarenaTab(name,btn){
+  stalkGarenaTab=name;
+  document.querySelectorAll('[data-gtab]').forEach(function(t){t.classList.remove('on')});
+  btn.classList.add('on');
+  renderStalkGarenaCode();
+}
+function copyStalkGarenaCode(btn){copyText(stalkGarenaCodeText(),btn,'Salin');}
+function copyStalkGarenaEndpoint(btn){copyText(stalkGarenaEndpointUrl(),btn,'📋 Copy Endpoint');}
+function copyStalkGarenaJson(btn){
+  var text=stalkGarenaLastJson?JSON.stringify(stalkGarenaLastJson,null,2):document.getElementById('stalkGarenaResult').textContent;
+  copyText(text||'{}',btn,'📋 Salin Response');
+}
+function openStalkGarenaSheet(){
+  document.getElementById('stalkGarenaOverlay').classList.add('open');
+  document.body.style.overflow='hidden';
+  renderStalkGarenaCode();
+}
+function closeStalkGarenaSheet(){
+  document.getElementById('stalkGarenaOverlay').classList.remove('open');
+  document.body.style.overflow='';
+}
+function resetStalkGarenaSheet(){
+  document.getElementById('stalkGarenaInput').value='';
+  stalkGarenaLastJson=null;
+  var r=document.getElementById('stalkGarenaResult');
+  r.classList.add('hidden');r.textContent='';
+  renderStalkGarenaCode();
+}
+function showStalkGarenaData(data){
+  stalkGarenaLastJson=data;
+  var r=document.getElementById('stalkGarenaResult');
+  r.classList.remove('hidden');
+  r.textContent=JSON.stringify(data,null,2);
+  renderStalkGarenaCode();
+}
+function sendStalkGarenaRequest(){
+  var u=document.getElementById('stalkGarenaInput').value.trim();
+  var btn=document.getElementById('stalkGarenaSendBtn');
+  var r=document.getElementById('stalkGarenaResult');
+  r.classList.remove('hidden');
+  if(!u){showStalkGarenaData({status:false,creator:'ReyCode',message:'Parameter wajib diisi.'});return;}
+  btn.disabled=true;btn.textContent='Mencari...';
+  startConsoleProgress(r,'Memproses request...');
+  apiFetch(stalkGarenaEndpointUrl())
+    .then(function(res){return parseApiJson(res)})
+    .then(function(data){showStalkGarenaData(data);})
+    .catch(function(e){showStalkGarenaData({status:false,creator:'ReyCode',message:String(e)});})
+    .finally(function(){btn.disabled=false;btn.textContent='✈ Submit Query';});
+}
+document.getElementById('stalkGarenaInput').addEventListener('input',renderStalkGarenaCode);
+if(location.hash==='#garenastalker'||location.hash==='#stalkgarena')openStalkGarenaSheet();
+renderStalkGarenaCode();
+
+var stalkFfTab='curl';
+var stalkFfLastJson=null;
+function stalkFfEndpointUrl(){
+  var u=document.getElementById('stalkFfInput').value.trim()||'116502997';
+  return withApiKey(location.origin+'/stalker/ff?region=ID&id='+encodeURIComponent(u));
+}
+function stalkFfCodeText(){
+  var url=stalkFfEndpointUrl();
+  if(stalkFfTab==='curl')return 'curl "'+url+'"';
+  if(stalkFfTab==='node')return 'const axios = require("axios");\n\nconst { data } = await axios.get("'+url+'");\nconsole.log(data.result);';
+  if(stalkFfTab==='python')return 'import requests\n\ndata = requests.get(\"'+url+'\").json()\nprint(data[\"result\"])';
+  if(stalkFfTab==='php')return '<?php\n$data = json_decode(file_get_contents("'+url+'"), true);\nprint_r($data["result"]);';
+  return 'const res = await fetch("'+url+'");\nconst data = await res.json();\nconsole.log(data.result);';
+}
+function renderStalkFfCode(){var el=document.getElementById('stalkFfCodeOut');if(el)el.textContent=stalkFfCodeText();}
+function setStalkFfTab(name,btn){
+  stalkFfTab=name;
+  document.querySelectorAll('[data-fftab]').forEach(function(t){t.classList.remove('on')});
+  btn.classList.add('on');
+  renderStalkFfCode();
+}
+function copyStalkFfCode(btn){copyText(stalkFfCodeText(),btn,'Salin');}
+function copyStalkFfEndpoint(btn){copyText(stalkFfEndpointUrl(),btn,'📋 Copy Endpoint');}
+function copyStalkFfJson(btn){
+  var text=stalkFfLastJson?JSON.stringify(stalkFfLastJson,null,2):document.getElementById('stalkFfResult').textContent;
+  copyText(text||'{}',btn,'📋 Salin Response');
+}
+function openStalkFfSheet(){
+  document.getElementById('stalkFfOverlay').classList.add('open');
+  document.body.style.overflow='hidden';
+  renderStalkFfCode();
+}
+function closeStalkFfSheet(){
+  document.getElementById('stalkFfOverlay').classList.remove('open');
+  document.body.style.overflow='';
+}
+function resetStalkFfSheet(){
+  document.getElementById('stalkFfInput').value='';
+  stalkFfLastJson=null;
+  var r=document.getElementById('stalkFfResult');
+  r.classList.add('hidden');r.textContent='';
+  renderStalkFfCode();
+}
+function showStalkFfData(data){
+  stalkFfLastJson=data;
+  var r=document.getElementById('stalkFfResult');
+  r.classList.remove('hidden');
+  r.textContent=JSON.stringify(data,null,2);
+  renderStalkFfCode();
+}
+function sendStalkFfRequest(){
+  var u=document.getElementById('stalkFfInput').value.trim();
+  var btn=document.getElementById('stalkFfSendBtn');
+  var r=document.getElementById('stalkFfResult');
+  r.classList.remove('hidden');
+  if(!u){showStalkFfData({status:false,creator:'ReyCode',message:'Parameter wajib diisi.'});return;}
+  btn.disabled=true;btn.textContent='Mencari...';
+  startConsoleProgress(r,'Memproses request...');
+  apiFetch(stalkFfEndpointUrl())
+    .then(function(res){return parseApiJson(res)})
+    .then(function(data){showStalkFfData(data);})
+    .catch(function(e){showStalkFfData({status:false,creator:'ReyCode',message:String(e)});})
+    .finally(function(){btn.disabled=false;btn.textContent='✈ Submit Query';});
+}
+document.getElementById('stalkFfInput').addEventListener('input',renderStalkFfCode);
+if(location.hash==='#ffstalker'||location.hash==='#stalkff')openStalkFfSheet();
+renderStalkFfCode();
+
 setupApiKeyFields();
 
 var buyState={limit:50,planOn:false,plan:'premium',days:30,orderId:null,poll:null};
@@ -4306,7 +4514,9 @@ showPageView();
   '/stalker/tiktok':['TikTok Stalker','Profil, followers, following + likes','/stalker/tiktok?username='],
   '/stalker/x':['X Stalker','Detail akun X, followers + following','/stalker/x?username='],
   '/stalker/threads':['Threads Stalker','Profil Threads, followers + jumlah utas','/stalker/threads?username='],
-  '/stalker/instagram':['Instagram Stalker','Profil IG lengkap, bio, postingan + reels','/stalker/instagram?username=']
+  '/stalker/instagram':['Instagram Stalker','Profil IG lengkap, bio, postingan + reels','/stalker/instagram?username='],
+  '/stalker/garena':['Garena Stalker','Cek username Garena terdaftar / tersedia','/stalker/garena?username='],
+  '/stalker/ff':['Free Fire Stalker','Profil FF dari ID, nickname, level + guild','/stalker/ff?id=&region=ID']
  };
  document.querySelectorAll('#cards .card').forEach(function(card){
   var pathEl=card.querySelector('.path'); if(!pathEl)return;
@@ -4318,7 +4528,7 @@ showPageView();
   var methodEl=card.querySelector('.method');var methodText=methodEl?methodEl.textContent.trim():'GET';
   card.innerHTML='<h3>'+data[0]+'</h3><p class="desc">'+data[1]+'</p><div class="endpoint-row"><code>'+data[2]+'</code><span class="method">'+methodText+'</span><button class="try" onclick="'+tryOn+'">▶ TRY</button></div>'+(copyOn?'<button class="copyendpoint" onclick="'+copyOn+'">📋 Copy Endpoint</button>':'');
  });
- var titles={overlay:'Download TikTok',igOverlay:'Download Instagram',ytDlOverlay:'YouTube Download',ytMusOverlay:'YouTube Musik',ytSearchOverlay:'YouTube Search',lyricOverlay:'Lyricdev',carOverlay:'Car Display',ffOverlay:'Fake FF',amOverlay:'AM Finder',tmOverlay:'TempMail',hdOverlay:'HD Gambar',nbOverlay:'NanoBanana',ktjOverlay:'KTJ Kartu Jomok',fcandroOverlay:'Fake Call Android',fciosOverlay:'Fake Call iOS',igqcOverlay:'IG Quote Chat',postigOverlay:'Post IG',stalkOverlay:'TikTok Stalker',stalkXOverlay:'X Stalker',stalkThreadsOverlay:'Threads Stalker'};
+ var titles={overlay:'Download TikTok',igOverlay:'Download Instagram',ytDlOverlay:'YouTube Download',ytMusOverlay:'YouTube Musik',ytSearchOverlay:'YouTube Search',lyricOverlay:'Lyricdev',carOverlay:'Car Display',ffOverlay:'Fake FF',amOverlay:'AM Finder',tmOverlay:'TempMail',hdOverlay:'HD Gambar',nbOverlay:'NanoBanana',ktjOverlay:'KTJ Kartu Jomok',fcandroOverlay:'Fake Call Android',fciosOverlay:'Fake Call iOS',igqcOverlay:'IG Quote Chat',postigOverlay:'Post IG',stalkOverlay:'TikTok Stalker',stalkXOverlay:'X Stalker',stalkThreadsOverlay:'Threads Stalker',stalkIgOverlay:'Instagram Stalker',stalkGarenaOverlay:'Garena Stalker',stalkFfOverlay:'Free Fire Stalker'};
  document.querySelectorAll('.overlay').forEach(function(ov){
   var sheet=ov.querySelector('.sheet'); if(!sheet)return;
   var head=sheet.querySelector('.sheet-head .path'); if(head&&titles[ov.id])head.textContent=titles[ov.id];

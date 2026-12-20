@@ -130,6 +130,10 @@ async function stalkml(idInput, zoneInput, usernameInput) {
     throw bad("Sumber validasi Mobile Legends lagi tidak bisa dihubungi" + (lastErr ? " (" + lastErr.message + ")" : "") + ", coba lagi sebentar lagi ya.", 502);
   }
   const result = {
+    id,
+    uid: id,
+    zone_id: zone,
+    server_id: zone,
     nickname: found.nickname,
     name: found.nickname,
     username: found.nickname,

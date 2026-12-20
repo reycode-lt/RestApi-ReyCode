@@ -133,3 +133,4 @@ Supported By Muse • By ReyCodeDGTL
 - UI cream manga per kategori: docs per kategori (Download/Tools/Canvas/Stalker), dashboard API key + pilih paket sebagai halaman tombol sendiri, System Info Server + jam realtime WIB di hamburger, modal TRY (cURL/JavaScript/Python/PHP/Node.js + Salin Response + Submit Query), profile, system, dan bottom nav Home/Docs/Snippets/Dashboard/Status.
 - Ukuran UI sedang (docs/profile/system lebih ramping) + fix lyricdev: status/video tetap kebaca setelah restart, kuota balik kalau render gagal, cooldown hanya setelah sukses, polling web retry + validasi start/end.
 - Harga paket per bulan: Premium Rp7rb/bulan, VIP Rp20rb/bulan + panel owner `/owner` buat atur masa aktif pembeli per bulan.
+- Preview upload gambar kecil kotak (HD + NanoBanana editimg), kotak response semua endpoint lebih besar dengan console progress saat request berjalan.

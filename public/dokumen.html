@@ -679,6 +679,13 @@ header{top:6px;padding:6px 12px 0}
 .menu-item .ic svg{width:22px;height:22px;display:block;fill:none;stroke:#17130c;stroke-width:2.25;stroke-linecap:round;stroke-linejoin:round}
 @media(max-width:560px){.bottomnav{bottom:8px!important;width:calc(100vw - 14px)!important;border-radius:22px!important;padding:6px 5px 5px!important}.bottomnav a{font-size:10.5px!important;border-radius:15px!important}.bottomnav .bic{width:23px!important;height:23px!important}.bottomnav .bic svg{width:21px;height:21px}.bottomnav .crownnav{width:52px!important;height:52px!important;top:-16px!important;margin-bottom:-16px!important}.bottomnav .crownnav .blabel{top:55px!important;font-size:10.5px!important}.bottomnav .crownnav.on .blabel{top:53px!important}}
 </style>
+<style id="upload-console-progress">
+.sheet img.upload-preview{width:96px!important;height:96px!important;max-width:96px!important;aspect-ratio:1/1;object-fit:cover;display:block;background:#141414;border:3px solid var(--ink);border-radius:14px;box-shadow:4px 4px 0 var(--yellow);margin-top:10px}
+.sheet img.upload-preview.hidden{display:none!important}
+.sheet pre.response-pre{min-height:240px;max-height:460px;font-family:"JetBrains Mono",ui-monospace,monospace;white-space:pre-wrap;word-break:break-word}
+.sheet .carimage{max-height:340px;object-fit:contain}
+@media(max-width:560px){.sheet img.upload-preview{width:84px!important;height:84px!important;max-width:84px!important}.sheet pre.response-pre{min-height:220px;max-height:420px}}
+</style>
 </head>
 <body>
 <header><div class="head"><button class="iconbtn" onclick="openDrawer()" aria-label="Menu">☰</button><div class="logo">&lt;/&gt;</div><div><div class="brand">ReyCode</div><div style="font-size:9px;font-weight:950;letter-spacing:.06em">BUY LIMIT + PREMIUM VIP</div></div><span class="apibadge">API</span><div class="sp"></div><span class="online"><i></i><span>Online</span></span><a class="accountbtn" id="accountBtn" href="/auth/google"><span class="avatar">R</span><span>Login Google</span></a></div></header>
@@ -1164,7 +1171,7 @@ header{top:6px;padding:6px 12px 0}
 <input type="file" id="hdFile" accept="image/jpeg,image/png,image/webp" hidden onchange="chooseHdFile(event)">
 <button type="button" class="comicbtn" id="hdPickBtn" onclick="document.getElementById('hdFile').click()">Pilih Gambar</button>
 <p class="hint" id="hdFileName">Belum ada gambar dipilih. JPG, PNG, atau WebP, maksimal 10 MB.</p>
-<img class="carimage hidden" id="hdPreview" alt="Preview gambar">
+<img class="upload-preview hidden" id="hdPreview" alt="Preview gambar">
 <label class="flabel">Multiplier</label>
 <div style="display:flex;gap:9px">
 <button type="button" class="cattab on" data-hdmult="2" onclick="setHdMultiplier(2,this)">2x</button>
@@ -1219,7 +1226,7 @@ header{top:6px;padding:6px 12px 0}
 <input type="file" id="nbFile" accept="image/jpeg,image/png,image/webp" hidden onchange="chooseNbFile(event)">
 <button type="button" class="comicbtn" onclick="document.getElementById('nbFile').click()">Pilih Gambar</button>
 <p class="hint" id="nbFileName">Belum ada gambar dipilih. JPG, PNG, atau WebP, maksimal 10 MB.</p>
-<img class="carimage hidden" id="nbPreview" alt="Preview gambar">
+<img class="upload-preview hidden" id="nbPreview" alt="Preview gambar">
 </div>
 <label class="flabel">Model</label>
 <div style="display:flex;gap:9px;flex-wrap:wrap">
@@ -1386,6 +1393,29 @@ function parseApiJson(res){
     }
   });
 }
+
+function startConsoleProgress(el,label){
+  if(!el)return;
+  if(el._consoleTimer)clearInterval(el._consoleTimer);
+  var started=Date.now();
+  var steps=['Menyiapkan request...','Mengirim ke server ReyCode...','Server lagi memproses...','Menunggu response...','Hampir selesai, jangan tutup halaman ini yaa...'];
+  var last='';
+  function render(){
+    if(last&&el.textContent!==last){clearInterval(el._consoleTimer);el._consoleTimer=null;return;}
+    var sec=Math.floor((Date.now()-started)/1000);
+    var step=Math.min(steps.length-1,Math.floor(sec/4));
+    var filled=Math.min(18,2+Math.floor(sec/2));
+    var bar='█'.repeat(filled)+'░'.repeat(18-filled);
+    var lines=['> ReyCode API Console','> '+(label||'Memproses request...'),''];
+    for(var i=0;i<=step;i++)lines.push((i<step?'[✓] ':'[•] ')+steps[i]);
+    lines.push('','['+bar+'] '+sec+' detik','> Loading'+'.'.repeat(1+(sec%3)));
+    last=lines.join('\n');
+    el.textContent=last;
+    el.scrollTop=el.scrollHeight;
+  }
+  render();
+  el._consoleTimer=setInterval(render,1000);
+}
 function renderAllCode(){[renderCode,renderIgCode,renderLyricCode,renderCarCode,renderFfCode,renderAmCode,renderTmCode,renderHdCode,renderNbCode,renderStalkCode].forEach(function(fn){try{fn();}catch(e){}});}
 function syncApiKeyFields(){document.querySelectorAll('.apikey-field').forEach(function(input){if(document.activeElement!==input)input.value=currentApiKey;});}
 function setApiKeyValue(value){currentApiKey=String(value||'').trim();syncApiKeyFields();renderAllCode();}
@@ -1495,7 +1525,7 @@ function sendRequest(){
   r.classList.remove('hidden');
   if(!u){r.textContent=JSON.stringify({status:false,creator:'ReyCode',message:'Parameter url wajib diisi.'},null,2);return;}
   btn.disabled=true;btn.textContent='Mengirim...';
-  r.textContent='Loading...';
+  startConsoleProgress(r,'Memproses request...');
   apiFetch(endpointUrl())
     .then(function(res){return parseApiJson(res)})
     .then(function(data){r.textContent=JSON.stringify(data,null,2);renderCode();})
@@ -1504,7 +1534,7 @@ function sendRequest(){
 }
 function tryStatus(){
   var out=document.getElementById('statusOut');
-  out.classList.remove('hidden');out.textContent='Loading...';
+  out.classList.remove('hidden');startConsoleProgress(out,'Cek status server...');
   fetch('/status').then(function(res){return parseApiJson(res)})
     .then(function(data){out.textContent=JSON.stringify(data,null,2);})
     .catch(function(e){out.textContent=String(e);});
@@ -1638,7 +1668,7 @@ function sendLyricRequest(){
   lyricPollTries=0;
   if(lyricPoll)clearTimeout(lyricPoll);
   btn.disabled=true;btn.textContent='Mengirim...';
-  r.textContent='Loading...';
+  startConsoleProgress(r,'Memproses request...');
   apiFetch(lyricEndpointUrl())
     .then(function(res){return parseApiJson(res)})
     .then(function(data){
@@ -1724,7 +1754,7 @@ function sendCarRequest(){
   r.classList.remove('hidden');
   if(!text){showCarData({status:false,creator:'ReyCode',message:'Parameter text wajib diisi.'});return;}
   btn.disabled=true;btn.textContent='Membuat gambar...';
-  r.textContent='Loading...';
+  startConsoleProgress(r,'Memproses request...');
   apiFetch(carEndpointUrl())
     .then(function(res){return parseApiJson(res)})
     .then(function(data){showCarData(data);})
@@ -1843,7 +1873,7 @@ function sendFfRequest(){
     }
   }
   btn.disabled=true;btn.textContent='Membuat gambar...';
-  r.textContent='Loading...';
+  startConsoleProgress(r,'Memproses request...');
   apiFetch(ffEndpointUrl())
     .then(function(res){return parseApiJson(res)})
     .then(function(data){showFfData(data);})
@@ -1925,7 +1955,7 @@ function sendAmRequest(){
   r.classList.remove('hidden');
   if(!u){showAmData({status:false,creator:'ReyCode',message:'Parameter url wajib diisi.'});return;}
   btn.disabled=true;btn.textContent='Mencari preset...';
-  r.textContent='Loading...';
+  startConsoleProgress(r,'Memproses request...');
   apiFetch(amEndpointUrl())
     .then(function(res){return parseApiJson(res)})
     .then(function(data){showAmData(data);})
@@ -2021,7 +2051,7 @@ function sendTmRequest(){
   if((action==='inbox'||action==='mail')&&!address){showTmData({status:false,creator:'ReyCode',message:'Parameter address wajib diisi.'});return;}
   if(action==='mail'&&!id){showTmData({status:false,creator:'ReyCode',message:'Parameter id wajib diisi.'});return;}
   btn.disabled=true;btn.textContent='Mengirim...';
-  r.classList.remove('hidden');r.textContent='Loading...';
+  r.classList.remove('hidden');startConsoleProgress(r,'Memproses request...');
   apiFetch(tmEndpointUrl())
     .then(function(res){return parseApiJson(res)})
     .then(function(data){showTmData(data);})
@@ -2061,7 +2091,7 @@ function sendIgRequest(){
   r.classList.remove('hidden');
   if(!u){r.textContent=JSON.stringify({status:false,creator:'ReyCode',message:'Parameter url wajib diisi.'},null,2);return;}
   btn.disabled=true;btn.textContent='Mengirim...';
-  r.textContent='Loading...';
+  startConsoleProgress(r,'Memproses request...');
   apiFetch(igEndpointUrl())
     .then(function(res){return parseApiJson(res)})
     .then(function(data){r.textContent=JSON.stringify(data,null,2);renderIgCode();})
@@ -2161,7 +2191,7 @@ function sendHdRequest(){
   form.append('file',file);
   form.append('multiplier',String(hdMultiplier));
   btn.disabled=true;btn.textContent='Memproses HD...';
-  r.textContent='Loading...';
+  startConsoleProgress(r,'Upload gambar + memproses HD '+hdMultiplier+'x...');
   apiFetch(hdEndpointUrl(),{method:'POST',body:form})
     .then(function(res){return parseApiJson(res)})
     .then(function(data){showHdData(data);})
@@ -2254,7 +2284,7 @@ function sendNbRequest(){
   form.append('quality',nbQuality);
   btn.disabled=true;btn.textContent='Memproses NanoBanana...';
   var r=document.getElementById('nbResult');
-  r.classList.remove('hidden');r.textContent='Loading... proses bisa 30-120 detik yaa.';
+  r.classList.remove('hidden');startConsoleProgress(r,'Memproses NanoBanana, bisa 30-120 detik...');
   apiFetch(nbEndpointUrl(),{method:'POST',body:form})
     .then(function(res){return parseApiJson(res)})
     .then(function(data){showNbData(data);})
@@ -2331,7 +2361,7 @@ function sendStalkRequest(){
   r.classList.remove('hidden');
   if(!u){showStalkData({status:false,creator:'ReyCode',message:'Parameter username wajib diisi.'});return;}
   btn.disabled=true;btn.textContent='Mencari profil...';
-  r.textContent='Loading...';
+  startConsoleProgress(r,'Memproses request...');
   apiFetch(stalkEndpointUrl())
     .then(function(res){return parseApiJson(res)})
     .then(function(data){showStalkData(data);})

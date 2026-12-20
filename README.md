@@ -63,6 +63,7 @@ Setup pemilik: buat OAuth Client ID tipe Web application di Google Cloud Console
 | GET | `/stalker/instagram?username=` | Profil Instagram publik lengkap dari username/@/link instagram.com: bio, followers/following/posts, highlight, postingan + reels terbaru publik ter-enrich (thumbnail, likes, comments, views bila publik, timestamp, dimensi, carousel, owner, lokasi), tagged/reposts bila publik, response JSON + avatar |
 | GET | `/stalker/ff?id=&region=ID` | Stalk Free Fire dari ID: nickname, region, level, exp, likes, signature, avatar_url/banner_url dari ID item, prime/celebrity/title, rank BR/CS, guild + leader, pet nama asli bila dikenal + gambar, equipment + gambar outfit/weapon bila publik, response JSON |
 | GET | `/stalker/roblox?username=` | Stalk Roblox dari username/ID/link: display name, bio, tanggal buat, banned/verified, avatar headshot/full/bust, friends/followers/following, groups + role, badges, games buatan user, favorites, presence, premium, username history, inventory, currently wearing bila publik (field yang butuh login Roblox jadi null), response JSON |
+| GET | `/stalker/ml?id=&zone=` | Stalk Mobile Legends dari ID + Zone (zone = angka dalam kurung di profil game; username saja belum bisa dicari publik, username opsional buat cek cocok): nickname + region/country dari validasi topup publik GoPay Games, level/rank/hero/win rate/avatar/squad tidak publik jadi null, response JSON |
 | GET | `/status` | Status server dan daftar endpoint |
 | GET | `/riwayat` | Halaman Riwayat hit; JSON bila `Accept: application/json` |
 | GET | `/api/riwayat` | Data JSON riwayat hit tiap endpoint dan total hit |
@@ -141,6 +142,7 @@ Buka `http://localhost:2006/docs`. Host, port, dan baseUrl diatur di `config.js`
 - `scrape/cardisplay.js` — canvas car display
 - `scrape/fakeff.js` — canvas fake FF lobby
 - `scrape/stalkroblox.js` — stalk Roblox dari API resmi publik Roblox
+- `scrape/stalkml.js` — stalk Mobile Legends dari validasi publik GoPay Games
 - `scrape/nanobanana.js` — NanoBanana text2img + editimg upload
 - `scrape/ktj.js` — canvas KTJ Kartu Keterangan Jomok (credit Ditzzx, font di `scrape/fonts/`, hasil di `results/ktj/`, 24 jam)
 - `scrape/fakecall.js` — canvas Fake Call Android + iOS (credit Rin imup, template + emoji Apple di `scrape/assets/`, font Roboto di `scrape/fonts/`, hasil di `results/fakecall/`, 24 jam; file biner asset/font tidak ikut snapshot GitHub, salin manual ke lokasi tersebut)

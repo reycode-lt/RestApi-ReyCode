@@ -775,7 +775,7 @@ header{top:6px;padding:6px 12px 0}
 <div class="card-actions"><button class="try" onclick="openHdSheet()">Coba Endpoint →</button><button class="jsonbtn" onclick="openHdSheet()">&lt;/&gt; JSON</button><button class="copyendpoint" onclick="copyCardEndpoint(this,'/tools/hd')">📋 Copy Endpoint</button></div>
 </article>
 
-<div class="cat-sec pink" id="cat-canvas" data-cathead="canvas"><span class="ic">◆</span><h2>Canvas</h2><span class="count">5 endpoint</span></div>
+<div class="cat-sec pink" id="cat-canvas" data-cathead="canvas"><span class="ic">◆</span><h2>Canvas</h2><span class="count">7 endpoint</span></div>
 <article class="card" data-cat="canvas" data-name="lyricdev lirik video lagu canvas">
 <div class="card-top"><span class="method pink">GET</span><span class="path">/canvas/<em>lyricdev</em></span><span class="active-badge">● Active</span></div>
 <p class="desc">Buat video lirik gaya code editor dari judul lagu. Hasilnya JSON + video yang bisa langsung diputar.</p>
@@ -809,6 +809,21 @@ header{top:6px;padding:6px 12px 0}
 <p class="desc">Buat Kartu Keterangan Jomok Kekaisaran Rongawi. Semua field opsional, kosong berarti acak. Bisa upload foto sendiri, hasilnya JSON + gambar PNG yang bisa langsung dilihat dan diunduh.</p>
 <div class="meta"><div><b>9</b><span>Parameter</span></div><div><b>🪪 Kartu</b><span>Response JSON</span></div><div><b>API Key</b><span>Free 250/hari ★</span></div></div>
 <div class="card-actions"><button class="try" onclick="openKtjSheet()">Coba Endpoint →</button><button class="jsonbtn" onclick="openKtjSheet()">&lt;/&gt; JSON</button><button class="copyendpoint" onclick="copyCardEndpoint(this,'/canvas/ktj')">📋 Copy Endpoint</button></div>
+</article>
+
+
+<article class="card" data-cat="canvas" data-name="fakecallandro fake call android whatsapp panggilan canvas gambar nama durasi foto">
+<div class="card-top"><span class="method pink">POST</span><span class="path">/canvas/<em>fakecallandro</em></span><span class="active-badge">● Active</span></div>
+<p class="desc">Buat gambar fake call WhatsApp Android dari nama, durasi, dan foto profil upload. Nama support emoji, hasilnya JSON + gambar PNG yang bisa langsung dilihat dan diunduh.</p>
+<div class="meta"><div><b>3</b><span>Parameter</span></div><div><b>📞 Gambar</b><span>Response JSON</span></div><div><b>API Key</b><span>Free 250/hari ★</span></div></div>
+<div class="card-actions"><button class="try" onclick="openFcAndroSheet()">Coba Endpoint →</button><button class="jsonbtn" onclick="openFcAndroSheet()">&lt;/&gt; JSON</button><button class="copyendpoint" onclick="copyCardEndpoint(this,'/canvas/fakecallandro')">📋 Copy Endpoint</button></div>
+</article>
+
+<article class="card" data-cat="canvas" data-name="fakecallios fake call ios whatsapp panggilan canvas gambar nama durasi foto">
+<div class="card-top"><span class="method pink">POST</span><span class="path">/canvas/<em>fakecallios</em></span><span class="active-badge">● Active</span></div>
+<p class="desc">Buat gambar fake call WhatsApp iOS dari nama, durasi, dan foto profil upload. Nama support emoji Apple, hasilnya JSON + gambar PNG yang bisa langsung dilihat dan diunduh.</p>
+<div class="meta"><div><b>3</b><span>Parameter</span></div><div><b>📱 Gambar</b><span>Response JSON</span></div><div><b>API Key</b><span>Free 250/hari ★</span></div></div>
+<div class="card-actions"><button class="try" onclick="openFcIosSheet()">Coba Endpoint →</button><button class="jsonbtn" onclick="openFcIosSheet()">&lt;/&gt; JSON</button><button class="copyendpoint" onclick="copyCardEndpoint(this,'/canvas/fakecallios')">📋 Copy Endpoint</button></div>
 </article>
 
 <div class="cat-sec pink" id="cat-stalker" data-cathead="stalker"><span class="ic">◆</span><h2>Stalker</h2><span class="count">1 endpoint</span></div>
@@ -911,7 +926,7 @@ header{top:6px;padding:6px 12px 0}
 <a class="menu-item" href="#cat-download" onclick="closeDrawer()"><span class="ic">📁</span><b>Download</b><span class="count">4 endpoint</span></a>
 <a class="menu-item" href="#cat-search" onclick="closeDrawer()"><span class="ic">🔎</span><b>Search</b><span class="count">1 endpoint</span></a>
 <a class="menu-item" href="#cat-tools" onclick="closeDrawer()"><span class="ic">🧰</span><b>Tools</b><span class="count">3 endpoint</span></a>
-<a class="menu-item" href="#cat-canvas" onclick="closeDrawer()"><span class="ic">🎨</span><b>Canvas</b><span class="count">5 endpoint</span></a>
+<a class="menu-item" href="#cat-canvas" onclick="closeDrawer()"><span class="ic">🎨</span><b>Canvas</b><span class="count">7 endpoint</span></a>
 <a class="menu-item" href="#cat-stalker" onclick="closeDrawer()"><span class="ic">🕵️</span><b>Stalker</b><span class="count">1 endpoint</span></a>
 </aside>
 
@@ -1470,6 +1485,95 @@ header{top:6px;padding:6px 12px 0}
 <button class="copybtn" onclick="copyKtjCode(this)">Salin</button>
 </div>
 <pre id="ktjCodeOut"></pre>
+</div>
+</div>
+
+
+<div class="overlay" id="fcandroOverlay" onclick="if(event.target===this)closeFcAndroSheet()">
+<div class="sheet">
+<div class="grab"></div>
+<div class="sheet-head"><span class="method pink">POST</span><span class="path">/canvas/<em>fakecallandro</em></span><button class="close" onclick="closeFcAndroSheet()">✕</button></div>
+<h3><u>Parameter</u> Request</h3>
+<table>
+<tr><th class="y">Parameter</th><th class="b">Contoh</th><th class="p">Wajib</th></tr>
+<tr><td><code>name</code></td><td>Sayangku ❤️</td><td><span class="req">Wajib*</span></td></tr>
+<tr><td><code>duration</code></td><td>01:32:04</td><td><span class="req">Wajib*</span></td></tr>
+<tr><td><code>file</code></td><td>upload foto JPG/PNG/WebP maks 10 MB</td><td><span class="req">Wajib*</span></td></tr>
+</table>
+<label class="flabel" for="fcandroName">Nama <i>*</i></label>
+<input class="field" id="fcandroName" placeholder="Sayangku ❤️" maxlength="40" oninput="renderFcAndroCode()">
+<label class="flabel" for="fcandroDuration">Durasi <i>*</i></label>
+<input class="field" id="fcandroDuration" placeholder="01:32:04" maxlength="8" oninput="renderFcAndroCode()">
+<label class="flabel">Upload Foto Profil <i>*</i></label>
+<input type="file" id="fcandroFile" accept="image/jpeg,image/png,image/webp" hidden onchange="chooseFcAndroFile(event)">
+<button type="button" class="comicbtn" onclick="document.getElementById('fcandroFile').click()">Pilih Foto</button>
+<p class="hint" id="fcandroFileName">Belum ada foto dipilih. JPG, PNG, atau WebP, maksimal 10 MB.</p>
+<img class="upload-preview hidden" id="fcandroPreview" alt="Preview foto">
+<p class="hint">Foto upload langsung dari HP kamu, tidak pakai URL. Nama boleh pakai emoji.</p>
+<div class="sheet-actions">
+<button class="reset" onclick="resetFcAndroSheet()">↻ Reset</button>
+<button class="send" id="fcandroSendBtn" onclick="sendFcAndroRequest()">✈ Submit Query</button>
+</div>
+<div class="copyrow">
+<button onclick="copyFcAndroEndpoint(this)">📋 Copy Endpoint</button>
+<button onclick="copyFcAndroJson(this)">📋 Salin Response</button>
+</div>
+<p class="resp-note">⚡ Response JSON + Gambar • Pakai API Key</p>
+<img class="carimage hidden" id="fcandroImage" alt="Hasil Fake Call Android">
+<pre class="hidden" id="fcandroResult"></pre>
+<div class="tabs">
+<button class="tab on" data-fcandrotab="curl" onclick="setFcAndroTab('curl',this)">cURL</button>
+<button class="tab" data-fcandrotab="node" onclick="setFcAndroTab('node',this)">Node.js</button>
+<button class="tab" data-fcandrotab="fetch" onclick="setFcAndroTab('fetch',this)">JavaScript</button>
+<button class="tab" data-fcandrotab="python" onclick="setFcAndroTab('python',this)">Python</button>
+<button class="tab" data-fcandrotab="php" onclick="setFcAndroTab('php',this)">PHP</button>
+<button class="copybtn" onclick="copyFcAndroCode(this)">Salin</button>
+</div>
+<pre id="fcandroCodeOut"></pre>
+</div>
+</div>
+
+<div class="overlay" id="fciosOverlay" onclick="if(event.target===this)closeFcIosSheet()">
+<div class="sheet">
+<div class="grab"></div>
+<div class="sheet-head"><span class="method pink">POST</span><span class="path">/canvas/<em>fakecallios</em></span><button class="close" onclick="closeFcIosSheet()">✕</button></div>
+<h3><u>Parameter</u> Request</h3>
+<table>
+<tr><th class="y">Parameter</th><th class="b">Contoh</th><th class="p">Wajib</th></tr>
+<tr><td><code>name</code></td><td>Sayangku ❤️</td><td><span class="req">Wajib*</span></td></tr>
+<tr><td><code>duration</code></td><td>01:32:04</td><td><span class="req">Wajib*</span></td></tr>
+<tr><td><code>file</code></td><td>upload foto JPG/PNG/WebP maks 10 MB</td><td><span class="req">Wajib*</span></td></tr>
+</table>
+<label class="flabel" for="fciosName">Nama <i>*</i></label>
+<input class="field" id="fciosName" placeholder="Sayangku ❤️" maxlength="40" oninput="renderFcIosCode()">
+<label class="flabel" for="fciosDuration">Durasi <i>*</i></label>
+<input class="field" id="fciosDuration" placeholder="01:32:04" maxlength="8" oninput="renderFcIosCode()">
+<label class="flabel">Upload Foto Profil <i>*</i></label>
+<input type="file" id="fciosFile" accept="image/jpeg,image/png,image/webp" hidden onchange="chooseFcIosFile(event)">
+<button type="button" class="comicbtn" onclick="document.getElementById('fciosFile').click()">Pilih Foto</button>
+<p class="hint" id="fciosFileName">Belum ada foto dipilih. JPG, PNG, atau WebP, maksimal 10 MB.</p>
+<img class="upload-preview hidden" id="fciosPreview" alt="Preview foto">
+<p class="hint">Foto upload langsung dari HP kamu, tidak pakai URL. Nama boleh pakai emoji.</p>
+<div class="sheet-actions">
+<button class="reset" onclick="resetFcIosSheet()">↻ Reset</button>
+<button class="send" id="fciosSendBtn" onclick="sendFcIosRequest()">✈ Submit Query</button>
+</div>
+<div class="copyrow">
+<button onclick="copyFcIosEndpoint(this)">📋 Copy Endpoint</button>
+<button onclick="copyFcIosJson(this)">📋 Salin Response</button>
+</div>
+<p class="resp-note">⚡ Response JSON + Gambar • Pakai API Key</p>
+<img class="carimage hidden" id="fciosImage" alt="Hasil Fake Call iOS">
+<pre class="hidden" id="fciosResult"></pre>
+<div class="tabs">
+<button class="tab on" data-fciostab="curl" onclick="setFcIosTab('curl',this)">cURL</button>
+<button class="tab" data-fciostab="node" onclick="setFcIosTab('node',this)">Node.js</button>
+<button class="tab" data-fciostab="fetch" onclick="setFcIosTab('fetch',this)">JavaScript</button>
+<button class="tab" data-fciostab="python" onclick="setFcIosTab('python',this)">Python</button>
+<button class="tab" data-fciostab="php" onclick="setFcIosTab('php',this)">PHP</button>
+<button class="copybtn" onclick="copyFcIosCode(this)">Salin</button>
+</div>
+<pre id="fciosCodeOut"></pre>
 </div>
 </div>
 
@@ -2711,6 +2815,179 @@ function sendKtjRequest(){
 }
 if(location.hash==='#ktj')openKtjSheet();
 renderKtjCode();
+
+
+var fcandroTab='curl';
+var fcandroLastJson=null;
+var fcandroPreviewUrl='';
+function fcandroEndpointUrl(){return withApiKey(location.origin+'/canvas/fakecallandro');}
+function fcandroValues(){return [['name',document.getElementById('fcandroName').value.trim()||'Sayangku ❤️'],['duration',document.getElementById('fcandroDuration').value.trim()||'01:32:04']];}
+function fcandroEsc(text){return String(text).replace(/\\/g,'\\\\').replace(/"/g,'\\"');}
+function fcandroCodeText(){
+  var url=fcandroEndpointUrl();
+  var values=fcandroValues();
+  if(fcandroTab==='curl')return 'curl -X POST "'+url+'"'+values.map(function(pair){return ' -F "'+pair[0]+'='+fcandroEsc(pair[1])+'"';}).join('')+' -F "file=@foto.jpg"';
+  if(fcandroTab==='node')return 'const fs = require("fs");\n\nconst form = new FormData();\n'+values.map(function(pair){return 'form.append("'+pair[0]+'", "'+fcandroEsc(pair[1])+'");';}).join('\n')+'\nform.append("file", new Blob([fs.readFileSync("foto.jpg")], { type: "image/jpeg" }), "foto.jpg");\nconst res = await fetch("'+url+'", { method: "POST", body: form });\nconst data = await res.json();\nconsole.log(data.result.image);';
+  if(fcandroTab==='python')return 'import requests\n\nfiles = {"file": open("foto.jpg", "rb")}\ndata = {'+values.map(function(pair){return '"'+pair[0]+'": "'+fcandroEsc(pair[1])+'"';}).join(', ')+'}\nres = requests.post("'+url+'", files=files, data=data).json()\nprint(res["result"]["image"])';
+  if(fcandroTab==='php')return '<?php\n$ch = curl_init("'+url+'");\ncurl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_POSTFIELDS => ['+values.map(function(pair){return '"'+pair[0]+'" => "'+fcandroEsc(pair[1])+'"';}).join(', ')+', "file" => new CURLFile("foto.jpg")]]);\n$data = json_decode(curl_exec($ch), true);\nprint_r($data["result"]);';
+  return 'const form = new FormData();\n'+values.map(function(pair){return 'form.append("'+pair[0]+'", "'+fcandroEsc(pair[1])+'");';}).join('\n')+'\nform.append("file", fileInput.files[0]);\nconst res = await fetch("'+url+'", { method: "POST", body: form });\nconst data = await res.json();\nconsole.log(data.result.image);';
+}
+function renderFcAndroCode(){var el=document.getElementById('fcandroCodeOut');if(el)el.textContent=fcandroCodeText();}
+function setFcAndroTab(name,btn){fcandroTab=name;document.querySelectorAll('[data-fcandrotab]').forEach(function(t){t.classList.remove('on')});btn.classList.add('on');renderFcAndroCode();}
+function copyFcAndroCode(btn){copyText(fcandroCodeText(),btn,'Salin');}
+function copyFcAndroEndpoint(btn){copyText(fcandroEndpointUrl(),btn,'📋 Copy Endpoint');}
+function copyFcAndroJson(btn){
+  var text=fcandroLastJson?JSON.stringify(fcandroLastJson,null,2):document.getElementById('fcandroResult').textContent;
+  if(!text){text=JSON.stringify({status:true,creator:'ReyCode',result:{image:location.origin+'/canvas/fakecall/image/xxxx.png',name:'Sayangku ❤️',duration:'01:32:04'}},null,2);}
+  copyText(text,btn,'📋 Salin Response');
+}
+function openFcAndroSheet(){document.getElementById('fcandroOverlay').classList.add('open');document.body.style.overflow='hidden';renderFcAndroCode();}
+function closeFcAndroSheet(){document.getElementById('fcandroOverlay').classList.remove('open');document.body.style.overflow='';}
+function chooseFcAndroFile(event){
+  var file=event.target.files&&event.target.files[0];
+  var name=document.getElementById('fcandroFileName');
+  var img=document.getElementById('fcandroPreview');
+  if(fcandroPreviewUrl){URL.revokeObjectURL(fcandroPreviewUrl);fcandroPreviewUrl='';}
+  if(!file){name.textContent='Belum ada foto dipilih. JPG, PNG, atau WebP, maksimal 10 MB.';img.classList.add('hidden');img.removeAttribute('src');renderFcAndroCode();return;}
+  name.textContent=file.name+' • '+(file.size/1024/1024).toFixed(2)+' MB';
+  fcandroPreviewUrl=URL.createObjectURL(file);
+  img.src=fcandroPreviewUrl;
+  img.classList.remove('hidden');
+  renderFcAndroCode();
+}
+function resetFcAndroSheet(){
+  document.getElementById('fcandroName').value='';
+  document.getElementById('fcandroDuration').value='';
+  document.getElementById('fcandroFile').value='';
+  chooseFcAndroFile({target:{files:[]}});
+  fcandroLastJson=null;
+  var r=document.getElementById('fcandroResult');
+  r.classList.add('hidden');r.textContent='';
+  var img=document.getElementById('fcandroImage');
+  img.classList.add('hidden');img.removeAttribute('src');
+  renderFcAndroCode();
+}
+function showFcAndroData(data){
+  fcandroLastJson=data;
+  var r=document.getElementById('fcandroResult');
+  r.classList.remove('hidden');
+  r.textContent=JSON.stringify(data,null,2);
+  var image=data&&data.result&&data.result.image;
+  var img=document.getElementById('fcandroImage');
+  if(image){if(img.getAttribute('src')!==image)img.src=image;img.classList.remove('hidden');}
+  renderFcAndroCode();
+}
+function sendFcAndroRequest(){
+  var name=document.getElementById('fcandroName').value.trim();
+  var duration=document.getElementById('fcandroDuration').value.trim();
+  var input=document.getElementById('fcandroFile');
+  var file=input.files&&input.files[0];
+  if(!name){showFcAndroData({status:false,creator:'ReyCode',message:'Nama wajib diisi.'});return;}
+  if(!/^\d{1,2}:[0-5]\d(:[0-5]\d)?$/.test(duration)){showFcAndroData({status:false,creator:'ReyCode',message:'Format durasi harus MM:SS atau HH:MM:SS, contoh 01:32:04.'});return;}
+  if(!file){showFcAndroData({status:false,creator:'ReyCode',message:'Foto profil wajib diupload.'});return;}
+  if(file.size>10*1024*1024){showFcAndroData({status:false,creator:'ReyCode',message:'Foto maksimal 10 MB.'});return;}
+  var form=new FormData();
+  form.append('name',name);
+  form.append('duration',duration);
+  form.append('file',file);
+  var btn=document.getElementById('fcandroSendBtn');
+  btn.disabled=true;btn.textContent='Membuat Fake Call Android...';
+  var r=document.getElementById('fcandroResult');
+  r.classList.remove('hidden');startConsoleProgress(r,'Render Fake Call Android...');
+  apiFetch(fcandroEndpointUrl(),{method:'POST',body:form})
+    .then(function(res){return parseApiJson(res)})
+    .then(function(data){showFcAndroData(data);})
+    .catch(function(e){showFcAndroData({status:false,creator:'ReyCode',message:'Gagal menghubungi server, coba lagi sebentar lagi yaa.'});})
+    .finally(function(){btn.disabled=false;btn.textContent='✈ Submit Query';});
+}
+if(location.hash==='#$fakecallandro')openFcAndroSheet();
+renderFcAndroCode();
+
+var fciosTab='curl';
+var fciosLastJson=null;
+var fciosPreviewUrl='';
+function fciosEndpointUrl(){return withApiKey(location.origin+'/canvas/fakecallios');}
+function fciosValues(){return [['name',document.getElementById('fciosName').value.trim()||'Sayangku ❤️'],['duration',document.getElementById('fciosDuration').value.trim()||'01:32:04']];}
+function fciosEsc(text){return String(text).replace(/\\/g,'\\\\').replace(/"/g,'\\"');}
+function fciosCodeText(){
+  var url=fciosEndpointUrl();
+  var values=fciosValues();
+  if(fciosTab==='curl')return 'curl -X POST "'+url+'"'+values.map(function(pair){return ' -F "'+pair[0]+'='+fciosEsc(pair[1])+'"';}).join('')+' -F "file=@foto.jpg"';
+  if(fciosTab==='node')return 'const fs = require("fs");\n\nconst form = new FormData();\n'+values.map(function(pair){return 'form.append("'+pair[0]+'", "'+fciosEsc(pair[1])+'");';}).join('\n')+'\nform.append("file", new Blob([fs.readFileSync("foto.jpg")], { type: "image/jpeg" }), "foto.jpg");\nconst res = await fetch("'+url+'", { method: "POST", body: form });\nconst data = await res.json();\nconsole.log(data.result.image);';
+  if(fciosTab==='python')return 'import requests\n\nfiles = {"file": open("foto.jpg", "rb")}\ndata = {'+values.map(function(pair){return '"'+pair[0]+'": "'+fciosEsc(pair[1])+'"';}).join(', ')+'}\nres = requests.post("'+url+'", files=files, data=data).json()\nprint(res["result"]["image"])';
+  if(fciosTab==='php')return '<?php\n$ch = curl_init("'+url+'");\ncurl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_POSTFIELDS => ['+values.map(function(pair){return '"'+pair[0]+'" => "'+fciosEsc(pair[1])+'"';}).join(', ')+', "file" => new CURLFile("foto.jpg")]]);\n$data = json_decode(curl_exec($ch), true);\nprint_r($data["result"]);';
+  return 'const form = new FormData();\n'+values.map(function(pair){return 'form.append("'+pair[0]+'", "'+fciosEsc(pair[1])+'");';}).join('\n')+'\nform.append("file", fileInput.files[0]);\nconst res = await fetch("'+url+'", { method: "POST", body: form });\nconst data = await res.json();\nconsole.log(data.result.image);';
+}
+function renderFcIosCode(){var el=document.getElementById('fciosCodeOut');if(el)el.textContent=fciosCodeText();}
+function setFcIosTab(name,btn){fciosTab=name;document.querySelectorAll('[data-fciostab]').forEach(function(t){t.classList.remove('on')});btn.classList.add('on');renderFcIosCode();}
+function copyFcIosCode(btn){copyText(fciosCodeText(),btn,'Salin');}
+function copyFcIosEndpoint(btn){copyText(fciosEndpointUrl(),btn,'📋 Copy Endpoint');}
+function copyFcIosJson(btn){
+  var text=fciosLastJson?JSON.stringify(fciosLastJson,null,2):document.getElementById('fciosResult').textContent;
+  if(!text){text=JSON.stringify({status:true,creator:'ReyCode',result:{image:location.origin+'/canvas/fakecall/image/xxxx.png',name:'Sayangku ❤️',duration:'01:32:04'}},null,2);}
+  copyText(text,btn,'📋 Salin Response');
+}
+function openFcIosSheet(){document.getElementById('fciosOverlay').classList.add('open');document.body.style.overflow='hidden';renderFcIosCode();}
+function closeFcIosSheet(){document.getElementById('fciosOverlay').classList.remove('open');document.body.style.overflow='';}
+function chooseFcIosFile(event){
+  var file=event.target.files&&event.target.files[0];
+  var name=document.getElementById('fciosFileName');
+  var img=document.getElementById('fciosPreview');
+  if(fciosPreviewUrl){URL.revokeObjectURL(fciosPreviewUrl);fciosPreviewUrl='';}
+  if(!file){name.textContent='Belum ada foto dipilih. JPG, PNG, atau WebP, maksimal 10 MB.';img.classList.add('hidden');img.removeAttribute('src');renderFcIosCode();return;}
+  name.textContent=file.name+' • '+(file.size/1024/1024).toFixed(2)+' MB';
+  fciosPreviewUrl=URL.createObjectURL(file);
+  img.src=fciosPreviewUrl;
+  img.classList.remove('hidden');
+  renderFcIosCode();
+}
+function resetFcIosSheet(){
+  document.getElementById('fciosName').value='';
+  document.getElementById('fciosDuration').value='';
+  document.getElementById('fciosFile').value='';
+  chooseFcIosFile({target:{files:[]}});
+  fciosLastJson=null;
+  var r=document.getElementById('fciosResult');
+  r.classList.add('hidden');r.textContent='';
+  var img=document.getElementById('fciosImage');
+  img.classList.add('hidden');img.removeAttribute('src');
+  renderFcIosCode();
+}
+function showFcIosData(data){
+  fciosLastJson=data;
+  var r=document.getElementById('fciosResult');
+  r.classList.remove('hidden');
+  r.textContent=JSON.stringify(data,null,2);
+  var image=data&&data.result&&data.result.image;
+  var img=document.getElementById('fciosImage');
+  if(image){if(img.getAttribute('src')!==image)img.src=image;img.classList.remove('hidden');}
+  renderFcIosCode();
+}
+function sendFcIosRequest(){
+  var name=document.getElementById('fciosName').value.trim();
+  var duration=document.getElementById('fciosDuration').value.trim();
+  var input=document.getElementById('fciosFile');
+  var file=input.files&&input.files[0];
+  if(!name){showFcIosData({status:false,creator:'ReyCode',message:'Nama wajib diisi.'});return;}
+  if(!/^\d{1,2}:[0-5]\d(:[0-5]\d)?$/.test(duration)){showFcIosData({status:false,creator:'ReyCode',message:'Format durasi harus MM:SS atau HH:MM:SS, contoh 01:32:04.'});return;}
+  if(!file){showFcIosData({status:false,creator:'ReyCode',message:'Foto profil wajib diupload.'});return;}
+  if(file.size>10*1024*1024){showFcIosData({status:false,creator:'ReyCode',message:'Foto maksimal 10 MB.'});return;}
+  var form=new FormData();
+  form.append('name',name);
+  form.append('duration',duration);
+  form.append('file',file);
+  var btn=document.getElementById('fciosSendBtn');
+  btn.disabled=true;btn.textContent='Membuat Fake Call iOS...';
+  var r=document.getElementById('fciosResult');
+  r.classList.remove('hidden');startConsoleProgress(r,'Render Fake Call iOS...');
+  apiFetch(fciosEndpointUrl(),{method:'POST',body:form})
+    .then(function(res){return parseApiJson(res)})
+    .then(function(data){showFcIosData(data);})
+    .catch(function(e){showFcIosData({status:false,creator:'ReyCode',message:'Gagal menghubungi server, coba lagi sebentar lagi yaa.'});})
+    .finally(function(){btn.disabled=false;btn.textContent='✈ Submit Query';});
+}
+if(location.hash==='#$fakecallios')openFcIosSheet();
+renderFcIosCode();
 
 var stalkTab='curl';
 var stalkLastJson=null;

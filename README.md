@@ -50,6 +50,8 @@ Setup pemilik: buat OAuth Client ID tipe Web application di Google Cloud Console
 | GET | `/canvas/fakeff?mode=&nama1=&nama2=&lobby=` | Gambar lobby Free Fire palsu (solo/duo/squad4/squad5), response JSON + URL gambar PNG |
 | POST | `/canvas/nanobanana` | NanoBanana AI: form-data `prompt`, `mode` text2img/editimg, `file` upload untuk editimg, `model`, `aspectRatio`, `quality`, response JSON + URL gambar |
 | POST | `/canvas/ktj` | KTJ Kartu Keterangan Jomok (credit Ditzzx): form-data `name`, `age`, `title`, `city`, `note`, `status`, `memo`, `level` 0-10, `file` foto upload opsional, semua field opsional/kosong = acak, response JSON + URL gambar PNG 1000x600 |
+| POST | `/canvas/fakecallandro` | Fake Call WhatsApp Android (credit Rin imup): form-data `name` (support emoji), `duration` MM:SS/HH:MM:SS, `file` foto profil upload wajib, response JSON + URL gambar PNG |
+| POST | `/canvas/fakecallios` | Fake Call WhatsApp iOS (credit Rin imup): form-data `name` (support emoji Apple), `duration` MM:SS/HH:MM:SS, `file` foto profil upload wajib, response JSON + URL gambar PNG |
 | GET | `/stalker/tiktok?username=` | Profil TikTok lengkap dari username, response JSON + avatar |
 | GET | `/status` | Status server dan daftar endpoint |
 | GET | `/riwayat` | Halaman Riwayat hit; JSON bila `Accept: application/json` |
@@ -130,6 +132,7 @@ Buka `http://localhost:2006/docs`. Host, port, dan baseUrl diatur di `config.js`
 - `scrape/fakeff.js` — canvas fake FF lobby
 - `scrape/nanobanana.js` — NanoBanana text2img + editimg upload
 - `scrape/ktj.js` — canvas KTJ Kartu Keterangan Jomok (credit Ditzzx, font di `scrape/fonts/`, hasil di `results/ktj/`, 24 jam)
+- `scrape/fakecall.js` — canvas Fake Call Android + iOS (credit Rin imup, template + emoji Apple di `scrape/assets/`, font Roboto di `scrape/fonts/`, hasil di `results/fakecall/`, 24 jam; file biner asset/font tidak ikut snapshot GitHub, salin manual ke lokasi tersebut)
 - `scrape/tiktokstalker.js` — profil TikTok dari username
 - `scrape/youtube.js` — ytsearch, ytdownload MP4, ytmusik MP3 (hasil di `results/youtube/`, 24 jam)
 - `scrape/lyricsmotion.js` — mesin Lyrics Motion (credit Jeselynn, recode Kyuu)

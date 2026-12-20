@@ -58,6 +58,8 @@ Setup pemilik: buat OAuth Client ID tipe Web application di Google Cloud Console
 | POST | `/canvas/igstory` | IG Story: form-data `name` wajib (maks 40), `username` wajib (maks 30, @ ditambah otomatis), `file` foto utama upload wajib, `avatar` foto profil upload opsional (kosong = foto utama), response JSON + URL gambar PNG 898x1600 |
 | GET | `/canvas/spotifycover?url=&variant=v1\|v2&progress=0.5&volume=0.43&device=iPhone&paused=0` | Spotify Cover Now Playing: link track Spotify, varian v1 No Pole 736x1308 / v2 Starboy 672x1195, progress/volume 0-1, device maks 30, paused 0/1, response JSON + URL gambar PNG |
 | GET | `/stalker/tiktok?username=` | Profil TikTok lengkap dari username, response JSON + avatar |
+| GET | `/stalker/x?username=` | Detail akun X publik dari username/@/link x.com, response JSON + avatar |
+| GET | `/stalker/threads?username=` | Profil Threads publik dari username/@/link threads.com, response JSON + avatar |
 | GET | `/status` | Status server dan daftar endpoint |
 | GET | `/riwayat` | Halaman Riwayat hit; JSON bila `Accept: application/json` |
 | GET | `/api/riwayat` | Data JSON riwayat hit tiap endpoint dan total hit |
@@ -144,6 +146,8 @@ Buka `http://localhost:2006/docs`. Host, port, dan baseUrl diatur di `config.js`
 - `scrape/igstory.js` — canvas IG Story (template `scrape/assets/igstory.png`, font Inter SemiBold/Regular di `scrape/fonts/`, hasil di `results/igstory/`, 24 jam; file biner asset/font tidak ikut snapshot GitHub, salin manual ke lokasi tersebut)
 - `scrape/spotifycover.js` — canvas Spotify Cover Now Playing (data embed Spotify, cover cache `scrape/cache/spotify/` maks 50 file, font Segoe UI di `scrape/fonts/`, hasil di `results/spotifycover/`, 24 jam; file biner font tidak ikut snapshot GitHub, salin manual ke lokasi tersebut)
 - `scrape/tiktokstalker.js` — profil TikTok dari username
+- `scrape/stalkx.js` — detail akun X publik dari username (credit Rin imup)
+- `scrape/stalkthreads.js` — profil Threads publik dari username (credit Rin imup)
 - `scrape/youtube.js` — ytsearch, ytdownload MP4, ytmusik MP3 (hasil di `results/youtube/`, 24 jam)
 - `scrape/lyricsmotion.js` — mesin Lyrics Motion (credit Jeselynn, recode Kyuu)
 

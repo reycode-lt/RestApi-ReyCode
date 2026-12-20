@@ -251,7 +251,7 @@ async function stalkig(input) {
   }
   const key = username.toLowerCase();
   const cached = cache.get(key);
-  if (cached && Date.now() - cached.at < CACHE_TTL) return cached.data;
+  if (cached && Date.now() - cached.at < (cached.data.source === "web_profile_info" ? CACHE_TTL : 2 * 60 * 1000)) return cached.data;
   let notFound = false;
   let lastStatus = 0;
   const hosts = ["https://www.instagram.com", "https://i.instagram.com"];

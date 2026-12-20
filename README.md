@@ -136,7 +136,7 @@ Buka `http://localhost:2006/docs`. Host, port, dan baseUrl diatur di `config.js`
 - `scrape/ktj.js` — canvas KTJ Kartu Keterangan Jomok (credit Ditzzx, font di `scrape/fonts/`, hasil di `results/ktj/`, 24 jam)
 - `scrape/fakecall.js` — canvas Fake Call Android + iOS (credit Rin imup, template + emoji Apple di `scrape/assets/`, font Roboto di `scrape/fonts/`, hasil di `results/fakecall/`, 24 jam; file biner asset/font tidak ikut snapshot GitHub, salin manual ke lokasi tersebut)
 - `scrape/igqc.js` — canvas IG Quote Chat (template + emoji Apple di `scrape/assets/`, font Inter di `scrape/fonts/`, hasil di `results/igqc/`, 24 jam; file biner asset/font tidak ikut snapshot GitHub, salin manual ke lokasi tersebut)
-- `scrape/postig.js` — canvas Post IG (template + ikon SVG di `scrape/assets/postig/`, font Inter Regular/Medium/SemiBold di `scrape/fonts/`, emoji Apple `scrape/assets/emoji-apple.json`, hasil di `results/postig/`, 24 jam; file biner template/font tidak ikut snapshot GitHub, salin manual ke lokasi tersebut)
+- `scrape/postig.js` — canvas Post IG gaya feed dark digambar langsung (ikon SVG outline di `scrape/assets/postig/`, font Inter Regular/Medium/SemiBold di `scrape/fonts/`, emoji Apple `scrape/assets/emoji-apple.json`, hasil di `results/postig/`, 24 jam; file biner font tidak ikut snapshot GitHub, salin manual ke lokasi tersebut)
 - `scrape/tiktokstalker.js` — profil TikTok dari username
 - `scrape/youtube.js` — ytsearch, ytdownload MP4, ytmusik MP3 (hasil di `results/youtube/`, 24 jam)
 - `scrape/lyricsmotion.js` — mesin Lyrics Motion (credit Jeselynn, recode Kyuu)

@@ -1,7 +1,7 @@
 /**
  ❉ Name     : Post IG (Instagram Post)
  ❉ Category : Canvas
- ❉ Deskripsi: Canvas postingan Instagram, foto upload + avatar + username verified + jumlah like/komentar/repost + caption + waktu.
+ ❉ Deskripsi: Canvas postingan Instagram gaya feed dark, foto upload + avatar + username verified + musik + like/komentar/repost + disukai oleh + caption + waktu.
 **/
 const path = require("path");
 const fs = require("fs");
@@ -15,12 +15,7 @@ const FONT_DIR = path.join(__dirname, "fonts");
 const RESULT_DIR = path.join(__dirname, "..", "results", "postig");
 const KEEP_MS = 24 * 60 * 60 * 1000;
 const W = 1080;
-const H = 1400;
-const TEMPLATE_H = 1564;
-const PHOTO_Y = 162;
-const PHOTO_H = 1078;
-const BAR_Y = 1240;
-let templateCache = null;
+const BG = "#000000";
 const iconCache = new Map();
 let emojiMap = null;
 let emojiMapTried = false;
@@ -68,21 +63,12 @@ function outputFile(id) {
   }
 }
 
-async function templateImage() {
-  if (!templateCache) {
-    templateCache = loadImage(path.join(ASSET_DIR, "storyig.png")).catch((err) => {
-      templateCache = null;
-      throw err;
-    });
-  }
-  return templateCache;
-}
-
 async function iconImage(name) {
   if (iconCache.has(name)) return iconCache.get(name);
   const svg = fs.readFileSync(path.join(ASSET_DIR, name + ".svg"), "utf8")
     .replace(/width="\d+"/, 'width="256"')
-    .replace(/height="\d+"/, 'height="256"');
+    .replace(/height="\d+"/, 'height="256"')
+    .replace(/fill="red"/g, 'fill="white"');
   const img = await loadImage(Buffer.from(svg));
   iconCache.set(name, img);
   return img;
@@ -171,8 +157,8 @@ async function emojiImage(emoji) {
   return img;
 }
 
-const CAPTION_SIZE = 37;
-const CAPTION_LINE_H = 52;
+const CAPTION_SIZE = 34;
+const CAPTION_LINE_H = 48;
 const CAPTION_X = 36;
 const CAPTION_MAX_W = W - CAPTION_X * 2;
 
@@ -264,14 +250,6 @@ async function captionLayout(username, caption) {
   return lines;
 }
 
-function captionBlockHeight(lines, time) {
-  if (!lines.length && !time) return 0;
-  let height = 16;
-  height += lines.length * CAPTION_LINE_H;
-  if (time) height += (lines.length ? 10 : 0) + 46;
-  height += 36;
-  return height;
-}
 
 async function drawCaptionWord(ctx, word, x, centerY) {
   const isTag = /^[#@]/.test(word);
@@ -299,38 +277,31 @@ async function drawCaptionWord(ctx, word, x, centerY) {
 }
 
 async function render(opts, photo, avatar) {
-  const bg = await templateImage();
   const lines = await captionLayout(opts.username, opts.caption);
-  const blockH = captionBlockHeight(lines, opts.time);
-  const canvas = createCanvas(W, H + blockH);
+  const headerH = opts.music ? 132 : 112;
+  const ratio = Math.min(Math.max(photo.width / photo.height, 0.8), 1.91);
+  const photoH = Math.round(W / ratio);
+  const barH = 98;
+  const likedH = opts.likedby ? 52 : 0;
+  const captionH = lines.length * CAPTION_LINE_H;
+  const timeH = opts.time ? 50 : 0;
+  const totalH = headerH + photoH + barH + likedH + captionH + timeH + 34;
+  const canvas = createCanvas(W, totalH);
   const ctx = canvas.getContext("2d");
-  if (blockH) {
-    ctx.fillStyle = "#0c0f14";
-    ctx.fillRect(0, 1370, W, H + blockH - 1370);
-  }
-  ctx.drawImage(bg, 0, 0, W, TEMPLATE_H);
-  ctx.save();
-  ctx.beginPath();
-  ctx.rect(0, PHOTO_Y, W, PHOTO_H);
-  ctx.clip();
-  ctx.filter = "blur(45px) brightness(0.82)";
-  drawCover(ctx, photo, -70, PHOTO_Y - 70, W + 140, PHOTO_H + 140);
-  ctx.filter = "none";
-  const fit = Math.min(W / photo.width, PHOTO_H / photo.height);
-  const dw = Math.round(photo.width * fit);
-  const dh = Math.round(photo.height * fit);
-  ctx.drawImage(photo, Math.round((W - dw) / 2), PHOTO_Y + Math.round((PHOTO_H - dh) / 2), dw, dh);
-  ctx.restore();
-  ctx.save();
-  ctx.beginPath();
-  ctx.arc(84, 85, 46, 0, Math.PI * 2);
-  ctx.clip();
-  drawCover(ctx, avatar || photo, 38, 39, 92, 92);
-  ctx.restore();
-  let fontSize = 40;
-  const maxNameW = opts.verified ? 545 : 595;
+  ctx.fillStyle = BG;
+  ctx.fillRect(0, 0, W, totalH);
   ctx.textAlign = "left";
   ctx.textBaseline = "middle";
+  const avatarD = 84;
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(36 + avatarD / 2, headerH / 2, avatarD / 2, 0, Math.PI * 2);
+  ctx.clip();
+  drawCover(ctx, avatar || photo, 36, headerH / 2 - avatarD / 2, avatarD, avatarD);
+  ctx.restore();
+  const nameX = 144;
+  let fontSize = 37;
+  const maxNameW = W - nameX - 110 - (opts.verified ? 48 : 0);
   while (fontSize > 20) {
     ctx.font = fontSize + "px InterSemiBold, InterMedium, sans-serif";
     if (ctx.measureText(opts.username).width <= maxNameW) break;
@@ -338,62 +309,108 @@ async function render(opts, photo, avatar) {
   }
   ctx.font = fontSize + "px InterSemiBold, InterMedium, sans-serif";
   ctx.fillStyle = "#ffffff";
-  ctx.fillText(opts.username, 168, 87);
+  const nameY = opts.music ? 42 : headerH / 2;
+  ctx.fillText(opts.username, nameX, nameY);
   if (opts.verified) {
     const verify = await iconImage("verifyig");
-    const nameW = ctx.measureText(opts.username).width;
-    ctx.drawImage(verify, 168 + nameW + 12, 85 - 19, 38, 38);
+    ctx.drawImage(verify, nameX + ctx.measureText(opts.username).width + 10, nameY - 17, 34, 34);
   }
-  const iconSize = 62;
-  const centerY = BAR_Y + 80;
+  if (opts.music) {
+    let music = opts.music;
+    ctx.font = "30px InterRegular, InterMedium, sans-serif";
+    while (music.length > 4 && ctx.measureText(music).width > W - nameX - 150) music = music.slice(0, -1);
+    if (music !== opts.music) music = music.trimEnd() + "\u2026";
+    ctx.fillStyle = "#f5f5f5";
+    ctx.save();
+    ctx.translate(nameX + 2, 92);
+    ctx.beginPath();
+    ctx.ellipse(8, 10, 9, 7, -0.35, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillRect(15, -14, 4, 25);
+    ctx.beginPath();
+    ctx.moveTo(15, -14);
+    ctx.quadraticCurveTo(30, -10, 28, 2);
+    ctx.quadraticCurveTo(24, -5, 19, -6);
+    ctx.lineTo(19, -14);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+    ctx.fillText(music, nameX + 40, 92);
+  }
+  ctx.strokeStyle = "#ffffff";
+  ctx.lineWidth = 5;
+  ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.moveTo(W - 92, headerH / 2 - 9);
+  ctx.lineTo(W - 40, headerH / 2 - 9);
+  ctx.moveTo(W - 92, headerH / 2 + 11);
+  ctx.lineTo(W - 58, headerH / 2 + 11);
+  ctx.stroke();
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(0, headerH, W, photoH);
+  ctx.clip();
+  drawCover(ctx, photo, 0, headerH, W, photoH);
+  ctx.restore();
+  const iconSize = 54;
+  const centerY = headerH + photoH + barH / 2;
   const groups = [
-    ["like", opts.like],
+    ["like", opts.likeProvided ? opts.like : null],
     ["comment", opts.comment],
     ["repost", opts.repost],
     ["share", null]
   ];
-  ctx.font = "36px InterMedium, sans-serif";
+  ctx.font = "34px InterMedium, InterRegular, sans-serif";
   ctx.fillStyle = "#ffffff";
-  let x = 36;
+  let x = 32;
   for (const [name, count] of groups) {
     const icon = await iconImage(name);
     ctx.drawImage(icon, x, centerY - iconSize / 2, iconSize, iconSize);
     x += iconSize;
     if (count) {
-      x += 14;
+      x += 12;
       ctx.fillText(count, x, centerY + 2);
       x += ctx.measureText(count).width;
     }
-    x += 42;
+    x += 40;
   }
   const save = await iconImage("save");
-  ctx.drawImage(save, W - 36 - iconSize, centerY - iconSize / 2, iconSize, iconSize);
-  if (blockH) {
-    ctx.textAlign = "left";
-    ctx.textBaseline = "middle";
-    let y = H + 16 + CAPTION_LINE_H / 2;
-    for (let i = 0; i < lines.length; i++) {
-      let lineX = CAPTION_X;
-      if (i === 0) {
-        ctx.font = CAPTION_SIZE + "px InterSemiBold, InterMedium, sans-serif";
-        ctx.fillStyle = "#ffffff";
-        ctx.fillText(opts.username, lineX, y);
-        lineX += ctx.measureText(opts.username + " ").width;
-      }
-      ctx.font = CAPTION_SIZE + "px InterRegular, InterMedium, sans-serif";
-      const spaceW = ctx.measureText(" ").width;
-      for (const word of lines[i]) {
-        lineX = await drawCaptionWord(ctx, word, lineX, y);
-        lineX += spaceW;
-      }
-      y += CAPTION_LINE_H;
+  ctx.drawImage(save, W - 32 - iconSize, centerY - iconSize / 2, iconSize, iconSize);
+  let y = headerH + photoH + barH;
+  if (opts.likedby) {
+    ctx.font = CAPTION_SIZE + "px InterRegular, InterMedium, sans-serif";
+    ctx.fillStyle = "#ffffff";
+    const pre = "Disukai oleh ";
+    ctx.fillText(pre, CAPTION_X, y + 26);
+    let lx = CAPTION_X + ctx.measureText(pre).width;
+    ctx.font = CAPTION_SIZE + "px InterSemiBold, InterMedium, sans-serif";
+    ctx.fillText(opts.likedby, lx, y + 26);
+    lx += ctx.measureText(opts.likedby).width;
+    ctx.font = CAPTION_SIZE + "px InterRegular, InterMedium, sans-serif";
+    ctx.fillText(" dan lainnya", lx, y + 26);
+    y += likedH;
+  }
+  for (let i = 0; i < lines.length; i++) {
+    const lineY = y + CAPTION_LINE_H / 2;
+    let lineX = CAPTION_X;
+    if (i === 0) {
+      ctx.font = CAPTION_SIZE + "px InterSemiBold, InterMedium, sans-serif";
+      ctx.fillStyle = "#ffffff";
+      ctx.fillText(opts.username, lineX, lineY);
+      lineX += ctx.measureText(opts.username + " ").width;
     }
-    if (opts.time) {
-      const timeY = lines.length ? H + 16 + lines.length * CAPTION_LINE_H + 10 + 23 : H + 16 + 23;
-      ctx.font = "32px InterRegular, InterMedium, sans-serif";
-      ctx.fillStyle = "#a8a8a8";
-      ctx.fillText(opts.time, CAPTION_X, timeY);
+    ctx.font = CAPTION_SIZE + "px InterRegular, InterMedium, sans-serif";
+    const spaceW = ctx.measureText(" ").width;
+    for (const word of lines[i]) {
+      lineX = await drawCaptionWord(ctx, word, lineX, lineY);
+      lineX += spaceW;
     }
+    y += CAPTION_LINE_H;
+  }
+  if (opts.time) {
+    ctx.font = "30px InterRegular, InterMedium, sans-serif";
+    ctx.fillStyle = "#a8a8a8";
+    ctx.fillText(opts.time, CAPTION_X, y + 25);
   }
   return canvas;
 }
@@ -405,8 +422,9 @@ async function create(fields, files) {
   if (!username) throw httpError(400, "Parameter username wajib diisi.");
   if (username.length > 30) throw httpError(400, "Parameter username maksimal 30 karakter.");
   if (/[\s\n\r]/.test(username)) throw httpError(400, "Username tidak boleh pakai spasi.");
+  const likeProvided = String(fields.like == null ? "" : fields.like).trim() !== "";
   const counts = {};
-  for (const [key, fallback] of [["like", "100"], ["comment", "31"], ["repost", "489"]]) {
+  for (const [key, fallback] of [["like", ""], ["comment", "31"], ["repost", "489"]]) {
     const value = String(fields[key] == null ? "" : fields[key]).trim() || fallback;
     if (value.length > 12) throw httpError(400, "Parameter " + key + " maksimal 12 karakter.");
     counts[key] = value;
@@ -418,10 +436,15 @@ async function create(fields, files) {
   if (caption.length > 300) throw httpError(400, "Parameter caption maksimal 300 karakter.");
   const time = String(fields.time == null ? "" : fields.time).trim();
   if (time.length > 30) throw httpError(400, "Parameter time maksimal 30 karakter.");
+  const music = String(fields.music == null ? "" : fields.music).trim();
+  if (music.length > 60) throw httpError(400, "Parameter music maksimal 60 karakter.");
+  const likedby = String(fields.likedby == null ? "" : fields.likedby).trim().replace(/^@+/, "");
+  if (likedby.length > 30) throw httpError(400, "Parameter likedby maksimal 30 karakter.");
+  if (/[\s\n\r]/.test(likedby)) throw httpError(400, "Parameter likedby tidak boleh pakai spasi.");
   const photo = await loadPhoto(files.file, "Foto utama");
   if (!photo) throw httpError(400, "Foto utama wajib diupload. Pakai form-data field file.");
   const avatar = await loadPhoto(files.avatar, "Foto avatar");
-  const opts = { username, verified, like: counts.like, comment: counts.comment, repost: counts.repost, caption, time };
+  const opts = { username, verified, like: counts.like, likeProvided, comment: counts.comment, repost: counts.repost, caption, time, music, likedby };
   const canvas = await render(opts, photo, avatar);
   const png = canvas.toBuffer("image/png");
   cleanupOld();
@@ -438,6 +461,8 @@ async function create(fields, files) {
     repost: counts.repost,
     caption,
     time,
+    music,
+    likedby,
     image,
     downloadUrl: image,
     mime: "image/png",

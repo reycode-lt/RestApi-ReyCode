@@ -1597,13 +1597,15 @@ header{top:6px;padding:6px 12px 0}
 <tr><td><code>verified</code></td><td>1 = centang biru, 0 = tidak</td><td><span class="opt">Opsional</span></td></tr>
 <tr><td><code>file</code></td><td>upload foto utama JPG/PNG/WebP maks 10 MB</td><td><span class="req">Wajib*</span></td></tr>
 <tr><td><code>avatar</code></td><td>upload foto profil JPG/PNG/WebP maks 10 MB</td><td><span class="opt">Opsional</span></td></tr>
+<tr><td><code>music</code></td><td>Pelari Kalcer</td><td><span class="opt">Opsional</span></td></tr>
+<tr><td><code>likedby</code></td><td>danis._</td><td><span class="opt">Opsional</span></td></tr>
 <tr><td><code>caption</code></td><td>bini gw😋</td><td><span class="opt">Opsional</span></td></tr>
 <tr><td><code>time</code></td><td>2 jam yang lalu</td><td><span class="opt">Opsional</span></td></tr>
 </table>
 <label class="flabel" for="postigUsername">Username</label>
 <input class="field" id="postigUsername" placeholder="reycode.dgtl" maxlength="30" oninput="renderPostigCode()">
 <label class="flabel" for="postigLike">Like</label>
-<input class="field" id="postigLike" placeholder="100 (kosong = 100)" maxlength="12" oninput="renderPostigCode()">
+<input class="field" id="postigLike" placeholder="12.4K (kosong = tanpa angka)" maxlength="12" oninput="renderPostigCode()">
 <label class="flabel" for="postigComment">Komentar</label>
 <input class="field" id="postigComment" placeholder="31 (kosong = 31)" maxlength="12" oninput="renderPostigCode()">
 <label class="flabel" for="postigRepost">Repost</label>
@@ -1613,10 +1615,14 @@ header{top:6px;padding:6px 12px 0}
 <button type="button" class="cattab on" data-postigverified="1" onclick="setPostigVerified(1,this)">Verified</button>
 <button type="button" class="cattab" data-postigverified="0" onclick="setPostigVerified(0,this)">Tidak</button>
 </div>
+<label class="flabel" for="postigMusic">Musik (Opsional)</label>
+<input class="field" id="postigMusic" placeholder="Sastra Silalahi, Mamang Kesbor · Pelari Kalcer" maxlength="60" oninput="renderPostigCode()">
+<label class="flabel" for="postigLikedby">Disukai oleh (Opsional)</label>
+<input class="field" id="postigLikedby" placeholder="danis._" maxlength="30" oninput="renderPostigCode()">
 <label class="flabel" for="postigCaption">Caption (Opsional)</label>
 <textarea class="field" id="postigCaption" placeholder="bini gw😋" maxlength="300" rows="2" oninput="renderPostigCode()"></textarea>
 <label class="flabel" for="postigTime">Waktu (Opsional)</label>
-<input class="field" id="postigTime" placeholder="2 jam yang lalu" maxlength="30" oninput="renderPostigCode()">
+<input class="field" id="postigTime" placeholder="5 jam yang lalu" maxlength="30" oninput="renderPostigCode()">
 <label class="flabel">Upload Foto Utama (Wajib)</label>
 <input type="file" id="postigFile" accept="image/jpeg,image/png,image/webp" hidden onchange="choosePostigFile(event)">
 <button type="button" class="comicbtn" onclick="document.getElementById('postigFile').click()">Pilih Foto Utama</button>
@@ -3176,8 +3182,12 @@ function postigValues(){
   if(comment)values.push(['comment',comment]);
   if(repost)values.push(['repost',repost]);
   values.push(['verified',String(postigVerified)]);
+  var music=document.getElementById('postigMusic').value.trim();
+  var likedby=document.getElementById('postigLikedby').value.trim();
   var caption=document.getElementById('postigCaption').value.trim();
   var time=document.getElementById('postigTime').value.trim();
+  if(music)values.push(['music',music]);
+  if(likedby)values.push(['likedby',likedby]);
   if(caption)values.push(['caption',caption]);
   if(time)values.push(['time',time]);
   return values;
@@ -3234,6 +3244,8 @@ function resetPostigSheet(){
   document.getElementById('postigLike').value='';
   document.getElementById('postigComment').value='';
   document.getElementById('postigRepost').value='';
+  document.getElementById('postigMusic').value='';
+  document.getElementById('postigLikedby').value='';
   document.getElementById('postigCaption').value='';
   document.getElementById('postigTime').value='';
   postigVerified=1;
@@ -3278,8 +3290,12 @@ function sendPostigRequest(){
   if(comment)form.append('comment',comment);
   if(repost)form.append('repost',repost);
   form.append('verified',String(postigVerified));
+  var music=document.getElementById('postigMusic').value.trim();
+  var likedby=document.getElementById('postigLikedby').value.trim();
   var caption=document.getElementById('postigCaption').value.trim();
   var time=document.getElementById('postigTime').value.trim();
+  if(music)form.append('music',music);
+  if(likedby)form.append('likedby',likedby);
   if(caption)form.append('caption',caption);
   if(time)form.append('time',time);
   form.append('file',file);

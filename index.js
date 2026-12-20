@@ -23,6 +23,7 @@ const spotifycover = require("./scrape/spotifycover");
 const youtube = require("./scrape/youtube");
 const auth = require("./auth");
 const installpaneljob = require("./scrape/installpaneljob");
+const subdomain = require("./scrape/subdomain");
 
 const startTime = Date.now();
 const hits = new Map();
@@ -34,6 +35,7 @@ const profileHTML = fs.readFileSync(path.join(__dirname, "public", "profile.html
 const ownerHTML = fs.readFileSync(path.join(__dirname, "public", "owner.html"), "utf8");
 const riwayatHTML = fs.readFileSync(path.join(__dirname, "public", "riwayat.html"), "utf8");
 const installpanelHTML = fs.readFileSync(path.join(__dirname, "public", "installpanel.html"), "utf8");
+const subdomainHTML = fs.readFileSync(path.join(__dirname, "public", "subdomain.html"), "utf8");
 const eggDownloads = {
   "/eggs/egg-golang.json": ["public/eggs/egg-golang.json", "application/json"],
   "/eggs/egg-node.js.json": ["public/eggs/egg-node.js.json", "application/json"],
@@ -326,6 +328,17 @@ const server = http.createServer(async (req, res) => {
     }
     if (url.pathname.startsWith("/api/installpanel/")) {
       return installpaneljob.handle(req, res, url, auth, ok, fail);
+    }
+    if (url.pathname === "/subdomain") {
+      if (!auth.sessionUser(req)) {
+        res.writeHead(302, { Location: "/auth/google" });
+        return res.end();
+      }
+      res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache" });
+      return res.end(subdomainHTML);
+    }
+    if (url.pathname.startsWith("/api/subdomain/")) {
+      return subdomain.handle(req, res, url, auth, ok, fail);
     }
     if (eggDownloads[url.pathname]) {
       const [rel, type] = eggDownloads[url.pathname];

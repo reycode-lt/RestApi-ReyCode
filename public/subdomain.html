@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Buat Subdomain — ReyCode API</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-size:13.5px;color:#141414;background:#fff3d6;background-image:radial-gradient(#f4b8c9 1.7px,transparent 1.8px);background-size:24px 24px;padding-bottom:96px}
+a{color:inherit;text-decoration:none}button{font-family:inherit;cursor:pointer}
+.top{position:sticky;top:0;z-index:40;background:#fff;border-bottom:3px solid #141414;padding:9px 14px;display:flex;align-items:center;gap:10px}
+.logo{display:flex;align-items:center;gap:9px;font-weight:800;font-size:16px}.logo .r{width:32px;height:32px;background:#ffd21f;border:2.5px solid #141414;border-radius:9px;box-shadow:2.5px 2.5px 0 #141414;display:grid;place-items:center;font-family:Bangers;font-size:19px}
+.online{margin-left:auto;background:#d9f7df;border:2.5px solid #141414;border-radius:999px;padding:4px 11px;font-weight:800;font-size:12px}
+.wrap{max-width:640px;margin:0 auto;padding:16px 14px}
+h1{font-family:Bangers;font-size:42px;letter-spacing:1px;margin:2px 0 0;line-height:1}
+.sub{color:#555;font-weight:600;margin:2px 0 10px}
+.badges{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px}.badge{border:2.5px solid #141414;border-radius:999px;padding:4px 11px;font-weight:800;font-size:12px;box-shadow:2px 2px 0 #141414}
+.b1{background:#bfe6ff}.b2{background:#ffd6e7}.b3{background:#fff0b3}
+.card{background:#fff;border:2.5px solid #141414;border-radius:16px;box-shadow:5px 5px 0 #141414;padding:14px;margin-bottom:15px}
+.card h2{margin:0 0 12px;font-size:16px;display:flex;align-items:center;gap:9px}
+.num{width:27px;height:27px;border:2.5px solid #141414;border-radius:8px;display:grid;place-items:center;font-weight:900;box-shadow:2px 2px 0 #141414}
+.n1{background:#ffd21f}.n2{background:#bfe6ff}
+.hint{margin-left:auto;color:#777;font-size:11.5px;font-weight:600}
+label{display:block;font-weight:800;font-size:12px;margin:10px 0 5px}
+input{width:100%;border:2.5px solid #141414;border-radius:11px;background:#fffaf0;padding:11px 12px;font:inherit;font-weight:600;outline:none}
+input:focus{background:#fff;box-shadow:3px 3px 0 #ffd21f}
+.namewrap{position:relative}.namewrap input{padding-right:150px}.suffix{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:#999;font-weight:700;font-size:12.5px;pointer-events:none}
+.domain{display:flex;align-items:center;gap:11px;width:100%;text-align:left;border:2.5px solid #141414;background:#fffaf0;border-radius:13px;padding:12px 14px;font-weight:800;font-size:14px;margin-bottom:9px;box-shadow:2.5px 2.5px 0 #141414}
+.domain .radio{width:19px;height:19px;border:2.5px solid #141414;border-radius:50%;display:grid;place-items:center;flex-shrink:0;background:#fff}
+.domain.on{background:#fff0b3}.domain.on .radio::after{content:"";width:9px;height:9px;background:#141414;border-radius:50%}
+.domain .check{margin-left:auto;font-weight:900}
+.preview{border:2.5px dashed #141414;border-radius:14px;background:#e8f6ff;padding:12px 14px;margin-top:13px}
+.preview h3{margin:0 0 8px;font-size:11px;letter-spacing:1.5px;color:#1d6fb8}
+.prow{display:flex;align-items:center;gap:9px;font-weight:800;font-size:14.5px;margin:5px 0;word-break:break-all}
+.tag{margin-left:auto;border:2px solid #141414;border-radius:999px;background:#fff;padding:1px 10px;font-size:11px;font-weight:900;flex-shrink:0}
+.note{color:#666;font-size:12px;font-weight:600;margin-top:9px}
+.create{width:100%;background:#ffc400;border:3px solid #141414;border-radius:15px;box-shadow:5px 5px 0 #141414;padding:15px;font-weight:900;font-size:16px;letter-spacing:.5px;margin-bottom:15px}
+.create:disabled{opacity:.55;cursor:wait}
+.warn{background:#ffe3e3;border:2.5px solid #141414;border-radius:14px;box-shadow:4px 4px 0 #141414;padding:12px 14px;font-weight:700;margin-bottom:15px;display:none}
+.warn.show{display:block}.warn small{display:block;color:#555;font-weight:600;margin-top:3px;line-height:1.55}
+.status{margin-left:auto;background:#c9f2d4;border:2.5px solid #141414;border-radius:999px;padding:3px 11px;font-size:12px;font-weight:800}
+.result{display:none}.result.show{display:block}
+.copyrow{display:flex;gap:9px}.copyrow code{flex:1;background:#fffaf0;border:2.5px solid #141414;border-radius:11px;padding:11px 12px;font-weight:700;word-break:break-all}
+.copy{border:2.5px solid #141414;background:#bfe6ff;border-radius:11px;font-weight:900;padding:0 18px;box-shadow:2.5px 2.5px 0 #141414}
+.hist{border-bottom:2px dashed #ddd;padding:9px 0}.hist:last-child{border-bottom:0}
+.hist b{font-size:13.5px;word-break:break-all}.hist .meta{color:#555;font-weight:600;font-size:12px;margin-top:2px}
+.pill{display:inline-block;border:2px solid #141414;border-radius:999px;padding:1px 9px;font-size:11px;font-weight:900;margin-left:7px}
+.pill.aktif{background:#c9f2d4}.pill.gagal{background:#ffd6d6}
+.empty{color:#666;font-weight:600;text-align:center;padding:14px 0}
+.bottomnav{position:fixed;left:50%;transform:translateX(-50%);bottom:9px;z-index:55;width:min(616px,calc(100vw - 20px));background:#fff;border:3px solid #141414;border-radius:16px;box-shadow:5px 5px 0 #1d9bf0,5px 5px 0 3px #141414;display:grid;grid-template-columns:repeat(5,1fr);padding:5px;gap:4px}
+.bottomnav a{color:#555;border-radius:14px;padding:5px 2px;font-size:11px;font-weight:800;display:grid;place-items:center;gap:2px}.bottomnav .bic{font-size:15px;font-weight:900;color:#141414}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(90px);background:#141414;color:#fff;border:3px solid #141414;border-radius:999px;padding:11px 18px;font-weight:800;box-shadow:4px 4px 0 #ffd21f;transition:.25s;z-index:60;max-width:92vw;text-align:center}
+.toast.show{transform:translateX(-50%)}
+@media(max-width:430px){h1{font-size:36px}.namewrap input{padding-right:128px}.suffix{font-size:11px}}
+</style>
+</head>
+<body>
+<header class="top"><a class="logo" href="/docs"><span class="r">R</span>ReyCode API</a><span class="online">● Online</span></header>
+<main class="wrap">
+<h1>BUAT SUBDOMAIN</h1>
+<p class="sub">Subdomain khusus buat install panel ke VPS kamu.</p>
+<div class="badges"><span class="badge b1">Login Google</span><span class="badge b2">● Privat</span><span class="badge b3">Khusus Install Panel</span></div>
+<div class="warn" id="notConfigured">Fitur subdomain belum aktif.<small>Token Cloudflare belum diisi di server. Owner: isi <b>CLOUDFLARE_API_TOKEN</b> di file .env server REST API lewat panel Pterodactyl, lalu restart server. Token jangan dikirim lewat chat.</small></div>
+
+<section class="card"><h2><span class="num n1">1</span>IP VPS &amp; Nama Subdomain</h2>
+<label for="ip">IP VPS</label><input id="ip" inputmode="decimal" placeholder="103.10.20.30" autocomplete="off">
+<label for="name">Nama Subdomain</label>
+<div class="namewrap"><input id="name" placeholder="panel" autocomplete="off"><span class="suffix" id="suffix">.reycode.loc.cc</span></div>
+</section>
+
+<section class="card"><h2><span class="num n2">2</span>Pilih Domain<span class="hint">1 terpilih</span></h2>
+<div id="domains"></div>
+<div class="preview"><h3>PREVIEW DOMAIN</h3>
+<div class="prow"><span id="previewPanel">panel.reycode.loc.cc</span><span class="tag">Panel</span></div>
+<div class="prow"><span id="previewNode">nodepanel.reycode.loc.cc</span><span class="tag">Node</span></div>
+<p class="note">Preview sebelum dibuat — berubah mengikuti nama &amp; domain yang kamu pilih.</p>
+</div>
+</section>
+
+<button class="create" id="createBtn" type="button">▶ BUAT SUBDOMAIN</button>
+
+<section class="card result" id="resultCard"><h2>Hasil Subdomain<span class="status">Berhasil</span></h2>
+<label>Panel</label><div class="copyrow"><code id="resultPanel"></code><button class="copy" type="button" data-copy="resultPanel">Salin</button></div>
+<label>Node</label><div class="copyrow"><code id="resultNode"></code><button class="copy" type="button" data-copy="resultNode">Salin</button></div>
+<p class="note">DNS diarahkan ke IP VPS kamu. Tunggu propagasi ±1–5 menit.</p>
+</section>
+
+<section class="card"><h2>History Subdomain<span class="hint">privat per akun</span></h2>
+<div id="historyList"><p class="empty">Memuat history...</p></div>
+</section>
+</main>
+<nav class="bottomnav">
+<a href="/docs"><span class="bic">⌂</span>Home</a>
+<a href="/dashboard"><span class="bic">&lt;/&gt;</span>API Key</a>
+<a href="/harga"><span class="bic">★</span>Beli</a>
+<a href="/riwayat"><span class="bic">↻</span>Riwayat</a>
+<a href="/profile"><span class="bic">◉</span>Profil</a>
+</nav>
+<div class="toast" id="toast"></div>
+<script>
+const DOMAINS=["reycode.loc.cc","reycode.my.id","reycode.web.id","monikalabs.web.id","web-api.my.id"];
+let selected=DOMAINS[0];
+const domainsEl=document.getElementById("domains");
+function esc(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function toast(text){const t=document.getElementById("toast");t.textContent=text;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2800);}
+function preview(){
+  const name=document.getElementById("name").value.trim().toLowerCase()||"panel";
+  document.getElementById("suffix").textContent="."+selected;
+  document.getElementById("previewPanel").textContent=name+"."+selected;
+  document.getElementById("previewNode").textContent="node"+name+"."+selected;
+}
+for(const domain of DOMAINS){
+  const b=document.createElement("button");
+  b.type="button";b.className="domain"+(domain===selected?" on":"");b.dataset.domain=domain;
+  b.innerHTML='<span class="radio"></span>'+esc(domain)+(domain===selected?'<span class="check">✓</span>':"");
+  b.onclick=()=>{
+    selected=domain;
+    document.querySelectorAll(".domain").forEach(el=>{
+      el.classList.toggle("on",el.dataset.domain===selected);
+      el.innerHTML='<span class="radio"></span>'+esc(el.dataset.domain)+(el.dataset.domain===selected?'<span class="check">✓</span>':"");
+    });
+    preview();
+  };
+  domainsEl.appendChild(b);
+}
+document.getElementById("name").addEventListener("input",preview);
+preview();
+document.querySelectorAll("[data-copy]").forEach(btn=>{
+  btn.onclick=async()=>{await navigator.clipboard.writeText(document.getElementById(btn.dataset.copy).textContent);toast("Tersalin: "+document.getElementById(btn.dataset.copy).textContent);};
+});
+async function loadStatus(){
+  try{
+    const data=await (await fetch("/api/subdomain/status")).json();
+    if(data.status&&!data.result.configured)document.getElementById("notConfigured").classList.add("show");
+  }catch{ }
+}
+async function loadHistory(){
+  try{
+    const data=await (await fetch("/api/subdomain/history")).json();
+    const list=document.getElementById("historyList");
+    if(!data.status||!data.result.history.length){list.innerHTML='<p class="empty">Belum ada history subdomain.</p>';return;}
+    list.innerHTML=data.result.history.map(h=>{
+      const tgl=new Date(h.date).toLocaleString("id-ID",{timeZone:"Asia/Jakarta",day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"});
+      return '<div class="hist"><b>'+esc(h.panel)+'</b><span class="pill '+esc(h.status)+'">'+(h.status==="aktif"?"Aktif":"Gagal")+'</span><div class="meta">'+esc(tgl)+' WIB • '+esc(h.ip)+'</div><b>'+esc(h.node)+'</b><span class="pill '+esc(h.status)+'">'+(h.status==="aktif"?"Aktif":"Gagal")+'</span><div class="meta">'+esc(tgl)+' WIB • '+esc(h.ip)+'</div></div>';
+    }).join("");
+  }catch{ }
+}
+loadStatus();loadHistory();
+const btn=document.getElementById("createBtn");
+btn.onclick=async()=>{
+  const body={ip:document.getElementById("ip").value.trim(),name:document.getElementById("name").value.trim().toLowerCase(),domain:selected};
+  btn.disabled=true;btn.textContent="MEMBUAT SUBDOMAIN...";
+  try{
+    const res=await fetch("/api/subdomain/create",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+    const data=await res.json();
+    if(res.status===401){location.href="/auth/google";return;}
+    if(!data.status){toast(data.message||"Gagal membuat subdomain");if(res.status===503)document.getElementById("notConfigured").classList.add("show");return;}
+    const r=data.result.subdomain;
+    document.getElementById("resultCard").classList.add("show");
+    document.getElementById("resultPanel").textContent=r.panel;
+    document.getElementById("resultNode").textContent=r.node;
+    toast("Subdomain berhasil dibuat");
+    loadHistory();
+  }catch{toast("Koneksi gagal, coba lagi");}
+  finally{btn.disabled=false;btn.textContent="▶ BUAT SUBDOMAIN";}
+};
+</script>
+</body>
+</html>

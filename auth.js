@@ -879,4 +879,24 @@ function getInstallHistory(userId) {
   if (!user || !Array.isArray(user.installHistory)) return [];
   return user.installHistory.slice(0, 50);
 }
-module.exports = { handle, sessionUser, addInstallHistory, getInstallHistory, requireApiKey, chargeApiKey, refundApiKey, googleConfigured, meldapayConfigured, checkoutPricing, plans, isOwnerEmail };
+function addSubdomainHistory(userId, entry) {
+  const user = db.users.find((item) => item.id === userId);
+  if (!user) return false;
+  if (!Array.isArray(user.subdomainHistory)) user.subdomainHistory = [];
+  user.subdomainHistory.unshift({
+    date: String(entry.date || new Date().toISOString()),
+    panel: String(entry.panel || ""),
+    node: String(entry.node || ""),
+    ip: String(entry.ip || ""),
+    status: entry.status === "aktif" ? "aktif" : "gagal"
+  });
+  user.subdomainHistory = user.subdomainHistory.slice(0, 50);
+  saveDb();
+  return true;
+}
+function getSubdomainHistory(userId) {
+  const user = db.users.find((item) => item.id === userId);
+  if (!user || !Array.isArray(user.subdomainHistory)) return [];
+  return user.subdomainHistory.slice(0, 50);
+}
+module.exports = { handle, sessionUser, addInstallHistory, getInstallHistory, addSubdomainHistory, getSubdomainHistory, requireApiKey, chargeApiKey, refundApiKey, googleConfigured, meldapayConfigured, checkoutPricing, plans, isOwnerEmail };

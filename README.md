@@ -53,7 +53,7 @@ Setup pemilik: buat OAuth Client ID tipe Web application di Google Cloud Console
 | POST | `/canvas/fakecallandro` | Fake Call WhatsApp Android (credit Rin imup): form-data `name` (support emoji), `duration` MM:SS/HH:MM:SS, `file` foto profil upload wajib, response JSON + URL gambar PNG |
 | POST | `/canvas/fakecallios` | Fake Call WhatsApp iOS (credit Rin imup): form-data `name` (support emoji Apple), `duration` MM:SS/HH:MM:SS, `file` foto profil upload wajib, response JSON + URL gambar PNG |
 | POST | `/canvas/igqc` | IG Quote Chat: form-data `text` (support emoji, maks 500), `time` opsional (kosong = waktu WIB sekarang), `file` foto upload opsional, salah satu text/file wajib, response JSON + URL gambar PNG 878x1791 |
-| POST | `/canvas/postig` | Post IG: form-data `username` wajib (maks 30), `like`/`comment`/`repost` opsional (default 100/31/489), `verified` 1/0 (default 1), `file` foto utama upload wajib, `avatar` foto profil upload opsional (kosong = foto utama), response JSON + URL gambar PNG 1080x1400 |
+| POST | `/canvas/postig` | Post IG: form-data `username` wajib (maks 30), `like`/`comment`/`repost` opsional (default 100/31/489), `verified` 1/0 (default 1), `caption` opsional (maks 300, emoji Apple + hashtag/mention biru), `time` opsional (maks 30, contoh "2 jam yang lalu"), `file` foto utama upload wajib, `avatar` foto profil upload opsional (kosong = foto utama), response JSON + URL gambar PNG 1080x1400 (tinggi bertambah kalau ada caption/time) |
 | GET | `/stalker/tiktok?username=` | Profil TikTok lengkap dari username, response JSON + avatar |
 | GET | `/status` | Status server dan daftar endpoint |
 | GET | `/riwayat` | Halaman Riwayat hit; JSON bila `Accept: application/json` |
@@ -136,7 +136,7 @@ Buka `http://localhost:2006/docs`. Host, port, dan baseUrl diatur di `config.js`
 - `scrape/ktj.js` — canvas KTJ Kartu Keterangan Jomok (credit Ditzzx, font di `scrape/fonts/`, hasil di `results/ktj/`, 24 jam)
 - `scrape/fakecall.js` — canvas Fake Call Android + iOS (credit Rin imup, template + emoji Apple di `scrape/assets/`, font Roboto di `scrape/fonts/`, hasil di `results/fakecall/`, 24 jam; file biner asset/font tidak ikut snapshot GitHub, salin manual ke lokasi tersebut)
 - `scrape/igqc.js` — canvas IG Quote Chat (template + emoji Apple di `scrape/assets/`, font Inter di `scrape/fonts/`, hasil di `results/igqc/`, 24 jam; file biner asset/font tidak ikut snapshot GitHub, salin manual ke lokasi tersebut)
-- `scrape/postig.js` — canvas Post IG (template + ikon SVG di `scrape/assets/postig/`, font Inter Medium/SemiBold di `scrape/fonts/`, hasil di `results/postig/`, 24 jam; file biner template/font tidak ikut snapshot GitHub, salin manual ke lokasi tersebut)
+- `scrape/postig.js` — canvas Post IG (template + ikon SVG di `scrape/assets/postig/`, font Inter Regular/Medium/SemiBold di `scrape/fonts/`, emoji Apple `scrape/assets/emoji-apple.json`, hasil di `results/postig/`, 24 jam; file biner template/font tidak ikut snapshot GitHub, salin manual ke lokasi tersebut)
 - `scrape/tiktokstalker.js` — profil TikTok dari username
 - `scrape/youtube.js` — ytsearch, ytdownload MP4, ytmusik MP3 (hasil di `results/youtube/`, 24 jam)
 - `scrape/lyricsmotion.js` — mesin Lyrics Motion (credit Jeselynn, recode Kyuu)

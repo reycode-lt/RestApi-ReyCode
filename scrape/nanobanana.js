@@ -11,7 +11,15 @@ const BASE_API = "https://api.easemate.ai";
 const SITE_URL = "https://www.easemate.ai";
 const PRODUCT_CODE = "888";
 const PROXY_API_URL = process.env.NANOBANANA_PROXY_API_URL || "https://api.ikyyxd.my.id/v2l/proxy-free/ikyy-xsample";
-const MAX_PROXY_TRIES = 30;
+const MAX_PROXY_TRIES = 40;
+const PROXY_CACHE_MS = 45 * 60 * 1000;
+const PROXY_SOURCE_TIMEOUT_MS = 12000;
+const PROXY_CONNECT_TIMEOUT_MS = 7000;
+const PROXY_TOTAL_BUDGET_MS = 150000;
+const PROXY_PROBE_COUNT = 80;
+const PROXY_PROBE_CONCURRENCY = 24;
+const PROXY_PROBE_TIMEOUT_MS = 3000;
+const PROXY_PER_SOURCE_MAX = 250;
 const BAD_PROXY_COOLDOWN_MS = 30 * 60 * 1000;
 const RESULT_DIR = path.join(__dirname, "..", "results", "nanobanana");
 const KEEP_MS = 24 * 60 * 60 * 1000;
@@ -52,39 +60,38 @@ function isProxyBad(proxy) {
   return until > Date.now();
 }
 
-function uniqueShuffledProxies(list) {
-  const seen = new Set();
-  const unique = [];
-  for (const proxy of list) {
-    const key = proxyHostKey(proxy);
-    if (seen.has(key)) continue;
-    seen.add(key);
-    unique.push(proxy);
+function isPublicHost(host) {
+  const text = String(host || "").trim().toLowerCase();
+  if (!text || text === "localhost" || text.endsWith(".local") || text.endsWith(".internal")) return false;
+  const ip = text.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+  if (ip) {
+    const a = Number(ip[1]);
+    const b = Number(ip[2]);
+    if (ip.slice(1).some((part) => Number(part) > 255)) return false;
+    if (a === 0 || a === 10 || a === 127 || a >= 224) return false;
+    if (a === 169 && b === 254) return false;
+    if (a === 172 && b >= 16 && b <= 31) return false;
+    if (a === 192 && b === 168) return false;
+    if (a === 100 && b >= 64 && b <= 127) return false;
+    return true;
   }
-  for (let i = unique.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    const tmp = unique[i];
-    unique[i] = unique[j];
-    unique[j] = tmp;
-  }
-  const fresh = unique.filter((proxy) => !isProxyBad(proxy));
-  const bad = unique.filter((proxy) => isProxyBad(proxy));
-  return fresh.concat(bad);
+  return /^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/.test(text);
 }
 
 function parseProxy(entry) {
   if (!entry) return null;
-  if (typeof entry === "object" && entry.host && entry.port) {
+  if (typeof entry === "object") {
+    const host = String(entry.host || entry.ip || entry.hostname || "").trim();
     const port = Number(entry.port);
-    if (!port || port < 1 || port > 65535) return null;
-    return { host: String(entry.host), port, user: String(entry.user || entry.username || ""), pass: String(entry.pass || entry.password || "") };
+    if (!isPublicHost(host) || !port || port < 1 || port > 65535) return null;
+    return { host, port, user: String(entry.user || entry.username || ""), pass: String(entry.pass || entry.password || "") };
   }
   const text = String(entry).trim();
   if (/^https?:\/\//i.test(text)) {
     try {
       const url = new URL(text);
       const port = Number(url.port || (url.protocol === "https:" ? 443 : 80));
-      if (!url.hostname || !port) return null;
+      if (!isPublicHost(url.hostname) || !port || port > 65535) return null;
       return { host: url.hostname, port, user: decodeURIComponent(url.username || ""), pass: decodeURIComponent(url.password || "") };
     } catch {
       return null;
@@ -93,22 +100,226 @@ function parseProxy(entry) {
   const parts = text.split(":");
   if (parts.length >= 2) {
     const port = Number(parts[1]);
-    if (!parts[0] || !port || port < 1 || port > 65535) return null;
+    if (!isPublicHost(parts[0]) || !port || port < 1 || port > 65535) return null;
     return { host: parts[0], port, user: parts[2] || "", pass: parts.slice(3).join(":") || "" };
   }
   return null;
 }
 
-async function fetchProxyList(force) {
-  if (!force && proxyCache.list.length && Date.now() - proxyCache.at < 10 * 60 * 1000) return proxyCache.list;
-  const res = await fetchWithTimeout(PROXY_API_URL, { headers: { Accept: "application/json" } }, 20000);
-  if (!res.ok) throw httpError(502, "Daftar proxy NanoBanana lagi tidak tersedia, coba lagi sebentar lagi.");
-  const data = await res.json().catch(() => null);
-  const raw = Array.isArray(data) ? data : data && (data.data || data.proxies || data.result);
-  const list = (Array.isArray(raw) ? raw : []).map(parseProxy).filter(Boolean).slice(0, 200);
-  if (!list.length) throw httpError(502, "Daftar proxy NanoBanana lagi kosong, coba lagi sebentar lagi.");
-  proxyCache = { at: Date.now(), list };
+function parseProxyText(text) {
+  const list = [];
+  const seen = new Set();
+  const pattern = /\b(\d{1,3}(?:\.\d{1,3}){3})\s*[:\s]\s*(\d{2,5})\b/g;
+  let match;
+  while ((match = pattern.exec(String(text || ""))) && list.length < PROXY_PER_SOURCE_MAX) {
+    const proxy = parseProxy(match[1] + ":" + match[2]);
+    if (!proxy || seen.has(proxyHostKey(proxy))) continue;
+    seen.add(proxyHostKey(proxy));
+    list.push(proxy);
+  }
   return list;
+}
+
+function parseProxyTableHtml(html) {
+  const list = [];
+  const seen = new Set();
+  const pattern = /<td[^>]*>\s*(\d{1,3}(?:\.\d{1,3}){3})\s*<\/td>\s*<td[^>]*>\s*(\d{2,5})\s*<\/td>/gi;
+  let match;
+  while ((match = pattern.exec(String(html || ""))) && list.length < PROXY_PER_SOURCE_MAX) {
+    const proxy = parseProxy(match[1] + ":" + match[2]);
+    if (!proxy || seen.has(proxyHostKey(proxy))) continue;
+    seen.add(proxyHostKey(proxy));
+    list.push(proxy);
+  }
+  for (const proxy of parseProxyText(html)) {
+    if (list.length >= PROXY_PER_SOURCE_MAX) break;
+    if (seen.has(proxyHostKey(proxy))) continue;
+    seen.add(proxyHostKey(proxy));
+    list.push(proxy);
+  }
+  return list;
+}
+
+async function fetchSourceText(url, accept) {
+  const res = await fetchWithTimeout(url, {
+    headers: {
+      Accept: accept || "text/plain,application/json,text/html,*/*",
+      "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
+    }
+  }, PROXY_SOURCE_TIMEOUT_MS);
+  if (!res.ok) throw httpError(502, "Sumber proxy HTTP " + res.status);
+  return res.text();
+}
+
+async function fetchProxyscrape() {
+  const urls = [
+    "https://api.proxyscrape.com/v2/?request=displayproxies&protocol=http&timeout=10000&country=all&ssl=all&anonymity=all",
+    "https://api.proxyscrape.com/v4/free-proxy-list/get?request=display_proxies&proxy_format=ipport&format=text&protocol=http"
+  ];
+  let lastError = null;
+  for (const url of urls) {
+    try {
+      const list = parseProxyText(await fetchSourceText(url));
+      if (list.length) return list;
+    } catch (err) {
+      lastError = err;
+    }
+  }
+  throw lastError || httpError(502, "Sumber proxy kosong");
+}
+
+async function fetchGeonode() {
+  const url = "https://proxylist.geonode.com/api/proxy-list?limit=100&page=1&sort_by=lastChecked&sort_type=desc&protocols=http%2Chttps";
+  const data = JSON.parse(await fetchSourceText(url, "application/json"));
+  const raw = Array.isArray(data && data.data) ? data.data : [];
+  return raw.map(parseProxy).filter(Boolean).slice(0, PROXY_PER_SOURCE_MAX);
+}
+
+async function fetchFreeProxyList() {
+  const urls = ["https://free-proxy-list.net/", "https://www.sslproxies.org/"];
+  const merged = [];
+  const seen = new Set();
+  let lastError = null;
+  for (const url of urls) {
+    try {
+      for (const proxy of parseProxyTableHtml(await fetchSourceText(url, "text/html"))) {
+        if (seen.has(proxyHostKey(proxy))) continue;
+        seen.add(proxyHostKey(proxy));
+        merged.push(proxy);
+      }
+    } catch (err) {
+      lastError = err;
+    }
+  }
+  if (!merged.length && lastError) throw lastError;
+  return merged.slice(0, PROXY_PER_SOURCE_MAX);
+}
+
+async function fetchProxyListDownload() {
+  const urls = [
+    "https://www.proxy-list.download/api/v1/get?type=http",
+    "https://www.proxy-list.download/api/v1/get?type=https"
+  ];
+  const merged = [];
+  const seen = new Set();
+  let lastError = null;
+  for (const url of urls) {
+    try {
+      for (const proxy of parseProxyText(await fetchSourceText(url))) {
+        if (seen.has(proxyHostKey(proxy))) continue;
+        seen.add(proxyHostKey(proxy));
+        merged.push(proxy);
+      }
+    } catch (err) {
+      lastError = err;
+    }
+  }
+  if (!merged.length && lastError) throw lastError;
+  return merged.slice(0, PROXY_PER_SOURCE_MAX);
+}
+
+async function fetchLegacyProxyApi() {
+  const data = JSON.parse(await fetchSourceText(PROXY_API_URL, "application/json"));
+  const raw = Array.isArray(data) ? data : data && (data.data || data.proxies || data.result);
+  return (Array.isArray(raw) ? raw : []).map(parseProxy).filter(Boolean).slice(0, PROXY_PER_SOURCE_MAX);
+}
+
+const PROXY_SOURCES = [
+  { name: "geonode", fetch: fetchGeonode },
+  { name: "proxyscrape", fetch: fetchProxyscrape },
+  { name: "proxy-list.download", fetch: fetchProxyListDownload },
+  { name: "free-proxy-list", fetch: fetchFreeProxyList },
+  { name: "legacy", fetch: fetchLegacyProxyApi }
+];
+
+let lastProxyStats = { at: 0, sources: {}, total: 0 };
+
+function orderedProxies(list) {
+  const fresh = list.filter((proxy) => !isProxyBad(proxy));
+  const bad = list.filter((proxy) => isProxyBad(proxy));
+  return fresh.concat(bad);
+}
+
+async function fetchProxyList(force) {
+  const age = Date.now() - proxyCache.at;
+  if (proxyCache.list.length && age < PROXY_CACHE_MS && (!force || age < 5 * 60 * 1000)) return proxyCache.list;
+  const settled = await Promise.allSettled(PROXY_SOURCES.map((source) => source.fetch()));
+  const perSource = [];
+  const stats = {};
+  settled.forEach((result, index) => {
+    const name = PROXY_SOURCES[index].name;
+    if (result.status === "fulfilled") {
+      stats[name] = result.value.length;
+      perSource.push(result.value.map((proxy) => ({ ...proxy, source: name })));
+    } else {
+      stats[name] = 0;
+      perSource.push([]);
+      console.error("[NANOBANANA PROXY SOURCE] " + name + " gagal: " + String((result.reason && result.reason.message) || result.reason).slice(0, 140));
+    }
+  });
+  const merged = [];
+  const seen = new Set();
+  const longest = Math.max(0, ...perSource.map((list) => list.length));
+  for (let i = 0; i < longest && merged.length < 1000; i++) {
+    for (const list of perSource) {
+      const proxy = list[i];
+      if (!proxy || seen.has(proxyHostKey(proxy))) continue;
+      seen.add(proxyHostKey(proxy));
+      merged.push(proxy);
+      if (merged.length >= 1000) break;
+    }
+  }
+  lastProxyStats = { at: Date.now(), sources: stats, total: merged.length };
+  if (!merged.length) {
+    if (proxyCache.list.length) return proxyCache.list;
+    throw httpError(502, "Daftar proxy NanoBanana lagi kosong, coba lagi sebentar lagi.");
+  }
+  proxyCache = { at: Date.now(), list: merged };
+  console.error("[NANOBANANA PROXY SOURCES] " + JSON.stringify(stats) + " total unik " + merged.length);
+  return merged;
+}
+
+
+function probeProxy(proxy) {
+  return new Promise((resolve) => {
+    let done = false;
+    const finish = (value) => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      resolve(value);
+    };
+    const timer = setTimeout(() => {
+      connReq.destroy();
+      finish(false);
+    }, PROXY_PROBE_TIMEOUT_MS);
+    const headers = { Host: "api.easemate.ai:443" };
+    if (proxy.user) headers["Proxy-Authorization"] = "Basic " + Buffer.from(proxy.user + ":" + proxy.pass).toString("base64");
+    const connReq = http.request({ host: proxy.host, port: proxy.port, method: "CONNECT", path: "api.easemate.ai:443", headers });
+    connReq.on("connect", (res, socket) => {
+      socket.destroy();
+      finish(res.statusCode === 200);
+    });
+    connReq.on("error", () => finish(false));
+    connReq.end();
+  });
+}
+
+async function probeProxies(list) {
+  const candidates = list.slice(0, PROXY_PROBE_COUNT);
+  const alive = [];
+  let index = 0;
+  async function worker() {
+    while (index < candidates.length) {
+      const proxy = candidates[index++];
+      if (await probeProxy(proxy)) alive.push(proxy);
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(PROXY_PROBE_CONCURRENCY, candidates.length) }, worker));
+  const order = new Map(candidates.map((proxy, i) => [proxyHostKey(proxy), i]));
+  alive.sort((a, b) => order.get(proxyHostKey(a)) - order.get(proxyHostKey(b)));
+  console.error("[NANOBANANA PROXY PROBE] hidup " + alive.length + "/" + candidates.length);
+  return alive;
 }
 
 function proxiedRequest(targetUrl, options) {
@@ -126,11 +337,13 @@ function proxiedRequest(targetUrl, options) {
       clearTimeout(timer);
       fn(value);
     };
-    const timer = setTimeout(() => finish(reject, httpError(504, "Proxy NanoBanana timeout, lagi ganti proxy lain.")), timeoutMs);
+    let timer = setTimeout(() => finish(reject, httpError(504, "Proxy NanoBanana timeout, lagi ganti proxy lain.")), Math.min(timeoutMs, PROXY_CONNECT_TIMEOUT_MS));
     const connectHeaders = { Host: url.hostname + ":" + targetPort };
     if (proxy.user) connectHeaders["Proxy-Authorization"] = "Basic " + Buffer.from(proxy.user + ":" + proxy.pass).toString("base64");
     const connReq = http.request({ host: proxy.host, port: proxy.port, method: "CONNECT", path: url.hostname + ":" + targetPort, headers: connectHeaders });
     connReq.on("connect", (res, socket) => {
+      clearTimeout(timer);
+      timer = setTimeout(() => finish(reject, httpError(504, "Proxy NanoBanana timeout, lagi ganti proxy lain.")), timeoutMs);
       if (res.statusCode !== 200) {
         socket.destroy();
         return finish(reject, httpError(502, "Proxy NanoBanana gagal tersambung, lagi ganti proxy lain."));
@@ -492,10 +705,13 @@ async function create(fields, file) {
   let resultUrl = null;
   let lastError = null;
   const triedHosts = new Set();
-  for (let round = 0; round < 2 && !resultUrl; round++) {
-    const proxies = uniqueShuffledProxies(await fetchProxyList(round > 0)).filter((proxy) => round === 0 || !triedHosts.has(proxyHostKey(proxy)));
-    const tries = Math.min(MAX_PROXY_TRIES, proxies.length);
-    for (let attempt = 0; attempt < tries; attempt++) {
+  const proxyDeadline = Date.now() + PROXY_TOTAL_BUDGET_MS;
+  for (let round = 0; round < 2 && !resultUrl && triedHosts.size < MAX_PROXY_TRIES && Date.now() < proxyDeadline; round++) {
+    const fetched = orderedProxies(await fetchProxyList(round > 0)).filter((proxy) => round === 0 || !triedHosts.has(proxyHostKey(proxy)));
+    const probed = await probeProxies(fetched);
+    const proxies = probed.length ? probed.concat(fetched.filter((proxy) => !probed.some((alive) => proxyHostKey(alive) === proxyHostKey(proxy)))) : fetched;
+    const tries = Math.min(MAX_PROXY_TRIES - triedHosts.size, proxies.length);
+    for (let attempt = 0; attempt < tries && Date.now() < proxyDeadline; attempt++) {
       const proxy = proxies[attempt];
       triedHosts.add(proxyHostKey(proxy));
       const client = new NanoBananaClient(proxy);
@@ -503,6 +719,7 @@ async function create(fields, file) {
         const task = await client.startGenerate(prompt, mode === "editimg" ? file : null, { model, aspectRatio, quality });
         resultUrl = await client.pollResult(task.taskId, task.task_type);
         badProxyHosts.delete(proxyHostKey(proxy));
+        console.error("[NANOBANANA PROXY OK] sumber " + (proxy.source || "tidak diketahui"));
         break;
       } catch (err) {
         lastError = err;
@@ -555,4 +772,4 @@ async function create(fields, file) {
   };
 }
 
-module.exports = { create, outputFile, MODELS, ASPECT_RATIOS, QUALITIES, MAX_BYTES };
+module.exports = { create, outputFile, MODELS, ASPECT_RATIOS, QUALITIES, MAX_BYTES, fetchProxyList, proxyStats: () => lastProxyStats };

@@ -3287,7 +3287,7 @@ document.getElementById('spotifySearchQuery').addEventListener('input',renderSpo
 if(location.hash==='#spotifysearch')openSpotifySearchSheet();
 var templateviralTab='curl';
 var templateviralOpt='all';
-function templateviralEndpointUrl(){var q=document.getElementById('templateviralQuery').value.trim();return withApiKey(location.origin+'/search/templateviral?'category='+templateviralOpt+'&limit=30&details=1'+(q?'&query='+encodeURIComponent(q):'')');}
+function templateviralEndpointUrl(){var q=document.getElementById('templateviralQuery').value.trim();return withApiKey(location.origin+'/search/templateviral?category='+templateviralOpt+'&limit=30&details=1'+(q?'&query='+encodeURIComponent(q):''));}
 function templateviralCodeText(){var url=templateviralEndpointUrl();if(templateviralTab==='curl')return 'curl "'+url+'"';if(templateviralTab==='python')return 'import requests\n\ndata = requests.get("'+url+'").json()\nprint(data["result"])';return 'const res = await fetch("'+url+'");\nconst data = await res.json();\nconsole.log(data.result);';}
 function renderTemplateViralCode(){var el=document.getElementById('templateviralCodeOut');if(el)el.textContent=templateviralCodeText();}
 function setTemplateViralOpt(v,btn){templateviralOpt=v;document.querySelectorAll('[data-templateviralopt]').forEach(function(t){t.classList.toggle('on',t.getAttribute('data-templateviralopt')===v)});renderTemplateViralCode();}
@@ -3304,7 +3304,7 @@ renderTemplateViralCode();
 
 var auralysTab='curl';
 var auralysOpt='search';
-function auralysEndpointUrl(){var q=document.getElementById('auralysQuery').value.trim();return withApiKey(location.origin+'/search/auralys?'mode='+auralysOpt+'&query='+encodeURIComponent(q||'golden brown')');}
+function auralysEndpointUrl(){var q=document.getElementById('auralysQuery').value.trim();return withApiKey(location.origin+'/search/auralys?mode='+auralysOpt+'&query='+encodeURIComponent(q||'golden brown'));}
 function auralysCodeText(){var url=auralysEndpointUrl();if(auralysTab==='curl')return 'curl "'+url+'"';if(auralysTab==='python')return 'import requests\n\ndata = requests.get("'+url+'").json()\nprint(data["result"])';return 'const res = await fetch("'+url+'");\nconst data = await res.json();\nconsole.log(data.result);';}
 function renderAuralysCode(){var el=document.getElementById('auralysCodeOut');if(el)el.textContent=auralysCodeText();}
 function setAuralysOpt(v,btn){auralysOpt=v;document.querySelectorAll('[data-auralysopt]').forEach(function(t){t.classList.toggle('on',t.getAttribute('data-auralysopt')===v)});renderAuralysCode();}

@@ -44,6 +44,9 @@ Setup pemilik: buat OAuth Client ID tipe Web application di Google Cloud Console
 | GET | `/tools/amfinder?url=` | Cari preset Alight Motion dari link TikTok/YouTube |
 | GET | `/tools/tempmail?action=create\|inbox\|mail\|domains` | Email sementara ReyCode, satu endpoint pakai action |
 | POST | `/tools/hd` | Upload gambar (form-data `file`, `multiplier` 2/4) jadi HD, response JSON + URL gambar |
+| POST | `/tools/removebg` | Upload gambar (form-data `file` JPG/PNG/WebP maks 10 MB), background dihapus jadi PNG transparan, hasil disimpan 24 jam |
+| POST | `/tools/shortlink` | Bikin shortlink dari JSON `url` + `custom` opsional (3-20 huruf/angka/strip), redirect publik di `/s/<code>` |
+| GET | `/tools/shortlink?code=` | Statistik shortlink: tujuan, jumlah klik, waktu dibuat dan klik terakhir |
 | GET | `/canvas/lyricdev?judul=&start=&end=` | Video lirik gaya code editor, response JSON + URL video |
 | GET | `/canvas/lyricdev/:id` | Status render lyricdev |
 | GET | `/canvas/cardisplay?text=` | Gambar teks di layar display mobil, response JSON + URL gambar PNG |

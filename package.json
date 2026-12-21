@@ -9,9 +9,13 @@
   "license": "MIT",
   "dependencies": {
     "@ffmpeg-installer/ffmpeg": "^1.1.0",
+    "@imgly/background-removal-node": "1.4.5",
     "@napi-rs/canvas": "^0.1.68",
     "axios": "^1.7.9",
     "fake-ff-v2": "^1.0.3",
     "ssh2": "^1.17.0"
+  },
+  "overrides": {
+    "sharp": "^0.34.5"
   }
 }

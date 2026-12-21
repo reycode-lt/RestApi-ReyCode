@@ -750,7 +750,7 @@ header{position:sticky;top:0;z-index:60;background:#fff3d6!important;backdrop-fi
 <h3>YouTube Search</h3><p class="desc">Cari video, channel + thumbnail</p><div class="endpoint-row"><code>/search/ytsearch?query=&limit=10</code><span class="method">GET</span><button class="try" onclick="openYtSearchSheet()">▶ TRY</button></div><button class="copyendpoint" onclick="copyCardEndpoint(this,'/search/ytsearch?query=&limit=10')">📋 Copy Endpoint</button>
 </article>
 
-<div class="cat-sec blue" id="cat-tools" data-cathead="tools"><span class="ic">◆</span><h2>Tools</h2><span class="count">3 endpoint</span></div>
+<div class="cat-sec blue" id="cat-tools" data-cathead="tools"><span class="ic">◆</span><h2>Tools</h2><span class="count">5 endpoint</span></div>
 <article class="card" data-cat="tools" data-name="amfinder preset alight motion xml zip drive tools">
 <h3>AM Finder</h3><p class="desc">Cari preset dari TikTok / YouTube</p><div class="endpoint-row"><code>/tools/amfinder?url=</code><span class="method">GET</span><button class="try" onclick="openAmSheet()">▶ TRY</button></div><button class="copyendpoint" onclick="copyCardEndpoint(this,'/tools/amfinder?url=')">📋 Copy Endpoint</button>
 </article>
@@ -763,6 +763,14 @@ header{position:sticky;top:0;z-index:60;background:#fff3d6!important;backdrop-fi
 
 <article class="card" data-cat="tools" data-name="hd gambar upscale tingkatkan resolusi foto upload tools">
 <h3>HD Gambar</h3><p class="desc">Upload gambar jadi HD 2x / 4x</p><div class="endpoint-row"><code>POST /tools/hd</code><span class="method">POST</span><button class="try" onclick="openHdSheet()">▶ TRY</button></div><button class="copyendpoint" onclick="copyCardEndpoint(this,'/tools/hd')">📋 Copy Endpoint</button>
+</article>
+
+<article class="card" data-cat="tools" data-name="removebg remove bg hapus background latar transparan foto upload tools">
+<h3>Remove BG</h3><p class="desc">Hapus background foto jadi PNG transparan</p><div class="endpoint-row"><code>POST /tools/removebg</code><span class="method">POST</span><button class="try" onclick="openRbgSheet()">▶ TRY</button></div><button class="copyendpoint" onclick="copyCardEndpoint(this,'/tools/removebg')">📋 Copy Endpoint</button>
+</article>
+
+<article class="card" data-cat="tools" data-name="shortlink link pendek url pendek custom klik statistik tools">
+<h3>Shortlink</h3><p class="desc">Bikin link pendek + statistik klik</p><div class="endpoint-row"><code>POST /tools/shortlink</code><span class="method">POST</span><button class="try" onclick="openSlSheet()">▶ TRY</button></div><button class="copyendpoint" onclick="copyCardEndpoint(this,'/tools/shortlink')">📋 Copy Endpoint</button>
 </article>
 
 <div class="cat-sec pink" id="cat-canvas" data-cathead="canvas"><span class="ic">◆</span><h2>Canvas</h2><span class="count">12 endpoint</span></div>
@@ -934,7 +942,7 @@ header{position:sticky;top:0;z-index:60;background:#fff3d6!important;backdrop-fi
 <h4>Kategori</h4>
 <a class="menu-item" href="#cat-download" onclick="closeDrawer()"><span class="ic">📁</span><b>Download</b><span class="count">4 endpoint</span></a>
 <a class="menu-item" href="#cat-search" onclick="closeDrawer()"><span class="ic">🔎</span><b>Search</b><span class="count">1 endpoint</span></a>
-<a class="menu-item" href="#cat-tools" onclick="closeDrawer()"><span class="ic">🧰</span><b>Tools</b><span class="count">3 endpoint</span></a>
+<a class="menu-item" href="#cat-tools" onclick="closeDrawer()"><span class="ic">🧰</span><b>Tools</b><span class="count">5 endpoint</span></a>
 <a class="menu-item" href="#cat-canvas" onclick="closeDrawer()"><span class="ic">🎨</span><b>Canvas</b><span class="count">12 endpoint</span></a>
 <a class="menu-item" href="#cat-stalker" onclick="closeDrawer()"><span class="ic">🕵️</span><b>Stalker</b><span class="count">7 endpoint</span></a>
 </aside>
@@ -1353,6 +1361,81 @@ header{position:sticky;top:0;z-index:60;background:#fff3d6!important;backdrop-fi
 <button class="copybtn" onclick="copyHdCode(this)">Salin</button>
 </div>
 <pre id="hdCodeOut"></pre>
+</div>
+</div>
+
+<div class="overlay" id="rbgOverlay" onclick="if(event.target===this)closeRbgSheet()">
+<div class="sheet">
+<div class="grab"></div>
+<div class="sheet-head"><span class="method blue">POST</span><span class="path">/tools/<em>removebg</em></span><button class="close" onclick="closeRbgSheet()">✕</button></div>
+<h3><u>Parameter</u> Request</h3>
+<table>
+<tr><th class="y">Parameter</th><th class="b">Contoh</th><th class="p">Wajib</th></tr>
+<tr><td><code>file</code></td><td>upload gambar JPG/PNG/WebP maks 10 MB</td><td><span class="req">Wajib*</span></td></tr>
+</table>
+<label class="flabel">Upload Gambar <i>*</i></label>
+<input type="file" id="rbgFile" accept="image/jpeg,image/png,image/webp" hidden onchange="chooseRbgFile(event)">
+<button type="button" class="comicbtn" id="rbgPickBtn" onclick="document.getElementById('rbgFile').click()">Pilih Gambar</button>
+<p class="hint" id="rbgFileName">Belum ada gambar dipilih. JPG, PNG, atau WebP, maksimal 10 MB.</p>
+<img class="upload-preview hidden" id="rbgPreview" alt="Preview gambar">
+<p class="hint">Background dihapus di server ReyCode, hasil PNG transparan disimpan 24 jam. Proses bisa belasan detik.</p>
+<div class="sheet-actions">
+<button class="reset" onclick="resetRbgSheet()">↻ Reset</button>
+<button class="send" id="rbgSendBtn" onclick="sendRbgRequest()">✈ Submit Query</button>
+</div>
+<div class="copyrow">
+<button onclick="copyRbgEndpoint(this)">📋 Copy Endpoint</button>
+<button onclick="copyRbgJson(this)">📋 Salin Response</button>
+</div>
+<p class="resp-note">⚡ Response JSON + Gambar • Pakai API Key</p>
+<img class="carimage hidden" id="rbgImage" alt="Hasil Remove BG" style="background:repeating-conic-gradient(#ddd 0% 25%,#fff 0% 50%) 0 0/20px 20px">
+<pre class="hidden" id="rbgResult"></pre>
+<div class="tabs">
+<button class="tab on" data-rbgtab="curl" onclick="setRbgTab('curl',this)">cURL</button>
+<button class="tab" data-rbgtab="node" onclick="setRbgTab('node',this)">Node.js</button>
+<button class="tab" data-rbgtab="fetch" onclick="setRbgTab('fetch',this)">JavaScript</button>
+<button class="tab" data-rbgtab="python" onclick="setRbgTab('python',this)">Python</button>
+<button class="copybtn" onclick="copyRbgCode(this)">Salin</button>
+</div>
+<pre id="rbgCodeOut"></pre>
+</div>
+</div>
+
+<div class="overlay" id="slOverlay" onclick="if(event.target===this)closeSlSheet()">
+<div class="sheet">
+<div class="grab"></div>
+<div class="sheet-head"><span class="method blue">POST</span><span class="path">/tools/<em>shortlink</em></span><button class="close" onclick="closeSlSheet()">✕</button></div>
+<h3><u>Parameter</u> Request</h3>
+<table>
+<tr><th class="y">Parameter</th><th class="b">Contoh</th><th class="p">Wajib</th></tr>
+<tr><td><code>url</code></td><td>https://example.com/halaman</td><td><span class="req">Wajib*</span></td></tr>
+<tr><td><code>custom</code></td><td>promo-keren (3-20 huruf/angka/strip)</td><td><span class="opt">Opsional</span></td></tr>
+<tr><td><code>code</code></td><td>kode shortlink buat lihat statistik</td><td><span class="opt">Opsional</span></td></tr>
+</table>
+<label class="flabel">URL Tujuan <i>*</i></label>
+<input class="field" id="slUrl" placeholder="https://example.com/halaman" oninput="renderSlCode()">
+<label class="flabel">Custom Code (opsional)</label>
+<input class="field" id="slCustom" placeholder="promo-keren" maxlength="20" oninput="renderSlCode()">
+<p class="hint">Hasilnya link pendek /s/kode yang redirect ke URL tujuan. Statistik klik bisa dicek pakai kode-nya.</p>
+<div class="sheet-actions">
+<button class="reset" onclick="resetSlSheet()">↻ Reset</button>
+<button class="send" id="slSendBtn" onclick="sendSlRequest()">✈ Submit Query</button>
+</div>
+<div class="copyrow">
+<button onclick="copySlEndpoint(this)">📋 Copy Endpoint</button>
+<button onclick="copySlJson(this)">📋 Salin Response</button>
+<button onclick="sendSlStats()">📊 Lihat Statistik</button>
+</div>
+<p class="resp-note">⚡ Response JSON • Pakai API Key</p>
+<pre class="hidden" id="slResult"></pre>
+<div class="tabs">
+<button class="tab on" data-sltab="curl" onclick="setSlTab('curl',this)">cURL</button>
+<button class="tab" data-sltab="node" onclick="setSlTab('node',this)">Node.js</button>
+<button class="tab" data-sltab="fetch" onclick="setSlTab('fetch',this)">JavaScript</button>
+<button class="tab" data-sltab="python" onclick="setSlTab('python',this)">Python</button>
+<button class="copybtn" onclick="copySlCode(this)">Salin</button>
+</div>
+<pre id="slCodeOut"></pre>
 </div>
 </div>
 
@@ -3127,6 +3210,152 @@ function sendHdRequest(){
 if(location.hash==='#hd')openHdSheet();
 renderHdCode();
 
+var rbgTab='curl';
+var rbgLastJson=null;
+var rbgPreviewUrl='';
+function rbgEndpointUrl(){return withApiKey(location.origin+'/tools/removebg');}
+function rbgCodeText(){
+  var url=rbgEndpointUrl();
+  if(rbgTab==='curl')return 'curl -X POST "'+url+'" -F "file=@gambar.jpg"';
+  if(rbgTab==='node')return 'const fs = require("fs");\n\nconst form = new FormData();\nform.append("file", new Blob([fs.readFileSync("gambar.jpg")], { type: "image/jpeg" }), "gambar.jpg");\nconst res = await fetch("'+url+'", { method: "POST", body: form });\nconst data = await res.json();\nconsole.log(data.result.image);';
+  if(rbgTab==='python')return 'import requests\n\nfiles = {"file": open("gambar.jpg", "rb")}\nres = requests.post("'+url+'", files=files).json()\nprint(res["result"]["image"])';
+  return 'const form = new FormData();\nform.append("file", fileInput.files[0]);\nconst res = await fetch("'+url+'", { method: "POST", body: form });\nconst data = await res.json();\nconsole.log(data.result.image);';
+}
+function renderRbgCode(){var el=document.getElementById('rbgCodeOut');if(el)el.textContent=rbgCodeText();}
+function setRbgTab(name,btn){rbgTab=name;document.querySelectorAll('[data-rbgtab]').forEach(function(t){t.classList.remove('on')});btn.classList.add('on');renderRbgCode();}
+function copyRbgCode(btn){copyText(rbgCodeText(),btn,'Salin');}
+function copyRbgEndpoint(btn){copyText(rbgEndpointUrl(),btn,'📋 Copy Endpoint');}
+function copyRbgJson(btn){
+  var text=rbgLastJson?JSON.stringify(rbgLastJson,null,2):document.getElementById('rbgResult').textContent;
+  if(!text){text=JSON.stringify({status:true,creator:'ReyCode',result:{image:location.origin+'/tools/removebg/image/xxxx.png',transparent:true}},null,2);}
+  copyText(text,btn,'📋 Salin Response');
+}
+function openRbgSheet(){document.getElementById('rbgOverlay').classList.add('open');document.body.style.overflow='hidden';renderRbgCode();}
+function closeRbgSheet(){document.getElementById('rbgOverlay').classList.remove('open');document.body.style.overflow='';}
+function chooseRbgFile(event){
+  var file=event.target.files&&event.target.files[0];
+  var name=document.getElementById('rbgFileName');
+  var img=document.getElementById('rbgPreview');
+  if(rbgPreviewUrl){URL.revokeObjectURL(rbgPreviewUrl);rbgPreviewUrl='';}
+  if(!file){name.textContent='Belum ada gambar dipilih. JPG, PNG, atau WebP, maksimal 10 MB.';img.classList.add('hidden');img.removeAttribute('src');return;}
+  name.textContent=file.name+' • '+(file.size/1024/1024).toFixed(2)+' MB';
+  rbgPreviewUrl=URL.createObjectURL(file);
+  img.src=rbgPreviewUrl;
+  img.classList.remove('hidden');
+}
+function resetRbgSheet(){
+  document.getElementById('rbgFile').value='';
+  chooseRbgFile({target:{files:[]}});
+  rbgLastJson=null;
+  var r=document.getElementById('rbgResult');
+  r.classList.add('hidden');r.textContent='';
+  var img=document.getElementById('rbgImage');
+  img.classList.add('hidden');img.removeAttribute('src');
+  renderRbgCode();
+}
+function showRbgData(data){
+  rbgLastJson=data;
+  var r=document.getElementById('rbgResult');
+  r.classList.remove('hidden');
+  r.textContent=JSON.stringify(data,null,2);
+  var image=data&&data.result&&data.result.image;
+  var img=document.getElementById('rbgImage');
+  if(image){if(img.getAttribute('src')!==image)img.src=image;img.classList.remove('hidden');}
+  renderRbgCode();
+}
+function sendRbgRequest(){
+  var input=document.getElementById('rbgFile');
+  var file=input.files&&input.files[0];
+  var r=document.getElementById('rbgResult');
+  var btn=document.getElementById('rbgSendBtn');
+  r.classList.remove('hidden');
+  if(!file){showRbgData({status:false,creator:'ReyCode',message:'Pilih gambar dulu yaa.'});return;}
+  if(file.size>10*1024*1024){showRbgData({status:false,creator:'ReyCode',message:'Gambar maksimal 10 MB.'});return;}
+  var form=new FormData();
+  form.append('file',file);
+  btn.disabled=true;btn.textContent='Memproses Remove BG...';
+  startConsoleProgress(r,'Upload gambar + menghapus background...');
+  apiFetch(rbgEndpointUrl(),{method:'POST',body:form})
+    .then(function(res){return parseApiJson(res)})
+    .then(function(data){showRbgData(data);})
+    .catch(function(e){showRbgData({status:false,creator:'ReyCode',message:'Gagal menghubungi server, coba lagi sebentar lagi yaa.'});})
+    .finally(function(){btn.disabled=false;btn.textContent='✈ Submit Query';});
+}
+if(location.hash==='#removebg')openRbgSheet();
+renderRbgCode();
+
+var slTab='curl';
+var slLastJson=null;
+function slEndpointUrl(){return withApiKey(location.origin+'/tools/shortlink');}
+function slUrlValue(){return document.getElementById('slUrl').value.trim()||'https://example.com/halaman';}
+function slCustomValue(){return document.getElementById('slCustom').value.trim();}
+function slCodeText(){
+  var url=slEndpointUrl();
+  var custom=slCustomValue();
+  var payload=custom?{url:slUrlValue(),custom:custom}:{url:slUrlValue()};
+  var json=JSON.stringify(payload);
+  if(slTab==='curl')return 'curl -X POST "'+url+'" -H "Content-Type: application/json" -d \''+json+'\'';
+  if(slTab==='node'||slTab==='fetch')return 'const res = await fetch("'+url+'", {\n  method: "POST",\n  headers: { "Content-Type": "application/json" },\n  body: JSON.stringify('+json+')\n});\nconst data = await res.json();\nconsole.log(data.result.shortUrl);';
+  if(slTab==='python')return 'import requests\n\nres = requests.post("'+url+'", json='+json+').json()\nprint(res["result"]["shortUrl"])';
+  return json;
+}
+function renderSlCode(){var el=document.getElementById('slCodeOut');if(el)el.textContent=slCodeText();}
+function setSlTab(name,btn){slTab=name;document.querySelectorAll('[data-sltab]').forEach(function(t){t.classList.remove('on')});btn.classList.add('on');renderSlCode();}
+function copySlCode(btn){copyText(slCodeText(),btn,'Salin');}
+function copySlEndpoint(btn){copyText(slEndpointUrl(),btn,'📋 Copy Endpoint');}
+function copySlJson(btn){
+  var text=slLastJson?JSON.stringify(slLastJson,null,2):document.getElementById('slResult').textContent;
+  if(!text){text=JSON.stringify({status:true,creator:'ReyCode',result:{code:'abc123',shortUrl:location.origin+'/s/abc123',url:slUrlValue(),clicks:0}},null,2);}
+  copyText(text,btn,'📋 Salin Response');
+}
+function openSlSheet(){document.getElementById('slOverlay').classList.add('open');document.body.style.overflow='hidden';renderSlCode();}
+function closeSlSheet(){document.getElementById('slOverlay').classList.remove('open');document.body.style.overflow='';}
+function resetSlSheet(){
+  document.getElementById('slUrl').value='';
+  document.getElementById('slCustom').value='';
+  slLastJson=null;
+  var r=document.getElementById('slResult');
+  r.classList.add('hidden');r.textContent='';
+  renderSlCode();
+}
+function showSlData(data){
+  slLastJson=data;
+  var r=document.getElementById('slResult');
+  r.classList.remove('hidden');
+  r.textContent=JSON.stringify(data,null,2);
+  renderSlCode();
+}
+function sendSlRequest(){
+  var url=document.getElementById('slUrl').value.trim();
+  var custom=slCustomValue();
+  var r=document.getElementById('slResult');
+  var btn=document.getElementById('slSendBtn');
+  r.classList.remove('hidden');
+  if(!url){showSlData({status:false,creator:'ReyCode',message:'Isi URL tujuan dulu yaa.'});return;}
+  var payload=custom?{url:url,custom:custom}:{url:url};
+  btn.disabled=true;btn.textContent='Membuat shortlink...';
+  startConsoleProgress(r,'Membuat shortlink...');
+  apiFetch(slEndpointUrl(),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
+    .then(function(res){return parseApiJson(res)})
+    .then(function(data){showSlData(data);if(data&&data.result&&data.result.code)document.getElementById('slCustom').value=data.result.code;})
+    .catch(function(e){showSlData({status:false,creator:'ReyCode',message:'Gagal menghubungi server, coba lagi sebentar lagi yaa.'});})
+    .finally(function(){btn.disabled=false;btn.textContent='✈ Submit Query';});
+}
+function sendSlStats(){
+  var code=slCustomValue()||(slLastJson&&slLastJson.result&&slLastJson.result.code)||'';
+  var r=document.getElementById('slResult');
+  r.classList.remove('hidden');
+  if(!code){showSlData({status:false,creator:'ReyCode',message:'Isi custom code dulu yaa buat lihat statistik.'});return;}
+  startConsoleProgress(r,'Mengambil statistik shortlink...');
+  apiFetch(withApiKey(location.origin+'/tools/shortlink?code='+encodeURIComponent(code)))
+    .then(function(res){return parseApiJson(res)})
+    .then(function(data){showSlData(data);})
+    .catch(function(e){showSlData({status:false,creator:'ReyCode',message:'Gagal menghubungi server, coba lagi sebentar lagi yaa.'});});
+}
+if(location.hash==='#shortlink')openSlSheet();
+renderSlCode();
+
+
 var nbTab='curl';
 var nbLastJson=null;
 var nbMode='text2img';
@@ -4671,6 +4900,8 @@ showPageView();
   '/tools/amfinder':['AM Finder','Cari preset dari TikTok / YouTube','/tools/amfinder?url='],
   '/tools/tempmail':['TempMail','Email sementara + cek inbox','/tools/tempmail?action='],
   '/tools/hd':['HD Gambar','Upload gambar jadi HD 2x / 4x','POST /tools/hd'],
+  '/tools/removebg':['Remove BG','Hapus background foto jadi PNG transparan','POST /tools/removebg'],
+  '/tools/shortlink':['Shortlink','Bikin link pendek + statistik klik','POST /tools/shortlink'],
   '/canvas/lyricdev':['Lyricdev','Video lirik 5-60 detik','/canvas/lyricdev?judul='],
   '/canvas/cardisplay':['Car Display','Gambar teks di layar display mobil','/canvas/cardisplay?text='],
   '/canvas/fakeff':['Fake FF','Gambar lobby Free Fire solo/duo/squad','/canvas/fakeff?mode=solo&nama1='],
@@ -4696,7 +4927,7 @@ showPageView();
   var methodEl=card.querySelector('.method');var methodText=methodEl?methodEl.textContent.trim():'GET';
   card.innerHTML='<h3>'+data[0]+'</h3><p class="desc">'+data[1]+'</p><div class="endpoint-row"><code>'+data[2]+'</code><span class="method">'+methodText+'</span><button class="try" onclick="'+tryOn+'">▶ TRY</button></div>'+(copyOn?'<button class="copyendpoint" onclick="'+copyOn+'">📋 Copy Endpoint</button>':'');
  });
- var titles={overlay:'Download TikTok',igOverlay:'Download Instagram',ytDlOverlay:'YouTube Download',ytMusOverlay:'YouTube Musik',ytSearchOverlay:'YouTube Search',lyricOverlay:'Lyricdev',carOverlay:'Car Display',ffOverlay:'Fake FF',amOverlay:'AM Finder',tmOverlay:'TempMail',hdOverlay:'HD Gambar',nbOverlay:'NanoBanana',ktjOverlay:'KTJ Kartu Jomok',fcandroOverlay:'Fake Call Android',fciosOverlay:'Fake Call iOS',igqcOverlay:'IG Quote Chat',postigOverlay:'Post IG',stalkOverlay:'TikTok Stalker',stalkXOverlay:'X Stalker',stalkThreadsOverlay:'Threads Stalker',stalkIgOverlay:'Instagram Stalker',stalkFfOverlay:'Free Fire Stalker',stalkRobloxOverlay:'Roblox Stalker',stalkMlOverlay:'Mobile Legends Stalker'};
+ var titles={overlay:'Download TikTok',igOverlay:'Download Instagram',ytDlOverlay:'YouTube Download',ytMusOverlay:'YouTube Musik',ytSearchOverlay:'YouTube Search',lyricOverlay:'Lyricdev',carOverlay:'Car Display',ffOverlay:'Fake FF',amOverlay:'AM Finder',tmOverlay:'TempMail',hdOverlay:'HD Gambar',rbgOverlay:'Remove BG',slOverlay:'Shortlink',nbOverlay:'NanoBanana',ktjOverlay:'KTJ Kartu Jomok',fcandroOverlay:'Fake Call Android',fciosOverlay:'Fake Call iOS',igqcOverlay:'IG Quote Chat',postigOverlay:'Post IG',stalkOverlay:'TikTok Stalker',stalkXOverlay:'X Stalker',stalkThreadsOverlay:'Threads Stalker',stalkIgOverlay:'Instagram Stalker',stalkFfOverlay:'Free Fire Stalker',stalkRobloxOverlay:'Roblox Stalker',stalkMlOverlay:'Mobile Legends Stalker'};
  document.querySelectorAll('.overlay').forEach(function(ov){
   var sheet=ov.querySelector('.sheet'); if(!sheet)return;
   var head=sheet.querySelector('.sheet-head .path'); if(head&&titles[ov.id])head.textContent=titles[ov.id];

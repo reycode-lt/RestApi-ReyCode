@@ -40,6 +40,7 @@ Setup pemilik: buat OAuth Client ID tipe Web application di Google Cloud Console
 | GET | `/download/ytdownload?url=&quality=360\|480\|720` | Download video YouTube publik MP4 (maks 15 menit, hasil disimpan 24 jam) |
 | GET | `/download/ytmusik?url=` | Download audio YouTube publik MP3 128kbps (maks 15 menit, hasil disimpan 24 jam) |
 | GET | `/search/ytsearch?query=&limit=10` | Cari video YouTube: judul, channel, durasi, views, thumbnail |
+| GET | `/search/spotify?query=&limit=10` | Cari lagu Spotify (judul, artis, album, thumbnail, preview, link) atau info track/album/artist dari link open.spotify.com di `query`/`url` (credit Rin imup) |
 | GET | `/download/tiktok?url=` | Download video TikTok tanpa watermark (FHD/HD/SD), foto slide, dan audio |
 | GET | `/tools/amfinder?url=` | Cari preset Alight Motion dari link TikTok/YouTube |
 | GET | `/tools/tempmail?action=create\|inbox\|mail\|domains` | Email sementara ReyCode, satu endpoint pakai action |
@@ -159,6 +160,7 @@ Buka `http://localhost:2006/docs`. Host, port, dan baseUrl diatur di `config.js`
 - `scrape/stalkthreads.js` — profil Threads publik dari username (credit Rin imup)
 - `scrape/stalkig.js` — profil Instagram publik lengkap dari username (web profile info/SSR profil + SSR post/embed/oEmbed untuk enrich postingan, tanpa login)
 - `scrape/youtube.js` — ytsearch, ytdownload MP4, ytmusik MP3 (hasil di `results/youtube/`, 24 jam)
+- `scrape/spotify.js` — Spotify search + info track/album/artist (credit Rin imup)
 - `scrape/lyricsmotion.js` — mesin Lyrics Motion (credit Jeselynn, recode Kyuu)
 
 Supported By Muse • By ReyCodeDGTL

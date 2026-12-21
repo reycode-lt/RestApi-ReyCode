@@ -41,7 +41,7 @@ Setup pemilik: buat OAuth Client ID tipe Web application di Google Cloud Console
 | GET | `/download/ytmusik?url=` | Download audio YouTube publik MP3 128kbps (maks 15 menit, hasil disimpan 24 jam) |
 | GET | `/search/ytsearch?query=&limit=10` | Cari video YouTube: judul, channel, durasi, views, thumbnail |
 | GET | `/search/spotify?query=&limit=10` | Cari lagu Spotify (judul, artis, album, thumbnail, preview, link) atau info track/album/artist dari link open.spotify.com di `query`/`url` (credit Rin imup) |
-| GET | `/search/templateviral?query=&category=all\|capcut\|alight-motion&limit=30&details=1` | Cari template CapCut / preset Alight Motion publik Template Viral: id, judul, kategori, url, cover, preview, deskripsi opsional (credit Rin imup) |
+| GET | `/search/templateviral?query=&category=all\|capcut\|alight-motion&limit=30&details=1` | Cari template CapCut / preset Alight Motion publik Template Viral: id, judul, kategori, url, editUrl, cover, preview, deskripsi opsional (credit Rin imup) |
 | GET | `/search/auralys?mode=search\|detail\|lyric&query=` | Auralys: search YouTube Music + Kugou, detail metadata + format/url audio sementara bila upstream memberi, lyric LRCLIB/lrc.red |
 | GET | `/download/tiktok?url=` | Download video TikTok tanpa watermark (FHD/HD/SD), foto slide, dan audio |
 | GET | `/tools/amfinder?url=` | Cari preset Alight Motion dari link TikTok/YouTube |

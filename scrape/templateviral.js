@@ -38,7 +38,8 @@ function parseList(html, category) {
     seen.add(id);
     const title = stripTags(m[2]);
     if (!title) continue;
-    items.push({ id, title, category: category || null, url: BASE + "/id/t/" + id, cover: null, preview: null, description: null });
+    const url = BASE + "/id/t/" + id;
+    items.push({ id, title, category: category || null, url, editUrl: url, cover: null, preview: null, description: null });
   }
   return items;
 }

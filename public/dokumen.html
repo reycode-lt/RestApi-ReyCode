@@ -755,7 +755,7 @@ header{position:sticky;top:0;z-index:60;background:#fff3d6!important;backdrop-fi
 <h3>Spotify Search</h3><p class="desc">Cari lagu / info track, album, artist</p><div class="endpoint-row"><code>/search/spotify?query=&limit=10</code><span class="method">GET</span><button class="try" onclick="openSpotifySearchSheet()">▶ TRY</button></div><button class="copyendpoint" onclick="copyCardEndpoint(this,'/search/spotify?query=&limit=10')">📋 Copy Endpoint</button>
 </article>
 
-<div class="cat-sec blue" id="cat-tools" data-cathead="tools"><span class="ic">◆</span><h2>Tools</h2><span class="count">5 endpoint</span></div>
+<div class="cat-sec blue" id="cat-tools" data-cathead="tools"><span class="ic">◆</span><h2>Tools</h2><span class="count">6 endpoint</span></div>
 <article class="card" data-cat="tools" data-name="amfinder preset alight motion xml zip drive tools">
 <h3>AM Finder</h3><p class="desc">Cari preset dari TikTok / YouTube</p><div class="endpoint-row"><code>/tools/amfinder?url=</code><span class="method">GET</span><button class="try" onclick="openAmSheet()">▶ TRY</button></div><button class="copyendpoint" onclick="copyCardEndpoint(this,'/tools/amfinder?url=')">📋 Copy Endpoint</button>
 </article>
@@ -776,6 +776,10 @@ header{position:sticky;top:0;z-index:60;background:#fff3d6!important;backdrop-fi
 
 <article class="card" data-cat="tools" data-name="shortlink link pendek url pendek custom klik statistik tools">
 <h3>Shortlink</h3><p class="desc">Bikin link pendek + statistik klik</p><div class="endpoint-row"><code>POST /tools/shortlink</code><span class="method">POST</span><button class="try" onclick="openSlSheet()">▶ TRY</button></div><button class="copyendpoint" onclick="copyCardEndpoint(this,'/tools/shortlink')">📋 Copy Endpoint</button>
+</article>
+
+<article class="card" data-cat="tools" data-name="topup top up dana gopay ovo e-wallet harga denominasi tools">
+<h3>Top Up E-Wallet</h3><p class="desc">Daftar harga DANA, GoPay, OVO</p><div class="endpoint-row"><code>/tools/topup?wallet=dana</code><span class="method">GET</span><button class="try" onclick="openTopupSheet()">▶ TRY</button></div><button class="copyendpoint" onclick="copyCardEndpoint(this,'/tools/topup?wallet=dana')">📋 Copy Endpoint</button>
 </article>
 
 <div class="cat-sec pink" id="cat-aiimage" data-cathead="aiimage"><span class="ic">◆</span><h2>AI Image</h2><span class="count">2 endpoint</span></div>
@@ -1484,6 +1488,44 @@ header{position:sticky;top:0;z-index:60;background:#fff3d6!important;backdrop-fi
 <button class="copybtn" onclick="copySlCode(this)">Salin</button>
 </div>
 <pre id="slCodeOut"></pre>
+</div>
+</div>
+
+<div class="overlay" id="topupOverlay" onclick="if(event.target===this)closeTopupSheet()">
+<div class="sheet">
+<div class="grab"></div>
+<div class="sheet-head"><span class="method blue">GET</span><span class="path">/tools/<em>topup</em></span><button class="close" onclick="closeTopupSheet()">✕</button></div>
+<h3><u>Parameter</u> Request</h3>
+<table>
+<tr><th class="y">Parameter</th><th class="b">Contoh</th><th class="p">Wajib</th></tr>
+<tr><td><code>wallet</code></td><td>dana, gopay, ovo, atau kosong untuk semua</td><td><span class="opt">Opsional</span></td></tr>
+</table>
+<label class="flabel">Pilih Wallet</label>
+<div style="display:flex;gap:9px;flex-wrap:wrap">
+<button type="button" class="cattab on" data-topupwallet="" onclick="setTopupWallet('',this)">Semua</button>
+<button type="button" class="cattab" data-topupwallet="dana" onclick="setTopupWallet('dana',this)">DANA</button>
+<button type="button" class="cattab" data-topupwallet="gopay" onclick="setTopupWallet('gopay',this)">GoPay</button>
+<button type="button" class="cattab" data-topupwallet="ovo" onclick="setTopupWallet('ovo',this)">OVO</button>
+</div>
+<p class="hint">Daftar denominasi/harga publik saja, tanpa transaksi, login, atau nomor HP. Response menunjukkan source live/cache.</p>
+<div class="sheet-actions">
+<button class="reset" onclick="resetTopupSheet()">↻ Reset</button>
+<button class="send" id="topupSendBtn" onclick="sendTopupRequest()">✈ Submit Query</button>
+</div>
+<div class="copyrow">
+<button onclick="copyTopupEndpoint(this)">📋 Copy Endpoint</button>
+<button onclick="copyTopupJson(this)">📋 Salin Response</button>
+</div>
+<p class="resp-note">⚡ Response JSON • Pakai API Key</p>
+<pre class="hidden" id="topupResult"></pre>
+<div class="tabs">
+<button class="tab on" data-topuptab="curl" onclick="setTopupTab('curl',this)">cURL</button>
+<button class="tab" data-topuptab="node" onclick="setTopupTab('node',this)">Node.js</button>
+<button class="tab" data-topuptab="fetch" onclick="setTopupTab('fetch',this)">JavaScript</button>
+<button class="tab" data-topuptab="python" onclick="setTopupTab('python',this)">Python</button>
+<button class="copybtn" onclick="copyTopupCode(this)">Salin</button>
+</div>
+<pre id="topupCodeOut"></pre>
 </div>
 </div>
 
@@ -3413,6 +3455,58 @@ function sendRbgRequest(){
 if(location.hash==='#removebg')openRbgSheet();
 renderRbgCode();
 
+var topupTab='curl';
+var topupWallet='';
+var topupLastJson=null;
+function topupEndpointUrl(){return withApiKey(location.origin+'/tools/topup'+(topupWallet?'?wallet='+encodeURIComponent(topupWallet):''));}
+function topupCodeText(){
+  var url=topupEndpointUrl();
+  if(topupTab==='curl')return 'curl "'+url+'"';
+  if(topupTab==='node'||topupTab==='fetch')return 'const res = await fetch("'+url+'");\nconst data = await res.json();\nconsole.log(data.result);';
+  if(topupTab==='python')return 'import requests\n\nres = requests.get("'+url+'").json()\nprint(res["result"])';
+  return url;
+}
+function renderTopupCode(){var el=document.getElementById('topupCodeOut');if(el)el.textContent=topupCodeText();}
+function setTopupWallet(wallet,btn){topupWallet=wallet;document.querySelectorAll('[data-topupwallet]').forEach(function(t){t.classList.remove('on')});btn.classList.add('on');renderTopupCode();}
+function setTopupTab(name,btn){topupTab=name;document.querySelectorAll('[data-topuptab]').forEach(function(t){t.classList.remove('on')});btn.classList.add('on');renderTopupCode();}
+function copyTopupCode(btn){copyText(topupCodeText(),btn,'Salin');}
+function copyTopupEndpoint(btn){copyText(topupEndpointUrl(),btn,'📋 Copy Endpoint');}
+function copyTopupJson(btn){
+  var text=topupLastJson?JSON.stringify(topupLastJson,null,2):document.getElementById('topupResult').textContent;
+  if(!text){text=JSON.stringify({status:true,creator:'ReyCode',result:{wallet:'dana',source:'cache-fallback',live:false,cache:true,items:[{denomination:10000,price:10000,label:'Rp10.000'}]}},null,2);}
+  copyText(text,btn,'📋 Salin Response');
+}
+function openTopupSheet(){document.getElementById('topupOverlay').classList.add('open');document.body.style.overflow='hidden';renderTopupCode();}
+function closeTopupSheet(){document.getElementById('topupOverlay').classList.remove('open');document.body.style.overflow='';}
+function resetTopupSheet(){
+  topupWallet='';topupLastJson=null;
+  document.querySelectorAll('[data-topupwallet]').forEach(function(t){t.classList.toggle('on',t.dataset.topupwallet==='')});
+  var r=document.getElementById('topupResult');
+  r.classList.add('hidden');r.textContent='';
+  renderTopupCode();
+}
+function showTopupData(data){
+  topupLastJson=data;
+  var r=document.getElementById('topupResult');
+  r.classList.remove('hidden');
+  r.textContent=JSON.stringify(data,null,2);
+  renderTopupCode();
+}
+function sendTopupRequest(){
+  var r=document.getElementById('topupResult');
+  var btn=document.getElementById('topupSendBtn');
+  r.classList.remove('hidden');
+  btn.disabled=true;btn.textContent='Mengambil harga...';
+  startConsoleProgress(r,'Mengambil daftar harga top up...');
+  apiFetch(topupEndpointUrl())
+    .then(function(res){return parseApiJson(res)})
+    .then(function(data){showTopupData(data);})
+    .catch(function(e){showTopupData({status:false,creator:'ReyCode',message:'Gagal menghubungi server, coba lagi sebentar lagi yaa.'});})
+    .finally(function(){btn.disabled=false;btn.textContent='✈ Submit Query';});
+}
+if(location.hash==='#topup')openTopupSheet();
+renderTopupCode();
+
 var i2iTab='curl';
 var i2iLastJson=null;
 var i2iPreviewUrl='';
@@ -5113,6 +5207,7 @@ showPageView();
   '/tools/hd':['HD Gambar','Upload gambar jadi HD 2x / 4x','POST /tools/hd'],
   '/tools/removebg':['Remove BG','Hapus background foto jadi PNG transparan','POST /tools/removebg'],
   '/tools/shortlink':['Shortlink','Bikin link pendek + statistik klik','POST /tools/shortlink'],
+  '/tools/topup':['Top Up E-Wallet','Daftar harga DANA, GoPay, OVO','/tools/topup?wallet=dana'],
   '/canvas/lyricdev':['Lyricdev','Video lirik 5-60 detik','/canvas/lyricdev?judul='],
   '/canvas/cardisplay':['Car Display','Gambar teks di layar display mobil','/canvas/cardisplay?text='],
   '/canvas/fakeff':['Fake FF','Gambar lobby Free Fire solo/duo/squad','/canvas/fakeff?mode=solo&nama1='],

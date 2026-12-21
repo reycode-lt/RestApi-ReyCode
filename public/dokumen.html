@@ -752,7 +752,7 @@ header{position:sticky;top:0;z-index:60;background:#fff3d6!important;backdrop-fi
 </article>
 
 <article class="card" data-cat="search" data-name="spotify search cari lagu track album artist info query">
-<h3>Spotify Search</h3><p class="desc">Cari lagu / info track, album, artist</p><div class="endpoint-row"><code>/search/spotify?query=&limit=10</code><span class="method">GET</span><button class="try" onclick="openSpotifySheet()">▶ TRY</button></div><button class="copyendpoint" onclick="copyCardEndpoint(this,'/search/spotify?query=&limit=10')">📋 Copy Endpoint</button>
+<h3>Spotify Search</h3><p class="desc">Cari lagu / info track, album, artist</p><div class="endpoint-row"><code>/search/spotify?query=&limit=10</code><span class="method">GET</span><button class="try" onclick="openSpotifySearchSheet()">▶ TRY</button></div><button class="copyendpoint" onclick="copyCardEndpoint(this,'/search/spotify?query=&limit=10')">📋 Copy Endpoint</button>
 </article>
 
 <div class="cat-sec blue" id="cat-tools" data-cathead="tools"><span class="ic">◆</span><h2>Tools</h2><span class="count">5 endpoint</span></div>
@@ -1129,39 +1129,39 @@ header{position:sticky;top:0;z-index:60;background:#fff3d6!important;backdrop-fi
 </div>
 </div>
 
-<div class="overlay" id="spotifyOverlay" onclick="if(event.target===this)closeSpotifySheet()">
+<div class="overlay" id="spotifySearchOverlay" onclick="if(event.target===this)closeSpotifySearchSheet()">
 <div class="sheet">
 <div class="grab"></div>
-<div class="sheet-head"><span class="method">GET</span><span class="path">/search/<em>spotify</em></span><button class="close" onclick="closeSpotifySheet()">✕</button></div>
+<div class="sheet-head"><span class="method">GET</span><span class="path">/search/<em>spotify</em></span><button class="close" onclick="closeSpotifySearchSheet()">✕</button></div>
 <h3><u>Parameter</u> Request</h3>
 <table>
 <tr><th class="y">Parameter</th><th class="b">Contoh</th><th class="p">Wajib</th></tr>
 <tr><td><code>query</code></td><td>Lathi Weird Genius / link Spotify</td><td><span class="req">Wajib*</span></td></tr>
 <tr><td><code>limit</code></td><td>5 / 10 / 20</td><td><span class="opt">Opsional</span></td></tr>
 </table>
-<label class="flabel" for="spotifyQuery">Query / Link Spotify <i>*</i></label>
-<input class="field" id="spotifyQuery" placeholder="Lathi Weird Genius">
+<label class="flabel" for="spotifySearchQuery">Query / Link Spotify <i>*</i></label>
+<input class="field" id="spotifySearchQuery" placeholder="Lathi Weird Genius">
 <label class="flabel">Limit Hasil</label>
 <div style="display:flex;gap:9px">
-<button type="button" class="cattab" data-spotifylimit="5" onclick="setSpotifyLimit(5,this)">5</button>
-<button type="button" class="cattab on" data-spotifylimit="10" onclick="setSpotifyLimit(10,this)">10</button>
-<button type="button" class="cattab" data-spotifylimit="20" onclick="setSpotifyLimit(20,this)">20</button>
+<button type="button" class="cattab" data-spotifysearchlimit="5" onclick="setSpotifySearchLimit(5,this)">5</button>
+<button type="button" class="cattab on" data-spotifysearchlimit="10" onclick="setSpotifySearchLimit(10,this)">10</button>
+<button type="button" class="cattab" data-spotifysearchlimit="20" onclick="setSpotifySearchLimit(20,this)">20</button>
 </div>
 <p class="hint">Isi judul lagu buat cari lagu, atau tempel link track/album/artist Spotify buat info detailnya.</p>
 <div class="sheet-actions">
-<button class="reset" onclick="resetSpotifySheet()">↻ Reset</button>
-<button class="send" id="spotifySendBtn" onclick="sendSpotifyRequest()">✈ Submit Query</button>
+<button class="reset" onclick="resetSpotifySearchSheet()">↻ Reset</button>
+<button class="send" id="spotifySearchSendBtn" onclick="sendSpotifySearchRequest()">✈ Submit Query</button>
 </div>
 <div class="copyrow">
-<button onclick="copySpotifyEndpoint(this)">📋 Copy Endpoint</button>
-<button onclick="copySpotifyJson(this)">📋 Salin Response</button>
+<button onclick="copySpotifySearchEndpoint(this)">📋 Copy Endpoint</button>
+<button onclick="copySpotifySearchJson(this)">📋 Salin Response</button>
 </div>
 <p class="resp-note">⚡ Response JSON • Pakai API Key</p>
-<pre class="hidden" id="spotifyResult"></pre>
+<pre class="hidden" id="spotifySearchResult"></pre>
 <div class="tabs">
-<button class="tab on" data-Spotifytab="curl" onclick="setSpotifyTab('curl',this)">cURL</button><button class="tab" data-Spotifytab="node" onclick="setSpotifyTab('node',this)">Node.js</button><button class="tab" data-Spotifytab="fetch" onclick="setSpotifyTab('fetch',this)">JavaScript</button><button class="tab" data-Spotifytab="python" onclick="setSpotifyTab('python',this)">Python</button><button class="copybtn" onclick="copySpotifyCode(this)">Salin</button>
+<button class="tab on" data-spotifysearchtab="curl" onclick="setSpotifySearchTab('curl',this)">cURL</button><button class="tab" data-spotifysearchtab="node" onclick="setSpotifySearchTab('node',this)">Node.js</button><button class="tab" data-spotifysearchtab="fetch" onclick="setSpotifySearchTab('fetch',this)">JavaScript</button><button class="tab" data-spotifysearchtab="python" onclick="setSpotifySearchTab('python',this)">Python</button><button class="copybtn" onclick="copySpotifySearchCode(this)">Salin</button>
 </div>
-<pre id="spotifyCodeOut"></pre>
+<pre id="spotifySearchCodeOut"></pre>
 </div>
 </div>
 
@@ -3197,45 +3197,45 @@ function sendYtSearchRequest(){
 document.getElementById('ytSearchQuery').addEventListener('input',renderYtSearchCode);
 if(location.hash==='#ytsearch')openYtSearchSheet();
 
-var spotifyTab='curl';
-var spotifyLimit=10;
-function spotifyEndpointUrl(){
-  var q=document.getElementById('spotifyQuery').value.trim()||'Lathi Weird Genius';
-  return withApiKey(location.origin+'/search/spotify?query='+encodeURIComponent(q)+'&limit='+spotifyLimit);
+var spotifySearchTab='curl';
+var spotifySearchLimit=10;
+function spotifySearchEndpointUrl(){
+  var q=document.getElementById('spotifySearchQuery').value.trim()||'Lathi Weird Genius';
+  return withApiKey(location.origin+'/search/spotify?query='+encodeURIComponent(q)+'&limit='+spotifySearchLimit);
 }
-function spotifyCodeText(){
-  var url=spotifyEndpointUrl();
-  if(spotifyTab==='curl')return 'curl "'+url+'"';
-  if(spotifyTab==='node')return 'const axios = require("axios");\n\nconst { data } = await axios.get("'+url+'");\nconsole.log(data.result);';
-  if(spotifyTab==='python')return 'import requests\n\ndata = requests.get("'+url+'").json()\nprint(data["result"])';
-  if(spotifyTab==='php')return '<?php\n$data = json_decode(file_get_contents("'+url+'"), true);\nprint_r($data["result"]);';
+function spotifySearchCodeText(){
+  var url=spotifySearchEndpointUrl();
+  if(spotifySearchTab==='curl')return 'curl "'+url+'"';
+  if(spotifySearchTab==='node')return 'const axios = require("axios");\n\nconst { data } = await axios.get("'+url+'");\nconsole.log(data.result);';
+  if(spotifySearchTab==='python')return 'import requests\n\ndata = requests.get("'+url+'").json()\nprint(data["result"])';
+  if(spotifySearchTab==='php')return '<?php\n$data = json_decode(file_get_contents("'+url+'"), true);\nprint_r($data["result"]);';
   return 'const res = await fetch("'+url+'");\nconst data = await res.json();\nconsole.log(data.result);';
 }
-function renderSpotifyCode(){document.getElementById('spotifyCodeOut').textContent=spotifyCodeText();}
-function setSpotifyTab(name,btn){spotifyTab=name;document.querySelectorAll('[data-Spotifytab]').forEach(function(t){t.classList.remove('on')});btn.classList.add('on');renderSpotifyCode();}
-function setSpotifyLimit(value,btn){spotifyLimit=value;document.querySelectorAll('[data-spotifylimit]').forEach(function(t){t.classList.toggle('on',Number(t.getAttribute('data-spotifylimit'))===value)});renderSpotifyCode();}
-function copySpotifyCode(btn){navigator.clipboard.writeText(spotifyCodeText()).then(function(){btn.textContent='Tersalin ✓';setTimeout(function(){btn.textContent='Salin'},1500);});}
-function copySpotifyEndpoint(btn){navigator.clipboard.writeText(spotifyEndpointUrl()).then(function(){btn.textContent='📋 Tersalin ✓';setTimeout(function(){btn.textContent='📋 Copy Endpoint'},1500);});}
-function copySpotifyJson(btn){var r=document.getElementById('spotifyResult');navigator.clipboard.writeText(r.textContent||'').then(function(){btn.textContent='📋 Tersalin ✓';setTimeout(function(){btn.textContent='📋 Salin Response'},1500);});}
-function openSpotifySheet(){document.getElementById('spotifyOverlay').classList.add('open');document.body.style.overflow='hidden';renderSpotifyCode();}
-function closeSpotifySheet(){document.getElementById('spotifyOverlay').classList.remove('open');document.body.style.overflow='';}
-function resetSpotifySheet(){document.getElementById('spotifyQuery').value='';var r=document.getElementById('spotifyResult');r.classList.add('hidden');r.textContent='';renderSpotifyCode();}
-function sendSpotifyRequest(){
-  var q=document.getElementById('spotifyQuery').value.trim();
-  var r=document.getElementById('spotifyResult');
-  var btn=document.getElementById('spotifySendBtn');
+function renderSpotifySearchCode(){document.getElementById('spotifySearchCodeOut').textContent=spotifySearchCodeText();}
+function setSpotifySearchTab(name,btn){spotifySearchTab=name;document.querySelectorAll('[data-spotifysearchtab]').forEach(function(t){t.classList.remove('on')});btn.classList.add('on');renderSpotifySearchCode();}
+function setSpotifySearchLimit(value,btn){spotifySearchLimit=value;document.querySelectorAll('[data-spotifysearchlimit]').forEach(function(t){t.classList.toggle('on',Number(t.getAttribute('data-spotifysearchlimit'))===value)});renderSpotifySearchCode();}
+function copySpotifySearchCode(btn){navigator.clipboard.writeText(spotifySearchCodeText()).then(function(){btn.textContent='Tersalin ✓';setTimeout(function(){btn.textContent='Salin'},1500);});}
+function copySpotifySearchEndpoint(btn){navigator.clipboard.writeText(spotifySearchEndpointUrl()).then(function(){btn.textContent='📋 Tersalin ✓';setTimeout(function(){btn.textContent='📋 Copy Endpoint'},1500);});}
+function copySpotifySearchJson(btn){var r=document.getElementById('spotifySearchResult');navigator.clipboard.writeText(r.textContent||'').then(function(){btn.textContent='📋 Tersalin ✓';setTimeout(function(){btn.textContent='📋 Salin Response'},1500);});}
+function openSpotifySearchSheet(){document.getElementById('spotifySearchOverlay').classList.add('open');document.body.style.overflow='hidden';renderSpotifySearchCode();}
+function closeSpotifySearchSheet(){document.getElementById('spotifySearchOverlay').classList.remove('open');document.body.style.overflow='';}
+function resetSpotifySearchSheet(){document.getElementById('spotifySearchQuery').value='';var r=document.getElementById('spotifySearchResult');r.classList.add('hidden');r.textContent='';renderSpotifySearchCode();}
+function sendSpotifySearchRequest(){
+  var q=document.getElementById('spotifySearchQuery').value.trim();
+  var r=document.getElementById('spotifySearchResult');
+  var btn=document.getElementById('spotifySearchSendBtn');
   r.classList.remove('hidden');
   if(!q){r.textContent=JSON.stringify({status:false,creator:'ReyCode',message:'Parameter query wajib diisi.'},null,2);return;}
   btn.disabled=true;btn.textContent='Mengirim...';
   startConsoleProgress(r,'Mencari lagu di Spotify...');
-  apiFetch(spotifyEndpointUrl())
+  apiFetch(spotifySearchEndpointUrl())
     .then(function(res){return parseApiJson(res)})
-    .then(function(data){r.textContent=JSON.stringify(data,null,2);renderSpotifyCode();})
+    .then(function(data){r.textContent=JSON.stringify(data,null,2);renderSpotifySearchCode();})
     .catch(function(e){r.textContent=JSON.stringify({status:false,creator:'ReyCode',message:String(e)},null,2);})
     .finally(function(){btn.disabled=false;btn.textContent='✈ Submit Query';});
 }
-document.getElementById('spotifyQuery').addEventListener('input',renderSpotifyCode);
-if(location.hash==='#spotify')openSpotifySheet();
+document.getElementById('spotifySearchQuery').addEventListener('input',renderSpotifySearchCode);
+if(location.hash==='#spotifysearch')openSpotifySearchSheet();
 
 
 renderCode();

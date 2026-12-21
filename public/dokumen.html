@@ -746,13 +746,21 @@ header{position:sticky;top:0;z-index:60;background:#fff3d6!important;backdrop-fi
 <h3>YouTube Musik</h3><p class="desc">Audio MP3 128kbps</p><div class="endpoint-row"><code>/download/ytmusik?url=</code><span class="method">GET</span><button class="try" onclick="openYtMusSheet()">▶ TRY</button></div><button class="copyendpoint" onclick="copyCardEndpoint(this,'/download/ytmusik?url=')">📋 Copy Endpoint</button>
 </article>
 
-<div class="cat-sec blue" id="cat-search" data-cathead="search"><span class="ic">◆</span><h2>Search</h2><span class="count">2 endpoint</span></div>
+<div class="cat-sec blue" id="cat-search" data-cathead="search"><span class="ic">◆</span><h2>Search</h2><span class="count">4 endpoint</span></div>
 <article class="card" data-cat="search" data-name="youtube search ytsearch cari video yt query">
 <h3>YouTube Search</h3><p class="desc">Cari video, channel + thumbnail</p><div class="endpoint-row"><code>/search/ytsearch?query=&limit=10</code><span class="method">GET</span><button class="try" onclick="openYtSearchSheet()">▶ TRY</button></div><button class="copyendpoint" onclick="copyCardEndpoint(this,'/search/ytsearch?query=&limit=10')">📋 Copy Endpoint</button>
 </article>
 
 <article class="card" data-cat="search" data-name="spotify search cari lagu track album artist info query">
 <h3>Spotify Search</h3><p class="desc">Cari lagu / info track, album, artist</p><div class="endpoint-row"><code>/search/spotify?query=&limit=10</code><span class="method">GET</span><button class="try" onclick="openSpotifySearchSheet()">▶ TRY</button></div><button class="copyendpoint" onclick="copyCardEndpoint(this,'/search/spotify?query=&limit=10')">📋 Copy Endpoint</button>
+</article>
+
+<article class="card" data-cat="search" data-name="template viral templateviral capcut alight motion preset search">
+<h3>Template Viral</h3><p class="desc">Cari template CapCut / preset Alight Motion</p><div class="endpoint-row"><code>/search/templateviral?category=all</code><span class="method">GET</span><button class="try" onclick="openTemplateViralSheet()">▶ TRY</button></div><button class="copyendpoint" onclick="copyCardEndpoint(this,'/search/templateviral?category=all&limit=30')">📋 Copy Endpoint</button>
+</article>
+
+<article class="card" data-cat="search" data-name="auralys lagu musik youtube music kugou lirik lyric search">
+<h3>Auralys</h3><p class="desc">Cari lagu, detail audio, dan lirik</p><div class="endpoint-row"><code>/search/auralys?mode=search&query=</code><span class="method">GET</span><button class="try" onclick="openAuralysSheet()">▶ TRY</button></div><button class="copyendpoint" onclick="copyCardEndpoint(this,'/search/auralys?mode=search&query=')">📋 Copy Endpoint</button>
 </article>
 
 <div class="cat-sec blue" id="cat-tools" data-cathead="tools"><span class="ic">◆</span><h2>Tools</h2><span class="count">5 endpoint</span></div>
@@ -953,7 +961,7 @@ header{position:sticky;top:0;z-index:60;background:#fff3d6!important;backdrop-fi
 </section>
 <h4>Kategori</h4>
 <a class="menu-item" href="#cat-download" onclick="closeDrawer()"><span class="ic">📁</span><b>Download</b><span class="count">4 endpoint</span></a>
-<a class="menu-item" href="#cat-search" onclick="closeDrawer()"><span class="ic">🔎</span><b>Search</b><span class="count">2 endpoint</span></a>
+<a class="menu-item" href="#cat-search" onclick="closeDrawer()"><span class="ic">🔎</span><b>Search</b><span class="count">4 endpoint</span></a>
 <a class="menu-item" href="#cat-tools" onclick="closeDrawer()"><span class="ic">🧰</span><b>Tools</b><span class="count">5 endpoint</span></a>
 <a class="menu-item" href="#cat-aiimage" onclick="closeDrawer()"><span class="ic">✨</span><b>AI Image</b><span class="count">2 endpoint</span></a>
 <a class="menu-item" href="#cat-canvas" onclick="closeDrawer()"><span class="ic">🎨</span><b>Canvas</b><span class="count">11 endpoint</span></a>
@@ -1163,6 +1171,46 @@ header{position:sticky;top:0;z-index:60;background:#fff3d6!important;backdrop-fi
 <button class="tab on" data-spotifysearchtab="curl" onclick="setSpotifySearchTab('curl',this)">cURL</button><button class="tab" data-spotifysearchtab="node" onclick="setSpotifySearchTab('node',this)">Node.js</button><button class="tab" data-spotifysearchtab="fetch" onclick="setSpotifySearchTab('fetch',this)">JavaScript</button><button class="tab" data-spotifysearchtab="python" onclick="setSpotifySearchTab('python',this)">Python</button><button class="copybtn" onclick="copySpotifySearchCode(this)">Salin</button>
 </div>
 <pre id="spotifySearchCodeOut"></pre>
+</div>
+</div>
+
+<div class="overlay" id="templateviralOverlay" onclick="if(event.target===this)closeTemplateViralSheet()">
+<div class="sheet">
+<div class="grab"></div>
+<div class="sheet-head"><span class="method">GET</span><span class="path">/search/<em>templateviral</em></span><button class="close" onclick="closeTemplateViralSheet()">✕</button></div>
+<h3><u>Parameter</u> Request</h3>
+<table><tr><th class="y">Parameter</th><th class="b">Contoh</th><th class="p">Wajib</th></tr><tr><td><code>query</code></td><td>meu amor</td><td><span class="opt">Opsional</span></td></tr><tr><td><code>category</code></td><td>all / capcut / alight-motion</td><td><span class="opt">Opsional</span></td></tr><tr><td><code>limit</code></td><td>30</td><td><span class="opt">Opsional</span></td></tr><tr><td><code>details</code></td><td>1</td><td><span class="opt">Opsional</span></td></tr></table>
+<label class="flabel" for="templateviralQuery">Query Template</label>
+<input class="field" id="templateviralQuery" placeholder="meu amor">
+<label class="flabel">Pilih</label>
+<div style="display:flex;gap:9px;flex-wrap:wrap"><button type="button" class="cattab on" data-templateviralopt="all" onclick="setTemplateViralOpt('all',this)">Semua</button><button type="button" class="cattab" data-templateviralopt="capcut" onclick="setTemplateViralOpt('capcut',this)">CapCut</button><button type="button" class="cattab" data-templateviralopt="alight-motion" onclick="setTemplateViralOpt('alight-motion',this)">Alight Motion</button></div>
+<p class="hint">Daftar template publik Template Viral, credit Rin imup.</p>
+<div class="sheet-actions"><button class="reset" onclick="resetTemplateViralSheet()">↻ Reset</button><button class="send" id="templateviralSendBtn" onclick="sendTemplateViralRequest()">✈ Submit Query</button></div>
+<div class="copyrow"><button onclick="copyTemplateViralEndpoint(this)">📋 Copy Endpoint</button><button onclick="copyTemplateViralJson(this)">📋 Salin Response</button></div>
+<p class="resp-note">⚡ Response JSON • Pakai API Key</p>
+<pre class="hidden" id="templateviralResult"></pre>
+<div class="tabs"><button class="tab on" data-templateviraltab="curl" onclick="setTemplateViralTab('curl',this)">cURL</button><button class="tab" data-templateviraltab="node" onclick="setTemplateViralTab('node',this)">Node.js</button><button class="tab" data-templateviraltab="fetch" onclick="setTemplateViralTab('fetch',this)">JavaScript</button><button class="tab" data-templateviraltab="python" onclick="setTemplateViralTab('python',this)">Python</button><button class="copybtn" onclick="copyTemplateViralCode(this)">Salin</button></div>
+<pre id="templateviralCodeOut"></pre>
+</div>
+</div>
+
+<div class="overlay" id="auralysOverlay" onclick="if(event.target===this)closeAuralysSheet()">
+<div class="sheet">
+<div class="grab"></div>
+<div class="sheet-head"><span class="method">GET</span><span class="path">/search/<em>auralys</em></span><button class="close" onclick="closeAuralysSheet()">✕</button></div>
+<h3><u>Parameter</u> Request</h3>
+<table><tr><th class="y">Parameter</th><th class="b">Contoh</th><th class="p">Wajib</th></tr><tr><td><code>mode</code></td><td>search / detail / lyric</td><td><span class="opt">Opsional</span></td></tr><tr><td><code>query</code></td><td>golden brown</td><td><span class="req">Wajib*</span></td></tr></table>
+<label class="flabel" for="auralysQuery">Query Lagu *</label>
+<input class="field" id="auralysQuery" placeholder="golden brown">
+<label class="flabel">Pilih</label>
+<div style="display:flex;gap:9px;flex-wrap:wrap"><button type="button" class="cattab on" data-auralysopt="search" onclick="setAuralysOpt('search',this)">Search</button><button type="button" class="cattab" data-auralysopt="detail" onclick="setAuralysOpt('detail',this)">Detail</button><button type="button" class="cattab" data-auralysopt="lyric" onclick="setAuralysOpt('lyric',this)">Lyric</button></div>
+<p class="hint">Search YouTube Music + Kugou, detail metadata/audio, lyric LRCLIB.</p>
+<div class="sheet-actions"><button class="reset" onclick="resetAuralysSheet()">↻ Reset</button><button class="send" id="auralysSendBtn" onclick="sendAuralysRequest()">✈ Submit Query</button></div>
+<div class="copyrow"><button onclick="copyAuralysEndpoint(this)">📋 Copy Endpoint</button><button onclick="copyAuralysJson(this)">📋 Salin Response</button></div>
+<p class="resp-note">⚡ Response JSON • Pakai API Key</p>
+<pre class="hidden" id="auralysResult"></pre>
+<div class="tabs"><button class="tab on" data-auralystab="curl" onclick="setAuralysTab('curl',this)">cURL</button><button class="tab" data-auralystab="node" onclick="setAuralysTab('node',this)">Node.js</button><button class="tab" data-auralystab="fetch" onclick="setAuralysTab('fetch',this)">JavaScript</button><button class="tab" data-auralystab="python" onclick="setAuralysTab('python',this)">Python</button><button class="copybtn" onclick="copyAuralysCode(this)">Salin</button></div>
+<pre id="auralysCodeOut"></pre>
 </div>
 </div>
 
@@ -3237,6 +3285,40 @@ function sendSpotifySearchRequest(){
 }
 document.getElementById('spotifySearchQuery').addEventListener('input',renderSpotifySearchCode);
 if(location.hash==='#spotifysearch')openSpotifySearchSheet();
+var templateviralTab='curl';
+var templateviralOpt='all';
+function templateviralEndpointUrl(){var q=document.getElementById('templateviralQuery').value.trim();return withApiKey(location.origin+'/search/templateviral?'category='+templateviralOpt+'&limit=30&details=1'+(q?'&query='+encodeURIComponent(q):'')');}
+function templateviralCodeText(){var url=templateviralEndpointUrl();if(templateviralTab==='curl')return 'curl "'+url+'"';if(templateviralTab==='python')return 'import requests\n\ndata = requests.get("'+url+'").json()\nprint(data["result"])';return 'const res = await fetch("'+url+'");\nconst data = await res.json();\nconsole.log(data.result);';}
+function renderTemplateViralCode(){var el=document.getElementById('templateviralCodeOut');if(el)el.textContent=templateviralCodeText();}
+function setTemplateViralOpt(v,btn){templateviralOpt=v;document.querySelectorAll('[data-templateviralopt]').forEach(function(t){t.classList.toggle('on',t.getAttribute('data-templateviralopt')===v)});renderTemplateViralCode();}
+function setTemplateViralTab(v,btn){templateviralTab=v;document.querySelectorAll('[data-templateviraltab]').forEach(function(t){t.classList.toggle('on',t.getAttribute('data-templateviraltab')===v)});renderTemplateViralCode();}
+function copyTemplateViralCode(btn){copyText(templateviralCodeText(),btn,'Salin');}
+function copyTemplateViralEndpoint(btn){copyText(templateviralEndpointUrl(),btn,'📋 Copy Endpoint');}
+function copyTemplateViralJson(btn){copyText(document.getElementById('templateviralResult').textContent||'',btn,'📋 Salin Response');}
+function openTemplateViralSheet(){document.getElementById('templateviralOverlay').classList.add('open');document.body.style.overflow='hidden';renderTemplateViralCode();}
+function closeTemplateViralSheet(){document.getElementById('templateviralOverlay').classList.remove('open');document.body.style.overflow='';}
+function resetTemplateViralSheet(){document.getElementById('templateviralQuery').value='';var r=document.getElementById('templateviralResult');r.classList.add('hidden');r.textContent='';renderTemplateViralCode();}
+function sendTemplateViralRequest(){var r=document.getElementById('templateviralResult');var btn=document.getElementById('templateviralSendBtn');r.classList.remove('hidden');btn.disabled=true;btn.textContent='Mengambil...';startConsoleProgress(r,'Mengambil data...');apiFetch(templateviralEndpointUrl()).then(function(res){return parseApiJson(res)}).then(function(data){r.textContent=JSON.stringify(data,null,2);renderTemplateViralCode();}).catch(function(e){r.textContent=JSON.stringify({status:false,creator:'ReyCode',message:'Gagal menghubungi server, coba lagi sebentar lagi yaa.'},null,2);}).finally(function(){btn.disabled=false;btn.textContent='✈ Submit Query';});}
+document.getElementById('templateviralQuery').addEventListener('input',renderTemplateViralCode);
+renderTemplateViralCode();
+
+var auralysTab='curl';
+var auralysOpt='search';
+function auralysEndpointUrl(){var q=document.getElementById('auralysQuery').value.trim();return withApiKey(location.origin+'/search/auralys?'mode='+auralysOpt+'&query='+encodeURIComponent(q||'golden brown')');}
+function auralysCodeText(){var url=auralysEndpointUrl();if(auralysTab==='curl')return 'curl "'+url+'"';if(auralysTab==='python')return 'import requests\n\ndata = requests.get("'+url+'").json()\nprint(data["result"])';return 'const res = await fetch("'+url+'");\nconst data = await res.json();\nconsole.log(data.result);';}
+function renderAuralysCode(){var el=document.getElementById('auralysCodeOut');if(el)el.textContent=auralysCodeText();}
+function setAuralysOpt(v,btn){auralysOpt=v;document.querySelectorAll('[data-auralysopt]').forEach(function(t){t.classList.toggle('on',t.getAttribute('data-auralysopt')===v)});renderAuralysCode();}
+function setAuralysTab(v,btn){auralysTab=v;document.querySelectorAll('[data-auralystab]').forEach(function(t){t.classList.toggle('on',t.getAttribute('data-auralystab')===v)});renderAuralysCode();}
+function copyAuralysCode(btn){copyText(auralysCodeText(),btn,'Salin');}
+function copyAuralysEndpoint(btn){copyText(auralysEndpointUrl(),btn,'📋 Copy Endpoint');}
+function copyAuralysJson(btn){copyText(document.getElementById('auralysResult').textContent||'',btn,'📋 Salin Response');}
+function openAuralysSheet(){document.getElementById('auralysOverlay').classList.add('open');document.body.style.overflow='hidden';renderAuralysCode();}
+function closeAuralysSheet(){document.getElementById('auralysOverlay').classList.remove('open');document.body.style.overflow='';}
+function resetAuralysSheet(){document.getElementById('auralysQuery').value='';var r=document.getElementById('auralysResult');r.classList.add('hidden');r.textContent='';renderAuralysCode();}
+function sendAuralysRequest(){var r=document.getElementById('auralysResult');var btn=document.getElementById('auralysSendBtn');r.classList.remove('hidden');btn.disabled=true;btn.textContent='Mengambil...';startConsoleProgress(r,'Mengambil data...');apiFetch(auralysEndpointUrl()).then(function(res){return parseApiJson(res)}).then(function(data){r.textContent=JSON.stringify(data,null,2);renderAuralysCode();}).catch(function(e){r.textContent=JSON.stringify({status:false,creator:'ReyCode',message:'Gagal menghubungi server, coba lagi sebentar lagi yaa.'},null,2);}).finally(function(){btn.disabled=false;btn.textContent='✈ Submit Query';});}
+document.getElementById('auralysQuery').addEventListener('input',renderAuralysCode);
+renderAuralysCode();
+
 
 
 renderCode();
@@ -5109,6 +5191,8 @@ showPageView();
   '/download/ytmusik':['YouTube Musik','Audio MP3 128kbps','/download/ytmusik?url='],
   '/search/ytsearch':['YouTube Search','Cari video, channel + thumbnail','/search/ytsearch?query=&limit=10'],
   '/search/spotify':['Spotify Search','Cari lagu / info track, album, artist','/search/spotify?query=&limit=10'],
+  '/search/templateviral':['Template Viral','Cari template CapCut / preset Alight Motion','/search/templateviral?category=all&limit=30'],
+  '/search/auralys':['Auralys','Cari lagu, detail audio, dan lirik','/search/auralys?mode=search&query='],
   '/tools/amfinder':['AM Finder','Cari preset dari TikTok / YouTube','/tools/amfinder?url='],
   '/tools/tempmail':['TempMail','Email sementara + cek inbox','/tools/tempmail?action='],
   '/tools/hd':['HD Gambar','Upload gambar jadi HD 2x / 4x','POST /tools/hd'],

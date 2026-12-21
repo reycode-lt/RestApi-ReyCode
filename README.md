@@ -48,7 +48,6 @@ Setup pemilik: buat OAuth Client ID tipe Web application di Google Cloud Console
 | POST | `/tools/removebg` | Upload gambar (form-data `file` JPG/PNG/WebP maks 10 MB), background dihapus jadi PNG transparan, hasil disimpan 24 jam |
 | POST | `/tools/shortlink` | Bikin shortlink dari JSON `url` + `custom` opsional (3-20 huruf/angka/strip), redirect publik di `/s/<code>` |
 | GET | `/tools/shortlink?code=` | Statistik shortlink: tujuan, jumlah klik, waktu dibuat dan klik terakhir |
-| GET | `/tools/topup?wallet=dana\|gopay\|ovo` | Daftar denominasi/harga top up DANA, GoPay, OVO dari halaman publik HotelMurah; kosongkan `wallet` untuk semua, response jujur `source`/`live`/`cache`, tanpa transaksi/login/nomor HP |
 | GET | `/canvas/lyricdev?judul=&start=&end=` | Video lirik gaya code editor, response JSON + URL video |
 | GET | `/canvas/lyricdev/:id` | Status render lyricdev |
 | GET | `/canvas/cardisplay?text=` | Gambar teks di layar display mobil, response JSON + URL gambar PNG |
@@ -163,7 +162,6 @@ Buka `http://localhost:2006/docs`. Host, port, dan baseUrl diatur di `config.js`
 - `scrape/stalkthreads.js` — profil Threads publik dari username (credit Rin imup)
 - `scrape/stalkig.js` — profil Instagram publik lengkap dari username (web profile info/SSR profil + SSR post/embed/oEmbed untuk enrich postingan, tanpa login)
 - `scrape/youtube.js` — ytsearch, ytdownload MP4, ytmusik MP3 (hasil di `results/youtube/`, 24 jam)
-- `scrape/topup.js` — daftar harga top up DANA/GoPay/OVO publik HotelMurah, cache 6 jam + fallback terverifikasi bila scrape gagal
 - `scrape/spotify.js` — Spotify search + info track/album/artist (credit Rin imup)
 - `scrape/lyricsmotion.js` — mesin Lyrics Motion (credit Jeselynn, recode Kyuu)
 

@@ -722,6 +722,7 @@ header{position:sticky;top:0;z-index:60;background:#fff3d6!important;backdrop-fi
 <button class="cattab" data-cattab="download" onclick="setCategory('download',this)">📁 Download</button>
 <button class="cattab" data-cattab="search" onclick="setCategory('search',this)">🔎 Search</button>
 <button class="cattab" data-cattab="tools" onclick="setCategory('tools',this)">🧰 Tools</button>
+<button class="cattab" data-cattab="aiimage" onclick="setCategory('aiimage',this)">✨ AI Image</button>
 <button class="cattab" data-cattab="canvas" onclick="setCategory('canvas',this)">🎨 Canvas</button>
 <button class="cattab" data-cattab="stalker" onclick="setCategory('stalker',this)">🕵️ Stalker</button>
 </nav>
@@ -777,7 +778,16 @@ header{position:sticky;top:0;z-index:60;background:#fff3d6!important;backdrop-fi
 <h3>Shortlink</h3><p class="desc">Bikin link pendek + statistik klik</p><div class="endpoint-row"><code>POST /tools/shortlink</code><span class="method">POST</span><button class="try" onclick="openSlSheet()">▶ TRY</button></div><button class="copyendpoint" onclick="copyCardEndpoint(this,'/tools/shortlink')">📋 Copy Endpoint</button>
 </article>
 
-<div class="cat-sec pink" id="cat-canvas" data-cathead="canvas"><span class="ic">◆</span><h2>Canvas</h2><span class="count">12 endpoint</span></div>
+<div class="cat-sec pink" id="cat-aiimage" data-cathead="aiimage"><span class="ic">◆</span><h2>AI Image</h2><span class="count">2 endpoint</span></div>
+<article class="card" data-cat="aiimage" data-name="nanobanana nano banana ai gambar text2img editimg edit foto prompt ai image">
+<h3>NanoBanana</h3><p class="desc">Gambar AI dari prompt / edit gambar upload</p><div class="endpoint-row"><code>POST /canvas/nanobanana</code><span class="method">POST</span><button class="try" onclick="openNbSheet()">▶ TRY</button></div><button class="copyendpoint" onclick="copyCardEndpoint(this,'/canvas/nanobanana')">📋 Copy Endpoint</button>
+</article>
+
+<article class="card" data-cat="aiimage" data-name="imgtoimg img to img ai image edit foto prompt ubah gambar">
+<h3>Img to Img</h3><p class="desc">Edit foto upload pakai prompt AI</p><div class="endpoint-row"><code>POST /ai/imgtoimg</code><span class="method">POST</span><button class="try" onclick="openI2iSheet()">▶ TRY</button></div><button class="copyendpoint" onclick="copyCardEndpoint(this,'/ai/imgtoimg')">📋 Copy Endpoint</button>
+</article>
+
+<div class="cat-sec pink" id="cat-canvas" data-cathead="canvas"><span class="ic">◆</span><h2>Canvas</h2><span class="count">11 endpoint</span></div>
 <article class="card" data-cat="canvas" data-name="lyricdev lirik video lagu canvas">
 <h3>Lyricdev</h3><p class="desc">Video lirik 5-60 detik</p><div class="endpoint-row"><code>/canvas/lyricdev?judul=</code><span class="method">GET</span><button class="try" onclick="openLyricSheet()">▶ TRY</button></div><button class="copyendpoint" onclick="copyCardEndpoint(this,'/canvas/lyricdev?judul=')">📋 Copy Endpoint</button>
 </article>
@@ -790,9 +800,6 @@ header{position:sticky;top:0;z-index:60;background:#fff3d6!important;backdrop-fi
 <h3>Fake FF</h3><p class="desc">Gambar lobby Free Fire solo/duo/squad</p><div class="endpoint-row"><code>/canvas/fakeff?mode=solo&nama1=</code><span class="method">GET</span><button class="try" onclick="openFfSheet()">▶ TRY</button></div><button class="copyendpoint" onclick="copyCardEndpoint(this,'/canvas/fakeff?mode=solo&nama1=')">📋 Copy Endpoint</button>
 </article>
 
-<article class="card" data-cat="canvas" data-name="nanobanana nano banana ai gambar text2img editimg edit foto prompt canvas">
-<h3>NanoBanana</h3><p class="desc">Gambar AI dari prompt / edit gambar upload</p><div class="endpoint-row"><code>POST /canvas/nanobanana</code><span class="method">POST</span><button class="try" onclick="openNbSheet()">▶ TRY</button></div><button class="copyendpoint" onclick="copyCardEndpoint(this,'/canvas/nanobanana')">📋 Copy Endpoint</button>
-</article>
 
 <article class="card" data-cat="canvas" data-name="ktj kartu keterangan jomok rongawi canvas gambar kartu nama foto level">
 <h3>KTJ Kartu Jomok</h3><p class="desc">Kartu Keterangan Jomok Rongawi + foto upload</p><div class="endpoint-row"><code>POST /canvas/ktj</code><span class="method">POST</span><button class="try" onclick="openKtjSheet()">▶ TRY</button></div><button class="copyendpoint" onclick="copyCardEndpoint(this,'/canvas/ktj')">📋 Copy Endpoint</button>
@@ -947,7 +954,8 @@ header{position:sticky;top:0;z-index:60;background:#fff3d6!important;backdrop-fi
 <a class="menu-item" href="#cat-download" onclick="closeDrawer()"><span class="ic">📁</span><b>Download</b><span class="count">4 endpoint</span></a>
 <a class="menu-item" href="#cat-search" onclick="closeDrawer()"><span class="ic">🔎</span><b>Search</b><span class="count">2 endpoint</span></a>
 <a class="menu-item" href="#cat-tools" onclick="closeDrawer()"><span class="ic">🧰</span><b>Tools</b><span class="count">5 endpoint</span></a>
-<a class="menu-item" href="#cat-canvas" onclick="closeDrawer()"><span class="ic">🎨</span><b>Canvas</b><span class="count">12 endpoint</span></a>
+<a class="menu-item" href="#cat-aiimage" onclick="closeDrawer()"><span class="ic">✨</span><b>AI Image</b><span class="count">2 endpoint</span></a>
+<a class="menu-item" href="#cat-canvas" onclick="closeDrawer()"><span class="ic">🎨</span><b>Canvas</b><span class="count">11 endpoint</span></a>
 <a class="menu-item" href="#cat-stalker" onclick="closeDrawer()"><span class="ic">🕵️</span><b>Stalker</b><span class="count">7 endpoint</span></a>
 </aside>
 
@@ -1550,6 +1558,46 @@ header{position:sticky;top:0;z-index:60;background:#fff3d6!important;backdrop-fi
 <button class="copybtn" onclick="copyNbCode(this)">Salin</button>
 </div>
 <pre id="nbCodeOut"></pre>
+</div>
+</div>
+
+<div class="overlay" id="i2iOverlay" onclick="if(event.target===this)closeI2iSheet()">
+<div class="sheet">
+<div class="grab"></div>
+<div class="sheet-head"><span class="method pink">POST</span><span class="path">/ai/<em>imgtoimg</em></span><button class="close" onclick="closeI2iSheet()">✕</button></div>
+<h3><u>Parameter</u> Request</h3>
+<table>
+<tr><th class="y">Parameter</th><th class="b">Contoh</th><th class="p">Wajib</th></tr>
+<tr><td><code>file</code></td><td>upload gambar JPG/PNG/WebP maks 10 MB</td><td><span class="req">Wajib*</span></td></tr>
+<tr><td><code>prompt</code></td><td>ubah warna rambutnya jadi putih</td><td><span class="req">Wajib*</span></td></tr>
+</table>
+<label class="flabel">Upload Gambar <i>*</i></label>
+<input type="file" id="i2iFile" accept="image/jpeg,image/png,image/webp" hidden onchange="chooseI2iFile(event)">
+<button type="button" class="comicbtn" id="i2iPickBtn" onclick="document.getElementById('i2iFile').click()">Pilih Gambar</button>
+<p class="hint" id="i2iFileName">Belum ada gambar dipilih. JPG, PNG, atau WebP, maksimal 10 MB.</p>
+<img class="upload-preview hidden" id="i2iPreview" alt="Preview gambar">
+<label class="flabel">Prompt <i>*</i></label>
+<input class="field" id="i2iPrompt" placeholder="ubah warna rambutnya jadi putih" maxlength="1000" oninput="renderI2iCode()">
+<p class="hint">Foto diedit AI sesuai prompt, hasil disimpan 24 jam. Proses bisa puluhan detik.</p>
+<div class="sheet-actions">
+<button class="reset" onclick="resetI2iSheet()">↻ Reset</button>
+<button class="send" id="i2iSendBtn" onclick="sendI2iRequest()">✈ Submit Query</button>
+</div>
+<div class="copyrow">
+<button onclick="copyI2iEndpoint(this)">📋 Copy Endpoint</button>
+<button onclick="copyI2iJson(this)">📋 Salin Response</button>
+</div>
+<p class="resp-note">⚡ Response JSON + Gambar • Pakai API Key</p>
+<img class="carimage hidden" id="i2iImage" alt="Hasil Img to Img">
+<pre class="hidden" id="i2iResult"></pre>
+<div class="tabs">
+<button class="tab on" data-i2itab="curl" onclick="setI2iTab('curl',this)">cURL</button>
+<button class="tab" data-i2itab="node" onclick="setI2iTab('node',this)">Node.js</button>
+<button class="tab" data-i2itab="fetch" onclick="setI2iTab('fetch',this)">JavaScript</button>
+<button class="tab" data-i2itab="python" onclick="setI2iTab('python',this)">Python</button>
+<button class="copybtn" onclick="copyI2iCode(this)">Salin</button>
+</div>
+<pre id="i2iCodeOut"></pre>
 </div>
 </div>
 
@@ -3365,6 +3413,87 @@ function sendRbgRequest(){
 if(location.hash==='#removebg')openRbgSheet();
 renderRbgCode();
 
+var i2iTab='curl';
+var i2iLastJson=null;
+var i2iPreviewUrl='';
+function i2iEndpointUrl(){return withApiKey(location.origin+'/ai/imgtoimg');}
+function i2iPromptValue(){return document.getElementById('i2iPrompt').value.trim()||'ubah warna rambutnya jadi putih';}
+function i2iCodeText(){
+  var url=i2iEndpointUrl();
+  var prompt=i2iPromptValue().replace(/"/g,'\\"');
+  if(i2iTab==='curl')return 'curl -X POST "'+url+'" -F "file=@gambar.jpg" -F "prompt='+prompt+'"';
+  if(i2iTab==='node')return 'const fs = require("fs");\n\nconst form = new FormData();\nform.append("file", new Blob([fs.readFileSync("gambar.jpg")], { type: "image/jpeg" }), "gambar.jpg");\nform.append("prompt", "'+prompt+'");\nconst res = await fetch("'+url+'", { method: "POST", body: form });\nconst data = await res.json();\nconsole.log(data.result.image);';
+  if(i2iTab==='python')return 'import requests\n\nfiles = {"file": open("gambar.jpg", "rb")}\ndata = {"prompt": "'+prompt+'"}\nres = requests.post("'+url+'", files=files, data=data).json()\nprint(res["result"]["image"])';
+  return 'const form = new FormData();\nform.append("file", fileInput.files[0]);\nform.append("prompt", "'+prompt+'");\nconst res = await fetch("'+url+'", { method: "POST", body: form });\nconst data = await res.json();\nconsole.log(data.result.image);';
+}
+function renderI2iCode(){var el=document.getElementById('i2iCodeOut');if(el)el.textContent=i2iCodeText();}
+function setI2iTab(name,btn){i2iTab=name;document.querySelectorAll('[data-i2itab]').forEach(function(t){t.classList.remove('on')});btn.classList.add('on');renderI2iCode();}
+function copyI2iCode(btn){copyText(i2iCodeText(),btn,'Salin');}
+function copyI2iEndpoint(btn){copyText(i2iEndpointUrl(),btn,'📋 Copy Endpoint');}
+function copyI2iJson(btn){
+  var text=i2iLastJson?JSON.stringify(i2iLastJson,null,2):document.getElementById('i2iResult').textContent;
+  if(!text){text=JSON.stringify({status:true,creator:'ReyCode',result:{image:location.origin+'/ai/imgtoimg/image/xxxx.jpg',prompt:i2iPromptValue()}},null,2);}
+  copyText(text,btn,'📋 Salin Response');
+}
+function openI2iSheet(){document.getElementById('i2iOverlay').classList.add('open');document.body.style.overflow='hidden';renderI2iCode();}
+function closeI2iSheet(){document.getElementById('i2iOverlay').classList.remove('open');document.body.style.overflow='';}
+function chooseI2iFile(event){
+  var file=event.target.files&&event.target.files[0];
+  var name=document.getElementById('i2iFileName');
+  var img=document.getElementById('i2iPreview');
+  if(i2iPreviewUrl){URL.revokeObjectURL(i2iPreviewUrl);i2iPreviewUrl='';}
+  if(!file){name.textContent='Belum ada gambar dipilih. JPG, PNG, atau WebP, maksimal 10 MB.';img.classList.add('hidden');img.removeAttribute('src');return;}
+  name.textContent=file.name+' • '+(file.size/1024/1024).toFixed(2)+' MB';
+  i2iPreviewUrl=URL.createObjectURL(file);
+  img.src=i2iPreviewUrl;
+  img.classList.remove('hidden');
+}
+function resetI2iSheet(){
+  document.getElementById('i2iFile').value='';
+  document.getElementById('i2iPrompt').value='';
+  chooseI2iFile({target:{files:[]}});
+  i2iLastJson=null;
+  var r=document.getElementById('i2iResult');
+  r.classList.add('hidden');r.textContent='';
+  var img=document.getElementById('i2iImage');
+  img.classList.add('hidden');img.removeAttribute('src');
+  renderI2iCode();
+}
+function showI2iData(data){
+  i2iLastJson=data;
+  var r=document.getElementById('i2iResult');
+  r.classList.remove('hidden');
+  r.textContent=JSON.stringify(data,null,2);
+  var image=data&&data.result&&data.result.image;
+  var img=document.getElementById('i2iImage');
+  if(image){if(img.getAttribute('src')!==image)img.src=image;img.classList.remove('hidden');}
+  renderI2iCode();
+}
+function sendI2iRequest(){
+  var input=document.getElementById('i2iFile');
+  var file=input.files&&input.files[0];
+  var prompt=document.getElementById('i2iPrompt').value.trim();
+  var r=document.getElementById('i2iResult');
+  var btn=document.getElementById('i2iSendBtn');
+  r.classList.remove('hidden');
+  if(!file){showI2iData({status:false,creator:'ReyCode',message:'Pilih gambar dulu yaa.'});return;}
+  if(!prompt){showI2iData({status:false,creator:'ReyCode',message:'Isi prompt dulu yaa.'});return;}
+  if(file.size>10*1024*1024){showI2iData({status:false,creator:'ReyCode',message:'Gambar maksimal 10 MB.'});return;}
+  var form=new FormData();
+  form.append('file',file);
+  form.append('prompt',prompt);
+  btn.disabled=true;btn.textContent='Memproses Img to Img...';
+  startConsoleProgress(r,'Upload gambar + edit AI sesuai prompt, bisa puluhan detik...');
+  apiFetch(i2iEndpointUrl(),{method:'POST',body:form})
+    .then(function(res){return parseApiJson(res)})
+    .then(function(data){showI2iData(data);})
+    .catch(function(e){showI2iData({status:false,creator:'ReyCode',message:'Gagal menghubungi server, coba lagi sebentar lagi yaa.'});})
+    .finally(function(){btn.disabled=false;btn.textContent='✈ Submit Query';});
+}
+if(location.hash==='#imgtoimg')openI2iSheet();
+renderI2iCode();
+
+
 var slTab='curl';
 var slLastJson=null;
 function slEndpointUrl(){return withApiKey(location.origin+'/tools/shortlink');}
@@ -4988,6 +5117,7 @@ showPageView();
   '/canvas/cardisplay':['Car Display','Gambar teks di layar display mobil','/canvas/cardisplay?text='],
   '/canvas/fakeff':['Fake FF','Gambar lobby Free Fire solo/duo/squad','/canvas/fakeff?mode=solo&nama1='],
   '/canvas/nanobanana':['NanoBanana','Gambar AI dari prompt / edit gambar upload','POST /canvas/nanobanana'],
+  '/ai/imgtoimg':['Img to Img','Edit foto upload pakai prompt AI','POST /ai/imgtoimg'],
   '/canvas/ktj':['KTJ Kartu Jomok','Kartu Keterangan Jomok Rongawi + foto upload','POST /canvas/ktj'],
   '/canvas/fakecallandro':['Fake Call Android','Gambar fake call WhatsApp Android + foto upload','POST /canvas/fakecallandro'],
   '/canvas/fakecallios':['Fake Call iOS','Gambar fake call WhatsApp iOS + foto upload','POST /canvas/fakecallios'],
@@ -5009,7 +5139,7 @@ showPageView();
   var methodEl=card.querySelector('.method');var methodText=methodEl?methodEl.textContent.trim():'GET';
   card.innerHTML='<h3>'+data[0]+'</h3><p class="desc">'+data[1]+'</p><div class="endpoint-row"><code>'+data[2]+'</code><span class="method">'+methodText+'</span><button class="try" onclick="'+tryOn+'">▶ TRY</button></div>'+(copyOn?'<button class="copyendpoint" onclick="'+copyOn+'">📋 Copy Endpoint</button>':'');
  });
- var titles={overlay:'Download TikTok',igOverlay:'Download Instagram',ytDlOverlay:'YouTube Download',ytMusOverlay:'YouTube Musik',ytSearchOverlay:'YouTube Search',spotifyOverlay:'Spotify Search',lyricOverlay:'Lyricdev',carOverlay:'Car Display',ffOverlay:'Fake FF',amOverlay:'AM Finder',tmOverlay:'TempMail',hdOverlay:'HD Gambar',rbgOverlay:'Remove BG',slOverlay:'Shortlink',nbOverlay:'NanoBanana',ktjOverlay:'KTJ Kartu Jomok',fcandroOverlay:'Fake Call Android',fciosOverlay:'Fake Call iOS',igqcOverlay:'IG Quote Chat',postigOverlay:'Post IG',stalkOverlay:'TikTok Stalker',stalkXOverlay:'X Stalker',stalkThreadsOverlay:'Threads Stalker',stalkIgOverlay:'Instagram Stalker',stalkFfOverlay:'Free Fire Stalker',stalkRobloxOverlay:'Roblox Stalker',stalkMlOverlay:'Mobile Legends Stalker'};
+ var titles={overlay:'Download TikTok',igOverlay:'Download Instagram',ytDlOverlay:'YouTube Download',ytMusOverlay:'YouTube Musik',ytSearchOverlay:'YouTube Search',spotifyOverlay:'Spotify Search',lyricOverlay:'Lyricdev',carOverlay:'Car Display',ffOverlay:'Fake FF',amOverlay:'AM Finder',tmOverlay:'TempMail',hdOverlay:'HD Gambar',rbgOverlay:'Remove BG',slOverlay:'Shortlink',nbOverlay:'NanoBanana',i2iOverlay:'Img to Img',ktjOverlay:'KTJ Kartu Jomok',fcandroOverlay:'Fake Call Android',fciosOverlay:'Fake Call iOS',igqcOverlay:'IG Quote Chat',postigOverlay:'Post IG',stalkOverlay:'TikTok Stalker',stalkXOverlay:'X Stalker',stalkThreadsOverlay:'Threads Stalker',stalkIgOverlay:'Instagram Stalker',stalkFfOverlay:'Free Fire Stalker',stalkRobloxOverlay:'Roblox Stalker',stalkMlOverlay:'Mobile Legends Stalker'};
  document.querySelectorAll('.overlay').forEach(function(ov){
   var sheet=ov.querySelector('.sheet'); if(!sheet)return;
   var head=sheet.querySelector('.sheet-head .path'); if(head&&titles[ov.id])head.textContent=titles[ov.id];

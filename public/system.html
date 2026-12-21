@@ -519,10 +519,11 @@ header{top:6px;padding:6px 12px 0}
 <a class="menu-item" href="/riwayat"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 5.5A9 9 0 1 1 3.6 14"/><path d="M3.5 4v5h5"/><path d="M12 7v5l3.5 2"/></svg></span><b>Riwayat</b><span class="count">Hit</span></a>
 <h4>Kategori</h4>
 <a class="menu-item" href="/docs"><span class="ic">📁</span><b>Download</b><span class="count">4 Endpoint</span></a>
-<a class="menu-item" href="/docs"><span class="ic">🔎</span><b>Search</b><span class="count">1 Endpoint</span></a>
-<a class="menu-item" href="/docs"><span class="ic">🧰</span><b>Tools</b><span class="count">3 Endpoint</span></a>
-<a class="menu-item" href="/docs"><span class="ic">🎨</span><b>Canvas</b><span class="count">12 Endpoint</span></a>
-<a class="menu-item" href="/docs"><span class="ic">🕵️</span><b>Stalker</b><span class="count">6 Endpoint</span></a>
+<a class="menu-item" href="/docs"><span class="ic">🔎</span><b>Search</b><span class="count">2 Endpoint</span></a>
+<a class="menu-item" href="/docs"><span class="ic">🧰</span><b>Tools</b><span class="count">5 Endpoint</span></a>
+<a class="menu-item" href="/docs"><span class="ic">✨</span><b>AI Image</b><span class="count">2 Endpoint</span></a>
+<a class="menu-item" href="/docs"><span class="ic">🎨</span><b>Canvas</b><span class="count">11 Endpoint</span></a>
+<a class="menu-item" href="/docs"><span class="ic">🕵️</span><b>Stalker</b><span class="count">7 Endpoint</span></a>
 </aside>
 
 <script>
@@ -549,8 +550,8 @@ function fmtWaktu(iso){
   if(isNaN(d.getTime()))return 'Belum pernah di-hit';
   return 'Terakhir '+d.toLocaleString('id-ID',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
 }
-var catIcons={Download:'📁',Search:'🔎',Tools:'🧰',Canvas:'🎨',Stalker:'🕵️',System:'⚙️'};
-var catClass={Download:'',Search:' blue',Tools:' blue',Canvas:' pink',Stalker:' pink',System:' blue'};
+var catIcons={Download:'📁',Search:'🔎',Tools:'🧰','AI Image':'✨',Canvas:'🎨',Stalker:'🕵️',System:'⚙️'};
+var catClass={Download:'',Search:' blue',Tools:' blue','AI Image':' pink',Canvas:' pink',Stalker:' pink',System:' blue'};
 function renderEndpoints(list){
   var wrap=document.getElementById('sysList');
   wrap.innerHTML='';

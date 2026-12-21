@@ -52,7 +52,8 @@ Setup pemilik: buat OAuth Client ID tipe Web application di Google Cloud Console
 | GET | `/canvas/lyricdev/:id` | Status render lyricdev |
 | GET | `/canvas/cardisplay?text=` | Gambar teks di layar display mobil, response JSON + URL gambar PNG |
 | GET | `/canvas/fakeff?mode=&nama1=&nama2=&lobby=` | Gambar lobby Free Fire palsu (solo/duo/squad4/squad5), response JSON + URL gambar PNG |
-| POST | `/canvas/nanobanana` | NanoBanana AI: form-data `prompt`, `mode` text2img/editimg, `file` upload untuk editimg, `model`, `aspectRatio`, `quality`, response JSON + URL gambar |
+| POST | `/canvas/nanobanana` | NanoBanana AI (kategori AI Image): form-data `prompt`, `mode` text2img/editimg, `file` upload untuk editimg, `model`, `aspectRatio`, `quality`, response JSON + URL gambar |
+| POST | `/ai/imgtoimg` | Img to Img (kategori AI Image): form-data `file` foto upload + `prompt` wajib, edit foto pakai AI, response JSON + URL gambar, hasil 24 jam |
 | POST | `/canvas/ktj` | KTJ Kartu Keterangan Jomok (credit Ditzzx): form-data `name`, `age`, `title`, `city`, `note`, `status`, `memo`, `level` 0-10, `file` foto upload opsional, semua field opsional/kosong = acak, response JSON + URL gambar PNG 1000x600 |
 | POST | `/canvas/fakecallandro` | Fake Call WhatsApp Android (credit Rin imup): form-data `name` (support emoji), `duration` MM:SS/HH:MM:SS, `file` foto profil upload wajib, response JSON + URL gambar PNG |
 | POST | `/canvas/fakecallios` | Fake Call WhatsApp iOS (credit Rin imup): form-data `name` (support emoji Apple), `duration` MM:SS/HH:MM:SS, `file` foto profil upload wajib, response JSON + URL gambar PNG |
@@ -74,7 +75,7 @@ Setup pemilik: buat OAuth Client ID tipe Web application di Google Cloud Console
 | GET | `/docs` | Dokumentasi interaktif |
 | GET | `/system` | Halaman System: status server, uptime, total endpoint, total hit, daftar endpoint lengkap |
 
-Dokumentasi menampilkan endpoint per kategori (Download, Search, Tools, Canvas, Stalker) lewat tab kategori di atas daftar comic awal. Tiap kartu dan modal TRY punya Copy Endpoint; modal punya contoh cURL, Node.js, Fetch, dan Python yang sudah termasuk API key, plus tombol Salin Response.
+Dokumentasi menampilkan endpoint per kategori (Download, Search, Tools, AI Image, Canvas, Stalker) lewat tab kategori di atas daftar comic awal. Tiap kartu dan modal TRY punya Copy Endpoint; modal punya contoh cURL, Node.js, Fetch, dan Python yang sudah termasuk API key, plus tombol Salin Response.
 
 ## Contoh
 
@@ -143,6 +144,7 @@ Buka `http://localhost:2006/docs`. Host, port, dan baseUrl diatur di `config.js`
 - `scrape/tempmail.js` — TempMail ReyCode pakai action
 - `scrape/hd.js` — HD gambar dari upload file
 - `scrape/lyricdev.js` — antrean render lyricdev
+- `scrape/imgtoimg.js` — AI Image img to img (upload foto + prompt, hasil di `results/imgtoimg/`, 24 jam)
 - `scrape/cardisplay.js` — canvas car display
 - `scrape/fakeff.js` — canvas fake FF lobby
 - `scrape/stalkroblox.js` — stalk Roblox dari API resmi publik Roblox
@@ -165,7 +167,7 @@ Buka `http://localhost:2006/docs`. Host, port, dan baseUrl diatur di `config.js`
 
 Supported By Muse • By ReyCodeDGTL
 
-- UI cream manga per kategori: docs per kategori (Download/Tools/Canvas/Stalker), dashboard API key + pilih paket sebagai halaman tombol sendiri, System Info Server + jam realtime WIB di hamburger, modal TRY (cURL/JavaScript/Python/PHP/Node.js + Salin Response + Submit Query), profile, system, dan bottom nav Home/Docs/Snippets/Dashboard/Status.
+- UI cream manga per kategori: docs per kategori (Download/Search/Tools/AI Image/Canvas/Stalker), dashboard API key + pilih paket sebagai halaman tombol sendiri, System Info Server + jam realtime WIB di hamburger, modal TRY (cURL/JavaScript/Python/PHP/Node.js + Salin Response + Submit Query), profile, system, dan bottom nav Home/Docs/Snippets/Dashboard/Status.
 - Ukuran UI sedang (docs/profile/system lebih ramping) + fix lyricdev: status/video tetap kebaca setelah restart, kuota balik kalau render gagal, cooldown hanya setelah sukses, polling web retry + validasi start/end.
 - Harga paket per bulan: Premium Rp7rb/bulan, VIP Rp20rb/bulan + panel owner `/owner` buat atur masa aktif pembeli per bulan.
 - Preview upload gambar kecil kotak (HD + NanoBanana editimg), kotak response semua endpoint lebih besar dengan console progress saat request berjalan.

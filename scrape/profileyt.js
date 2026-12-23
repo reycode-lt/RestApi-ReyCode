@@ -5,7 +5,12 @@ const crypto = require("crypto");
 const { createCanvas, loadImage, GlobalFonts } = require("@napi-rs/canvas");
 const config = require("../config");
 const RESULT_DIR = path.join(__dirname, "..", "results", "profileyt");
-const FONT_DIR = path.join(os.tmpdir(), "yt-profile-fonts");
+const FONT_DIRS = [path.join(__dirname, "fonts"), path.join(os.tmpdir(), "yt-profile-fonts")];
+const SCRAPE_CACHE = new Map();
+const SCRAPE_TTL_MS = 10 * 60 * 1000;
+function fetchT(url, options, ms) {
+  return fetch(url, { ...(options || {}), signal: AbortSignal.timeout(ms || 10000) });
+}
 const KEEP_MS = 24 * 60 * 60 * 1000;
 const ROBOTO_FONTS = [
   ["Roboto-Regular.ttf", "Roboto", "https://github.com/googlefonts/roboto-2/raw/main/src/hinted/Roboto-Regular.ttf"],
@@ -13,30 +18,35 @@ const ROBOTO_FONTS = [
   ["Roboto-Bold.ttf", "Roboto Bold", "https://github.com/googlefonts/roboto-2/raw/main/src/hinted/Roboto-Bold.ttf"],
   ["RobotoCondensed-Bold.ttf", "Roboto Condensed", "https://github.com/googlefonts/roboto-2/raw/main/src/hinted/RobotoCondensed-Bold.ttf"]
 ];
-let fontsReady = false;
 function httpError(statusCode, message) {
   const err = new Error(message);
   err.statusCode = statusCode;
   return err;
 }
+let fontsPromise = null;
 async function ensureFonts() {
-  if (fontsReady) return;
-  fs.mkdirSync(FONT_DIR, { recursive: true });
-  await Promise.all(ROBOTO_FONTS.map(async ([file, family, url]) => {
-    const dest = path.join(FONT_DIR, file);
+  if (fontsPromise) return Promise.race([fontsPromise, new Promise((r) => setTimeout(r, 7000))]);
+  fontsPromise = (async () => {
+    try { fs.mkdirSync(FONT_DIRS[1], { recursive: true }); } catch {}
+    await Promise.all(ROBOTO_FONTS.map(async ([file, family, url]) => {
+      try {
+        if (GlobalFonts.has(family)) return;
+        let dest = FONT_DIRS.map((d) => path.join(d, file)).find((f) => fs.existsSync(f) && fs.statSync(f).size > 10000);
+        if (!dest) {
+          const res = await fetchT(url, {}, 6000);
+          if (!res.ok) return;
+          dest = path.join(FONT_DIRS[1], file);
+          fs.writeFileSync(dest, Buffer.from(await res.arrayBuffer()));
+        }
+        if (!GlobalFonts.has(family)) GlobalFonts.registerFromPath(dest, family);
+      } catch {}
+    }));
+    const emojiPath = "/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf";
     try {
-      if (!fs.existsSync(dest)) {
-        const res = await fetch(url);
-        if (res.ok) fs.writeFileSync(dest, Buffer.from(await res.arrayBuffer()));
-      }
-      if (fs.existsSync(dest) && !GlobalFonts.has(family)) GlobalFonts.registerFromPath(dest, family);
+      if (fs.existsSync(emojiPath) && !GlobalFonts.has("Noto Color Emoji")) GlobalFonts.registerFromPath(emojiPath, "Noto Color Emoji");
     } catch {}
-  }));
-  const emojiPath = "/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf";
-  try {
-    if (fs.existsSync(emojiPath) && !GlobalFonts.has("Noto Color Emoji")) GlobalFonts.registerFromPath(emojiPath, "Noto Color Emoji");
-  } catch {}
-  fontsReady = true;
+  })();
+  return Promise.race([fontsPromise, new Promise((r) => setTimeout(r, 7000))]);
 }
 const F_REG = `"Roboto", "Noto Color Emoji", sans-serif`;
 const F_MED = `"Roboto Medium", "Roboto", "Noto Color Emoji", sans-serif`;
@@ -45,7 +55,8 @@ const F_COND = `"Roboto Condensed", "Roboto Bold", "Noto Color Emoji", sans-seri
 async function loadImgSafe(src) {
   try {
     if (!src || !/^https?:\/\//i.test(String(src))) return null;
-    const res = await fetch(src, { headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36" } });
+    const res = await fetchT(src, { headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36" } }, 6000);
+    if (Number(res.headers.get("content-length") || 0) > 8 * 1024 * 1024) return null;
     if (!res.ok) return null;
     return await loadImage(Buffer.from(await res.arrayBuffer()));
   } catch {
@@ -109,21 +120,17 @@ function wrapLines(ctx, text, maxW, maxLines = 2) {
   if (cur && lines.length < maxLines) lines.push(cur);
   return lines;
 }
-async function scrapeYtChannel(channelOrHandle) {
-  let target = String(channelOrHandle || "").trim();
-  if (!target) throw httpError(400, "Parameter channel/handle wajib diisi.");
-  if (!/^https?:\/\//i.test(target)) target = `https://www.youtube.com/${target.startsWith("@") ? target : `@${target}`}`;
-  target = target.replace(/\/+$/, "");
-  if (!/\/videos$/i.test(target)) target += "/videos";
-  const res = await fetch(target, {
+async function scrapeYtOnce(target) {
+  const res = await fetchT(target, {
     headers: {
       "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
-      "Accept-Language": "id-ID,id;q=0.9,en-US;q=0.8"
+      "Accept-Language": "id-ID,id;q=0.9,en-US;q=0.8",
+      "Cookie": "SOCS=CAI; CONSENT=YES+cb"
     }
-  });
+  }, 10000);
   if (!res.ok) throw httpError(502, `YouTube HTTP ${res.status}, channel tidak ditemukan atau diblokir.`);
   const html = await res.text();
-  const m = html.match(/var ytInitialData = (\{[\s\S]*?\});<\/script>/);
+  const m = html.match(/var ytInitialData = (\{[\s\S]*?\});<\/script>/) || html.match(/ytInitialData"\]\s*=\s*(\{[\s\S]*?\});/) || html.match(/ytInitialData\s*=\s*(\{[\s\S]*?\});<\/script>/);
   if (!m) throw httpError(502, "Data channel YouTube tidak ditemukan.");
   const d = JSON.parse(m[1]);
   const hdr = d.header?.pageHeaderRenderer?.content?.pageHeaderViewModel;
@@ -132,9 +139,9 @@ async function scrapeYtChannel(channelOrHandle) {
   const vanity = meta?.vanityChannelUrl || "";
   const handle = vanity.includes("@") ? "@" + vanity.split("@")[1] : hdr?.metadata?.contentMetadataViewModel?.metadataRows?.[0]?.metadataParts?.[0]?.text?.content || "";
   const rawAvatar = hdr?.image?.decoratedAvatarViewModel?.avatar?.avatarViewModel?.image?.sources?.slice(-1)?.[0]?.url || null;
-  const avatar = rawAvatar ? rawAvatar.replace(/=s\d+(-|$)/, "=s900$1") : null;
+  const avatar = rawAvatar ? rawAvatar.replace(/=s\d+(-|$)/, "=s288$1") : null;
   const rawBanner = hdr?.banner?.imageBannerViewModel?.image?.sources?.slice(-1)?.[0]?.url || null;
-  const banner = rawBanner ? rawBanner.replace(/=w\d+(-|$)/, "=w2560$1") : null;
+  const banner = rawBanner ? rawBanner.replace(/=w\d+(-|$)/, "=w1280$1") : null;
   const bio = meta?.description || hdr?.description?.descriptionPreviewViewModel?.description?.content || "";
   let subscribers = "";
   let videosCount = "";
@@ -184,6 +191,31 @@ async function scrapeYtChannel(channelOrHandle) {
   const verified = Boolean(hdr?.title?.dynamicTextViewModel?.rendererContext?.accessibilityContext?.label?.includes("Verified") || d.header?.c4TabbedHeaderRenderer?.badges?.length);
   return { name, handle, verified, subscribers, videosCount, bio, avatar, banner, videos };
 }
+async function scrapeYtChannel(channelOrHandle) {
+  let base = String(channelOrHandle || "").trim();
+  if (!base) throw httpError(400, "Parameter channel/handle wajib diisi.");
+  if (!/^https?:\/\//i.test(base)) base = `https://www.youtube.com/${base.startsWith("@") ? base : `@${base}`}`;
+  base = base.replace(/\/+$/, "").replace(/\/videos$/i, "");
+  const cached = SCRAPE_CACHE.get(base.toLowerCase());
+  if (cached && Date.now() - cached.at < SCRAPE_TTL_MS) return cached.promise;
+  const promise = (async () => {
+    let lastErr = null;
+    for (const url of [`${base}/videos?hl=id&gl=ID`, `${base}?hl=id&gl=ID`, `${base}/videos`]) {
+      try {
+        const data = await scrapeYtOnce(url);
+        if (data && (data.name || data.handle)) return data;
+      } catch (err) {
+        lastErr = err;
+        if (err && err.statusCode === 404) break;
+      }
+    }
+    if (lastErr && (lastErr.name === "TimeoutError" || lastErr.name === "AbortError")) throw httpError(502, "YouTube lama membalas, coba lagi sebentar lagi yaa.");
+    throw lastErr || httpError(502, "Data channel YouTube tidak ditemukan.");
+  })();
+  SCRAPE_CACHE.set(base.toLowerCase(), { at: Date.now(), promise });
+  promise.catch(() => SCRAPE_CACHE.delete(base.toLowerCase()));
+  return promise;
+}
 async function renderYtProfile(opts) {
   await ensureFonts();
   const mode = opts.mode === "mobile" ? "mobile" : "desktop";
@@ -196,7 +228,7 @@ async function renderYtProfile(opts) {
   const secBtnBg = isDark ? "rgba(255,255,255,0.1)" : "rgba(0,0,0,0.05)";
   const linkColor = isDark ? "#3ea6ff" : "#065fd4";
   const pageWidth = isMobile ? 412 : 1200;
-  const dpr = isMobile ? 3 : 2;
+  const dpr = isMobile ? 2 : 1.5;
   const vidList = (opts.videos || []).slice(0, 3);
   const [avatarImg, bannerImg, ...thumbImgs] = await Promise.all([loadImgSafe(opts.avatar), loadImgSafe(opts.banner), ...vidList.map((v) => loadImgSafe(v.thumb))]);
   let totalH = 840;
@@ -617,5 +649,6 @@ async function create(fields) {
   };
 }
 cleanupOld();
+ensureFonts().catch(() => {});
 setInterval(cleanupOld, 60 * 60 * 1000).unref();
 module.exports = { create, outputFile, scrapeYtChannel, renderYtProfile };

@@ -796,7 +796,7 @@ header{position:sticky;top:0;z-index:60;background:#fff3d6!important;backdrop-fi
 <h3>Img to Img</h3><p class="desc">Edit foto upload pakai prompt AI</p><div class="endpoint-row"><code>POST /ai/imgtoimg</code><span class="method">POST</span><button class="try" onclick="openI2iSheet()">▶ TRY</button></div><button class="copyendpoint" onclick="copyCardEndpoint(this,'/ai/imgtoimg')">📋 Copy Endpoint</button>
 </article>
 
-<div class="cat-sec pink" id="cat-canvas" data-cathead="canvas"><span class="ic">◆</span><h2>Canvas</h2><span class="count">11 endpoint</span></div>
+<div class="cat-sec pink" id="cat-canvas" data-cathead="canvas"><span class="ic">◆</span><h2>Canvas</h2><span class="count">12 endpoint</span></div>
 <article class="card" data-cat="canvas" data-name="lyricdev lirik video lagu canvas">
 <h3>Lyricdev</h3><p class="desc">Video lirik 5-60 detik</p><div class="endpoint-row"><code>/canvas/lyricdev?judul=</code><span class="method">GET</span><button class="try" onclick="openLyricSheet()">▶ TRY</button></div><button class="copyendpoint" onclick="copyCardEndpoint(this,'/canvas/lyricdev?judul=')">📋 Copy Endpoint</button>
 </article>
@@ -844,6 +844,10 @@ header{position:sticky;top:0;z-index:60;background:#fff3d6!important;backdrop-fi
 
 <article class="card" data-cat="canvas" data-name="spotifycover spotify cover now playing canvas gambar lagu track">
 <h3>Spotify Cover</h3><p class="desc">Gambar Now Playing Spotify dari link track</p><div class="endpoint-row"><code>GET /canvas/spotifycover?url=</code><span class="method">GET</span><button class="try" onclick="openSpotifySheet()">▶ TRY</button></div><button class="copyendpoint" onclick="copyCardEndpoint(this,'/canvas/spotifycover?url=')">📋 Copy Endpoint</button>
+</article>
+
+<article class="card" data-cat="canvas" data-name="profile yt youtube profile channel canvas gambar handle">
+<h3>Profile YT</h3><p class="desc">Gambar profil channel YouTube, credit Mommy Kyuu</p><div class="endpoint-row"><code>GET /canvas/profile-yt?channel=</code><span class="method">GET</span><button class="try" onclick="openProfileYtSheet()">▶ TRY</button></div><button class="copyendpoint" onclick="copyCardEndpoint(this,'/canvas/profile-yt?channel=')">📋 Copy Endpoint</button>
 </article>
 
 <div class="cat-sec pink" id="cat-stalker" data-cathead="stalker"><span class="ic">◆</span><h2>Stalker</h2><span class="count">7 endpoint</span></div>
@@ -964,7 +968,7 @@ header{position:sticky;top:0;z-index:60;background:#fff3d6!important;backdrop-fi
 <a class="menu-item" href="#cat-search" onclick="closeDrawer()"><span class="ic">🔎</span><b>Search</b><span class="count">4 endpoint</span></a>
 <a class="menu-item" href="#cat-tools" onclick="closeDrawer()"><span class="ic">🧰</span><b>Tools</b><span class="count">5 endpoint</span></a>
 <a class="menu-item" href="#cat-aiimage" onclick="closeDrawer()"><span class="ic">✨</span><b>AI Image</b><span class="count">2 endpoint</span></a>
-<a class="menu-item" href="#cat-canvas" onclick="closeDrawer()"><span class="ic">🎨</span><b>Canvas</b><span class="count">11 endpoint</span></a>
+<a class="menu-item" href="#cat-canvas" onclick="closeDrawer()"><span class="ic">🎨</span><b>Canvas</b><span class="count">12 endpoint</span></a>
 <a class="menu-item" href="#cat-stalker" onclick="closeDrawer()"><span class="ic">🕵️</span><b>Stalker</b><span class="count">7 endpoint</span></a>
 </aside>
 
@@ -2085,6 +2089,61 @@ header{position:sticky;top:0;z-index:60;background:#fff3d6!important;backdrop-fi
 <button class="copybtn" onclick="copySpotifyCode(this)">Salin</button>
 </div>
 <pre id="spotifyCodeOut"></pre>
+</div>
+</div>
+
+<div class="overlay" id="profileYtOverlay" onclick="if(event.target===this)closeProfileYtSheet()">
+<div class="sheet">
+<div class="grab"></div>
+<div class="sheet-head"><span class="method pink">GET</span><span class="path">/canvas/<em>profile-yt</em></span><button class="close" onclick="closeProfileYtSheet()">✕</button></div>
+<h3><u>Parameter</u> Request</h3>
+<table>
+<tr><th class="y">Parameter</th><th class="b">Contoh</th><th class="p">Wajib</th></tr>
+<tr><td><code>channel</code></td><td>@handle / link channel</td><td><span class="opt">Opsional</span></td></tr>
+<tr><td><code>mode</code></td><td>mobile / desktop</td><td><span class="opt">Opsional</span></td></tr>
+<tr><td><code>theme</code></td><td>dark / light</td><td><span class="opt">Opsional</span></td></tr>
+<tr><td><code>name</code></td><td>nama custom</td><td><span class="opt">Opsional</span></td></tr>
+<tr><td><code>bio</code></td><td>bio custom</td><td><span class="opt">Opsional</span></td></tr>
+<tr><td><code>avatar</code></td><td>URL foto profil</td><td><span class="opt">Opsional</span></td></tr>
+<tr><td><code>banner</code></td><td>URL banner</td><td><span class="opt">Opsional</span></td></tr>
+</table>
+<p class="hint">Credit: Mommy Kyuu. Kosongkan channel untuk mode custom.</p>
+<label class="flabel" for="profileYtChannel">Channel / Handle</label>
+<input class="field" id="profileYtChannel" placeholder="@YouTube" oninput="renderProfileYtCode()">
+<label class="flabel">Mode</label>
+<div style="display:flex;gap:9px;flex-wrap:wrap">
+<button type="button" class="cattab on" data-profileytmode="mobile" onclick="setProfileYtMode('mobile',this)">Mobile</button>
+<button type="button" class="cattab" data-profileytmode="desktop" onclick="setProfileYtMode('desktop',this)">Desktop</button>
+</div>
+<label class="flabel">Tema</label>
+<div style="display:flex;gap:9px;flex-wrap:wrap">
+<button type="button" class="cattab on" data-profileyttheme="dark" onclick="setProfileYtTheme('dark',this)">Dark</button>
+<button type="button" class="cattab" data-profileyttheme="light" onclick="setProfileYtTheme('light',this)">Light</button>
+</div>
+<label class="flabel" for="profileYtName">Nama Custom</label>
+<input class="field" id="profileYtName" placeholder="ReyCode" oninput="renderProfileYtCode()">
+<label class="flabel" for="profileYtBio">Bio Custom</label>
+<input class="field" id="profileYtBio" placeholder="Coding, automation, bot WhatsApp" oninput="renderProfileYtCode()">
+<div class="sheet-actions">
+<button class="reset" onclick="resetProfileYtSheet()">↻ Reset</button>
+<button class="send" id="profileYtSendBtn" onclick="sendProfileYtRequest()">✈ Submit Query</button>
+</div>
+<div class="copyrow">
+<button onclick="copyProfileYtEndpoint(this)">📋 Copy Endpoint</button>
+<button onclick="copyProfileYtJson(this)">📋 Salin Response</button>
+</div>
+<p class="resp-note">⚡ Response JSON + Gambar • Pakai API Key</p>
+<img class="carimage hidden" id="profileYtImage" alt="Hasil Profile YT">
+<pre class="hidden" id="profileYtResult"></pre>
+<div class="tabs">
+<button class="tab on" data-profileyttab="curl" onclick="setProfileYtTab('curl',this)">cURL</button>
+<button class="tab" data-profileyttab="node" onclick="setProfileYtTab('node',this)">Node.js</button>
+<button class="tab" data-profileyttab="fetch" onclick="setProfileYtTab('fetch',this)">JavaScript</button>
+<button class="tab" data-profileyttab="python" onclick="setProfileYtTab('python',this)">Python</button>
+<button class="tab" data-profileyttab="php" onclick="setProfileYtTab('php',this)">PHP</button>
+<button class="copybtn" onclick="copyProfileYtCode(this)">Salin</button>
+</div>
+<pre id="profileYtCodeOut"></pre>
 </div>
 </div>
 
@@ -4543,6 +4602,80 @@ function sendSpotifyRequest(){
 }
 if(location.hash==='#spotifycover')openSpotifySheet();
 renderSpotifyCode();
+
+var profileYtTab='curl';
+var profileYtLastJson=null;
+var profileYtMode='mobile';
+var profileYtTheme='dark';
+function profileYtEndpointUrl(){
+  var channel=document.getElementById('profileYtChannel').value.trim();
+  var name=document.getElementById('profileYtName').value.trim();
+  var bio=document.getElementById('profileYtBio').value.trim();
+  var url=location.origin+'/canvas/profile-yt?mode='+profileYtMode+'&theme='+profileYtTheme;
+  if(channel)url+='&channel='+encodeURIComponent(channel);
+  if(name)url+='&name='+encodeURIComponent(name);
+  if(bio)url+='&bio='+encodeURIComponent(bio);
+  return withApiKey(url);
+}
+function profileYtCodeText(){
+  var url=profileYtEndpointUrl();
+  if(profileYtTab==='curl')return 'curl "'+url+'"';
+  if(profileYtTab==='node')return 'const axios = require("axios");\n\nconst { data } = await axios.get("'+url+'");\nconsole.log(data.result.image);';
+  if(profileYtTab==='python')return 'import requests\n\ndata = requests.get("'+url+'").json()\nprint(data["result"]["image"])';
+  if(profileYtTab==='php')return '<?php\n$data = json_decode(file_get_contents("'+url+'"), true);\nprint_r($data["result"]);';
+  return 'const res = await fetch("'+url+'");\nconst data = await res.json();\nconsole.log(data.result.image);';
+}
+function renderProfileYtCode(){var el=document.getElementById('profileYtCodeOut');if(el)el.textContent=profileYtCodeText();}
+function setProfileYtTab(name,btn){profileYtTab=name;document.querySelectorAll('[data-profileyttab]').forEach(function(t){t.classList.remove('on')});btn.classList.add('on');renderProfileYtCode();}
+function setProfileYtMode(value,btn){profileYtMode=value;document.querySelectorAll('[data-profileytmode]').forEach(function(t){t.classList.remove('on')});btn.classList.add('on');renderProfileYtCode();}
+function setProfileYtTheme(value,btn){profileYtTheme=value;document.querySelectorAll('[data-profileyttheme]').forEach(function(t){t.classList.remove('on')});btn.classList.add('on');renderProfileYtCode();}
+function copyProfileYtCode(btn){copyText(profileYtCodeText(),btn,'Salin');}
+function copyProfileYtEndpoint(btn){copyText(profileYtEndpointUrl(),btn,'📋 Copy Endpoint');}
+function copyProfileYtJson(btn){
+  var text=profileYtLastJson?JSON.stringify(profileYtLastJson,null,2):document.getElementById('profileYtResult').textContent;
+  if(!text){text=JSON.stringify({status:true,creator:'ReyCode',result:{credit:'Mommy Kyuu',image:location.origin+'/canvas/profile-yt/image/xxxx.png',mode:'mobile',theme:'dark'}},null,2);}
+  copyText(text,btn,'📋 Salin Response');
+}
+function openProfileYtSheet(){document.getElementById('profileYtOverlay').classList.add('open');document.body.style.overflow='hidden';renderProfileYtCode();}
+function closeProfileYtSheet(){document.getElementById('profileYtOverlay').classList.remove('open');document.body.style.overflow='';}
+function resetProfileYtSheet(){
+  document.getElementById('profileYtChannel').value='';
+  document.getElementById('profileYtName').value='';
+  document.getElementById('profileYtBio').value='';
+  profileYtMode='mobile';profileYtTheme='dark';
+  document.querySelectorAll('[data-profileytmode]').forEach(function(t){t.classList.toggle('on',t.getAttribute('data-profileytmode')==='mobile')});
+  document.querySelectorAll('[data-profileyttheme]').forEach(function(t){t.classList.toggle('on',t.getAttribute('data-profileyttheme')==='dark')});
+  profileYtLastJson=null;
+  var r=document.getElementById('profileYtResult');
+  r.classList.add('hidden');r.textContent='';
+  var img=document.getElementById('profileYtImage');
+  img.classList.add('hidden');img.removeAttribute('src');
+  renderProfileYtCode();
+}
+function showProfileYtData(data){
+  profileYtLastJson=data;
+  var r=document.getElementById('profileYtResult');
+  r.classList.remove('hidden');
+  r.textContent=JSON.stringify(data,null,2);
+  var image=data&&data.result&&data.result.image;
+  var img=document.getElementById('profileYtImage');
+  if(image){if(img.getAttribute('src')!==image)img.src=image;img.classList.remove('hidden');}
+  renderProfileYtCode();
+}
+function sendProfileYtRequest(){
+  var btn=document.getElementById('profileYtSendBtn');
+  btn.disabled=true;btn.textContent='Membuat Profile YT...';
+  var r=document.getElementById('profileYtResult');
+  r.classList.remove('hidden');startConsoleProgress(r,'Render Profile YT...');
+  apiFetch(profileYtEndpointUrl())
+    .then(function(res){return parseApiJson(res)})
+    .then(function(data){showProfileYtData(data);})
+    .catch(function(e){showProfileYtData({status:false,creator:'ReyCode',message:'Gagal menghubungi server, coba lagi sebentar lagi yaa.'});})
+    .finally(function(){btn.disabled=false;btn.textContent='✈ Submit Query';});
+}
+if(location.hash==='#profile-yt')openProfileYtSheet();
+renderProfileYtCode();
+
 
 var stalkTab='curl';
 var stalkLastJson=null;

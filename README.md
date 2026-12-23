@@ -64,6 +64,7 @@ Setup pemilik: buat OAuth Client ID tipe Web application di Google Cloud Console
 | POST | `/canvas/ttqc` | TT Quote Chat TikTok: form-data `username` wajib (maks 30), `text` wajib (maks 300, emoji Apple), `file` avatar upload wajib, response JSON + URL gambar PNG 1080x2280 |
 | POST | `/canvas/igstory` | IG Story: form-data `name` wajib (maks 40), `username` wajib (maks 30, @ ditambah otomatis), `file` foto utama upload wajib, `avatar` foto profil upload opsional (kosong = foto utama), response JSON + URL gambar PNG 898x1600 |
 | GET | `/canvas/spotifycover?url=&variant=v1\|v2&progress=0.5&volume=0.43&device=iPhone&paused=0` | Spotify Cover Now Playing: link track Spotify, varian v1 No Pole 736x1308 / v2 Starboy 672x1195, progress/volume 0-1, device maks 30, paused 0/1, response JSON + URL gambar PNG |
+| GET | `/canvas/profile-yt?channel=@handle&mode=mobile\|desktop&theme=dark\|light` | Profile YT: scrape channel/handle YouTube atau custom name/bio/avatar/banner, mode mobile/desktop, tema dark/light, credit Mommy Kyuu, response JSON + URL gambar PNG |
 | GET | `/stalker/tiktok?username=` | Profil TikTok lengkap dari username, response JSON + avatar |
 | GET | `/stalker/x?username=` | Detail akun X publik dari username/@/link x.com, response JSON + avatar |
 | GET | `/stalker/threads?username=` | Profil Threads publik dari username/@/link threads.com, response JSON + avatar |
@@ -158,6 +159,7 @@ Buka `http://localhost:2006/docs`. Host, port, dan baseUrl diatur di `config.js`
 - `scrape/postig.js` — canvas Post IG gaya feed dark digambar langsung (ikon SVG outline di `scrape/assets/postig/`, font Inter Regular/Medium/SemiBold di `scrape/fonts/`, emoji Apple `scrape/assets/emoji-apple.json`, hasil di `results/postig/`, 24 jam; file biner font tidak ikut snapshot GitHub, salin manual ke lokasi tersebut)
 - `scrape/ttqc.js` — canvas TT Quote Chat TikTok (template `scrape/assets/ttqc.png`, font Plus Jakarta Sans + FontAwesome di `scrape/fonts/`, emoji Apple `scrape/assets/emoji-apple.json`, hasil di `results/ttqc/`, 24 jam; file biner asset/font tidak ikut snapshot GitHub, salin manual ke lokasi tersebut)
 - `scrape/igstory.js` — canvas IG Story (template `scrape/assets/igstory.png`, font Inter SemiBold/Regular di `scrape/fonts/`, hasil di `results/igstory/`, 24 jam; file biner asset/font tidak ikut snapshot GitHub, salin manual ke lokasi tersebut)
+- `scrape/profileyt.js` — canvas Profile YT dari code Mommy Kyuu (scrape ytInitialData, render mobile/desktop dark/light, hasil di `results/profileyt/`, 24 jam)
 - `scrape/spotifycover.js` — canvas Spotify Cover Now Playing (data embed Spotify, cover cache `scrape/cache/spotify/` maks 50 file, font Segoe UI di `scrape/fonts/`, hasil di `results/spotifycover/`, 24 jam; file biner font tidak ikut snapshot GitHub, salin manual ke lokasi tersebut)
 - `scrape/tiktokstalker.js` — profil TikTok dari username
 - `scrape/stalkx.js` — detail akun X publik dari username (credit Rin imup)

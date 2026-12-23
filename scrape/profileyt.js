@@ -25,7 +25,7 @@ function httpError(statusCode, message) {
 }
 let fontsPromise = null;
 async function ensureFonts() {
-  if (fontsPromise) return Promise.race([fontsPromise, new Promise((r) => setTimeout(r, 7000))]);
+  if (fontsPromise) return Promise.race([fontsPromise, new Promise((r) => setTimeout(r, 3000))]);
   fontsPromise = (async () => {
     try { fs.mkdirSync(FONT_DIRS[1], { recursive: true }); } catch {}
     await Promise.all(ROBOTO_FONTS.map(async ([file, family, url]) => {
@@ -46,7 +46,7 @@ async function ensureFonts() {
       if (fs.existsSync(emojiPath) && !GlobalFonts.has("Noto Color Emoji")) GlobalFonts.registerFromPath(emojiPath, "Noto Color Emoji");
     } catch {}
   })();
-  return Promise.race([fontsPromise, new Promise((r) => setTimeout(r, 7000))]);
+  return Promise.race([fontsPromise, new Promise((r) => setTimeout(r, 3000))]);
 }
 const F_REG = `"Roboto", "Noto Color Emoji", sans-serif`;
 const F_MED = `"Roboto Medium", "Roboto", "Noto Color Emoji", sans-serif`;
@@ -55,7 +55,7 @@ const F_COND = `"Roboto Condensed", "Roboto Bold", "Noto Color Emoji", sans-seri
 async function loadImgSafe(src) {
   try {
     if (!src || !/^https?:\/\//i.test(String(src))) return null;
-    const res = await fetchT(src, { headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36" } }, 6000);
+    const res = await fetchT(src, { headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36" } }, 3500);
     if (Number(res.headers.get("content-length") || 0) > 8 * 1024 * 1024) return null;
     if (!res.ok) return null;
     return await loadImage(Buffer.from(await res.arrayBuffer()));
@@ -120,21 +120,22 @@ function wrapLines(ctx, text, maxW, maxLines = 2) {
   if (cur && lines.length < maxLines) lines.push(cur);
   return lines;
 }
-async function scrapeYtOnce(target) {
+async function scrapeYtOnce(target, timeoutMs) {
   const res = await fetchT(target, {
     headers: {
       "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
       "Accept-Language": "id-ID,id;q=0.9,en-US;q=0.8",
       "Cookie": "SOCS=CAI; CONSENT=YES+cb"
     }
-  }, 10000);
-  if (!res.ok) throw httpError(502, `YouTube HTTP ${res.status}, channel tidak ditemukan atau diblokir.`);
+  }, timeoutMs || 7000);
+  if (!res.ok) throw httpError(res.status === 404 ? 404 : 502, res.status === 404 ? "Channel YouTube tidak ditemukan." : `YouTube HTTP ${res.status}, channel tidak bisa diambil.`);
   const html = await res.text();
   const m = html.match(/var ytInitialData = (\{[\s\S]*?\});<\/script>/) || html.match(/ytInitialData"\]\s*=\s*(\{[\s\S]*?\});/) || html.match(/ytInitialData\s*=\s*(\{[\s\S]*?\});<\/script>/);
   if (!m) throw httpError(502, "Data channel YouTube tidak ditemukan.");
   const d = JSON.parse(m[1]);
   const hdr = d.header?.pageHeaderRenderer?.content?.pageHeaderViewModel;
   const meta = d.metadata?.channelMetadataRenderer;
+  if (!hdr && !meta) throw httpError(502, "Data channel YouTube tidak ditemukan.");
   const name = meta?.title || hdr?.title?.dynamicTextViewModel?.text?.content || target;
   const vanity = meta?.vanityChannelUrl || "";
   const handle = vanity.includes("@") ? "@" + vanity.split("@")[1] : hdr?.metadata?.contentMetadataViewModel?.metadataRows?.[0]?.metadataParts?.[0]?.text?.content || "";
@@ -200,17 +201,20 @@ async function scrapeYtChannel(channelOrHandle) {
   if (cached && Date.now() - cached.at < SCRAPE_TTL_MS) return cached.promise;
   const promise = (async () => {
     let lastErr = null;
-    for (const url of [`${base}/videos?hl=id&gl=ID`, `${base}?hl=id&gl=ID`, `${base}/videos`]) {
+    const deadline = Date.now() + 12000;
+    for (const url of [`${base}/videos?hl=id&gl=ID`, `${base}?hl=id&gl=ID`]) {
+      const remaining = deadline - Date.now();
+      if (remaining < 1500) break;
       try {
-        const data = await scrapeYtOnce(url);
+        const data = await scrapeYtOnce(url, Math.min(7000, remaining));
         if (data && (data.name || data.handle)) return data;
       } catch (err) {
         lastErr = err;
-        if (err && err.statusCode === 404) break;
+        if (err && (err.statusCode === 404 || err.name === "TimeoutError" || err.name === "AbortError")) break;
       }
     }
     if (lastErr && (lastErr.name === "TimeoutError" || lastErr.name === "AbortError")) throw httpError(502, "YouTube lama membalas, coba lagi sebentar lagi yaa.");
-    throw lastErr || httpError(502, "Data channel YouTube tidak ditemukan.");
+    throw lastErr || httpError(502, "YouTube lama membalas, coba lagi sebentar lagi yaa.");
   })();
   SCRAPE_CACHE.set(base.toLowerCase(), { at: Date.now(), promise });
   promise.catch(() => SCRAPE_CACHE.delete(base.toLowerCase()));
@@ -305,7 +309,7 @@ async function renderYtProfile(opts) {
     ctx.font = `13px ${F_REG}`;
     ctx.fillText(opts.handle || "", infoX, y + 34);
     ctx.fillStyle = muted;
-    ctx.fillText(`${opts.subscribers || ""} • ${opts.videosCount || ""}`, infoX, y + 52);
+    ctx.fillText([opts.subscribers, opts.videosCount].filter(Boolean).join(" • "), infoX, y + 52);
     y += 84;
     if (opts.bio) {
       ctx.font = `13px ${F_REG}`;
@@ -467,7 +471,8 @@ async function renderYtProfile(opts) {
     ctx.font = `14px ${F_REG}`;
     ctx.fillText(opts.handle || "", ix, y + 50);
     ctx.fillStyle = muted;
-    ctx.fillText(` • ${opts.subscribers || ""} • ${opts.videosCount || ""}`, ix + ctx.measureText(opts.handle || "").width, y + 50);
+    const statsText = [opts.subscribers, opts.videosCount].filter(Boolean).join(" • ");
+    if (statsText) ctx.fillText(` • ${statsText}`, ix + ctx.measureText(opts.handle || "").width, y + 50);
     if (opts.bio) {
       ctx.fillText(truncateLine(ctx, opts.bio, mainW - 280), ix, y + 74);
     }
@@ -581,6 +586,22 @@ function boolField(value, fallback) {
   if (value == null || value === "") return fallback;
   return ["1", "true", "yes"].includes(String(value).trim().toLowerCase());
 }
+function withTimeout(promise, ms, message) {
+  let timer = null;
+  return Promise.race([
+    promise,
+    new Promise((_, reject) => {
+      timer = setTimeout(() => reject(httpError(502, message)), ms);
+    })
+  ]).finally(() => clearTimeout(timer));
+}
+function channelHandle(channel) {
+  const raw = String(channel || "").trim().replace(/\/+$/, "").replace(/\/videos$/i, "");
+  const match = raw.match(/@[^/?#\s]+/);
+  if (match) return match[0];
+  const last = raw.split("/").filter(Boolean).pop() || "reycode";
+  return "@" + last.replace(/^@/, "");
+}
 async function create(fields) {
   fields = fields || {};
   const mode = String(fields.mode || "mobile").trim().toLowerCase();
@@ -599,8 +620,32 @@ async function create(fields) {
     banner: null,
     videos: []
   };
-  if (channel) data = await scrapeYtChannel(channel);
   const pick = (key, fallback) => fields[key] != null && String(fields[key]).trim() !== "" ? String(fields[key]).trim() : fallback;
+  const hasCustom = ["name", "bio", "avatar", "banner", "link", "subscribers", "subs", "videosCount", "videos"].some((key) => fields[key] != null && String(fields[key]).trim() !== "");
+  let source = channel ? "youtube" : "custom";
+  let fallback = false;
+  let warning = null;
+  if (channel) {
+    try {
+      data = await withTimeout(scrapeYtChannel(channel), hasCustom ? 5000 : 12500, "YouTube lama membalas, coba lagi sebentar lagi yaa.");
+    } catch (err) {
+      if (!hasCustom) throw err;
+      source = "custom-fallback";
+      fallback = true;
+      warning = "Data channel YouTube tidak bisa diambil, gambar dibuat dari nama dan bio custom.";
+      data = {
+        name: pick("name", channelHandle(channel).slice(1)),
+        handle: channelHandle(channel),
+        verified: false,
+        subscribers: "",
+        videosCount: "",
+        bio: pick("bio", ""),
+        avatar: null,
+        banner: null,
+        videos: []
+      };
+    }
+  }
   const opts = {
     mode,
     theme,
@@ -630,6 +675,9 @@ async function create(fields) {
   return {
     id: outId,
     credit: "Mommy Kyuu",
+    source,
+    fallback,
+    warning,
     channel: channel || null,
     name: opts.name,
     handle: opts.handle,

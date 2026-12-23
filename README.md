@@ -64,7 +64,7 @@ Setup pemilik: buat OAuth Client ID tipe Web application di Google Cloud Console
 | POST | `/canvas/ttqc` | TT Quote Chat TikTok: form-data `username` wajib (maks 30), `text` wajib (maks 300, emoji Apple), `file` avatar upload wajib, response JSON + URL gambar PNG 1080x2280 |
 | POST | `/canvas/igstory` | IG Story: form-data `name` wajib (maks 40), `username` wajib (maks 30, @ ditambah otomatis), `file` foto utama upload wajib, `avatar` foto profil upload opsional (kosong = foto utama), response JSON + URL gambar PNG 898x1600 |
 | GET | `/canvas/spotifycover?url=&variant=v1\|v2&progress=0.5&volume=0.43&device=iPhone&paused=0` | Spotify Cover Now Playing: link track Spotify, varian v1 No Pole 736x1308 / v2 Starboy 672x1195, progress/volume 0-1, device maks 30, paused 0/1, response JSON + URL gambar PNG |
-| GET | `/canvas/profile-yt?channel=@handle&mode=mobile\|desktop&theme=dark\|light` | Profile YT: scrape channel/handle YouTube atau custom name/bio/avatar/banner, mode mobile/desktop, tema dark/light, credit Mommy Kyuu, response JSON + URL gambar PNG |
+| GET | `/canvas/profile-yt?channel=@handle&mode=mobile\|desktop&theme=dark\|light` | Profile YT: scrape channel/handle YouTube atau custom name/bio/avatar/banner, fallback custom kalau scrape gagal/timeout, mode mobile/desktop, tema dark/light, credit Mommy Kyuu, response JSON + URL gambar PNG |
 | GET | `/stalker/tiktok?username=` | Profil TikTok lengkap dari username, response JSON + avatar |
 | GET | `/stalker/x?username=` | Detail akun X publik dari username/@/link x.com, response JSON + avatar |
 | GET | `/stalker/threads?username=` | Profil Threads publik dari username/@/link threads.com, response JSON + avatar |

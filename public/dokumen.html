@@ -796,7 +796,7 @@ header{position:sticky;top:0;z-index:60;background:#fff3d6!important;backdrop-fi
 <h3>Img to Img</h3><p class="desc">Edit foto upload pakai prompt AI</p><div class="endpoint-row"><code>POST /ai/imgtoimg</code><span class="method">POST</span><button class="try" onclick="openI2iSheet()">▶ TRY</button></div><button class="copyendpoint" onclick="copyCardEndpoint(this,'/ai/imgtoimg')">📋 Copy Endpoint</button>
 </article>
 
-<div class="cat-sec pink" id="cat-canvas" data-cathead="canvas"><span class="ic">◆</span><h2>Canvas</h2><span class="count">12 endpoint</span></div>
+<div class="cat-sec pink" id="cat-canvas" data-cathead="canvas"><span class="ic">◆</span><h2>Canvas</h2><span class="count">13 endpoint</span></div>
 <article class="card" data-cat="canvas" data-name="lyricdev lirik video lagu canvas">
 <h3>Lyricdev</h3><p class="desc">Video lirik 5-60 detik</p><div class="endpoint-row"><code>/canvas/lyricdev?judul=</code><span class="method">GET</span><button class="try" onclick="openLyricSheet()">▶ TRY</button></div><button class="copyendpoint" onclick="copyCardEndpoint(this,'/canvas/lyricdev?judul=')">📋 Copy Endpoint</button>
 </article>
@@ -848,6 +848,10 @@ header{position:sticky;top:0;z-index:60;background:#fff3d6!important;backdrop-fi
 
 <article class="card" data-cat="canvas" data-name="profile yt youtube profile channel canvas gambar handle">
 <h3>Profile YT</h3><p class="desc">Gambar profil channel YouTube, credit Mommy Kyuu</p><div class="endpoint-row"><code>GET /canvas/profile-yt?channel=</code><span class="method">GET</span><button class="try" onclick="openProfileYtSheet()">▶ TRY</button></div><button class="copyendpoint" onclick="copyCardEndpoint(this,'/canvas/profile-yt?channel=')">📋 Copy Endpoint</button>
+</article>
+
+<article class="card" data-cat="canvas" data-name="poster lagu posterlagu canvas foto kartu lagu png mp4 video">
+<h3>Poster Lagu</h3><p class="desc">Foto + kartu lagu jadi poster PNG/MP4, credit renxdev</p><div class="endpoint-row"><code>POST /canvas/posterlagu</code><span class="method">POST</span><button class="try" onclick="openPosterlaguSheet()">▶ TRY</button></div><button class="copyendpoint" onclick="copyCardEndpoint(this,'/canvas/posterlagu')">📋 Copy Endpoint</button>
 </article>
 
 <div class="cat-sec pink" id="cat-stalker" data-cathead="stalker"><span class="ic">◆</span><h2>Stalker</h2><span class="count">7 endpoint</span></div>
@@ -968,7 +972,7 @@ header{position:sticky;top:0;z-index:60;background:#fff3d6!important;backdrop-fi
 <a class="menu-item" href="#cat-search" onclick="closeDrawer()"><span class="ic">🔎</span><b>Search</b><span class="count">4 endpoint</span></a>
 <a class="menu-item" href="#cat-tools" onclick="closeDrawer()"><span class="ic">🧰</span><b>Tools</b><span class="count">5 endpoint</span></a>
 <a class="menu-item" href="#cat-aiimage" onclick="closeDrawer()"><span class="ic">✨</span><b>AI Image</b><span class="count">2 endpoint</span></a>
-<a class="menu-item" href="#cat-canvas" onclick="closeDrawer()"><span class="ic">🎨</span><b>Canvas</b><span class="count">12 endpoint</span></a>
+<a class="menu-item" href="#cat-canvas" onclick="closeDrawer()"><span class="ic">🎨</span><b>Canvas</b><span class="count">13 endpoint</span></a>
 <a class="menu-item" href="#cat-stalker" onclick="closeDrawer()"><span class="ic">🕵️</span><b>Stalker</b><span class="count">7 endpoint</span></a>
 </aside>
 
@@ -2144,6 +2148,67 @@ header{position:sticky;top:0;z-index:60;background:#fff3d6!important;backdrop-fi
 <button class="copybtn" onclick="copyProfileYtCode(this)">Salin</button>
 </div>
 <pre id="profileYtCodeOut"></pre>
+</div>
+</div>
+
+<div class="overlay" id="posterlaguOverlay" onclick="if(event.target===this)closePosterlaguSheet()">
+<div class="sheet">
+<div class="grab"></div>
+<div class="sheet-head"><span class="method pink">POST</span><span class="path">/canvas/<em>posterlagu</em></span><button class="close" onclick="closePosterlaguSheet()">✕</button></div>
+<h3><u>Parameter</u> Request</h3>
+<table>
+<tr><th class="y">Parameter</th><th class="b">Contoh</th><th class="p">Wajib</th></tr>
+<tr><td><code>file</code></td><td>foto JPG/PNG/WebP maks 10 MB</td><td><span class="req">Wajib</span></td></tr>
+<tr><td><code>lagu</code></td><td>Meu Amor - Yasmin, lagu lain (maks 5)</td><td><span class="req">Wajib</span></td></tr>
+<tr><td><code>format</code></td><td>png / mp4 / both</td><td><span class="opt">Opsional</span></td></tr>
+<tr><td><code>ratio</code></td><td>9:16 / 4:5 / 1:1 / 16:9</td><td><span class="opt">Opsional</span></td></tr>
+<tr><td><code>layout</code></td><td>auto / hero / halo / pile / grid</td><td><span class="opt">Opsional</span></td></tr>
+<tr><td><code>grade</code></td><td>natural / mono / golden / bluehour / vivid / faded</td><td><span class="opt">Opsional</span></td></tr>
+<tr><td><code>cutout</code></td><td>1 potong latar orang, 0 foto utuh</td><td><span class="opt">Opsional</span></td></tr>
+<tr><td><code>wait</code></td><td>1 tunggu hasil, kosong cek statusUrl</td><td><span class="opt">Opsional</span></td></tr>
+</table>
+<p class="hint">Credit: renxdev. MP4 render lebih lama, hasil PNG/MP4 aktif 24 jam.</p>
+<label class="flabel">Foto</label>
+<input type="file" id="posterlaguFile" accept="image/jpeg,image/png,image/webp" hidden onchange="choosePosterlaguFile(event)">
+<button type="button" class="comicbtn" onclick="document.getElementById('posterlaguFile').click()">Pilih Foto</button>
+<p class="hint" id="posterlaguFileName">Belum ada foto dipilih. JPG, PNG, atau WebP, maksimal 10 MB.</p>
+<img class="carimage hidden" id="posterlaguPreview" alt="Preview foto">
+<label class="flabel" for="posterlaguLagu">Lagu (maks 5, pisah koma)</label>
+<input class="field" id="posterlaguLagu" placeholder="Meu Amor - Yasmin Sensação" oninput="renderPosterlaguCode()">
+<label class="flabel">Format</label>
+<div style="display:flex;gap:9px;flex-wrap:wrap">
+<button type="button" class="cattab on" data-posterlaguformat="png" onclick="setPosterlaguFormat('png',this)">PNG</button>
+<button type="button" class="cattab" data-posterlaguformat="mp4" onclick="setPosterlaguFormat('mp4',this)">MP4</button>
+<button type="button" class="cattab" data-posterlaguformat="both" onclick="setPosterlaguFormat('both',this)">PNG + MP4</button>
+</div>
+<label class="flabel">Rasio</label>
+<div style="display:flex;gap:9px;flex-wrap:wrap">
+<button type="button" class="cattab on" data-posterlaguratio="9:16" onclick="setPosterlaguRatio('9:16',this)">9:16</button>
+<button type="button" class="cattab" data-posterlaguratio="4:5" onclick="setPosterlaguRatio('4:5',this)">4:5</button>
+<button type="button" class="cattab" data-posterlaguratio="1:1" onclick="setPosterlaguRatio('1:1',this)">1:1</button>
+<button type="button" class="cattab" data-posterlaguratio="16:9" onclick="setPosterlaguRatio('16:9',this)">16:9</button>
+</div>
+<div class="sheet-actions">
+<button class="reset" onclick="resetPosterlaguSheet()">↻ Reset</button>
+<button class="send" id="posterlaguSendBtn" onclick="sendPosterlaguRequest()">✈ Submit Query</button>
+</div>
+<div class="copyrow">
+<button onclick="copyPosterlaguEndpoint(this)">📋 Copy Endpoint</button>
+<button onclick="copyPosterlaguJson(this)">📋 Salin Response</button>
+</div>
+<p class="resp-note">⚡ Response JSON + PNG/MP4 • Pakai API Key</p>
+<img class="carimage hidden" id="posterlaguImage" alt="Hasil Poster Lagu">
+<video class="carimage hidden" id="posterlaguVideo" controls playsinline></video>
+<pre class="hidden" id="posterlaguResult"></pre>
+<div class="tabs">
+<button class="tab on" data-posterlagutab="curl" onclick="setPosterlaguTab('curl',this)">cURL</button>
+<button class="tab" data-posterlagutab="node" onclick="setPosterlaguTab('node',this)">Node.js</button>
+<button class="tab" data-posterlagutab="fetch" onclick="setPosterlaguTab('fetch',this)">JavaScript</button>
+<button class="tab" data-posterlagutab="python" onclick="setPosterlaguTab('python',this)">Python</button>
+<button class="tab" data-posterlagutab="php" onclick="setPosterlaguTab('php',this)">PHP</button>
+<button class="copybtn" onclick="copyPosterlaguCode(this)">Salin</button>
+</div>
+<pre id="posterlaguCodeOut"></pre>
 </div>
 </div>
 
@@ -4676,6 +4741,111 @@ function sendProfileYtRequest(){
 if(location.hash==='#profile-yt')openProfileYtSheet();
 renderProfileYtCode();
 
+
+
+var posterlaguTab='curl';
+var posterlaguLastJson=null;
+var posterlaguFormat='png';
+var posterlaguRatio='9:16';
+var posterlaguPreviewUrl='';
+function posterlaguEndpointUrl(){return withApiKey(location.origin+'/canvas/posterlagu');}
+function posterlaguCodeText(){
+  var url=posterlaguEndpointUrl();
+  var lagu=document.getElementById('posterlaguLagu').value.trim()||'Meu Amor - Yasmin Sensação';
+  if(posterlaguTab==='curl')return 'curl -X POST "'+url+'" -F "file=@foto.jpg" -F "lagu='+lagu+'" -F "format='+posterlaguFormat+'" -F "ratio='+posterlaguRatio+'" -F "wait=1"';
+  if(posterlaguTab==='node')return 'const axios = require("axios");\nconst FormData = require("form-data");\nconst fs = require("fs");\n\nconst form = new FormData();\nform.append("file", fs.createReadStream("foto.jpg"));\nform.append("lagu", "'+lagu+'");\nform.append("format", "'+posterlaguFormat+'");\nform.append("ratio", "'+posterlaguRatio+'");\nform.append("wait", "1");\nconst { data } = await axios.post("'+url+'", form, { headers: form.getHeaders() });\nconsole.log(data.result);';
+  if(posterlaguTab==='python')return 'import requests\n\ndata = requests.post("'+url+'", files={"file": open("foto.jpg", "rb")}, data={"lagu": "'+lagu+'", "format": "'+posterlaguFormat+'", "ratio": "'+posterlaguRatio+'", "wait": "1"}).json()\nprint(data["result"])';
+  if(posterlaguTab==='php')return '<?php\n$ch = curl_init("'+url+'");\ncurl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_POSTFIELDS => ["file" => new CURLFile("foto.jpg"), "lagu" => "'+lagu+'", "format" => "'+posterlaguFormat+'", "ratio" => "'+posterlaguRatio+'", "wait" => "1"]]);\nprint_r(json_decode(curl_exec($ch), true)["result"]);';
+  return 'const form = new FormData();\nform.append("file", fileInput.files[0]);\nform.append("lagu", "'+lagu+'");\nform.append("format", "'+posterlaguFormat+'");\nform.append("ratio", "'+posterlaguRatio+'");\nform.append("wait", "1");\nconst res = await fetch("'+url+'", { method: "POST", body: form });\nconst data = await res.json();\nconsole.log(data.result);';
+}
+function renderPosterlaguCode(){var el=document.getElementById('posterlaguCodeOut');if(el)el.textContent=posterlaguCodeText();}
+function setPosterlaguTab(name,btn){posterlaguTab=name;document.querySelectorAll('[data-posterlagutab]').forEach(function(t){t.classList.remove('on')});btn.classList.add('on');renderPosterlaguCode();}
+function setPosterlaguFormat(value,btn){posterlaguFormat=value;document.querySelectorAll('[data-posterlaguformat]').forEach(function(t){t.classList.remove('on')});btn.classList.add('on');renderPosterlaguCode();}
+function setPosterlaguRatio(value,btn){posterlaguRatio=value;document.querySelectorAll('[data-posterlaguratio]').forEach(function(t){t.classList.remove('on')});btn.classList.add('on');renderPosterlaguCode();}
+function copyPosterlaguCode(btn){copyText(posterlaguCodeText(),btn,'Salin');}
+function copyPosterlaguEndpoint(btn){copyText(posterlaguEndpointUrl(),btn,'📋 Copy Endpoint');}
+function copyPosterlaguJson(btn){
+  var text=posterlaguLastJson?JSON.stringify(posterlaguLastJson,null,2):document.getElementById('posterlaguResult').textContent;
+  if(!text){text=JSON.stringify({status:true,creator:'ReyCode',result:{credit:'renxdev',status:'done',image:location.origin+'/canvas/posterlagu/file/xxxx.png'}},null,2);}
+  copyText(text,btn,'📋 Salin Response');
+}
+function openPosterlaguSheet(){document.getElementById('posterlaguOverlay').classList.add('open');document.body.style.overflow='hidden';renderPosterlaguCode();}
+function closePosterlaguSheet(){document.getElementById('posterlaguOverlay').classList.remove('open');document.body.style.overflow='';}
+function choosePosterlaguFile(event){
+  var file=event.target.files&&event.target.files[0];
+  var name=document.getElementById('posterlaguFileName');
+  var img=document.getElementById('posterlaguPreview');
+  if(posterlaguPreviewUrl){URL.revokeObjectURL(posterlaguPreviewUrl);posterlaguPreviewUrl='';}
+  if(!file){name.textContent='Belum ada foto dipilih. JPG, PNG, atau WebP, maksimal 10 MB.';img.classList.add('hidden');img.removeAttribute('src');return;}
+  name.textContent=file.name+' • '+(file.size/1024/1024).toFixed(2)+' MB';
+  posterlaguPreviewUrl=URL.createObjectURL(file);
+  img.src=posterlaguPreviewUrl;
+  img.classList.remove('hidden');
+}
+function resetPosterlaguSheet(){
+  document.getElementById('posterlaguLagu').value='';
+  document.getElementById('posterlaguFile').value='';
+  choosePosterlaguFile({target:{files:[]}});
+  posterlaguFormat='png';posterlaguRatio='9:16';
+  document.querySelectorAll('[data-posterlaguformat]').forEach(function(t){t.classList.toggle('on',t.getAttribute('data-posterlaguformat')==='png')});
+  document.querySelectorAll('[data-posterlaguratio]').forEach(function(t){t.classList.toggle('on',t.getAttribute('data-posterlaguratio')==='9:16')});
+  posterlaguLastJson=null;
+  var r=document.getElementById('posterlaguResult');
+  r.classList.add('hidden');r.textContent='';
+  var img=document.getElementById('posterlaguImage');
+  img.classList.add('hidden');img.removeAttribute('src');
+  var vid=document.getElementById('posterlaguVideo');
+  vid.classList.add('hidden');vid.removeAttribute('src');
+  renderPosterlaguCode();
+}
+function showPosterlaguData(data){
+  posterlaguLastJson=data;
+  var r=document.getElementById('posterlaguResult');
+  r.classList.remove('hidden');
+  r.textContent=JSON.stringify(data,null,2);
+  var image=data&&data.result&&data.result.image;
+  var img=document.getElementById('posterlaguImage');
+  if(image){if(img.getAttribute('src')!==image)img.src=image;img.classList.remove('hidden');}
+  var video=data&&data.result&&data.result.video;
+  var vid=document.getElementById('posterlaguVideo');
+  if(video){if(vid.getAttribute('src')!==video)vid.src=video;vid.classList.remove('hidden');}
+  renderPosterlaguCode();
+}
+function sendPosterlaguRequest(){
+  var lagu=document.getElementById('posterlaguLagu').value.trim();
+  if(!lagu){showPosterlaguData({status:false,creator:'ReyCode',message:'Lagu wajib diisi.'});return;}
+  var input=document.getElementById('posterlaguFile');
+  var file=input.files&&input.files[0];
+  if(!file){showPosterlaguData({status:false,creator:'ReyCode',message:'Foto wajib diupload.'});return;}
+  if(file.size>10*1024*1024){showPosterlaguData({status:false,creator:'ReyCode',message:'Foto maksimal 10 MB.'});return;}
+  var form=new FormData();
+  form.append('file',file);
+  form.append('lagu',lagu);
+  form.append('format',posterlaguFormat);
+  form.append('ratio',posterlaguRatio);
+  var btn=document.getElementById('posterlaguSendBtn');
+  btn.disabled=true;btn.textContent='Render Poster Lagu...';
+  var r=document.getElementById('posterlaguResult');
+  r.classList.remove('hidden');startConsoleProgress(r,'Render Poster Lagu...');
+  apiFetch(posterlaguEndpointUrl(),{method:'POST',body:form})
+    .then(function(res){return parseApiJson(res)})
+    .then(function(data){
+      showPosterlaguData(data);
+      var statusUrl=data&&data.result&&data.result.statusUrl;
+      if(!statusUrl||data.result.status==='done'||data.result.status==='error'){btn.disabled=false;btn.textContent='✈ Submit Query';return;}
+      var tries=0;
+      var timer=setInterval(function(){
+        tries++;
+        fetch(statusUrl,{cache:'no-store'}).then(function(res){return res.json()}).then(function(next){
+          showPosterlaguData(next);
+          if(!next.result||next.result.status==='done'||next.result.status==='error'||tries>150){clearInterval(timer);btn.disabled=false;btn.textContent='✈ Submit Query';}
+        }).catch(function(){if(tries>150){clearInterval(timer);btn.disabled=false;btn.textContent='✈ Submit Query';}});
+      },2000);
+    })
+    .catch(function(e){showPosterlaguData({status:false,creator:'ReyCode',message:'Gagal menghubungi server, coba lagi sebentar lagi yaa.'});btn.disabled=false;btn.textContent='✈ Submit Query';});
+}
+if(location.hash==='#posterlagu')openPosterlaguSheet();
+renderPosterlaguCode();
 
 var stalkTab='curl';
 var stalkLastJson=null;

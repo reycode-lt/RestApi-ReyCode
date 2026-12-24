@@ -30,6 +30,7 @@ const ttqc = require("./scrape/ttqc");
 const igstory = require("./scrape/igstory");
 const spotifycover = require("./scrape/spotifycover");
 const profileyt = require("./scrape/profileyt");
+const posterlagu = require("./scrape/posterlagu");
 const youtube = require("./scrape/youtube");
 const spotify = require("./scrape/spotify");
 const templateviral = require("./scrape/templateviral");
@@ -91,6 +92,7 @@ const trackedEndpoints = [
   { method: "POST", path: "/canvas/igstory", category: "Canvas", name: "IG Story" },
   { method: "GET", path: "/canvas/spotifycover", category: "Canvas", name: "Spotify Cover" },
   { method: "GET", path: "/canvas/profile-yt", category: "Canvas", name: "Profile YT" },
+  { method: "POST", path: "/canvas/posterlagu", category: "Canvas", name: "Poster Lagu" },
   { method: "GET", path: "/stalker/tiktok", category: "Stalker", name: "TikTok Stalker" },
   { method: "GET", path: "/stalker/x", category: "Stalker", name: "X Stalker" },
   { method: "GET", path: "/stalker/threads", category: "Stalker", name: "Threads Stalker" },
@@ -152,6 +154,7 @@ const detailEndpoints = [
   { method: "POST", path: "/canvas/igstory", category: "Canvas", name: "IG Story" },
   { method: "GET", path: "/canvas/spotifycover", category: "Canvas", name: "Spotify Cover" },
   { method: "GET", path: "/canvas/profile-yt", category: "Canvas", name: "Profile YT" },
+  { method: "POST", path: "/canvas/posterlagu", category: "Canvas", name: "Poster Lagu" },
   { method: "GET", path: "/stalker/tiktok", category: "Stalker", name: "TikTok Stalker" },
   { method: "GET", path: "/stalker/x", category: "Stalker", name: "X Stalker" },
   { method: "GET", path: "/stalker/threads", category: "Stalker", name: "Threads Stalker" },
@@ -485,15 +488,15 @@ const server = http.createServer(async (req, res) => {
           const stat = hitStats[item.path];
           return { method: item.method, path: item.path, category: item.category, name: item.name, status: "Active", total: stat ? Number(stat.total || 0) : (item.path === "/riwayat" ? null : 0), lastHit: stat ? stat.lastHit || null : null };
         }),
-        endpoints: ["GET /download/tiktok?url=", "GET /download/instagram?url=", "GET /download/ytdownload?url=&quality=360|480|720", "GET /download/ytmusik?url=", "GET /search/ytsearch?query=&limit=10", "GET /search/spotify?query=&limit=10", "GET /search/templateviral?query=&category=all|capcut|alight-motion&limit=30&details=1", "GET /search/auralys?mode=search|detail|lyric&query=", "GET /tools/amfinder?url=", "GET /tools/tempmail?action=create|inbox|mail|domains", "POST /tools/hd (form-data file, multiplier=2|4)", "POST /tools/removebg (form-data file)", "POST /tools/shortlink (JSON url, custom opsional)", "GET /tools/shortlink?code=", "GET /s/:code", "GET /canvas/lyricdev?judul=&start=&end=", "GET /canvas/lyricdev/:id", "GET /canvas/cardisplay?text=", "GET /canvas/fakeff?mode=&nama1=&nama2=&lobby=", "POST /canvas/nanobanana (form-data prompt, mode=text2img|editimg, file untuk editimg, model, aspectRatio, quality)", "POST /ai/imgtoimg (form-data file foto, prompt)", "POST /canvas/ktj (form-data name, age, title, city, note, status, memo, level, file foto opsional)", "POST /canvas/fakecallandro (form-data name, duration, file foto)", "POST /canvas/fakecallios (form-data name, duration, file foto)", "POST /canvas/igqc (form-data text, time, file foto opsional)", "POST /canvas/postig (form-data username, like, comment, repost, verified=1|0, music opsional, likedby opsional, caption opsional, time opsional, file foto utama, avatar foto profil opsional)", "POST /canvas/ttqc (form-data username, text, file avatar)", "POST /canvas/igstory (form-data name, username, file foto utama, avatar foto profil opsional)", "GET /canvas/spotifycover?url=&variant=v1|v2&progress=0.5&volume=0.43&device=iPhone&paused=0", "GET /canvas/profile-yt?channel=@handle&mode=mobile|desktop&theme=dark|light", "GET /stalker/tiktok?username=", "GET /stalker/x?username=", "GET /stalker/threads?username=", "GET /stalker/instagram?username=", "GET /stalker/ff?id=&region=ID", "GET /stalker/roblox?username=", "GET /stalker/ml?id=&zone=", "GET /status", "GET /riwayat", "GET /api/riwayat", "POST /api/checkout", "GET /api/checkout/:id", "GET /api/orders"]
+        endpoints: ["GET /download/tiktok?url=", "GET /download/instagram?url=", "GET /download/ytdownload?url=&quality=360|480|720", "GET /download/ytmusik?url=", "GET /search/ytsearch?query=&limit=10", "GET /search/spotify?query=&limit=10", "GET /search/templateviral?query=&category=all|capcut|alight-motion&limit=30&details=1", "GET /search/auralys?mode=search|detail|lyric&query=", "GET /tools/amfinder?url=", "GET /tools/tempmail?action=create|inbox|mail|domains", "POST /tools/hd (form-data file, multiplier=2|4)", "POST /tools/removebg (form-data file)", "POST /tools/shortlink (JSON url, custom opsional)", "GET /tools/shortlink?code=", "GET /s/:code", "GET /canvas/lyricdev?judul=&start=&end=", "GET /canvas/lyricdev/:id", "GET /canvas/cardisplay?text=", "GET /canvas/fakeff?mode=&nama1=&nama2=&lobby=", "POST /canvas/nanobanana (form-data prompt, mode=text2img|editimg, file untuk editimg, model, aspectRatio, quality)", "POST /ai/imgtoimg (form-data file foto, prompt)", "POST /canvas/ktj (form-data name, age, title, city, note, status, memo, level, file foto opsional)", "POST /canvas/fakecallandro (form-data name, duration, file foto)", "POST /canvas/fakecallios (form-data name, duration, file foto)", "POST /canvas/igqc (form-data text, time, file foto opsional)", "POST /canvas/postig (form-data username, like, comment, repost, verified=1|0, music opsional, likedby opsional, caption opsional, time opsional, file foto utama, avatar foto profil opsional)", "POST /canvas/ttqc (form-data username, text, file avatar)", "POST /canvas/igstory (form-data name, username, file foto utama, avatar foto profil opsional)", "GET /canvas/spotifycover?url=&variant=v1|v2&progress=0.5&volume=0.43&device=iPhone&paused=0", "GET /canvas/profile-yt?channel=@handle&mode=mobile|desktop&theme=dark|light", "POST /canvas/posterlagu (form-data file foto, lagu, format=png|mp4|both, ratio, layout, grade, cutout, wait=1)", "GET /canvas/posterlagu/:id", "GET /stalker/tiktok?username=", "GET /stalker/x?username=", "GET /stalker/threads?username=", "GET /stalker/instagram?username=", "GET /stalker/ff?id=&region=ID", "GET /stalker/roblox?username=", "GET /stalker/ml?id=&zone=", "GET /status", "GET /riwayat", "GET /api/riwayat", "POST /api/checkout", "GET /api/checkout/:id", "GET /api/orders"]
       });
     }
     if (url.pathname.startsWith("/auth/") || url.pathname === "/api/me" || url.pathname.startsWith("/api/profile") || url.pathname.startsWith("/api/keys") || url.pathname.startsWith("/api/owner") || url.pathname.startsWith("/api/checkout") || url.pathname === "/api/orders" || url.pathname === "/api/payment/callback" || url.pathname.startsWith("/avatar/")) {
       return auth.handle(req, res, url, sendJSON, ok, fail);
     }
-    const protectedPaths = ["/download/tiktok", "/download/instagram", "/download/ytdownload", "/download/ytmusik", "/search/ytsearch", "/search/spotify", "/search/templateviral", "/search/auralys", "/tools/amfinder", "/tools/tempmail", "/tools/hd", "/tools/removebg", "/tools/shortlink", "/canvas/lyricdev", "/tools/lyricdev", "/canvas/cardisplay", "/canvas/fakeff", "/canvas/nanobanana", "/ai/imgtoimg", "/canvas/ktj", "/canvas/fakecallandro", "/canvas/fakecallios", "/canvas/igqc", "/canvas/postig", "/canvas/ttqc", "/canvas/igstory", "/canvas/spotifycover", "/canvas/profile-yt", "/stalker/tiktok", "/stalker/x", "/stalker/threads", "/stalker/instagram", "/stalker/ff", "/stalker/roblox", "/stalker/ml"];
+    const protectedPaths = ["/download/tiktok", "/download/instagram", "/download/ytdownload", "/download/ytmusik", "/search/ytsearch", "/search/spotify", "/search/templateviral", "/search/auralys", "/tools/amfinder", "/tools/tempmail", "/tools/hd", "/tools/removebg", "/tools/shortlink", "/canvas/lyricdev", "/tools/lyricdev", "/canvas/cardisplay", "/canvas/fakeff", "/canvas/nanobanana", "/ai/imgtoimg", "/canvas/ktj", "/canvas/fakecallandro", "/canvas/fakecallios", "/canvas/igqc", "/canvas/postig", "/canvas/ttqc", "/canvas/igstory", "/canvas/spotifycover", "/canvas/profile-yt", "/canvas/posterlagu", "/stalker/tiktok", "/stalker/x", "/stalker/threads", "/stalker/instagram", "/stalker/ff", "/stalker/roblox", "/stalker/ml"];
     if (protectedPaths.includes(url.pathname)) {
-      if (url.pathname === "/tools/hd" || url.pathname === "/tools/removebg" || url.pathname === "/canvas/nanobanana" || url.pathname === "/ai/imgtoimg" || url.pathname === "/canvas/ktj" || url.pathname === "/canvas/fakecallandro" || url.pathname === "/canvas/fakecallios" || url.pathname === "/canvas/igqc" || url.pathname === "/canvas/postig" || url.pathname === "/canvas/ttqc" || url.pathname === "/canvas/igstory") {
+      if (url.pathname === "/tools/hd" || url.pathname === "/tools/removebg" || url.pathname === "/canvas/nanobanana" || url.pathname === "/ai/imgtoimg" || url.pathname === "/canvas/ktj" || url.pathname === "/canvas/fakecallandro" || url.pathname === "/canvas/fakecallios" || url.pathname === "/canvas/igqc" || url.pathname === "/canvas/postig" || url.pathname === "/canvas/ttqc" || url.pathname === "/canvas/igstory" || url.pathname === "/canvas/posterlagu") {
         if (req.method !== "POST") return fail(res, 405, "Method tidak didukung, pakai POST form-data.");
       } else if (url.pathname === "/tools/shortlink") {
         if (!["GET", "POST"].includes(req.method)) return fail(res, 405, "Method tidak didukung, pakai POST buat bikin atau GET buat statistik.");
@@ -836,6 +839,35 @@ const server = http.createServer(async (req, res) => {
         return fail(res, err.statusCode || 500, err.message || "Terjadi kesalahan di server.");
       }
     }
+    if (url.pathname === "/canvas/posterlagu") {
+      if (!allow(clientIP(req) + ":posterlagu", 3, 60000)) {
+        return fail(res, 429, "Terlalu banyak request, coba lagi sebentar lagi.");
+      }
+      try {
+        const upload = await parseMultipart(req);
+        const fields = { ...Object.fromEntries(url.searchParams), ...upload.fields };
+        delete fields.apikey;
+        const started = posterlagu.start(fields, upload.files.file || upload.file);
+        const charged = auth.chargeApiKey(quotaCheck);
+        if (!charged.ok) return fail(res, charged.code, charged.message);
+        res.setHeader("X-Quota-Limit", String(charged.quota));
+        res.setHeader("X-Quota-Used", String(charged.quotaUsed));
+        res.setHeader("X-Quota-Left", String(charged.quotaLeft));
+        recordHit(url.pathname);
+        posterlagu.waitJob(started.id, 10 * 60 * 1000).then((done) => {
+          if (done && done.status === "error") auth.refundApiKey(quotaCheck);
+        }).catch(() => {});
+        if (fields.wait === "1" || fields.wait === "true") {
+          const done = await posterlagu.waitJob(started.id, 5 * 60 * 1000);
+          if (done && done.status === "error") return sendJSON(res, 502, { status: false, creator: "ReyCode", message: done.message || "Render gagal.", result: done });
+          if (!done || done.status !== "done") return sendJSON(res, 202, { status: true, creator: "ReyCode", message: "Masih render, cek statusUrl.", result: done || started });
+          return ok(res, done);
+        }
+        return ok(res, started);
+      } catch (err) {
+        return fail(res, err.statusCode || 500, err.message || "Terjadi kesalahan di server.");
+      }
+    }
     if (url.pathname === "/stalker/tiktok") {
       if (!allow(clientIP(req), 30, 60000)) {
         return fail(res, 429, "Terlalu banyak request, coba lagi sebentar lagi.");
@@ -1139,6 +1171,34 @@ const server = http.createServer(async (req, res) => {
         "Access-Control-Allow-Origin": "*"
       });
       return fs.createReadStream(file).pipe(res);
+    }
+    const posterFile = url.pathname.match(/^\/canvas\/posterlagu\/file\/([a-f0-9]+)\.(png|mp4)$/);
+    if (posterFile) {
+      const file = posterlagu.resultFile(posterFile[1], posterFile[2]);
+      if (!file) return fail(res, 404, "Hasil Poster Lagu tidak ditemukan atau sudah kedaluwarsa.");
+      const stat = fs.statSync(file);
+      const type = posterFile[2] === "mp4" ? "video/mp4" : "image/png";
+      const range = req.headers.range;
+      const match = range && range.match(/bytes=(\d*)-(\d*)/);
+      if (match && posterFile[2] === "mp4") {
+        const start = match[1] ? Number(match[1]) : Math.max(0, stat.size - Number(match[2] || 0));
+        let end = match[2] && match[1] ? Math.min(Number(match[2]), stat.size - 1) : stat.size - 1;
+        if (match[1]) end = Math.min(end, start + 2 * 1024 * 1024 - 1);
+        if (start > end || start >= stat.size) {
+          res.writeHead(416, { "Content-Range": "bytes */" + stat.size });
+          return res.end();
+        }
+        res.writeHead(206, { "Content-Type": type, "Content-Length": end - start + 1, "Content-Range": "bytes " + start + "-" + end + "/" + stat.size, "Accept-Ranges": "bytes", "Cache-Control": "public, max-age=86400", "Access-Control-Allow-Origin": "*" });
+        return fs.createReadStream(file, { start, end }).pipe(res);
+      }
+      res.writeHead(200, { "Content-Type": type, "Content-Length": stat.size, "Accept-Ranges": "bytes", "Cache-Control": "public, max-age=86400", "Content-Disposition": 'inline; filename="reycode-posterlagu.' + posterFile[2] + '"', "Access-Control-Allow-Origin": "*" });
+      return fs.createReadStream(file).pipe(res);
+    }
+    const posterStatus = url.pathname.match(/^\/canvas\/posterlagu\/([a-f0-9]+)$/);
+    if (posterStatus) {
+      const job = posterlagu.getJob(posterStatus[1]);
+      if (!job) return fail(res, 404, "Job Poster Lagu tidak ditemukan atau sudah kedaluwarsa.");
+      return ok(res, job);
     }
     const carImage = url.pathname.match(/^\/canvas\/cardisplay\/image\/([a-f0-9]+)\.png$/);
     if (carImage) {

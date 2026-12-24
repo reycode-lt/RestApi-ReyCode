@@ -1,0 +1,26 @@
+#!/usr/bin/env node
+const { spawnSync } = require("child_process");
+const args = process.argv.slice(2);
+if (args.includes("-version")) {
+  console.log("ffprobe version shim-reycode");
+  process.exit(0);
+}
+const file = args[args.length - 1];
+const ffmpeg = process.env.FFMPEG_PATH || "ffmpeg";
+const res = spawnSync(ffmpeg, ["-hide_banner", "-i", file], { encoding: "utf8" });
+const text = String(res.stderr || "") + String(res.stdout || "");
+const match = text.match(/Duration:\s*(\d+):(\d+):(\d+(?:\.\d+)?)/);
+if (!match) {
+  console.error("Duration tidak terbaca");
+  process.exit(1);
+}
+const duration = Number(match[1]) * 3600 + Number(match[2]) * 60 + Number(match[3]);
+if (args.join(" ").includes("json")) {
+  const video = text.match(/Video:\s*([a-z0-9]+)[^,]*,\s*[^,]*,\s*(\d+)x(\d+)/i);
+  const streams = [];
+  if (video) streams.push({ codec_type: "video", codec_name: video[1], width: Number(video[2]), height: Number(video[3]) });
+  if (/Audio:/i.test(text)) streams.push({ codec_type: "audio" });
+  console.log(JSON.stringify({ streams, format: { duration: String(duration) } }));
+} else {
+  console.log(duration.toFixed(6));
+}

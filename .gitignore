@@ -3,3 +3,4 @@ results/
 package-lock.json
 database/
 .env
+scrape/posterlagu-cache/

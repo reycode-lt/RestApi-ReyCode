@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Panel Free Token — ReyCode API</title>
 <meta name="description" content="Panel Free ReyCode RAM 4GB 3 hari pakai Token. Undang teman, nonton promo, perpanjang pakai Token.">
-<meta name="panelfree-version" content="20261225-navbar3">
+<meta name="panelfree-version" content="20261225-password1">
 <link rel="icon" href="/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Plus+Jakarta+Sans:wght@400;600;700;800;900&display=swap" rel="stylesheet">
@@ -87,6 +87,7 @@ body.modal-open{overflow:hidden}body.modal-open .bottomnav{transform:translateX(
 .countdown{font-size:58px;font-weight:950;line-height:1}.countcenter span{color:#666;font-weight:900;font-size:12px;margin-top:5px}
 .helpbox{background:#d9f7df;border:2.5px solid #17130c;border-radius:15px;box-shadow:3px 3px 0 #17130c;padding:11px 13px;font-weight:800;line-height:1.55;margin-top:13px}
 #adText{margin:11px 0 0}
+.secretwrap{z-index:140}.secretmodal{text-align:left}.secretmodal h2{text-align:center}.secretwarn{background:#ffe3e3;border:2.5px solid #17130c;border-radius:14px;box-shadow:3px 3px 0 #17130c;padding:10px 12px;font-weight:900;line-height:1.5;margin:12px 0}.secretfield{margin:10px 0}.secretfield label{margin:0 0 5px}.secretfield .copyrow{margin:0}.secretfield code{font-size:15px}.secretclose{width:100%;margin-top:6px}
 @media(max-width:520px){.earn{grid-template-columns:1fr}}
 @media(max-width:520px){h1{font-size:38px}.specs{grid-template-columns:repeat(2,1fr)}}
 </style>
@@ -110,21 +111,32 @@ body.modal-open{overflow:hidden}body.modal-open .bottomnav{transform:translateX(
 <p class="meta">Egg yang dikunci creator tidak bisa dipilih.</p>
 </section>
 <button class="create" id="createBtn" type="button">BUAT PANEL FREE — 50 TOKEN</button>
-<section class="card" id="secretCard" style="display:none">
-<h2>Password Panel Kamu</h2>
-<p class="meta">Simpan sekarang ya, password ini tidak ditampilkan lagi.</p>
-<div class="copyrow"><code id="secretPassword"></code><button class="copy" type="button" data-copy="secretPassword">Salin</button></div>
-</section>
+
 </main>
 <nav class="bottomnav" aria-label="Navigasi bawah"><a href="/docs"><span class="bic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5"/><path d="M6.5 10v9h11v-9"/><path d="M10 19v-5h4v5"/></svg></span><span class="blabel">Home</span></a><a href="/dashboard"><span class="bic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4.5"/><path d="m11.2 11.8 8.3-8.3"/><path d="m15.5 7.5 3 3"/><path d="m18 5 2.5 2.5"/></svg></span><span class="blabel">API Key</span></a><a href="/harga" class="crownnav"><span class="bic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 18 1.4-9L10 13l2-7 2 7 4.6-4L20 18Z"/><path d="M5 21h14"/></svg></span><span class="blabel">Beli</span></a><a href="/riwayat"><span class="bic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 5.5A9 9 0 1 1 3.6 14"/><path d="M3.5 4v5h5"/><path d="M12 7v5l3.5 2"/></svg></span><span class="blabel">Riwayat</span></a><a href="/profile"><span class="bic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20c1.4-3.6 4-5.4 7.5-5.4s6.1 1.8 7.5 5.4"/></svg></span><span class="blabel">Profil</span></a></nav>
 <div class="modalwrap" id="adModal"><div class="modal"><h2>MOHON TUNGGU</h2><div class="promobox"><b>ReyCode Cloud</b><p>Panel bot 24 jam, upload ZIP klik Start bot langsung online. Trial Nano 5GB gratis 3 hari di cloud.reycode.loc.cc</p></div><div class="countwrap"><svg viewBox="0 0 140 140" aria-hidden="true"><circle class="counttrack" cx="70" cy="70" r="54"></circle><circle class="countprogress" id="adRing" cx="70" cy="70" r="54"></circle></svg><div class="countcenter"><div class="countdown" id="adCount">60</div><span>DETIK LAGI</span></div></div><div class="helpbox">Dengan ini kamu bisa membantu supaya server ga penuh dan Panel Free tetap bisa jalan buat semua.</div><p class="meta" id="adText">Jangan tutup halaman ini, Token masuk otomatis pas selesai.</p></div></div>
+<div class="modalwrap secretwrap" id="secretModal" role="dialog" aria-modal="true" aria-labelledby="secretTitle"><div class="modal secretmodal"><h2 id="secretTitle">PASSWORD PANEL</h2><div class="secretwarn">Simpan sekarang ya. Password ini cuma ditampilkan sekali dan tidak bisa dilihat lagi setelah ditutup. Kalau hilang, pakai tombol Reset Password.</div><div class="secretfield"><label>Domain Panel</label><div class="copyrow"><code id="secretDomain"></code><button class="copy" type="button" data-copy="secretDomain">Salin</button></div></div><div class="secretfield"><label>Username</label><div class="copyrow"><code id="secretUsername"></code><button class="copy" type="button" data-copy="secretUsername">Salin</button></div></div><div class="secretfield"><label>Email Login</label><div class="copyrow"><code id="secretEmail"></code><button class="copy" type="button" data-copy="secretEmail">Salin</button></div></div><div class="secretfield"><label>Password</label><div class="copyrow"><code id="secretPassword"></code><button class="copy" type="button" data-copy="secretPassword">Salin</button></div></div><button class="btn secretclose" type="button" id="secretDone">Saya Sudah Simpan Password</button></div></div>
 <div class="toast" id="toast"></div>
 <script>
 let state=null,selectedEgg=null;
 const $=id=>document.getElementById(id);
 function esc(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function toast(text){const t=$("toast");t.textContent=text;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),3400)}
-document.querySelectorAll("[data-copy]").forEach(btn=>{btn.onclick=async()=>{await navigator.clipboard.writeText($(btn.dataset.copy).textContent);toast("Tersalin")}});
+function showSecret(password,panel,title){
+ const p=panel||(state&&state.panel)||{};
+ $("secretTitle").textContent=title||"PASSWORD PANEL";
+ $("secretDomain").textContent=p.domain||"";
+ $("secretUsername").textContent=p.username||"";
+ $("secretEmail").textContent=p.email||"";
+ $("secretPassword").textContent=password||"";
+ $("secretModal").classList.add("show");document.body.classList.add("modal-open");
+}
+function hideSecret(){
+ $("secretPassword").textContent="";
+ $("secretModal").classList.remove("show");document.body.classList.remove("modal-open");
+}
+$("secretDone").onclick=hideSecret;
+document.querySelectorAll("[data-copy]").forEach(btn=>{btn.onclick=async()=>{try{await navigator.clipboard.writeText($(btn.dataset.copy).textContent)}catch{const r=document.createRange();r.selectNodeContents($(btn.dataset.copy));const sel=getSelection();sel.removeAllRanges();sel.addRange(r);document.execCommand("copy")}toast("Tersalin")}});
 async function api(path,options){
  const res=await fetch(path,options);
  const data=await res.json().catch(()=>({}));
@@ -215,10 +227,10 @@ function renderPanel(){
  if(!p){box.style.display="none";return}
  box.style.display="";
  box.innerHTML="<h2>Panel Free Kamu <span class=\"pill\">"+(p.suspended?"Suspend":"Aktif")+"</span></h2>"+
- '<p class="meta"><b>'+esc(p.name)+'</b> • '+esc(p.eggName)+'<br>Domain: <a href="'+esc(p.domain)+'" target="_blank" rel="noopener"><b>'+esc(p.domain)+'</b></a><br>Username: <b>'+esc(p.username)+'</b><br>Email: '+esc(p.email)+(p.allocation?"<br>Alamat: <b>"+esc(p.allocation)+"</b>":"")+"<br>Masa aktif sampai: <b>"+fmtDate(p.expiresAt)+"</b> ("+sisaWaktu(p.expiresAt)+")"+(p.suspended?"<br><b>Panel suspend.</b> Perpanjang sebelum "+fmtDate(p.graceEndsAt)+" atau panel dihapus.":"")+'<br><span id="resState">Status: memuat...</span></p>'+
+ '<p class="meta"><b>'+esc(p.name)+'</b> • '+esc(p.eggName)+'<br>Domain: <a href="'+esc(p.domain)+'" target="_blank" rel="noopener"><b>'+esc(p.domain)+'</b></a><br>Username: <b>'+esc(p.username)+'</b><br>Email: '+esc(p.email)+(p.allocation?"<br>Alamat: <b>"+esc(p.allocation)+"</b>":"")+"<br>Masa aktif sampai: <b>"+fmtDate(p.expiresAt)+"</b> ("+sisaWaktu(p.expiresAt)+")"+(p.suspended?"<br><b>Panel suspend.</b> Perpanjang sebelum "+fmtDate(p.graceEndsAt)+" atau panel dihapus.":"")+'<br><b>Password:</b> cuma tampil sekali pas panel dibuat / reset. Kalau belum kesimpan, tap <b>Reset Password — Lihat Password Baru</b> di bawah.'+'<br><span id="resState">Status: memuat...</span></p>'+
  '<div class="row"><a class="btn" href="'+esc(p.domain)+'" target="_blank" rel="noopener">Buka Panel</a><button class="btn white" type="button" onclick="power(\'start\')">Start</button><button class="btn white" type="button" onclick="power(\'restart\')">Restart</button><button class="btn pink" type="button" onclick="power(\'stop\')">Stop</button></div>'+
  '<div class="row"><button class="btn" type="button" onclick="extendPanel()">Perpanjang '+p.extendDays+' Hari — '+p.extendCost+' Token</button></div>'+
- '<div class="row"><button class="btn white" type="button" onclick="resetPassword()">Reset Password</button><button class="btn dark" type="button" onclick="deletePanel()">Hapus Panel</button></div>';
+ '<div class="row"><button class="btn white" type="button" onclick="resetPassword()">Reset Password — Lihat Password Baru</button><button class="btn dark" type="button" onclick="deletePanel()">Hapus Panel</button></div>';
  loadResources();
 }
 async function loadResources(){
@@ -246,11 +258,10 @@ $("createBtn").onclick=async()=>{
  const btn=$("createBtn");btn.disabled=true;btn.textContent="MEMBUAT PANEL...";
  try{
   const r=await api("/api/panelfree/create",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:name,eggId:selectedEgg})});
-  $("secretPassword").textContent=r.password;
-  $("secretCard").style.display="";
-  toast(r.message);
+  if(!r.password)throw new Error("Panel jadi, tapi password tidak terkirim. Pakai Reset Password buat password baru ya.");
+  showSecret(r.password,r.panel,"PANEL JADI — SIMPAN PASSWORD");
+  toast("Panel berhasil dibuat");
   await load();
-  $("secretCard").scrollIntoView({behavior:"smooth"});
  }catch(err){toast(err.message)}
  finally{btn.disabled=false;renderSpecs()}
 };
@@ -262,13 +273,14 @@ async function resetPassword(){
  if(!confirm("Reset password panel? Password lama tidak bisa dipakai lagi."))return;
  try{
   const r=await api("/api/panelfree/reset-password",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"});
-  $("secretPassword").textContent=r.password;$("secretCard").style.display="";toast(r.message);
-  $("secretCard").scrollIntoView({behavior:"smooth"});
+  if(!r.password)throw new Error("Password sudah diganti, tapi tidak terkirim. Reset sekali lagi ya.");
+  showSecret(r.password,state&&state.panel,"PASSWORD BARU — SIMPAN SEKARANG");
+  toast("Password baru dibuat");
  }catch(err){toast(err.message)}
 }
 async function deletePanel(){
  if(!confirm("Hapus Panel Free ini? Server dan file di dalamnya ikut terhapus."))return;
- try{const r=await api("/api/panelfree/delete",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"});toast(r.message);$("secretCard").style.display="none";await load()}
+ try{const r=await api("/api/panelfree/delete",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"});toast(r.message);hideSecret();await load()}
  catch(err){toast(err.message)}
 }
 async function claimReferral(){

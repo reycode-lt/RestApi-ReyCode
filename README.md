@@ -66,6 +66,7 @@ Setup pemilik: buat OAuth Client ID tipe Web application di Google Cloud Console
 | GET | `/canvas/spotifycover?url=&variant=v1\|v2&progress=0.5&volume=0.43&device=iPhone&paused=0` | Spotify Cover Now Playing: link track Spotify, varian v1 No Pole 736x1308 / v2 Starboy 672x1195, progress/volume 0-1, device maks 30, paused 0/1, response JSON + URL gambar PNG |
 | GET | `/canvas/profile-yt?channel=@handle&mode=mobile\|desktop&theme=dark\|light` | Profile YT: scrape channel/handle YouTube atau custom name/bio/avatar/banner, fallback custom kalau scrape gagal/timeout, mode mobile/desktop, tema dark/light, credit Mommy Kyuu, response JSON + URL gambar PNG |
 | POST | `/canvas/posterlagu` | Poster Lagu (credit renxdev, dari gist): form-data `file` foto wajib, `lagu` wajib maks 5 pisah koma/baris (Judul - Artis), `format` png/mp4/both, `ratio`, `layout`, `grade`, `cutout`, `wait=1` tunggu hasil atau cek `GET /canvas/posterlagu/:id`, response JSON + URL PNG/MP4 24 jam |
+| POST | `/canvas/ig-note` | IG Note: canvas balasan Catatan Instagram, form-data `username`, `time`, `song`, `artist`, `message`, `avatar` upload foto/URL (crop bulat grayscale), `progress` 0-1, `playing`/`cursor`/`keyboard` 1/0, `scale` 0.5-2, semua opsional pakai default, response JSON + URL gambar PNG 24 jam |
 | GET | `/stalker/tiktok?username=` | Profil TikTok lengkap dari username, response JSON + avatar |
 | GET | `/stalker/x?username=` | Detail akun X publik dari username/@/link x.com, response JSON + avatar |
 | GET | `/stalker/threads?username=` | Profil Threads publik dari username/@/link threads.com, response JSON + avatar |
@@ -162,6 +163,7 @@ Buka `http://localhost:2006/docs`. Host, port, dan baseUrl diatur di `config.js`
 - `scrape/igstory.js` — canvas IG Story (template `scrape/assets/igstory.png`, font Inter SemiBold/Regular di `scrape/fonts/`, hasil di `results/igstory/`, 24 jam; file biner asset/font tidak ikut snapshot GitHub, salin manual ke lokasi tersebut)
 - `scrape/profileyt.js` — canvas Profile YT dari code Mommy Kyuu (scrape ytInitialData, render mobile/desktop dark/light, hasil di `results/profileyt/`, 24 jam)
 - `scrape/posterlagu.js` + `scrape/posterlagu/poster.mjs` — canvas Poster Lagu dari gist renxdev (foto + 1-5 kartu lagu jadi PNG/MP4, cutout MODNet, lookup iTunes/Deezer dengan fallback manual, dependensi/model/font diunduh sekali ke `scrape/posterlagu-cache/`, hasil di `results/posterlagu/`, 24 jam)
+- `scrape/ignote.js` — canvas IG Note balasan Catatan Instagram (avatar grayscale + ring progress lagu + keyboard, hasil di `results/ignote/`, 24 jam)
 - `scrape/spotifycover.js` — canvas Spotify Cover Now Playing (data embed Spotify, cover cache `scrape/cache/spotify/` maks 50 file, font Segoe UI di `scrape/fonts/`, hasil di `results/spotifycover/`, 24 jam; file biner font tidak ikut snapshot GitHub, salin manual ke lokasi tersebut)
 - `scrape/tiktokstalker.js` — profil TikTok dari username
 - `scrape/stalkx.js` — detail akun X publik dari username (credit Rin imup)

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Panel Free Token — ReyCode API</title>
 <meta name="description" content="Panel Free ReyCode RAM 4GB 3 hari pakai Token. Undang teman, nonton promo, perpanjang pakai Token.">
-<meta name="panelfree-version" content="20261225-description1">
+<meta name="panelfree-version" content="20261225-lockicon1">
 <link rel="icon" href="/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Plus+Jakarta+Sans:wght@400;600;700;800;900&display=swap" rel="stylesheet">
@@ -26,11 +26,14 @@ label{display:block;font-weight:900;font-size:12px;margin:10px 0 5px}
 input{width:100%;border:2.5px solid #17130c;border-radius:13px;background:#fff;padding:11px 12px;font-weight:700;outline:none;box-shadow:3px 3px 0 rgba(23,19,12,.85)}
 input:focus{background:#fff8e2}
 .eggs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-.egg{border:2.5px solid #17130c;background:#fff;border-radius:15px;padding:13px;text-align:left;cursor:pointer;box-shadow:3px 3px 0 #17130c;color:#17130c}
-.egg b{display:block;font-size:15px}.egg span{color:#666;font-weight:700;font-size:12px}
+.egg{position:relative;border:2.5px solid #17130c;background:#fff;border-radius:15px;padding:13px;text-align:left;cursor:pointer;box-shadow:3px 3px 0 #17130c;color:#17130c}
+.egg b{display:block;font-size:15px;padding-right:38px}.egg span{color:#666;font-weight:700;font-size:12px}
 .egg.on{background:#ffd21f}
-.egg.locked{background:#eee;color:#888;cursor:not-allowed;box-shadow:3px 3px 0 #999}
-.egg .lock{display:inline-block;margin-top:7px;background:#17130c;color:#ffd21f;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:900}
+.egg.locked{background:repeating-linear-gradient(-45deg,#f1f1f1,#f1f1f1 10px,#e7e7e7 10px,#e7e7e7 20px);color:#777;cursor:not-allowed;box-shadow:3px 3px 0 #999;opacity:.92}
+.egg .lockicon{position:absolute;top:9px;right:9px;width:34px;height:34px;display:grid;place-items:center;background:#17130c;border:2.5px solid #17130c;border-radius:11px;box-shadow:2px 2px 0 rgba(23,19,12,.45)}
+.egg .lockicon svg{width:21px;height:21px;display:block}
+.egg .lock{display:inline-flex;align-items:center;gap:5px;margin-top:8px;background:#17130c;color:#ffd21f;border-radius:999px;padding:3px 10px;font-size:11px;font-weight:950;letter-spacing:.02em}
+.egg .lock svg{width:13px;height:13px;display:block}
 .create{width:100%;background:#ffc400;border:3px solid #17130c;border-radius:16px;box-shadow:5px 5px 0 #17130c;padding:15px;font-weight:950;font-size:16px;cursor:pointer}
 .create:disabled{opacity:.55;cursor:wait}
 .warn{background:#ffe3e3;border:2.5px solid #17130c;border-radius:15px;box-shadow:4px 4px 0 #17130c;padding:12px 14px;font-weight:800;margin-bottom:15px;display:none}
@@ -217,7 +220,8 @@ function renderEggs(){
  if(!selectedEgg||eggs.some(e=>e.id===selectedEgg&&e.locked)){
   const first=eggs.find(e=>!e.locked);selectedEgg=first?first.id:null;
  }
- $("eggs").innerHTML=eggs.map(e=>'<button type="button" class="egg'+(e.id===selectedEgg?" on":"")+(e.locked?" locked":"")+'" data-egg="'+e.id+'" '+(e.locked?"disabled":"")+"><b>"+esc(e.name)+'</b><span>Egg ID '+e.id+'</span>'+(e.locked?'<br><span class="lock">🔒 Terkunci</span>':"")+"</button>").join("")||'<p class="meta">Egg belum tersedia.</p>';
+ const lockSvg='<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 10V8a5 5 0 0 1 10 0v2" stroke="#ffd21f" stroke-width="2.6" stroke-linecap="round"/><rect x="4.5" y="10" width="15" height="10" rx="2.5" fill="#ffd21f"/><circle cx="12" cy="14.2" r="1.8" fill="#17130c"/><path d="M12 15.2v2.1" stroke="#17130c" stroke-width="2" stroke-linecap="round"/></svg>';
+ $("eggs").innerHTML=eggs.map(e=>'<button type="button" class="egg'+(e.id===selectedEgg?" on":"")+(e.locked?" locked":"")+'" data-egg="'+e.id+'" '+(e.locked?'disabled aria-label="'+esc(e.name)+' terkunci"':"")+'>'+(e.locked?'<span class="lockicon">'+lockSvg+'</span>':"")+"<b>"+esc(e.name)+'</b><span>Egg ID '+e.id+'</span>'+(e.locked?'<br><span class="lock">'+lockSvg+'TERKUNCI</span>':"")+"</button>").join("")||'<p class="meta">Egg belum tersedia.</p>';
  document.querySelectorAll("[data-egg]").forEach(btn=>{btn.onclick=()=>{selectedEgg=Number(btn.dataset.egg);renderEggs()}});
 }
 function renderPanel(){

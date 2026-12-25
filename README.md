@@ -187,3 +187,9 @@ Halaman `/installpanel` interaktif wajib login Google: user isi IP + password VP
 ## Subdomain
 
 Halaman `/subdomain` terpisah dari `/installpanel`, wajib login Google, privat per akun: user isi IP VPS + nama subdomain, pilih 1 dari 5 domain (reycode.loc.cc, reycode.my.id, reycode.web.id, monikalabs.web.id, web-api.my.id), preview `<nama>.<domain>` (panel) dan `node<nama>.<domain>` (node) berubah live. Tombol Buat Subdomain membuat 2 record A Cloudflare DNS only (grey cloud, TTL auto) ke IP VPS user setelah cek record existing dan nama reserved; maks 5 pasang per user, rate limit 5/jam. History subdomain privat per akun di database user. Butuh `CF_API_TOKEN` di `.env` server; kalau belum diisi halaman menampilkan pesan belum aktif.
+
+## Panel Free Rp0
+
+Halaman `/panelfree` wajib login Google: user bisa buat **1 panel gratis Rp0** per akun, pilih egg yang tidak terkunci, lalu dapat domain panel, username, dan password yang ditampilkan sekali (bisa reset password, Start/Stop/Restart, dan hapus panel dari halaman yang sama). Default egg nest 5: Node.js (15), Python (16), Golang (17), Java (18), Discord (19); daftar egg dimuat dari panel kalau apikey sudah diisi. Default resource RAM 1GB, CPU 100%, disk 5GB.
+
+Setting creator ada di Panel Owner `/owner` bagian **Panel Free Rp0 — Setting Creator**: domain panel, apikey Application `ptla_`, capikey Client `ptlc_` (buat status realtime + power, pakai akun admin panel), nest ID, location ID, RAM/CPU/disk, aktif/mati, dan **lock egg** per egg (egg terkunci tampil terkunci dan ditolak backend). Key tersimpan di `database/panelfree.json` server saja (mode 0600), tidak ditampilkan full dan tidak masuk GitHub. API: `GET /api/panelfree/status`, `POST /api/panelfree/create`, `POST /api/panelfree/power`, `GET /api/panelfree/resources`, `POST /api/panelfree/reset-password`, `POST /api/panelfree/delete`, `GET|POST /api/panelfree/owner` (creator saja).

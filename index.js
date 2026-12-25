@@ -38,6 +38,7 @@ const auralys = require("./scrape/auralys");
 const auth = require("./auth");
 const installpaneljob = require("./scrape/installpaneljob");
 const subdomain = require("./scrape/subdomain");
+const panelfree = require("./scrape/panelfree");
 
 const startTime = Date.now();
 const hits = new Map();
@@ -50,6 +51,7 @@ const ownerHTML = fs.readFileSync(path.join(__dirname, "public", "owner.html"), 
 const riwayatHTML = fs.readFileSync(path.join(__dirname, "public", "riwayat.html"), "utf8");
 const installpanelHTML = fs.readFileSync(path.join(__dirname, "public", "installpanel.html"), "utf8");
 const subdomainHTML = fs.readFileSync(path.join(__dirname, "public", "subdomain.html"), "utf8");
+const panelfreeHTML = fs.readFileSync(path.join(__dirname, "public", "panelfree.html"), "utf8");
 const eggDownloads = {
   "/eggs/egg-golang.json": ["public/eggs/egg-golang.json", "application/json"],
   "/eggs/egg-node.js.json": ["public/eggs/egg-node.js.json", "application/json"],
@@ -425,6 +427,17 @@ const server = http.createServer(async (req, res) => {
     if (url.pathname.startsWith("/api/subdomain/")) {
       return subdomain.handle(req, res, url, auth, ok, fail);
     }
+    if (url.pathname === "/panelfree") {
+      if (!auth.sessionUser(req)) {
+        res.writeHead(302, { Location: "/auth/google" });
+        return res.end();
+      }
+      res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache" });
+      return res.end(panelfreeHTML);
+    }
+    if (url.pathname.startsWith("/api/panelfree/")) {
+      return panelfree.handle(req, res, url, auth, ok, fail);
+    }
     if (eggDownloads[url.pathname]) {
       const [rel, type] = eggDownloads[url.pathname];
       try {
@@ -479,6 +492,8 @@ const server = http.createServer(async (req, res) => {
         googleLogin: auth.googleConfigured(),
         meldapay: auth.meldapayConfigured(),
         subdomainConfigured: subdomain.configured(),
+        panelfreeConfigured: panelfree.configured(),
+        panelfreePrice: 0,
         server: serverDetail(),
         pricing: auth.checkoutPricing(),
         plans: auth.plans,
@@ -488,7 +503,7 @@ const server = http.createServer(async (req, res) => {
           const stat = hitStats[item.path];
           return { method: item.method, path: item.path, category: item.category, name: item.name, status: "Active", total: stat ? Number(stat.total || 0) : (item.path === "/riwayat" ? null : 0), lastHit: stat ? stat.lastHit || null : null };
         }),
-        endpoints: ["GET /download/tiktok?url=", "GET /download/instagram?url=", "GET /download/ytdownload?url=&quality=360|480|720", "GET /download/ytmusik?url=", "GET /search/ytsearch?query=&limit=10", "GET /search/spotify?query=&limit=10", "GET /search/templateviral?query=&category=all|capcut|alight-motion&limit=30&details=1", "GET /search/auralys?mode=search|detail|lyric&query=", "GET /tools/amfinder?url=", "GET /tools/tempmail?action=create|inbox|mail|domains", "POST /tools/hd (form-data file, multiplier=2|4)", "POST /tools/removebg (form-data file)", "POST /tools/shortlink (JSON url, custom opsional)", "GET /tools/shortlink?code=", "GET /s/:code", "GET /canvas/lyricdev?judul=&start=&end=", "GET /canvas/lyricdev/:id", "GET /canvas/cardisplay?text=", "GET /canvas/fakeff?mode=&nama1=&nama2=&lobby=", "POST /canvas/nanobanana (form-data prompt, mode=text2img|editimg, file untuk editimg, model, aspectRatio, quality)", "POST /ai/imgtoimg (form-data file foto, prompt)", "POST /canvas/ktj (form-data name, age, title, city, note, status, memo, level, file foto opsional)", "POST /canvas/fakecallandro (form-data name, duration, file foto)", "POST /canvas/fakecallios (form-data name, duration, file foto)", "POST /canvas/igqc (form-data text, time, file foto opsional)", "POST /canvas/postig (form-data username, like, comment, repost, verified=1|0, music opsional, likedby opsional, caption opsional, time opsional, file foto utama, avatar foto profil opsional)", "POST /canvas/ttqc (form-data username, text, file avatar)", "POST /canvas/igstory (form-data name, username, file foto utama, avatar foto profil opsional)", "GET /canvas/spotifycover?url=&variant=v1|v2&progress=0.5&volume=0.43&device=iPhone&paused=0", "GET /canvas/profile-yt?channel=@handle&mode=mobile|desktop&theme=dark|light", "POST /canvas/posterlagu (form-data file foto, lagu, format=png|mp4|both, ratio, layout, grade, cutout, wait=1)", "GET /canvas/posterlagu/:id", "GET /stalker/tiktok?username=", "GET /stalker/x?username=", "GET /stalker/threads?username=", "GET /stalker/instagram?username=", "GET /stalker/ff?id=&region=ID", "GET /stalker/roblox?username=", "GET /stalker/ml?id=&zone=", "GET /status", "GET /riwayat", "GET /api/riwayat", "POST /api/checkout", "GET /api/checkout/:id", "GET /api/orders"]
+        endpoints: ["GET /download/tiktok?url=", "GET /download/instagram?url=", "GET /download/ytdownload?url=&quality=360|480|720", "GET /download/ytmusik?url=", "GET /search/ytsearch?query=&limit=10", "GET /search/spotify?query=&limit=10", "GET /search/templateviral?query=&category=all|capcut|alight-motion&limit=30&details=1", "GET /search/auralys?mode=search|detail|lyric&query=", "GET /tools/amfinder?url=", "GET /tools/tempmail?action=create|inbox|mail|domains", "POST /tools/hd (form-data file, multiplier=2|4)", "POST /tools/removebg (form-data file)", "POST /tools/shortlink (JSON url, custom opsional)", "GET /tools/shortlink?code=", "GET /s/:code", "GET /canvas/lyricdev?judul=&start=&end=", "GET /canvas/lyricdev/:id", "GET /canvas/cardisplay?text=", "GET /canvas/fakeff?mode=&nama1=&nama2=&lobby=", "POST /canvas/nanobanana (form-data prompt, mode=text2img|editimg, file untuk editimg, model, aspectRatio, quality)", "POST /ai/imgtoimg (form-data file foto, prompt)", "POST /canvas/ktj (form-data name, age, title, city, note, status, memo, level, file foto opsional)", "POST /canvas/fakecallandro (form-data name, duration, file foto)", "POST /canvas/fakecallios (form-data name, duration, file foto)", "POST /canvas/igqc (form-data text, time, file foto opsional)", "POST /canvas/postig (form-data username, like, comment, repost, verified=1|0, music opsional, likedby opsional, caption opsional, time opsional, file foto utama, avatar foto profil opsional)", "POST /canvas/ttqc (form-data username, text, file avatar)", "POST /canvas/igstory (form-data name, username, file foto utama, avatar foto profil opsional)", "GET /canvas/spotifycover?url=&variant=v1|v2&progress=0.5&volume=0.43&device=iPhone&paused=0", "GET /canvas/profile-yt?channel=@handle&mode=mobile|desktop&theme=dark|light", "POST /canvas/posterlagu (form-data file foto, lagu, format=png|mp4|both, ratio, layout, grade, cutout, wait=1)", "GET /canvas/posterlagu/:id", "GET /stalker/tiktok?username=", "GET /stalker/x?username=", "GET /stalker/threads?username=", "GET /stalker/instagram?username=", "GET /stalker/ff?id=&region=ID", "GET /stalker/roblox?username=", "GET /stalker/ml?id=&zone=", "GET /status", "GET /riwayat", "GET /api/riwayat", "POST /api/checkout", "GET /api/checkout/:id", "GET /api/orders", "GET /panelfree", "POST /api/panelfree/create"]
       });
     }
     if (url.pathname.startsWith("/auth/") || url.pathname === "/api/me" || url.pathname.startsWith("/api/profile") || url.pathname.startsWith("/api/keys") || url.pathname.startsWith("/api/owner") || url.pathname.startsWith("/api/checkout") || url.pathname === "/api/orders" || url.pathname === "/api/payment/callback" || url.pathname.startsWith("/avatar/")) {

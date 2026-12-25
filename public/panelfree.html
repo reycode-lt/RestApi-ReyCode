@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Panel Free Rp0 — ReyCode API</title>
+<meta name="description" content="Panel Free ReyCode Rp0 gratis. Pilih egg, buat panel, langsung jalan.">
+<link rel="icon" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Plus+Jakarta+Sans:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-size:13.5px;color:#17130c;background:#fff3d6;background-image:radial-gradient(rgba(23,19,12,.16) 1.2px,transparent 1.35px),radial-gradient(rgba(255,196,0,.28) 1.4px,transparent 1.55px);background-size:18px 18px,26px 26px;background-position:0 0,9px 11px;padding-bottom:96px}
+a{color:inherit;text-decoration:none}button,input{font:inherit}
+.top{position:sticky;top:0;z-index:40;background:rgba(255,246,223,.96);border-bottom:2.5px solid #17130c;padding:9px 14px;display:flex;align-items:center;gap:10px;backdrop-filter:blur(8px)}
+.logo{display:flex;align-items:center;gap:9px;font-weight:900;font-size:16px}.logo .r{width:32px;height:32px;background:#ffd21f;border:2.5px solid #17130c;border-radius:9px;box-shadow:2.5px 2.5px 0 #17130c;display:grid;place-items:center;font-family:Bangers;font-size:19px}
+.online{margin-left:auto;background:#d9f7df;border:2.5px solid #17130c;border-radius:999px;padding:4px 11px;font-weight:900;font-size:12px}
+.wrap{max-width:640px;margin:0 auto;padding:16px 14px}
+h1{font-family:Bangers;font-size:46px;letter-spacing:1px;margin:2px 0 0;line-height:1}
+.sub{color:#555;font-weight:700;margin:4px 0 10px}
+.badges{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px}.badge{border:2.5px solid #17130c;border-radius:999px;padding:4px 11px;font-weight:900;font-size:12px;box-shadow:2px 2px 0 #17130c}
+.b1{background:#ffd21f}.b2{background:#bfe6ff}.b3{background:#ffd6e7}
+.card{background:#fffdf4;border:2.5px solid #17130c;border-radius:18px;box-shadow:5px 5px 0 #17130c;padding:14px;margin-bottom:15px}
+.card h2{margin:0 0 12px;font-size:17px}
+label{display:block;font-weight:900;font-size:12px;margin:10px 0 5px}
+input{width:100%;border:2.5px solid #17130c;border-radius:13px;background:#fff;padding:11px 12px;font-weight:700;outline:none;box-shadow:3px 3px 0 rgba(23,19,12,.85)}
+input:focus{background:#fff8e2}
+.eggs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.egg{border:2.5px solid #17130c;background:#fff;border-radius:15px;padding:13px;text-align:left;cursor:pointer;box-shadow:3px 3px 0 #17130c;color:#17130c}
+.egg b{display:block;font-size:15px}.egg span{color:#666;font-weight:700;font-size:12px}
+.egg.on{background:#ffd21f}
+.egg.locked{background:#eee;color:#888;cursor:not-allowed;box-shadow:3px 3px 0 #999}
+.egg .lock{display:inline-block;margin-top:7px;background:#17130c;color:#ffd21f;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:900}
+.create{width:100%;background:#ffc400;border:3px solid #17130c;border-radius:16px;box-shadow:5px 5px 0 #17130c;padding:15px;font-weight:950;font-size:16px;cursor:pointer}
+.create:disabled{opacity:.55;cursor:wait}
+.warn{background:#ffe3e3;border:2.5px solid #17130c;border-radius:15px;box-shadow:4px 4px 0 #17130c;padding:12px 14px;font-weight:800;margin-bottom:15px;display:none}
+.warn.show{display:block}.warn small{display:block;color:#555;font-weight:700;margin-top:3px;line-height:1.55}
+.specs{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:15px}
+.spec{background:#fffdf4;border:2.5px solid #17130c;border-radius:15px;box-shadow:3px 3px 0 #17130c;padding:10px 6px;text-align:center}
+.spec b{display:block;font-size:18px}.spec span{color:#666;font-weight:800;font-size:11px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}
+.btn{flex:1 1 auto;border:2.5px solid #17130c;background:#ffd21f;border-radius:999px;padding:8px 13px;font-weight:900;cursor:pointer;box-shadow:3px 3px 0 #17130c;text-align:center}
+.btn.white{background:#fff}.btn.pink{background:#ff8fc7}.btn.dark{background:#17130c;color:#fff}.btn:disabled{opacity:.55}
+.copyrow{display:flex;gap:9px;margin-bottom:9px}.copyrow code{flex:1;background:#17130c;color:#ffd21f;border:2.5px solid #17130c;border-radius:13px;padding:11px 12px;font-weight:800;word-break:break-all}
+.copy{border:2.5px solid #17130c;background:#bfe6ff;border-radius:13px;font-weight:900;padding:0 16px;box-shadow:2.5px 2.5px 0 #17130c;cursor:pointer}
+.meta{color:#555;font-weight:700;line-height:1.6;word-break:break-all}
+.pill{display:inline-block;border:2px solid #17130c;border-radius:999px;padding:1px 10px;font-size:11px;font-weight:950;background:#c9f2d4}
+.bottomnav{position:fixed;left:50%;transform:translateX(-50%);bottom:9px;z-index:55;width:min(616px,calc(100vw - 20px));background:#fffdf4;border:2.5px solid #17130c;border-radius:22px;box-shadow:5px 5px 0 #17130c;display:grid;grid-template-columns:repeat(5,1fr);padding:6px;gap:3px}
+.bottomnav a{color:#6b6252;border-radius:15px;padding:6px 1px;font-size:11px;font-weight:900;display:grid;place-items:center;gap:2px}
+.bottomnav .bic{font-size:15px;font-weight:900}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(90px);background:#17130c;color:#fff;border:3px solid #17130c;border-radius:999px;padding:11px 18px;font-weight:800;box-shadow:4px 4px 0 #ffd21f;transition:.25s;z-index:60;max-width:92vw;text-align:center}
+.toast.show{transform:translateX(-50%)}
+@media(max-width:520px){h1{font-size:38px}.specs{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header class="top"><a class="logo" href="/docs"><span class="r">R</span>ReyCode API</a><span class="online">● Online</span></header>
+<main class="wrap">
+<h1>PANEL FREE</h1>
+<p class="sub">Panel gratis Rp0 buat jalanin bot kamu. Pilih egg, buat panel, langsung login.</p>
+<div class="badges"><span class="badge b1">Rp0 Gratis</span><span class="badge b2">1 Panel / Akun</span><span class="badge b3">Login Google</span></div>
+<div class="warn" id="warn"></div>
+<div class="specs" id="specs"></div>
+<section class="card" id="myPanel" style="display:none"></section>
+<section class="card" id="createCard">
+<h2>Buat Panel Free</h2>
+<label for="serverName">Nama Server</label>
+<input id="serverName" placeholder="bot-saya" maxlength="60" autocomplete="off">
+<label>Pilih Egg</label>
+<div class="eggs" id="eggs"><p class="meta">Memuat egg...</p></div>
+<p class="meta">Egg yang dikunci creator tidak bisa dipilih.</p>
+</section>
+<button class="create" id="createBtn" type="button">BUAT PANEL FREE — Rp0</button>
+<section class="card" id="secretCard" style="display:none">
+<h2>Password Panel Kamu</h2>
+<p class="meta">Simpan sekarang ya, password ini tidak ditampilkan lagi.</p>
+<div class="copyrow"><code id="secretPassword"></code><button class="copy" type="button" data-copy="secretPassword">Salin</button></div>
+</section>
+</main>
+<nav class="bottomnav">
+<a href="/docs"><span class="bic">⌂</span>Home</a>
+<a href="/dashboard"><span class="bic">&lt;/&gt;</span>API Key</a>
+<a href="/harga"><span class="bic">★</span>Beli</a>
+<a href="/riwayat"><span class="bic">↻</span>Riwayat</a>
+<a href="/profile"><span class="bic">◉</span>Profil</a>
+</nav>
+<div class="toast" id="toast"></div>
+<script>
+let state=null,selectedEgg=null;
+const $=id=>document.getElementById(id);
+function esc(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function toast(text){const t=$("toast");t.textContent=text;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),3400)}
+document.querySelectorAll("[data-copy]").forEach(btn=>{btn.onclick=async()=>{await navigator.clipboard.writeText($(btn.dataset.copy).textContent);toast("Tersalin")}});
+async function api(path,options){
+ const res=await fetch(path,options);
+ const data=await res.json().catch(()=>({}));
+ if(res.status===401){location.href="/auth/google";throw new Error("login")}
+ if(!res.ok||data.status===false)throw new Error(data.message||"Gagal, coba lagi ya");
+ return data.result;
+}
+function renderSpecs(){
+ const ram=state.ram>=1024?(state.ram/1024)+" GB":state.ram+" MB";
+ const disk=state.disk>=1024?(state.disk/1024)+" GB":state.disk+" MB";
+ $("specs").innerHTML=[["Rp0","Harga"],[ram,"RAM"],[state.cpu+"%","CPU"],[disk,"Disk"]].map(x=>'<div class="spec"><b>'+esc(x[0])+'</b><span>'+esc(x[1])+'</span></div>').join("");
+}
+function renderEggs(){
+ const eggs=state.eggs||[];
+ if(!selectedEgg||eggs.some(e=>e.id===selectedEgg&&e.locked)){
+  const first=eggs.find(e=>!e.locked);selectedEgg=first?first.id:null;
+ }
+ $("eggs").innerHTML=eggs.map(e=>'<button type="button" class="egg'+(e.id===selectedEgg?" on":"")+(e.locked?" locked":"")+'" data-egg="'+e.id+'" '+(e.locked?"disabled":"")+"><b>"+esc(e.name)+'</b><span>Egg ID '+e.id+'</span>'+(e.locked?'<br><span class="lock">🔒 Terkunci</span>':"")+"</button>").join("")||'<p class="meta">Egg belum tersedia.</p>';
+ document.querySelectorAll("[data-egg]").forEach(btn=>{btn.onclick=()=>{selectedEgg=Number(btn.dataset.egg);renderEggs()}});
+}
+function renderPanel(){
+ const p=state.panel;
+ $("createCard").style.display=p?"none":"";
+ $("createBtn").style.display=p?"none":"";
+ const box=$("myPanel");
+ if(!p){box.style.display="none";return}
+ box.style.display="";
+ box.innerHTML="<h2>Panel Free Kamu <span class=\"pill\">Rp0</span></h2>"+
+ '<p class="meta"><b>'+esc(p.name)+'</b> • '+esc(p.eggName)+'<br>Domain: <a href="'+esc(p.domain)+'" target="_blank" rel="noopener"><b>'+esc(p.domain)+'</b></a><br>Username: <b>'+esc(p.username)+'</b><br>Email: '+esc(p.email)+(p.allocation?"<br>Alamat: <b>"+esc(p.allocation)+"</b>":"")+'<br><span id="resState">Status: memuat...</span></p>'+
+ '<div class="row"><a class="btn" href="'+esc(p.domain)+'" target="_blank" rel="noopener">Buka Panel</a><button class="btn white" type="button" onclick="power(\'start\')">Start</button><button class="btn white" type="button" onclick="power(\'restart\')">Restart</button><button class="btn pink" type="button" onclick="power(\'stop\')">Stop</button></div>'+
+ '<div class="row"><button class="btn white" type="button" onclick="resetPassword()">Reset Password</button><button class="btn dark" type="button" onclick="deletePanel()">Hapus Panel</button></div>';
+ loadResources();
+}
+async function loadResources(){
+ try{
+  const r=await api("/api/panelfree/resources");
+  const el=$("resState");if(!el)return;
+  el.textContent=r.available?"Status: "+r.state:"Status: "+(r.message||"belum tampil");
+ }catch{}
+}
+async function load(){
+ try{
+  state=await api("/api/panelfree/status");
+  renderSpecs();renderEggs();renderPanel();
+  const warn=$("warn");
+  if(!state.configured){warn.innerHTML="Panel Free belum aktif.<small>Creator belum isi apikey/domain di Panel Owner. Nanti balik lagi ya.</small>";warn.classList.add("show")}
+  else if(!state.enabled){warn.innerHTML="Panel Free lagi ditutup creator.<small>Coba lagi nanti ya.</small>";warn.classList.add("show")}
+  else warn.classList.remove("show");
+  $("createBtn").disabled=!state.configured||!state.enabled;
+ }catch(err){if(err.message!=="login")toast(err.message)}
+}
+$("createBtn").onclick=async()=>{
+ const name=$("serverName").value.trim();
+ if(!name){toast("Isi nama server dulu ya");return}
+ if(!selectedEgg){toast("Pilih egg yang tidak terkunci ya");return}
+ const btn=$("createBtn");btn.disabled=true;btn.textContent="MEMBUAT PANEL...";
+ try{
+  const r=await api("/api/panelfree/create",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:name,eggId:selectedEgg})});
+  $("secretPassword").textContent=r.password;
+  $("secretCard").style.display="";
+  toast(r.message);
+  await load();
+  $("secretCard").scrollIntoView({behavior:"smooth"});
+ }catch(err){toast(err.message)}
+ finally{btn.disabled=false;btn.textContent="BUAT PANEL FREE — Rp0"}
+};
+async function power(signal){
+ try{const r=await api("/api/panelfree/power",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({signal:signal})});toast(r.message);setTimeout(loadResources,2500)}
+ catch(err){toast(err.message)}
+}
+async function resetPassword(){
+ if(!confirm("Reset password panel? Password lama tidak bisa dipakai lagi."))return;
+ try{
+  const r=await api("/api/panelfree/reset-password",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"});
+  $("secretPassword").textContent=r.password;$("secretCard").style.display="";toast(r.message);
+  $("secretCard").scrollIntoView({behavior:"smooth"});
+ }catch(err){toast(err.message)}
+}
+async function deletePanel(){
+ if(!confirm("Hapus Panel Free ini? Server dan file di dalamnya ikut terhapus."))return;
+ try{const r=await api("/api/panelfree/delete",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"});toast(r.message);$("secretCard").style.display="none";await load()}
+ catch(err){toast(err.message)}
+}
+load();
+</script>
+</body>
+</html>

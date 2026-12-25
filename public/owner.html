@@ -158,6 +158,14 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 .dash-buy .go{margin-left:auto;background:var(--yellow);color:var(--ink);border:2px solid var(--ink);border-radius:999px;padding:8px 12px;font-weight:950;white-space:nowrap}
 @media(max-width:560px){.buy-title h2{font-size:19px}.buy-key .big{font-size:30px}.limit-grid{gap:8px}.choice{padding:11px 9px 11px 34px}.choice b{font-size:14px}.bottomnav .crownnav{width:50px;height:50px;top:-15px}}
 
+.pfeggs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:9px;margin-top:9px}
+.pfegg{border:2.5px solid #141414;background:#fff;border-radius:14px;padding:11px;text-align:left;cursor:pointer;box-shadow:3px 3px 0 #141414;color:#141414}
+.pfegg b{display:block}.pfegg span{color:#666;font-weight:700;font-size:12px}
+.pfegg.locked{background:#ffe3e3}
+.pfegg .st{display:inline-block;margin-top:6px;background:#c9f2d4;border:2px solid #141414;border-radius:999px;padding:1px 9px;font-size:11px;font-weight:950}
+.pfegg.locked .st{background:#17130c;color:#ffd21f}
+.pfgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+@media(max-width:520px){.pfgrid{grid-template-columns:1fr}}
 </style>
 <style id="reycode-navbar">
 .bottomnav{position:fixed!important;left:50%!important;transform:translateX(-50%)!important;bottom:10px!important;z-index:80!important;width:min(640px,calc(100vw - 18px))!important;background:rgba(255,253,244,.97)!important;border:2.5px solid #17130c!important;border-radius:24px!important;box-shadow:5px 5px 0 #17130c!important;display:grid!important;grid-template-columns:repeat(5,1fr)!important;padding:7px 7px 6px!important;gap:3px!important;overflow:visible!important;backdrop-filter:blur(10px)}
@@ -185,7 +193,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 <a class="logo" href="/docs"><span class="logoMark">R</span><span><b>ReyCode</b><small>API</small></span></a>
 <nav class="nav"><a class="pill" href="/docs">Docs</a><a class="pill" href="/dashboard">Dashboard</a><a class="pill" href="/profile">Profile</a><a class="pill active" href="/owner">Owner</a></nav>
 </header>
-<section class="hero"><h1>Panel Owner</h1><p>Statistik user, atur masa aktif paket, dan tambah saldo limit pembeli</p></section>
+<section class="hero"><h1>Panel Owner</h1><p>Statistik user, setting Panel Free, atur masa aktif paket, dan tambah saldo limit pembeli</p></section>
 <main id="content"><section class="card"><h2>Memuat...</h2><p class="muted">Sebentar yaa</p></section></main>
 <footer>ReyCode REST API • restapi.reycode.loc.cc</footer>
 </div>
@@ -193,7 +201,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 <div class="dialogwrap" id="dialogWrap" role="dialog" aria-modal="true"><div class="dialog"><h2>Tambah Limit?</h2><p id="dialogText"></p><div class="row"><button class="btn white" onclick="closeLimitDialog()">Batal</button><button class="btn" id="dialogYes" onclick="confirmAddLimit()">Ya, Tambah</button></div></div></div>
 <div class="toast" id="toast"></div>
 <script>
-let me=null,data=null,stats=null,plan="premium",months=1,limitAmount=500,pendingLimit=null;
+let me=null,data=null,stats=null,plan="premium",months=1,limitAmount=500,pendingLimit=null,pf=null,pfLocked=new Set();
 const $=id=>document.getElementById(id);
 const prices={free:0,premium:7000,vip:20000};
 const names={free:"Free",premium:"Premium",vip:"VIP"};
@@ -213,6 +221,7 @@ async function load(){
  }
  await loadUsers();
  await loadStats();
+ await loadPanelfree();
  render();
 }
 async function loadUsers(){
@@ -230,6 +239,7 @@ async function loadStats(){
 async function refreshAll(){
  await loadUsers();
  await loadStats();
+ await loadPanelfree();
  render();
  toast("Statistik diperbarui");
 }
@@ -260,11 +270,75 @@ function statsHtml(){
  (days.length<7?'<p class="muted">Pencatatan request harian mulai '+esc(stats.recordingSince)+', hari sebelumnya belum tersimpan jadi tidak ditampilkan.</p>':"")+
  '</section>';
 }
+
+async function loadPanelfree(refresh){
+ try{
+  const response=await fetch("/api/panelfree/owner"+(refresh?"?refresh=1":""));
+  const json=await response.json().catch(()=>({}));
+  pf=response.ok&&json.status!==false?json.result:null;
+  if(pf)pfLocked=new Set((pf.settings.lockedEggs||[]).map(Number));
+ }catch{pf=null}
+}
+function panelfreeHtml(){
+ if(!pf)return '<section class="card"><h2>Panel Free Rp0</h2><p class="muted">Setting Panel Free belum terbaca.</p><div class="row"><button class="btn" onclick="refreshAll()">Refresh</button></div></section>';
+ const st=pf.settings;
+ return '<section class="card"><h2>Panel Free Rp0 — Setting Creator</h2>'+
+ '<p class="muted">Harga Rp0 gratis, 1 panel per akun. Total panel free: <b>'+num(pf.totalPanels)+'</b>. Apikey/capikey tersimpan di server saja, tidak ditampilkan full. Kosongkan kolom key kalau tidak mau ganti.</p>'+
+ '<label>Domain Panel</label><input class="field" id="pfDomain" placeholder="https://public.reycode.my.id" value="'+esc(st.domain)+'" autocomplete="off">'+
+ '<label>Apikey (ptla_) '+(st.apikeyConfigured?'— terisi '+esc(st.apikeyMasked):'— belum diisi')+'</label><input class="field" id="pfApikey" type="password" placeholder="ptla_..." autocomplete="off">'+
+ '<label>Capikey (ptlc_) '+(st.capikeyConfigured?'— terisi '+esc(st.capikeyMasked):'— belum diisi')+'</label><input class="field" id="pfCapikey" type="password" placeholder="ptlc_..." autocomplete="off">'+
+ '<div class="pfgrid"><div><label>Nest ID</label><input class="field" id="pfNest" type="number" min="1" value="'+st.nestId+'"></div>'+
+ '<div><label>Location ID</label><input class="field" id="pfLocation" type="number" min="1" value="'+st.locationId+'"></div>'+
+ '<div><label>RAM (MB)</label><input class="field" id="pfRam" type="number" min="128" step="128" value="'+st.ram+'"></div>'+
+ '<div><label>CPU (%)</label><input class="field" id="pfCpu" type="number" min="10" step="10" value="'+st.cpu+'"></div>'+
+ '<div><label>Disk (MB)</label><input class="field" id="pfDisk" type="number" min="512" step="512" value="'+st.disk+'"></div>'+
+ '<div><label>Status Fitur</label><div class="pills"><button type="button" class="pick'+(st.enabled?" on":"")+'" id="pfEnabled" onclick="togglePfEnabled()">'+(st.enabled?"Aktif":"Mati")+'</button></div></div></div>'+
+ '<label>Lock Egg — tap egg buat kunci/buka. Egg terkunci tidak bisa dipilih user.</label>'+
+ '<div class="pfeggs">'+(pf.eggs||[]).map(e=>'<button type="button" class="pfegg'+(pfLocked.has(e.id)?" locked":"")+'" data-pfegg="'+e.id+'" onclick="togglePfEgg('+e.id+')"><b>'+esc(e.name)+'</b><span>Egg ID '+e.id+'</span><br><span class="st">'+(pfLocked.has(e.id)?"🔒 Terkunci":"Terbuka")+'</span></button>').join("")+'</div>'+
+ '<div class="row"><button class="btn" id="pfSave" onclick="savePanelfree()">Simpan Setting Panel Free</button><button class="btn white" onclick="refreshPanelfreeEggs()">Muat Ulang Egg</button><a class="btn white" href="/panelfree">Buka /panelfree</a></div>'+
+ '<p class="muted">Capikey dipakai buat status realtime + tombol Start/Stop/Restart di halaman user. Pakai capikey akun admin panel biar bisa akses server user.</p></section>';
+}
+function togglePfEnabled(){
+ const btn=$("pfEnabled");const on=btn.textContent.trim()!=="Aktif";
+ btn.textContent=on?"Aktif":"Mati";btn.classList.toggle("on",on);
+}
+function togglePfEgg(id){
+ if(pfLocked.has(id))pfLocked.delete(id);else pfLocked.add(id);
+ const btn=document.querySelector('[data-pfegg="'+id+'"]');
+ if(btn){btn.classList.toggle("locked",pfLocked.has(id));btn.querySelector(".st").textContent=pfLocked.has(id)?"🔒 Terkunci":"Terbuka"}
+}
+async function refreshPanelfreeEggs(){
+ await loadPanelfree(true);render();toast("Egg Panel Free dimuat ulang");
+}
+async function savePanelfree(){
+ const btn=$("pfSave");btn.disabled=true;
+ const body={
+  domain:$("pfDomain").value.trim(),
+  apikey:$("pfApikey").value.trim(),
+  capikey:$("pfCapikey").value.trim(),
+  nestId:Number($("pfNest").value),
+  locationId:Number($("pfLocation").value),
+  ram:Number($("pfRam").value),
+  cpu:Number($("pfCpu").value),
+  disk:Number($("pfDisk").value),
+  enabled:$("pfEnabled").textContent.trim()==="Aktif",
+  lockedEggs:[...pfLocked]
+ };
+ try{
+  const response=await fetch("/api/panelfree/owner",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+  const json=await response.json().catch(()=>({}));
+  if(!response.ok||json.status===false){toast(json.message||"Gagal simpan setting");btn.disabled=false;return}
+  pf={settings:json.result.settings,eggs:json.result.eggs,totalPanels:pf?pf.totalPanels:0};
+  pfLocked=new Set((pf.settings.lockedEggs||[]).map(Number));
+  render();toast(json.result.message);
+ }catch{toast("Gagal simpan setting");btn.disabled=false}
+}
+
 function render(){
  const keepPlanEmail=$("email")?$("email").value:"";
  const keepLimitEmail=$("limitEmail")?$("limitEmail").value:"";
  const keepSearch=$("search")?$("search").value:"";
- $("content").innerHTML=statsHtml()+
+ $("content").innerHTML=statsHtml()+panelfreeHtml()+
  '<section class="card"><h2>Atur Paket Pembeli</h2>'+
  '<label>Email Google pembeli</label><input class="field" id="email" type="email" placeholder="pembeli@gmail.com" autocomplete="off">'+
  '<label>Paket</label><div class="pills">'+

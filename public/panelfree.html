@@ -56,7 +56,16 @@ input:focus{background:#fff8e2}
 .modalwrap{position:fixed;inset:0;background:rgba(20,16,8,.62);z-index:90;display:none;place-items:center;padding:16px}.modalwrap.show{display:grid}
 .modal{background:#fffdf4;border:3px solid #17130c;border-radius:20px;box-shadow:6px 6px 0 #ffd21f,6px 6px 0 3px #17130c;padding:18px;max-width:430px;width:100%;text-align:center}
 .modal h2{font-family:Bangers;font-size:34px;letter-spacing:1px;margin:0}
-.countdown{font-size:58px;font-weight:950;line-height:1.1}.bar{height:16px;border:2.5px solid #17130c;border-radius:999px;overflow:hidden;background:#fff}.bar i{display:block;height:100%;width:0;background:#ffc400}
+.promobox{background:#fff;border:2.5px solid #17130c;border-radius:15px;box-shadow:3px 3px 0 #17130c;padding:12px;margin:13px 0 4px}
+.promobox b{display:block;font-size:16px;margin-bottom:4px}.promobox p{margin:0;color:#555;font-weight:700;line-height:1.55}
+.countwrap{position:relative;width:168px;height:168px;margin:16px auto 8px}
+.countwrap svg{width:168px;height:168px;transform:rotate(-90deg)}
+.counttrack{fill:#fff8e2;stroke:#17130c;stroke-width:11}
+.countprogress{fill:none;stroke:#ffc400;stroke-width:11;stroke-linecap:round;stroke-dasharray:339.292;stroke-dashoffset:339.292;transition:stroke-dashoffset 1s linear}
+.countcenter{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.countdown{font-size:58px;font-weight:950;line-height:1}.countcenter span{color:#666;font-weight:900;font-size:12px;margin-top:5px}
+.helpbox{background:#d9f7df;border:2.5px solid #17130c;border-radius:15px;box-shadow:3px 3px 0 #17130c;padding:11px 13px;font-weight:800;line-height:1.55;margin-top:13px}
+#adText{margin:11px 0 0}
 @media(max-width:520px){.earn{grid-template-columns:1fr}}
 @media(max-width:520px){h1{font-size:38px}.specs{grid-template-columns:repeat(2,1fr)}}
 </style>
@@ -93,7 +102,7 @@ input:focus{background:#fff8e2}
 <a href="/riwayat"><span class="bic">↻</span>Riwayat</a>
 <a href="/profile"><span class="bic">◉</span>Profil</a>
 </nav>
-<div class="modalwrap" id="adModal"><div class="modal"><h2>MOHON TUNGGU</h2><p class="meta"><b>ReyCode Cloud</b><br>Panel bot 24 jam, upload ZIP klik Start bot langsung online. Trial Nano 5GB gratis 3 hari di cloud.reycode.loc.cc</p><div class="countdown" id="adCount">60</div><div class="bar"><i id="adBar"></i></div><p class="meta" id="adText">Jangan tutup halaman ini, Token masuk otomatis pas selesai.</p></div></div>
+<div class="modalwrap" id="adModal"><div class="modal"><h2>MOHON TUNGGU</h2><div class="promobox"><b>ReyCode Cloud</b><p>Panel bot 24 jam, upload ZIP klik Start bot langsung online. Trial Nano 5GB gratis 3 hari di cloud.reycode.loc.cc</p></div><div class="countwrap"><svg viewBox="0 0 140 140" aria-hidden="true"><circle class="counttrack" cx="70" cy="70" r="54"></circle><circle class="countprogress" id="adRing" cx="70" cy="70" r="54"></circle></svg><div class="countcenter"><div class="countdown" id="adCount">60</div><span>DETIK LAGI</span></div></div><div class="helpbox">Dengan ini kamu bisa membantu supaya server ga penuh dan Panel Free tetap bisa jalan buat semua.</div><p class="meta" id="adText">Jangan tutup halaman ini, Token masuk otomatis pas selesai.</p></div></div>
 <div class="toast" id="toast"></div>
 <script>
 let state=null,selectedEgg=null;
@@ -142,13 +151,18 @@ async function watchAd(){
  try{
   const start=await api("/api/panelfree/token/ad/start",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"});
   const total=start.seconds;let left=total;
+  const ring=$("adRing"),ringLength=339.292;
+  const renderCountdown=()=>{
+   const done=total-Math.max(0,left);
+   $("adCount").textContent=Math.max(0,left);
+   ring.style.strokeDashoffset=String(ringLength*(1-Math.min(1,done/total)));
+  };
   $("adModal").classList.add("show");
-  $("adCount").textContent=left;$("adBar").style.width="0%";
+  renderCountdown();
   $("adText").textContent="Jangan tutup halaman ini, +"+start.reward+" Token masuk otomatis pas selesai.";
   const timer=setInterval(async()=>{
    left--;
-   $("adCount").textContent=Math.max(0,left);
-   $("adBar").style.width=Math.min(100,(total-left)/total*100)+"%";
+   renderCountdown();
    if(left>0)return;
    clearInterval(timer);
    try{

@@ -256,6 +256,25 @@ async function processExpiry(force) {
     let changed = ensurePanelExpiry(data);
     if (changed) save(data);
     if (!configured(data.settings)) return;
+    for (const [userId, panel] of Object.entries(data.panels)) {
+      if (panel.description) continue;
+      try {
+        const detail = await ptero(data.settings, "/api/application/servers/" + panel.pteroId);
+        const attr = detail.attributes || {};
+        const description = createDescription(panel.createdAt);
+        if (String(attr.description || "") !== description) {
+          await ptero(data.settings, "/api/application/servers/" + panel.pteroId + "/details", {
+            method: "PATCH",
+            body: { name: attr.name || panel.name, user: attr.user || panel.pteroUserId, external_id: attr.external_id || null, description }
+          });
+        }
+        const fresh = load();
+        if (fresh.panels[userId] && fresh.panels[userId].pteroId === panel.pteroId) {
+          fresh.panels[userId].description = description;
+          save(fresh);
+        }
+      } catch {}
+    }
     const now = Date.now();
     for (const [userId, panel] of Object.entries(data.panels)) {
       const expires = Date.parse(panel.expiresAt || "");
@@ -298,6 +317,7 @@ function publicPanel(panel, settings) {
   if (!panel) return null;
   return {
     name: panel.name,
+    description: panel.description || createDescription(panel.createdAt),
     identifier: panel.identifier,
     eggId: panel.eggId,
     eggName: panel.eggName,
@@ -334,27 +354,47 @@ function readBody(req) {
     req.on("error", () => resolve({}));
   });
 }
-function makePassword() {
-  return crypto.randomBytes(12).toString("base64url") + "A1!";
+function createDescription(value) {
+  const date = value ? new Date(value) : new Date();
+  const valid = Number.isFinite(date.getTime()) ? date : new Date();
+  const tanggal = new Intl.DateTimeFormat("id-ID", { timeZone: "Asia/Jakarta", day: "numeric", month: "long", year: "numeric" }).format(valid);
+  const jam = new Intl.DateTimeFormat("id-ID", { timeZone: "Asia/Jakarta", hour: "2-digit", minute: "2-digit", hour12: false }).format(valid);
+  return "Dibuat: " + tanggal + ", " + jam + " WIB";
 }
-function usernameFor(user) {
-  const base = String(user.email || "user").split("@")[0].toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 16) || "user";
-  const suffix = crypto.createHash("sha256").update(String(user.id)).digest("hex").slice(0, 6);
-  return (base + suffix).slice(0, 24);
+function makePassword(username) {
+  return String(username) + "free" + crypto.randomInt(100000, 1000000);
 }
-async function ensurePteroUser(settings, user, password) {
+function normalizeServerName(value) {
+  return String(value || "").trim().toLowerCase();
+}
+function validServerName(name) {
+  return /^[a-z0-9][a-z0-9_.-]{2,29}$/.test(name) && !name.endsWith(".") && !["admin", "root", "system", "pterodactyl"].includes(name);
+}
+async function findPteroUser(settings, field, value) {
+  const found = await ptero(settings, "/api/application/users?filter[" + field + "]=" + encodeURIComponent(value));
+  return (found.data || []).map((item) => item.attributes).find((item) => String(item[field] || "").toLowerCase() === String(value).toLowerCase()) || null;
+}
+async function assertUsernameFree(settings, username, email) {
+  const owner = await findPteroUser(settings, "username", username);
+  if (owner && String(owner.email || "").toLowerCase() !== String(email || "").toLowerCase()) {
+    const err = new Error("Nama server " + username + " sudah dipakai jadi username panel orang lain. Ganti nama server lain ya, Token kamu tidak kepotong.");
+    err.statusCode = 409;
+    throw err;
+  }
+  return owner;
+}
+async function ensurePteroUser(settings, user, username, password) {
   const email = String(user.email || "").toLowerCase();
-  const found = await ptero(settings, "/api/application/users?filter[email]=" + encodeURIComponent(email));
-  const existing = (found.data || []).map((item) => item.attributes).find((item) => String(item.email || "").toLowerCase() === email);
-  const names = String(user.name || usernameFor(user)).trim().split(/\s+/);
+  await assertUsernameFree(settings, username, email);
+  const existing = await findPteroUser(settings, "email", email);
+  const names = String(user.name || username).trim().split(/\s+/);
   if (existing) {
     await ptero(settings, "/api/application/users/" + existing.id, {
       method: "PATCH",
-      body: { email, username: existing.username, first_name: names[0] || existing.username, last_name: names.slice(1).join(" ") || "ReyCode", password, root_admin: Boolean(existing.root_admin), language: "en" }
+      body: { email, username, first_name: names[0] || username, last_name: names.slice(1).join(" ") || "ReyCode", password, root_admin: Boolean(existing.root_admin), language: "en" }
     });
-    return { id: existing.id, username: existing.username };
+    return { id: existing.id, username };
   }
-  const username = usernameFor(user);
   const created = await ptero(settings, "/api/application/users", {
     method: "POST",
     body: { email, username, first_name: names[0] || username, last_name: names.slice(1).join(" ") || "ReyCode", password, root_admin: false, language: "en" }
@@ -370,13 +410,18 @@ async function createPanel(user, body) {
   if (creating.has(user.id)) return { code: 429, error: "Panel kamu lagi dibuat, tunggu sebentar ya." };
   const tokenCost = settings.tokenEnabled === false ? 0 : Math.max(0, Math.floor(settings.tokenCost || 0));
   if (tokenBalance(data, user.id) < tokenCost) return { code: 402, error: "Token kamu kurang. Panel Free butuh " + tokenCost + " Token, saldo kamu " + tokenBalance(data, user.id) + " Token. Undang teman atau nonton promo buat dapat Token ya." };
-  const name = String(body.name || "").trim().slice(0, 60);
-  if (!/^[A-Za-z0-9][A-Za-z0-9 _.-]{2,59}$/.test(name)) return { code: 400, error: "Nama server 3-60 karakter, huruf/angka/spasi/strip/titik ya." };
+  const name = normalizeServerName(body.name);
+  if (!validServerName(name)) return { code: 400, error: "Nama server jadi username panel, isi 3-30 karakter huruf kecil/angka/strip/underscore/titik, tanpa spasi ya. Contoh: bot-saya" };
   const eggId = Number(body.eggId);
   const eggs = await listEggs(settings);
   const egg = eggs.find((item) => Number(item.id) === eggId);
   if (!egg) return { code: 400, error: "Pilih egg dari daftar ya." };
   if (settings.lockedEggs.map(Number).includes(eggId)) return { code: 403, error: "Egg " + egg.name + " lagi dikunci creator, pilih egg lain ya." };
+  try {
+    await assertUsernameFree(settings, name, user.email);
+  } catch (err) {
+    return { code: err.statusCode || 502, error: String(err.message || "Nama server tidak bisa dipakai.").slice(0, 300) };
+  }
   creating.add(user.id);
   let charged = false;
   try {
@@ -387,8 +432,8 @@ async function createPanel(user, body) {
       save(chargeData);
       charged = true;
     }
-    const password = makePassword();
-    const pteroUser = await ensurePteroUser(settings, user, password);
+    const password = makePassword(name);
+    const pteroUser = await ensurePteroUser(settings, user, name, password);
     const eggDetail = await ptero(settings, "/api/application/nests/" + Number(settings.nestId) + "/eggs/" + eggId + "?include=variables");
     const attr = eggDetail.attributes || {};
     const environment = {};
@@ -396,10 +441,13 @@ async function createPanel(user, body) {
       environment[item.attributes.env_variable] = item.attributes.default_value ?? "";
     }
     const images = attr.docker_images ? Object.values(attr.docker_images) : [];
+    const createdAt = new Date();
+    const description = createDescription(createdAt);
     const created = await ptero(settings, "/api/application/servers", {
       method: "POST",
       body: {
         name,
+        description,
         user: pteroUser.id,
         egg: eggId,
         docker_image: images[0] || attr.docker_image || "",
@@ -426,6 +474,7 @@ async function createPanel(user, body) {
       username: pteroUser.username,
       email: String(user.email || "").toLowerCase(),
       name,
+      description,
       eggId,
       eggName: egg.name,
       allocation,
@@ -435,7 +484,7 @@ async function createPanel(user, body) {
       tokenCost,
       status: "active",
       expiresAt: new Date(Date.now() + Math.max(1, settings.durationDays || 3) * 86400000).toISOString(),
-      createdAt: new Date().toISOString()
+      createdAt: createdAt.toISOString()
     };
     const fresh = load();
     fresh.panels[user.id] = panel;
@@ -621,13 +670,27 @@ async function handle(req, res, url, auth, ok, fail) {
     const panel = data.panels[user.id];
     if (!panel) return fail(res, 404, "Kamu belum punya Panel Free.");
     try {
-      const password = makePassword();
-      const names = String(user.name || panel.username).trim().split(/\s+/);
+      const desired = normalizeServerName(panel.name);
+      const username = validServerName(desired) ? desired : panel.username;
+      await assertUsernameFree(settings, username, panel.email);
+      let rootAdmin = false;
+      try {
+        const current = await ptero(settings, "/api/application/users/" + panel.pteroUserId);
+        rootAdmin = Boolean(current.attributes && current.attributes.root_admin);
+      } catch {}
+      const password = makePassword(username);
+      const names = String(user.name || username).trim().split(/\s+/);
       await ptero(settings, "/api/application/users/" + panel.pteroUserId, {
         method: "PATCH",
-        body: { email: panel.email, username: panel.username, first_name: names[0] || panel.username, last_name: names.slice(1).join(" ") || "ReyCode", password, root_admin: false, language: "en" }
+        body: { email: panel.email, username, first_name: names[0] || username, last_name: names.slice(1).join(" ") || "ReyCode", password, root_admin: rootAdmin, language: "en" }
       });
-      return ok(res, { password, message: "Password panel diganti. Simpan password ini, tidak ditampilkan lagi." });
+      const fresh = load();
+      if (fresh.panels[user.id] && fresh.panels[user.id].pteroId === panel.pteroId) {
+        fresh.panels[user.id].username = username;
+        if (validServerName(desired)) fresh.panels[user.id].name = desired;
+        save(fresh);
+      }
+      return ok(res, { password, username, panel: publicPanel(load().panels[user.id], settings), message: "Password panel diganti. Simpan password ini, tidak ditampilkan lagi." });
     } catch (err) {
       return fail(res, err.statusCode || 502, err.message);
     }

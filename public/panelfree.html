@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Panel Free Token — ReyCode API</title>
 <meta name="description" content="Panel Free ReyCode RAM 4GB 3 hari pakai Token. Undang teman, nonton promo, perpanjang pakai Token.">
-<meta name="panelfree-version" content="20261225-password1">
+<meta name="panelfree-version" content="20261225-description1">
 <link rel="icon" href="/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Plus+Jakarta+Sans:wght@400;600;700;800;900&display=swap" rel="stylesheet">
@@ -105,7 +105,8 @@ body.modal-open{overflow:hidden}body.modal-open .bottomnav{transform:translateX(
 <section class="card" id="createCard">
 <h2>Buat Panel Free</h2>
 <label for="serverName">Nama Server</label>
-<input id="serverName" placeholder="bot-saya" maxlength="60" autocomplete="off">
+<input id="serverName" placeholder="bot-saya" maxlength="30" autocomplete="off" autocapitalize="none" spellcheck="false">
+<p class="meta">Nama server ini jadi <b>username panel</b> kamu. Passwordnya <b>username + free + angka acak</b>, contoh username bot-saya passwordnya bot-sayafree123456. Huruf kecil/angka/strip/underscore/titik, tanpa spasi. Deskripsi server otomatis diisi tanggal buat.</p>
 <label>Pilih Egg</label>
 <div class="eggs" id="eggs"><p class="meta">Memuat egg...</p></div>
 <p class="meta">Egg yang dikunci creator tidak bisa dipilih.</p>
@@ -227,7 +228,7 @@ function renderPanel(){
  if(!p){box.style.display="none";return}
  box.style.display="";
  box.innerHTML="<h2>Panel Free Kamu <span class=\"pill\">"+(p.suspended?"Suspend":"Aktif")+"</span></h2>"+
- '<p class="meta"><b>'+esc(p.name)+'</b> • '+esc(p.eggName)+'<br>Domain: <a href="'+esc(p.domain)+'" target="_blank" rel="noopener"><b>'+esc(p.domain)+'</b></a><br>Username: <b>'+esc(p.username)+'</b><br>Email: '+esc(p.email)+(p.allocation?"<br>Alamat: <b>"+esc(p.allocation)+"</b>":"")+"<br>Masa aktif sampai: <b>"+fmtDate(p.expiresAt)+"</b> ("+sisaWaktu(p.expiresAt)+")"+(p.suspended?"<br><b>Panel suspend.</b> Perpanjang sebelum "+fmtDate(p.graceEndsAt)+" atau panel dihapus.":"")+'<br><b>Password:</b> cuma tampil sekali pas panel dibuat / reset. Kalau belum kesimpan, tap <b>Reset Password — Lihat Password Baru</b> di bawah.'+'<br><span id="resState">Status: memuat...</span></p>'+
+ '<p class="meta"><b>'+esc(p.name)+'</b> • '+esc(p.eggName)+'<br>Domain: <a href="'+esc(p.domain)+'" target="_blank" rel="noopener"><b>'+esc(p.domain)+'</b></a><br>Username: <b>'+esc(p.username)+'</b><br>Email: '+esc(p.email)+(p.allocation?"<br>Alamat: <b>"+esc(p.allocation)+"</b>":"")+"<br>Dibuat: <b>"+fmtDate(p.createdAt)+"</b>"+(p.description?"<br>Deskripsi server: "+esc(p.description):"")+"<br>Masa aktif sampai: <b>"+fmtDate(p.expiresAt)+"</b> ("+sisaWaktu(p.expiresAt)+")"+(p.suspended?"<br><b>Panel suspend.</b> Perpanjang sebelum "+fmtDate(p.graceEndsAt)+" atau panel dihapus.":"")+'<br><b>Password:</b> cuma tampil sekali pas panel dibuat / reset. Kalau belum kesimpan, tap <b>Reset Password — Lihat Password Baru</b> di bawah.'+'<br><span id="resState">Status: memuat...</span></p>'+
  '<div class="row"><a class="btn" href="'+esc(p.domain)+'" target="_blank" rel="noopener">Buka Panel</a><button class="btn white" type="button" onclick="power(\'start\')">Start</button><button class="btn white" type="button" onclick="power(\'restart\')">Restart</button><button class="btn pink" type="button" onclick="power(\'stop\')">Stop</button></div>'+
  '<div class="row"><button class="btn" type="button" onclick="extendPanel()">Perpanjang '+p.extendDays+' Hari — '+p.extendCost+' Token</button></div>'+
  '<div class="row"><button class="btn white" type="button" onclick="resetPassword()">Reset Password — Lihat Password Baru</button><button class="btn dark" type="button" onclick="deletePanel()">Hapus Panel</button></div>';
@@ -252,8 +253,8 @@ async function load(){
  }catch(err){if(err.message!=="login")toast(err.message)}
 }
 $("createBtn").onclick=async()=>{
- const name=$("serverName").value.trim();
- if(!name){toast("Isi nama server dulu ya");return}
+ const name=$("serverName").value.trim().toLowerCase();$("serverName").value=name;
+ if(!/^[a-z0-9][a-z0-9_.-]{2,29}$/.test(name)||name.endsWith(".")){toast("Nama server jadi username: 3-30 huruf kecil/angka/strip, tanpa spasi ya");return}
  if(!selectedEgg){toast("Pilih egg yang tidak terkunci ya");return}
  const btn=$("createBtn");btn.disabled=true;btn.textContent="MEMBUAT PANEL...";
  try{
@@ -274,8 +275,8 @@ async function resetPassword(){
  try{
   const r=await api("/api/panelfree/reset-password",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"});
   if(!r.password)throw new Error("Password sudah diganti, tapi tidak terkirim. Reset sekali lagi ya.");
-  showSecret(r.password,state&&state.panel,"PASSWORD BARU — SIMPAN SEKARANG");
-  toast("Password baru dibuat");
+  showSecret(r.password,r.panel||Object.assign({},state&&state.panel,{username:r.username||(state&&state.panel&&state.panel.username)}),"PASSWORD BARU — SIMPAN SEKARANG");
+  toast("Password baru dibuat");await load();
  }catch(err){toast(err.message)}
 }
 async function deletePanel(){

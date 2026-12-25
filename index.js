@@ -430,13 +430,17 @@ const server = http.createServer(async (req, res) => {
     if (url.pathname === "/panelfree") {
       if (!auth.sessionUser(req)) {
         const ref = String(url.searchParams.get("ref") || "").trim().toLowerCase();
-        const headers = { Location: "/auth/google" };
+        const headers = { Location: "/auth/google", "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0", Pragma: "no-cache", Expires: "0" };
         if (/^[a-z0-9]{6,32}$/.test(ref)) headers["Set-Cookie"] = "pf_ref=" + encodeURIComponent(ref) + "; Max-Age=604800; Path=/; SameSite=Lax";
         res.writeHead(302, headers);
         return res.end();
       }
-      res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache" });
-      return res.end(panelfreeHTML);
+      let panelfreePage = panelfreeHTML;
+      try {
+        panelfreePage = fs.readFileSync(path.join(__dirname, "public", "panelfree.html"), "utf8");
+      } catch {}
+      res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0", Pragma: "no-cache", Expires: "0", "X-Panelfree-Version": "20261225-navbar3" });
+      return res.end(panelfreePage);
     }
     if (url.pathname.startsWith("/api/panelfree/")) {
       return panelfree.handle(req, res, url, auth, ok, fail);

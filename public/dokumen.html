@@ -796,7 +796,7 @@ header{position:sticky;top:0;z-index:60;background:#fff3d6!important;backdrop-fi
 <h3>Img to Img</h3><p class="desc">Edit foto upload pakai prompt AI</p><div class="endpoint-row"><code>POST /ai/imgtoimg</code><span class="method">POST</span><button class="try" onclick="openI2iSheet()">▶ TRY</button></div><button class="copyendpoint" onclick="copyCardEndpoint(this,'/ai/imgtoimg')">📋 Copy Endpoint</button>
 </article>
 
-<div class="cat-sec pink" id="cat-canvas" data-cathead="canvas"><span class="ic">◆</span><h2>Canvas</h2><span class="count">14 endpoint</span></div>
+<div class="cat-sec pink" id="cat-canvas" data-cathead="canvas"><span class="ic">◆</span><h2>Canvas</h2><span class="count">13 endpoint</span></div>
 <article class="card" data-cat="canvas" data-name="lyricdev lirik video lagu canvas">
 <h3>Lyricdev</h3><p class="desc">Video lirik 5-60 detik</p><div class="endpoint-row"><code>/canvas/lyricdev?judul=</code><span class="method">GET</span><button class="try" onclick="openLyricSheet()">▶ TRY</button></div><button class="copyendpoint" onclick="copyCardEndpoint(this,'/canvas/lyricdev?judul=')">📋 Copy Endpoint</button>
 </article>
@@ -854,9 +854,6 @@ header{position:sticky;top:0;z-index:60;background:#fff3d6!important;backdrop-fi
 <h3>Poster Lagu</h3><p class="desc">Foto + kartu lagu jadi poster PNG/MP4, credit renxdev</p><div class="endpoint-row"><code>POST /canvas/posterlagu</code><span class="method">POST</span><button class="try" onclick="openPosterlaguSheet()">▶ TRY</button></div><button class="copyendpoint" onclick="copyCardEndpoint(this,'/canvas/posterlagu')">📋 Copy Endpoint</button>
 </article>
 
-<article class="card" data-cat="canvas" data-name="ig note ignote instagram catatan canvas balasan lagu">
-<h3>IG Note</h3><p class="desc">Canvas balasan Catatan Instagram + lagu</p><div class="endpoint-row"><code>POST /canvas/ig-note</code><span class="method">POST</span><button class="try" onclick="openIgNoteSheet()">▶ TRY</button></div><button class="copyendpoint" onclick="copyCardEndpoint(this,'/canvas/ig-note')">📋 Copy Endpoint</button>
-</article>
 
 <div class="cat-sec pink" id="cat-stalker" data-cathead="stalker"><span class="ic">◆</span><h2>Stalker</h2><span class="count">7 endpoint</span></div>
 <article class="card" data-cat="stalker" data-name="tiktok stalker stalk profil username followers">
@@ -976,7 +973,7 @@ header{position:sticky;top:0;z-index:60;background:#fff3d6!important;backdrop-fi
 <a class="menu-item" href="#cat-search" onclick="closeDrawer()"><span class="ic">🔎</span><b>Search</b><span class="count">4 endpoint</span></a>
 <a class="menu-item" href="#cat-tools" onclick="closeDrawer()"><span class="ic">🧰</span><b>Tools</b><span class="count">5 endpoint</span></a>
 <a class="menu-item" href="#cat-aiimage" onclick="closeDrawer()"><span class="ic">✨</span><b>AI Image</b><span class="count">2 endpoint</span></a>
-<a class="menu-item" href="#cat-canvas" onclick="closeDrawer()"><span class="ic">🎨</span><b>Canvas</b><span class="count">14 endpoint</span></a>
+<a class="menu-item" href="#cat-canvas" onclick="closeDrawer()"><span class="ic">🎨</span><b>Canvas</b><span class="count">13 endpoint</span></a>
 <a class="menu-item" href="#cat-stalker" onclick="closeDrawer()"><span class="ic">🕵️</span><b>Stalker</b><span class="count">7 endpoint</span></a>
 </aside>
 
@@ -2213,59 +2210,6 @@ header{position:sticky;top:0;z-index:60;background:#fff3d6!important;backdrop-fi
 <button class="copybtn" onclick="copyPosterlaguCode(this)">Salin</button>
 </div>
 <pre id="posterlaguCodeOut"></pre>
-</div>
-</div>
-
-<div class="overlay" id="ignoteOverlay" onclick="if(event.target===this)closeIgNoteSheet()">
-<div class="sheet">
-<div class="grab"></div>
-<div class="sheet-head"><span class="method pink">POST</span><span class="path">/canvas/<em>ig-note</em></span><button class="close" onclick="closeIgNoteSheet()">✕</button></div>
-<h3><u>Parameter</u> Request</h3>
-<table>
-<tr><th class="y">Parameter</th><th class="b">Contoh</th><th class="p">Wajib</th></tr>
-<tr><td><code>username</code></td><td>kyu vs kondom</td><td><span class="opt">Opsional</span></td></tr>
-<tr><td><code>time</code></td><td>21d</td><td><span class="opt">Opsional</span></td></tr>
-<tr><td><code>song</code> / <code>artist</code></td><td>Nightmare / Avenged Sevenfold</td><td><span class="opt">Opsional</span></td></tr>
-<tr><td><code>message</code></td><td>isi pesan balasan</td><td><span class="opt">Opsional</span></td></tr>
-<tr><td><code>avatar</code></td><td>upload foto atau URL gambar, crop bulat grayscale</td><td><span class="opt">Opsional</span></td></tr>
-<tr><td><code>progress</code></td><td>0 sampai 1, default 0.35</td><td><span class="opt">Opsional</span></td></tr>
-<tr><td><code>playing</code> / <code>cursor</code> / <code>keyboard</code></td><td>1 tampil, 0 sembunyi</td><td><span class="opt">Opsional</span></td></tr>
-<tr><td><code>scale</code></td><td>0.5 sampai 2, default 1</td><td><span class="opt">Opsional</span></td></tr>
-</table>
-<p class="hint">Semua parameter opsional, kosong pakai default. Hasil PNG aktif 24 jam.</p>
-<label class="flabel" for="ignoteUsername">Username</label>
-<input class="field" id="ignoteUsername" placeholder="kyu vs kondom" oninput="renderIgNoteCode()">
-<label class="flabel" for="ignoteSong">Lagu</label>
-<input class="field" id="ignoteSong" placeholder="Nightmare" oninput="renderIgNoteCode()">
-<label class="flabel" for="ignoteArtist">Artis</label>
-<input class="field" id="ignoteArtist" placeholder="Avenged Sevenfold" oninput="renderIgNoteCode()">
-<label class="flabel" for="ignoteMessage">Pesan</label>
-<input class="field" id="ignoteMessage" placeholder="capek pura-pura kuat terus..." oninput="renderIgNoteCode()">
-<label class="flabel">Foto Avatar (opsional)</label>
-<input type="file" id="ignoteFile" accept="image/jpeg,image/png,image/webp" hidden onchange="chooseIgNoteFile(event)">
-<button type="button" class="comicbtn" onclick="document.getElementById('ignoteFile').click()">Pilih Foto</button>
-<p class="hint" id="ignoteFileName">Belum ada foto dipilih. JPG, PNG, atau WebP, maksimal 10 MB.</p>
-<img class="carimage hidden" id="ignotePreview" alt="Preview avatar">
-<div class="sheet-actions">
-<button class="reset" onclick="resetIgNoteSheet()">↻ Reset</button>
-<button class="send" id="ignoteSendBtn" onclick="sendIgNoteRequest()">✈ Submit Query</button>
-</div>
-<div class="copyrow">
-<button onclick="copyIgNoteEndpoint(this)">📋 Copy Endpoint</button>
-<button onclick="copyIgNoteJson(this)">📋 Salin Response</button>
-</div>
-<p class="resp-note">⚡ Response JSON + PNG • Pakai API Key</p>
-<img class="carimage hidden" id="ignoteImage" alt="Hasil IG Note">
-<pre class="hidden" id="ignoteResult"></pre>
-<div class="tabs">
-<button class="tab on" data-ignotetab="curl" onclick="setIgNoteTab('curl',this)">cURL</button>
-<button class="tab" data-ignotetab="node" onclick="setIgNoteTab('node',this)">Node.js</button>
-<button class="tab" data-ignotetab="fetch" onclick="setIgNoteTab('fetch',this)">JavaScript</button>
-<button class="tab" data-ignotetab="python" onclick="setIgNoteTab('python',this)">Python</button>
-<button class="tab" data-ignotetab="php" onclick="setIgNoteTab('php',this)">PHP</button>
-<button class="copybtn" onclick="copyIgNoteCode(this)">Salin</button>
-</div>
-<pre id="ignoteCodeOut"></pre>
 </div>
 </div>
 
@@ -4903,94 +4847,6 @@ function sendPosterlaguRequest(){
 }
 if(location.hash==='#posterlagu')openPosterlaguSheet();
 renderPosterlaguCode();
-
-var ignoteTab='curl';
-var ignoteLastJson=null;
-var ignotePreviewUrl='';
-function ignoteEndpointUrl(){return withApiKey(location.origin+'/canvas/ig-note');}
-function ignoteFields(){
-  return {
-    username:document.getElementById('ignoteUsername').value.trim()||'kyu vs kondom',
-    song:document.getElementById('ignoteSong').value.trim()||'Nightmare',
-    artist:document.getElementById('ignoteArtist').value.trim()||'Avenged Sevenfold',
-    message:document.getElementById('ignoteMessage').value.trim()||'capek pura-pura kuat terus...'
-  };
-}
-function ignoteCodeText(){
-  var url=ignoteEndpointUrl();var f=ignoteFields();
-  if(ignoteTab==='curl')return 'curl -X POST "'+url+'" -F "username='+f.username+'" -F "time=21d" -F "song='+f.song+'" -F "artist='+f.artist+'" -F "message='+f.message+'" -F "avatar=@avatar.jpg" -F "progress=0.35" -F "cursor=1"';
-  if(ignoteTab==='node')return 'const axios = require("axios");\nconst FormData = require("form-data");\nconst fs = require("fs");\n\nconst form = new FormData();\nform.append("username", "'+f.username+'");\nform.append("song", "'+f.song+'");\nform.append("artist", "'+f.artist+'");\nform.append("message", "'+f.message+'");\nform.append("avatar", fs.createReadStream("avatar.jpg"));\nform.append("progress", "0.35");\nconst { data } = await axios.post("'+url+'", form, { headers: form.getHeaders() });\nconsole.log(data.result);';
-  if(ignoteTab==='python')return 'import requests\n\ndata = requests.post("'+url+'", files={"avatar": open("avatar.jpg", "rb")}, data={"username": "'+f.username+'", "song": "'+f.song+'", "artist": "'+f.artist+'", "message": "'+f.message+'", "progress": "0.35"}).json()\nprint(data["result"])';
-  if(ignoteTab==='php')return '<?php\n$ch = curl_init("'+url+'");\ncurl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_POSTFIELDS => ["username" => "'+f.username+'", "song" => "'+f.song+'", "artist" => "'+f.artist+'", "message" => "'+f.message+'", "avatar" => new CURLFile("avatar.jpg"), "progress" => "0.35"]]);\nprint_r(json_decode(curl_exec($ch), true)["result"]);';
-  return 'const form = new FormData();\nform.append("username", "'+f.username+'");\nform.append("song", "'+f.song+'");\nform.append("artist", "'+f.artist+'");\nform.append("message", "'+f.message+'");\nform.append("avatar", fileInput.files[0]);\nform.append("progress", "0.35");\nconst res = await fetch("'+url+'", { method: "POST", body: form });\nconst data = await res.json();\nconsole.log(data.result);';
-}
-function renderIgNoteCode(){var el=document.getElementById('ignoteCodeOut');if(el)el.textContent=ignoteCodeText();}
-function setIgNoteTab(name,btn){ignoteTab=name;document.querySelectorAll('[data-ignotetab]').forEach(function(t){t.classList.remove('on')});btn.classList.add('on');renderIgNoteCode();}
-function copyIgNoteCode(btn){copyText(ignoteCodeText(),btn,'Salin');}
-function copyIgNoteEndpoint(btn){copyText(ignoteEndpointUrl(),btn,'📋 Copy Endpoint');}
-function copyIgNoteJson(btn){
-  var text=ignoteLastJson?JSON.stringify(ignoteLastJson,null,2):document.getElementById('ignoteResult').textContent;
-  if(!text){text=JSON.stringify({status:true,creator:'ReyCode',result:{image:location.origin+'/canvas/ig-note/image/xxxx.png'}},null,2);}
-  copyText(text,btn,'📋 Salin Response');
-}
-function openIgNoteSheet(){document.getElementById('ignoteOverlay').classList.add('open');document.body.style.overflow='hidden';renderIgNoteCode();}
-function closeIgNoteSheet(){document.getElementById('ignoteOverlay').classList.remove('open');document.body.style.overflow='';}
-function chooseIgNoteFile(event){
-  var file=event.target.files&&event.target.files[0];
-  var name=document.getElementById('ignoteFileName');
-  var img=document.getElementById('ignotePreview');
-  if(ignotePreviewUrl){URL.revokeObjectURL(ignotePreviewUrl);ignotePreviewUrl='';}
-  if(!file){name.textContent='Belum ada foto dipilih. JPG, PNG, atau WebP, maksimal 10 MB.';img.classList.add('hidden');img.removeAttribute('src');return;}
-  name.textContent=file.name+' • '+(file.size/1024/1024).toFixed(2)+' MB';
-  ignotePreviewUrl=URL.createObjectURL(file);
-  img.src=ignotePreviewUrl;
-  img.classList.remove('hidden');
-}
-function resetIgNoteSheet(){
-  ['ignoteUsername','ignoteSong','ignoteArtist','ignoteMessage'].forEach(function(id){document.getElementById(id).value='';});
-  document.getElementById('ignoteFile').value='';
-  chooseIgNoteFile({target:{files:[]}});
-  ignoteLastJson=null;
-  var r=document.getElementById('ignoteResult');
-  r.classList.add('hidden');r.textContent='';
-  var img=document.getElementById('ignoteImage');
-  img.classList.add('hidden');img.removeAttribute('src');
-  renderIgNoteCode();
-}
-function showIgNoteData(data){
-  ignoteLastJson=data;
-  var r=document.getElementById('ignoteResult');
-  r.classList.remove('hidden');
-  r.textContent=JSON.stringify(data,null,2);
-  var image=data&&data.result&&data.result.image;
-  var img=document.getElementById('ignoteImage');
-  if(image){if(img.getAttribute('src')!==image)img.src=image;img.classList.remove('hidden');}
-  renderIgNoteCode();
-}
-function sendIgNoteRequest(){
-  var f=ignoteFields();
-  var form=new FormData();
-  form.append('username',f.username);
-  form.append('song',f.song);
-  form.append('artist',f.artist);
-  form.append('message',f.message);
-  var input=document.getElementById('ignoteFile');
-  var file=input.files&&input.files[0];
-  if(file){
-    if(file.size>10*1024*1024){showIgNoteData({status:false,creator:'ReyCode',message:'Foto avatar maksimal 10 MB.'});return;}
-    form.append('avatar',file);
-  }
-  var btn=document.getElementById('ignoteSendBtn');
-  btn.disabled=true;btn.textContent='Membuat IG Note...';
-  var r=document.getElementById('ignoteResult');
-  r.classList.remove('hidden');startConsoleProgress(r,'Membuat IG Note...');
-  apiFetch(ignoteEndpointUrl(),{method:'POST',body:form})
-    .then(function(res){return parseApiJson(res)})
-    .then(function(data){showIgNoteData(data);btn.disabled=false;btn.textContent='✈ Submit Query';})
-    .catch(function(e){showIgNoteData({status:false,creator:'ReyCode',message:'Gagal menghubungi server, coba lagi sebentar lagi yaa.'});btn.disabled=false;btn.textContent='✈ Submit Query';});
-}
-if(location.hash==='#ig-note')openIgNoteSheet();
-renderIgNoteCode();
 
 
 var stalkTab='curl';

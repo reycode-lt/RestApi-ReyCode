@@ -283,7 +283,7 @@ function panelfreeHtml(){
  if(!pf)return '<section class="card"><h2>Panel Free Rp0</h2><p class="muted">Setting Panel Free belum terbaca.</p><div class="row"><button class="btn" onclick="refreshAll()">Refresh</button></div></section>';
  const st=pf.settings;
  return '<section class="card"><h2>Panel Free Rp0 — Setting Creator</h2>'+
- '<p class="muted">Harga Rp0 gratis, 1 panel per akun. Total panel free: <b>'+num(pf.totalPanels)+'</b>. Apikey/capikey tersimpan di server saja, tidak ditampilkan full. Kosongkan kolom key kalau tidak mau ganti.</p>'+
+ '<p class="muted">System Token kayak Warung dulu: RAM 4GB, '+st.durationDays+' hari, '+st.tokenCost+' Token, perpanjang '+st.extendCost+' Token/'+st.extendDays+' hari. Panel: <b>'+num(pf.totalPanels)+'</b> (aktif '+num(pf.activePanels)+', suspend '+num(pf.suspendedPanels)+'), Token beredar <b>'+num(pf.totalTokens)+'</b>, referral '+num(pf.totalReferrals)+'. Apikey/capikey tersimpan di server saja, tidak ditampilkan full. Kosongkan kolom key kalau tidak mau ganti.</p>'+
  '<label>Domain Panel</label><input class="field" id="pfDomain" placeholder="https://public.reycode.my.id" value="'+esc(st.domain)+'" autocomplete="off">'+
  '<label>Apikey (ptla_) '+(st.apikeyConfigured?'— terisi '+esc(st.apikeyMasked):'— belum diisi')+'</label><input class="field" id="pfApikey" type="password" placeholder="ptla_..." autocomplete="off">'+
  '<label>Capikey (ptlc_) '+(st.capikeyConfigured?'— terisi '+esc(st.capikeyMasked):'— belum diisi')+'</label><input class="field" id="pfCapikey" type="password" placeholder="ptlc_..." autocomplete="off">'+
@@ -292,7 +292,19 @@ function panelfreeHtml(){
  '<div><label>RAM (MB)</label><input class="field" id="pfRam" type="number" min="128" step="128" value="'+st.ram+'"></div>'+
  '<div><label>CPU (%)</label><input class="field" id="pfCpu" type="number" min="10" step="10" value="'+st.cpu+'"></div>'+
  '<div><label>Disk (MB)</label><input class="field" id="pfDisk" type="number" min="512" step="512" value="'+st.disk+'"></div>'+
- '<div><label>Status Fitur</label><div class="pills"><button type="button" class="pick'+(st.enabled?" on":"")+'" id="pfEnabled" onclick="togglePfEnabled()">'+(st.enabled?"Aktif":"Mati")+'</button></div></div></div>'+
+ '<div><label>Status Fitur</label><div class="pills"><button type="button" class="pick'+(st.enabled?" on":"")+'" id="pfEnabled" onclick="togglePfEnabled()">'+(st.enabled?"Aktif":"Mati")+'</button></div></div>'+
+ '<div><label>System Token</label><div class="pills"><button type="button" class="pick'+(st.tokenEnabled?" on":"")+'" id="pfTokenEnabled" onclick="togglePfToken()">'+(st.tokenEnabled?"Token Aktif":"Token Mati")+'</button></div></div>'+
+ '<div><label>Harga Buat (Token)</label><input class="field" id="pfTokenCost" type="number" min="0" value="'+st.tokenCost+'"></div>'+
+ '<div><label>Masa Aktif (hari)</label><input class="field" id="pfDurationDays" type="number" min="1" value="'+st.durationDays+'"></div>'+
+ '<div><label>Harga Perpanjang (Token)</label><input class="field" id="pfExtendCost" type="number" min="0" value="'+st.extendCost+'"></div>'+
+ '<div><label>Perpanjang (hari)</label><input class="field" id="pfExtendDays" type="number" min="1" value="'+st.extendDays+'"></div>'+
+ '<div><label>Masa Tenggang Suspend (hari)</label><input class="field" id="pfGraceDays" type="number" min="0" value="'+st.graceDays+'"></div>'+
+ '<div><label>Reward Undang Teman (Token)</label><input class="field" id="pfReferralReward" type="number" min="0" value="'+st.referralReward+'"></div>'+
+ '<div><label>Reward Nonton Promo (Token)</label><input class="field" id="pfAdReward" type="number" min="0" value="'+st.adReward+'"></div>'+
+ '<div><label>Durasi Promo (detik)</label><input class="field" id="pfAdSeconds" type="number" min="5" value="'+st.adSeconds+'"></div>'+
+ '<div><label>Maks Promo / Hari</label><input class="field" id="pfAdDailyMax" type="number" min="0" value="'+st.adDailyMax+'"></div></div>'+
+ '<label>Kasih / Kurangi Token User</label><div class="pfgrid"><div><input class="field" id="pfTokenEmail" type="email" placeholder="user@gmail.com" autocomplete="off"></div><div><input class="field" id="pfTokenAmount" type="number" placeholder="50 atau -50"></div></div><div class="row"><button class="btn pink" type="button" onclick="grantPfToken()">Kasih Token</button></div>'+
+ ((pf.tokenHistory||[]).length?'<label>Riwayat Token Terakhir</label>'+pf.tokenHistory.slice(0,10).map(h=>'<div class="audit"><b>'+(h.amount>0?"+":"")+h.amount+' Token</b> • '+esc(h.email||h.userId)+' • '+esc(h.note||h.type)+'<br>'+new Date(h.createdAt).toLocaleString("id-ID",{timeZone:"Asia/Jakarta",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})+' WIB</div>').join(""):"")+
  '<label>Lock Egg — tap egg buat kunci/buka. Egg terkunci tidak bisa dipilih user.</label>'+
  '<div class="pfeggs">'+(pf.eggs||[]).map(e=>'<button type="button" class="pfegg'+(pfLocked.has(e.id)?" locked":"")+'" data-pfegg="'+e.id+'" onclick="togglePfEgg('+e.id+')"><b>'+esc(e.name)+'</b><span>Egg ID '+e.id+'</span><br><span class="st">'+(pfLocked.has(e.id)?"🔒 Terkunci":"Terbuka")+'</span></button>').join("")+'</div>'+
  '<div class="row"><button class="btn" id="pfSave" onclick="savePanelfree()">Simpan Setting Panel Free</button><button class="btn white" onclick="refreshPanelfreeEggs()">Muat Ulang Egg</button><a class="btn white" href="/panelfree">Buka /panelfree</a></div>'+
@@ -301,6 +313,23 @@ function panelfreeHtml(){
 function togglePfEnabled(){
  const btn=$("pfEnabled");const on=btn.textContent.trim()!=="Aktif";
  btn.textContent=on?"Aktif":"Mati";btn.classList.toggle("on",on);
+}
+function togglePfToken(){
+ const btn=$("pfTokenEnabled");const on=btn.textContent.trim()!=="Token Aktif";
+ btn.textContent=on?"Token Aktif":"Token Mati";btn.classList.toggle("on",on);
+}
+async function grantPfToken(){
+ const email=$("pfTokenEmail").value.trim().toLowerCase();
+ const amount=Number($("pfTokenAmount").value);
+ if(!email||!amount){toast("Isi email dan jumlah Token dulu yaa");return}
+ try{
+  const response=await fetch("/api/panelfree/owner/token",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:email,amount:amount})});
+  const json=await response.json().catch(()=>({}));
+  if(!response.ok||json.status===false){toast(json.message||"Gagal kasih Token");return}
+  toast(json.result.message);
+  await loadPanelfree();render();
+  if($("pfTokenEmail"))$("pfTokenEmail").value=email;
+ }catch{toast("Gagal kasih Token")}
 }
 function togglePfEgg(id){
  if(pfLocked.has(id))pfLocked.delete(id);else pfLocked.add(id);
@@ -322,13 +351,23 @@ async function savePanelfree(){
   cpu:Number($("pfCpu").value),
   disk:Number($("pfDisk").value),
   enabled:$("pfEnabled").textContent.trim()==="Aktif",
+  tokenEnabled:$("pfTokenEnabled").textContent.trim()==="Token Aktif",
+  tokenCost:Number($("pfTokenCost").value),
+  durationDays:Number($("pfDurationDays").value),
+  extendCost:Number($("pfExtendCost").value),
+  extendDays:Number($("pfExtendDays").value),
+  graceDays:Number($("pfGraceDays").value),
+  referralReward:Number($("pfReferralReward").value),
+  adReward:Number($("pfAdReward").value),
+  adSeconds:Number($("pfAdSeconds").value),
+  adDailyMax:Number($("pfAdDailyMax").value),
   lockedEggs:[...pfLocked]
  };
  try{
   const response=await fetch("/api/panelfree/owner",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
   const json=await response.json().catch(()=>({}));
   if(!response.ok||json.status===false){toast(json.message||"Gagal simpan setting");btn.disabled=false;return}
-  pf={settings:json.result.settings,eggs:json.result.eggs,totalPanels:pf?pf.totalPanels:0};
+  pf={...pf,settings:json.result.settings,eggs:json.result.eggs};
   pfLocked=new Set((pf.settings.lockedEggs||[]).map(Number));
   render();toast(json.result.message);
  }catch{toast("Gagal simpan setting");btn.disabled=false}

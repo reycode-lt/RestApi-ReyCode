@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Panel Free Rp0 — ReyCode API</title>
-<meta name="description" content="Panel Free ReyCode Rp0 gratis. Pilih egg, buat panel, langsung jalan.">
+<title>Panel Free Token — ReyCode API</title>
+<meta name="description" content="Panel Free ReyCode RAM 4GB 3 hari pakai Token. Undang teman, nonton promo, perpanjang pakai Token.">
 <link rel="icon" href="/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Plus+Jakarta+Sans:wght@400;600;700;800;900&display=swap" rel="stylesheet">
@@ -49,6 +49,15 @@ input:focus{background:#fff8e2}
 .bottomnav .bic{font-size:15px;font-weight:900}
 .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(90px);background:#17130c;color:#fff;border:3px solid #17130c;border-radius:999px;padding:11px 18px;font-weight:800;box-shadow:4px 4px 0 #ffd21f;transition:.25s;z-index:60;max-width:92vw;text-align:center}
 .toast.show{transform:translateX(-50%)}
+.tokenbig{font-size:42px;font-weight:950;line-height:1}.tokenbig span{font-size:15px;color:#666}
+.earn{display:grid;grid-template-columns:1fr 1fr;gap:10px}.earnbox{border:2.5px solid #17130c;border-radius:15px;background:#fff;padding:12px;box-shadow:3px 3px 0 #17130c}
+.earnbox b{display:block;font-size:15px}.earnbox p{color:#555;font-weight:700;line-height:1.5;margin:5px 0 10px}
+.history{border-top:2px dashed #d8c9a3;padding:7px 0;font-weight:700;color:#555}.history b{color:#17130c}
+.modalwrap{position:fixed;inset:0;background:rgba(20,16,8,.62);z-index:90;display:none;place-items:center;padding:16px}.modalwrap.show{display:grid}
+.modal{background:#fffdf4;border:3px solid #17130c;border-radius:20px;box-shadow:6px 6px 0 #ffd21f,6px 6px 0 3px #17130c;padding:18px;max-width:430px;width:100%;text-align:center}
+.modal h2{font-family:Bangers;font-size:34px;letter-spacing:1px;margin:0}
+.countdown{font-size:58px;font-weight:950;line-height:1.1}.bar{height:16px;border:2.5px solid #17130c;border-radius:999px;overflow:hidden;background:#fff}.bar i{display:block;height:100%;width:0;background:#ffc400}
+@media(max-width:520px){.earn{grid-template-columns:1fr}}
 @media(max-width:520px){h1{font-size:38px}.specs{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
@@ -56,10 +65,11 @@ input:focus{background:#fff8e2}
 <header class="top"><a class="logo" href="/docs"><span class="r">R</span>ReyCode API</a><span class="online">● Online</span></header>
 <main class="wrap">
 <h1>PANEL FREE</h1>
-<p class="sub">Panel gratis Rp0 buat jalanin bot kamu. Pilih egg, buat panel, langsung login.</p>
-<div class="badges"><span class="badge b1">Rp0 Gratis</span><span class="badge b2">1 Panel / Akun</span><span class="badge b3">Login Google</span></div>
+<p class="sub">Panel RAM 4GB selama 3 hari pakai Token, kayak dulu. Token didapat dari undang teman dan nonton promo, perpanjang juga pakai Token.</p>
+<div class="badges"><span class="badge b1">RAM 4GB</span><span class="badge b2">3 Hari</span><span class="badge b3">50 Token</span></div>
 <div class="warn" id="warn"></div>
 <div class="specs" id="specs"></div>
+<section class="card" id="tokenCard"><h2>Token Kamu</h2><p class="meta">Memuat Token...</p></section>
 <section class="card" id="myPanel" style="display:none"></section>
 <section class="card" id="createCard">
 <h2>Buat Panel Free</h2>
@@ -69,7 +79,7 @@ input:focus{background:#fff8e2}
 <div class="eggs" id="eggs"><p class="meta">Memuat egg...</p></div>
 <p class="meta">Egg yang dikunci creator tidak bisa dipilih.</p>
 </section>
-<button class="create" id="createBtn" type="button">BUAT PANEL FREE — Rp0</button>
+<button class="create" id="createBtn" type="button">BUAT PANEL FREE — 50 TOKEN</button>
 <section class="card" id="secretCard" style="display:none">
 <h2>Password Panel Kamu</h2>
 <p class="meta">Simpan sekarang ya, password ini tidak ditampilkan lagi.</p>
@@ -83,6 +93,7 @@ input:focus{background:#fff8e2}
 <a href="/riwayat"><span class="bic">↻</span>Riwayat</a>
 <a href="/profile"><span class="bic">◉</span>Profil</a>
 </nav>
+<div class="modalwrap" id="adModal"><div class="modal"><h2>MOHON TUNGGU</h2><p class="meta"><b>ReyCode Cloud</b><br>Panel bot 24 jam, upload ZIP klik Start bot langsung online. Trial Nano 5GB gratis 3 hari di cloud.reycode.loc.cc</p><div class="countdown" id="adCount">60</div><div class="bar"><i id="adBar"></i></div><p class="meta" id="adText">Jangan tutup halaman ini, Token masuk otomatis pas selesai.</p></div></div>
 <div class="toast" id="toast"></div>
 <script>
 let state=null,selectedEgg=null;
@@ -97,10 +108,67 @@ async function api(path,options){
  if(!res.ok||data.status===false)throw new Error(data.message||"Gagal, coba lagi ya");
  return data.result;
 }
+function fmtDate(value){if(!value)return "-";return new Date(value).toLocaleString("id-ID",{timeZone:"Asia/Jakarta",day:"numeric",month:"long",year:"numeric",hour:"2-digit",minute:"2-digit"})+" WIB"}
+function sisaWaktu(value){
+ const diff=Date.parse(value||"")-Date.now();
+ if(!Number.isFinite(diff))return "";
+ if(diff<=0)return "masa aktif habis";
+ const hari=Math.floor(diff/86400000),jam=Math.floor(diff%86400000/3600000),menit=Math.floor(diff%3600000/60000);
+ return "sisa "+(hari?hari+" hari ":"")+jam+" jam "+menit+" menit";
+}
 function renderSpecs(){
  const ram=state.ram>=1024?(state.ram/1024)+" GB":state.ram+" MB";
  const disk=state.disk>=1024?(state.disk/1024)+" GB":state.disk+" MB";
- $("specs").innerHTML=[["Rp0","Harga"],[ram,"RAM"],[state.cpu+"%","CPU"],[disk,"Disk"]].map(x=>'<div class="spec"><b>'+esc(x[0])+'</b><span>'+esc(x[1])+'</span></div>').join("");
+ const t=state.token||{};
+ $("specs").innerHTML=[[t.cost+" Token","Harga"],[ram,"RAM"],[t.durationDays+" Hari","Masa Aktif"],[disk,"Disk"]].map(x=>'<div class="spec"><b>'+esc(x[0])+'</b><span>'+esc(x[1])+'</span></div>').join("");
+ document.querySelector(".badges").innerHTML='<span class="badge b1">RAM '+esc(ram)+'</span><span class="badge b2">'+t.durationDays+' Hari</span><span class="badge b3">'+t.cost+' Token</span>';
+ $("createBtn").textContent="BUAT PANEL FREE — "+t.cost+" TOKEN";
+}
+function renderToken(){
+ const t=state.token||{};
+ const link=location.origin+t.referralPath;
+ $("tokenCard").innerHTML="<h2>Token Kamu</h2>"+
+ '<div class="tokenbig">'+Number(t.balance||0).toLocaleString("id-ID")+' <span>Token</span></div>'+
+ '<p class="meta">Buat panel '+t.cost+' Token / '+t.durationDays+' hari. Perpanjang '+t.extendCost+' Token / '+t.extendDays+' hari. Token terpisah dari saldo limit API.</p>'+
+ '<div class="earn"><div class="earnbox"><b>Undang Teman</b><p>Teman login Google lewat link kamu, kamu dapat +'+t.referralReward+' Token. Sudah undang '+t.referralCount+' teman.</p><div class="copyrow"><code id="refLink">'+esc(link)+'</code></div><button class="btn" type="button" onclick="copyRef()">Salin Link Undangan</button></div>'+
+ '<div class="earnbox"><b>Nonton Promo</b><p>Tonton promo '+t.adSeconds+' detik dapat +'+t.adReward+' Token. Hari ini '+t.adToday+'/'+t.adDailyMax+', sisa '+t.adLeft+'x.</p><button class="btn pink" type="button" id="adBtn" onclick="watchAd()" '+(t.adLeft?"":"disabled")+'>Nonton Promo +'+t.adReward+' Token</button></div></div>'+
+ ((t.history||[]).length?'<label>Riwayat Token</label>'+t.history.slice(0,8).map(h=>'<div class="history"><b>'+(h.amount>0?"+":"")+h.amount+' Token</b> • '+esc(h.note||h.type)+'<br>'+fmtDate(h.createdAt)+' • saldo '+h.balance+'</div>').join(""):"");
+}
+async function copyRef(){
+ await navigator.clipboard.writeText($("refLink").textContent);toast("Link undangan tersalin");
+}
+async function watchAd(){
+ const btn=$("adBtn");if(btn)btn.disabled=true;
+ try{
+  const start=await api("/api/panelfree/token/ad/start",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"});
+  const total=start.seconds;let left=total;
+  $("adModal").classList.add("show");
+  $("adCount").textContent=left;$("adBar").style.width="0%";
+  $("adText").textContent="Jangan tutup halaman ini, +"+start.reward+" Token masuk otomatis pas selesai.";
+  const timer=setInterval(async()=>{
+   left--;
+   $("adCount").textContent=Math.max(0,left);
+   $("adBar").style.width=Math.min(100,(total-left)/total*100)+"%";
+   if(left>0)return;
+   clearInterval(timer);
+   try{
+    const claim=await api("/api/panelfree/token/ad/claim",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:start.id})});
+    $("adText").textContent=claim.message;
+    toast(claim.message);
+    setTimeout(async()=>{$("adModal").classList.remove("show");await load()},900);
+   }catch(err){
+    $("adModal").classList.remove("show");toast(err.message);await load();
+   }
+  },1000);
+ }catch(err){toast(err.message);if(btn)btn.disabled=false}
+}
+async function extendPanel(){
+ const t=state.token||{};
+ if(!confirm("Perpanjang Panel Free "+t.extendDays+" hari pakai "+t.extendCost+" Token?"))return;
+ try{
+  const r=await api("/api/panelfree/extend",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"});
+  toast(r.message);await load();
+ }catch(err){toast(err.message)}
 }
 function renderEggs(){
  const eggs=state.eggs||[];
@@ -117,9 +185,10 @@ function renderPanel(){
  const box=$("myPanel");
  if(!p){box.style.display="none";return}
  box.style.display="";
- box.innerHTML="<h2>Panel Free Kamu <span class=\"pill\">Rp0</span></h2>"+
- '<p class="meta"><b>'+esc(p.name)+'</b> • '+esc(p.eggName)+'<br>Domain: <a href="'+esc(p.domain)+'" target="_blank" rel="noopener"><b>'+esc(p.domain)+'</b></a><br>Username: <b>'+esc(p.username)+'</b><br>Email: '+esc(p.email)+(p.allocation?"<br>Alamat: <b>"+esc(p.allocation)+"</b>":"")+'<br><span id="resState">Status: memuat...</span></p>'+
+ box.innerHTML="<h2>Panel Free Kamu <span class=\"pill\">"+(p.suspended?"Suspend":"Aktif")+"</span></h2>"+
+ '<p class="meta"><b>'+esc(p.name)+'</b> • '+esc(p.eggName)+'<br>Domain: <a href="'+esc(p.domain)+'" target="_blank" rel="noopener"><b>'+esc(p.domain)+'</b></a><br>Username: <b>'+esc(p.username)+'</b><br>Email: '+esc(p.email)+(p.allocation?"<br>Alamat: <b>"+esc(p.allocation)+"</b>":"")+"<br>Masa aktif sampai: <b>"+fmtDate(p.expiresAt)+"</b> ("+sisaWaktu(p.expiresAt)+")"+(p.suspended?"<br><b>Panel suspend.</b> Perpanjang sebelum "+fmtDate(p.graceEndsAt)+" atau panel dihapus.":"")+'<br><span id="resState">Status: memuat...</span></p>'+
  '<div class="row"><a class="btn" href="'+esc(p.domain)+'" target="_blank" rel="noopener">Buka Panel</a><button class="btn white" type="button" onclick="power(\'start\')">Start</button><button class="btn white" type="button" onclick="power(\'restart\')">Restart</button><button class="btn pink" type="button" onclick="power(\'stop\')">Stop</button></div>'+
+ '<div class="row"><button class="btn" type="button" onclick="extendPanel()">Perpanjang '+p.extendDays+' Hari — '+p.extendCost+' Token</button></div>'+
  '<div class="row"><button class="btn white" type="button" onclick="resetPassword()">Reset Password</button><button class="btn dark" type="button" onclick="deletePanel()">Hapus Panel</button></div>';
  loadResources();
 }
@@ -133,7 +202,7 @@ async function loadResources(){
 async function load(){
  try{
   state=await api("/api/panelfree/status");
-  renderSpecs();renderEggs();renderPanel();
+  renderSpecs();renderToken();renderEggs();renderPanel();
   const warn=$("warn");
   if(!state.configured){warn.innerHTML="Panel Free belum aktif.<small>Creator belum isi apikey/domain di Panel Owner. Nanti balik lagi ya.</small>";warn.classList.add("show")}
   else if(!state.enabled){warn.innerHTML="Panel Free lagi ditutup creator.<small>Coba lagi nanti ya.</small>";warn.classList.add("show")}
@@ -154,7 +223,7 @@ $("createBtn").onclick=async()=>{
   await load();
   $("secretCard").scrollIntoView({behavior:"smooth"});
  }catch(err){toast(err.message)}
- finally{btn.disabled=false;btn.textContent="BUAT PANEL FREE — Rp0"}
+ finally{btn.disabled=false;renderSpecs()}
 };
 async function power(signal){
  try{const r=await api("/api/panelfree/power",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({signal:signal})});toast(r.message);setTimeout(loadResources,2500)}
@@ -173,7 +242,22 @@ async function deletePanel(){
  try{const r=await api("/api/panelfree/delete",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"});toast(r.message);$("secretCard").style.display="none";await load()}
  catch(err){toast(err.message)}
 }
-load();
+async function claimReferral(){
+ const params=new URLSearchParams(location.search);
+ let code=params.get("ref")||"";
+ if(!code){
+  const match=document.cookie.match(/(?:^|; )pf_ref=([^;]+)/);
+  if(match)code=decodeURIComponent(match[1]);
+ }
+ if(!code)return;
+ try{
+  const r=await api("/api/panelfree/referral",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code:code})});
+  toast(r.message);
+ }catch{}
+ document.cookie="pf_ref=; Max-Age=0; Path=/; SameSite=Lax";
+ if(params.get("ref"))history.replaceState(null,"","/panelfree");
+}
+(async()=>{await claimReferral();await load()})();
 </script>
 </body>
 </html>

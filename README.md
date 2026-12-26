@@ -43,6 +43,7 @@ Setup pemilik: buat OAuth Client ID tipe Web application di Google Cloud Console
 | GET | `/search/spotify?query=&limit=10` | Cari lagu Spotify (judul, artis, album, thumbnail, preview, link) atau info track/album/artist dari link open.spotify.com di `query`/`url` (credit Rin imup) |
 | GET | `/search/templateviral?query=&category=all\|capcut\|alight-motion&limit=30&details=1` | Cari template CapCut / preset Alight Motion publik Template Viral: id, judul, kategori, url, editUrl, cover, preview, deskripsi opsional (credit Rin imup) |
 | GET | `/search/auralys?mode=search\|detail\|lyric&query=` | Auralys: search YouTube Music + Kugou, detail metadata + format/url audio sementara bila upstream memberi, lyric LRCLIB/lrc.red |
+| GET | `/search/pinterest?action=search\|download&query=&url=&type=all\|image\|video&limit=10` | Pinterest: action search cari pin gambar/video (judul, gambar, downloadUrl, pinner, board, bookmark halaman berikutnya), action download ambil link media asli dari URL/ID pin (credit Rin imup) |
 | GET | `/download/tiktok?url=` | Download video TikTok tanpa watermark (FHD/HD/SD), foto slide, dan audio |
 | GET | `/tools/amfinder?url=` | Cari preset Alight Motion dari link TikTok/YouTube |
 | GET | `/tools/tempmail?action=create\|inbox\|mail\|domains` | Email sementara ReyCode, satu endpoint pakai action |
@@ -171,6 +172,7 @@ Buka `http://localhost:2006/docs`. Host, port, dan baseUrl diatur di `config.js`
 - `scrape/spotify.js` — Spotify search + info track/album/artist (credit Rin imup)
 - `scrape/templateviral.js` — template CapCut / preset Alight Motion publik Template Viral (credit Rin imup)
 - `scrape/auralys.js` — search/detail/lyric lagu YouTube Music + Kugou + LRCLIB
+- `scrape/pinterest.js` — Pinterest search pin + download media dari URL/ID pin (credit Rin imup)
 - `scrape/lyricsmotion.js` — mesin Lyrics Motion (credit Jeselynn, recode Kyuu)
 
 Supported By Muse • By ReyCodeDGTL

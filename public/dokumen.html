@@ -746,7 +746,7 @@ header{position:sticky;top:0;z-index:60;background:#fff3d6!important;backdrop-fi
 <h3>YouTube Musik</h3><p class="desc">Audio MP3 128kbps</p><div class="endpoint-row"><code>/download/ytmusik?url=</code><span class="method">GET</span><button class="try" onclick="openYtMusSheet()">▶ TRY</button></div><button class="copyendpoint" onclick="copyCardEndpoint(this,'/download/ytmusik?url=')">📋 Copy Endpoint</button>
 </article>
 
-<div class="cat-sec blue" id="cat-search" data-cathead="search"><span class="ic">◆</span><h2>Search</h2><span class="count">4 endpoint</span></div>
+<div class="cat-sec blue" id="cat-search" data-cathead="search"><span class="ic">◆</span><h2>Search</h2><span class="count">5 endpoint</span></div>
 <article class="card" data-cat="search" data-name="youtube search ytsearch cari video yt query">
 <h3>YouTube Search</h3><p class="desc">Cari video, channel + thumbnail</p><div class="endpoint-row"><code>/search/ytsearch?query=&limit=10</code><span class="method">GET</span><button class="try" onclick="openYtSearchSheet()">▶ TRY</button></div><button class="copyendpoint" onclick="copyCardEndpoint(this,'/search/ytsearch?query=&limit=10')">📋 Copy Endpoint</button>
 </article>
@@ -761,6 +761,10 @@ header{position:sticky;top:0;z-index:60;background:#fff3d6!important;backdrop-fi
 
 <article class="card" data-cat="search" data-name="auralys lagu musik youtube music kugou lirik lyric search">
 <h3>Auralys</h3><p class="desc">Cari lagu, detail audio, dan lirik</p><div class="endpoint-row"><code>/search/auralys?mode=search&query=</code><span class="method">GET</span><button class="try" onclick="openAuralysSheet()">▶ TRY</button></div><button class="copyendpoint" onclick="copyCardEndpoint(this,'/search/auralys?mode=search&query=')">📋 Copy Endpoint</button>
+</article>
+
+<article class="card" data-cat="search" data-name="pinterest pin search download gambar video foto">
+<h3>Pinterest</h3><p class="desc">Cari pin + download gambar/video</p><div class="endpoint-row"><code>/search/pinterest?action=search&query=</code><span class="method">GET</span><button class="try" onclick="openPinterestSheet()">▶ TRY</button></div><button class="copyendpoint" onclick="copyCardEndpoint(this,'/search/pinterest?action=search&query=&type=all&limit=10')">📋 Copy Endpoint</button>
 </article>
 
 <div class="cat-sec blue" id="cat-tools" data-cathead="tools"><span class="ic">◆</span><h2>Tools</h2><span class="count">5 endpoint</span></div>
@@ -971,7 +975,7 @@ header{position:sticky;top:0;z-index:60;background:#fff3d6!important;backdrop-fi
 </section>
 <h4>Kategori</h4>
 <a class="menu-item" href="#cat-download" onclick="closeDrawer()"><span class="ic">📁</span><b>Download</b><span class="count">4 endpoint</span></a>
-<a class="menu-item" href="#cat-search" onclick="closeDrawer()"><span class="ic">🔎</span><b>Search</b><span class="count">4 endpoint</span></a>
+<a class="menu-item" href="#cat-search" onclick="closeDrawer()"><span class="ic">🔎</span><b>Search</b><span class="count">5 endpoint</span></a>
 <a class="menu-item" href="#cat-tools" onclick="closeDrawer()"><span class="ic">🧰</span><b>Tools</b><span class="count">5 endpoint</span></a>
 <a class="menu-item" href="#cat-aiimage" onclick="closeDrawer()"><span class="ic">✨</span><b>AI Image</b><span class="count">2 endpoint</span></a>
 <a class="menu-item" href="#cat-canvas" onclick="closeDrawer()"><span class="ic">🎨</span><b>Canvas</b><span class="count">13 endpoint</span></a>
@@ -1221,6 +1225,28 @@ header{position:sticky;top:0;z-index:60;background:#fff3d6!important;backdrop-fi
 <pre class="hidden" id="auralysResult"></pre>
 <div class="tabs"><button class="tab on" data-auralystab="curl" onclick="setAuralysTab('curl',this)">cURL</button><button class="tab" data-auralystab="node" onclick="setAuralysTab('node',this)">Node.js</button><button class="tab" data-auralystab="fetch" onclick="setAuralysTab('fetch',this)">JavaScript</button><button class="tab" data-auralystab="python" onclick="setAuralysTab('python',this)">Python</button><button class="copybtn" onclick="copyAuralysCode(this)">Salin</button></div>
 <pre id="auralysCodeOut"></pre>
+</div>
+</div>
+
+<div class="overlay" id="pinterestOverlay" onclick="if(event.target===this)closePinterestSheet()">
+<div class="sheet">
+<div class="grab"></div>
+<div class="sheet-head"><span class="method">GET</span><span class="path">/search/<em>pinterest</em></span><button class="close" onclick="closePinterestSheet()">✕</button></div>
+<h3><u>Parameter</u> Request</h3>
+<table><tr><th class="y">Parameter</th><th class="b">Contoh</th><th class="p">Wajib</th></tr><tr><td><code>action</code></td><td>search / download</td><td><span class="opt">Opsional</span></td></tr><tr><td><code>query</code></td><td>cat</td><td><span class="req">Wajib*</span></td></tr><tr><td><code>url</code></td><td>link / ID pin</td><td><span class="req">Wajib*</span></td></tr><tr><td><code>type</code></td><td>all / image / video</td><td><span class="opt">Opsional</span></td></tr><tr><td><code>limit</code></td><td>10</td><td><span class="opt">Opsional</span></td></tr><tr><td><code>bookmark</code></td><td>next dari search</td><td><span class="opt">Opsional</span></td></tr></table>
+<label class="flabel" for="pinterestQuery">Query / Link Pin *</label>
+<input class="field" id="pinterestQuery" placeholder="cat">
+<label class="flabel">Action</label>
+<div style="display:flex;gap:9px;flex-wrap:wrap"><button type="button" class="cattab on" data-pinterestopt="search" onclick="setPinterestOpt('search',this)">Search</button><button type="button" class="cattab" data-pinterestopt="download" onclick="setPinterestOpt('download',this)">Download</button></div>
+<label class="flabel">Tipe (Search)</label>
+<div style="display:flex;gap:9px;flex-wrap:wrap"><button type="button" class="cattab on" data-pinteresttype="all" onclick="setPinterestType('all',this)">Semua</button><button type="button" class="cattab" data-pinteresttype="image" onclick="setPinterestType('image',this)">Gambar</button><button type="button" class="cattab" data-pinteresttype="video" onclick="setPinterestType('video',this)">Video</button></div>
+<p class="hint">Search: isi kata kunci, hasil pin sudah berisi downloadUrl. Download: isi link/ID pin Pinterest buat ambil link media aslinya. Credit Rin imup.</p>
+<div class="sheet-actions"><button class="reset" onclick="resetPinterestSheet()">↻ Reset</button><button class="send" id="pinterestSendBtn" onclick="sendPinterestRequest()">✈ Submit Query</button></div>
+<div class="copyrow"><button onclick="copyPinterestEndpoint(this)">📋 Copy Endpoint</button><button onclick="copyPinterestJson(this)">📋 Salin Response</button></div>
+<p class="resp-note">⚡ Response JSON • Pakai API Key</p>
+<pre class="hidden" id="pinterestResult"></pre>
+<div class="tabs"><button class="tab on" data-pinteresttab="curl" onclick="setPinterestTab('curl',this)">cURL</button><button class="tab" data-pinteresttab="node" onclick="setPinterestTab('node',this)">Node.js</button><button class="tab" data-pinteresttab="fetch" onclick="setPinterestTab('fetch',this)">JavaScript</button><button class="tab" data-pinteresttab="python" onclick="setPinterestTab('python',this)">Python</button><button class="copybtn" onclick="copyPinterestCode(this)">Salin</button></div>
+<pre id="pinterestCodeOut"></pre>
 </div>
 </div>
 
@@ -3445,6 +3471,25 @@ function sendAuralysRequest(){var r=document.getElementById('auralysResult');var
 document.getElementById('auralysQuery').addEventListener('input',renderAuralysCode);
 renderAuralysCode();
 
+var pinterestTab='curl';
+var pinterestOpt='search';
+var pinterestType='all';
+function pinterestEndpointUrl(){var q=document.getElementById('pinterestQuery').value.trim();if(pinterestOpt==='download')return withApiKey(location.origin+'/search/pinterest?action=download&url='+encodeURIComponent(q||'https://www.pinterest.com/pin/96053404547907945/'));return withApiKey(location.origin+'/search/pinterest?action=search&query='+encodeURIComponent(q||'cat')+'&type='+pinterestType+'&limit=10');}
+function pinterestCodeText(){var url=pinterestEndpointUrl();if(pinterestTab==='curl')return 'curl "'+url+'"';if(pinterestTab==='python')return 'import requests\n\ndata = requests.get("'+url+'").json()\nprint(data["result"])';return 'const res = await fetch("'+url+'");\nconst data = await res.json();\nconsole.log(data.result);';}
+function renderPinterestCode(){var el=document.getElementById('pinterestCodeOut');if(el)el.textContent=pinterestCodeText();}
+function setPinterestOpt(v,btn){pinterestOpt=v;document.querySelectorAll('[data-pinterestopt]').forEach(function(t){t.classList.toggle('on',t.getAttribute('data-pinterestopt')===v)});document.getElementById('pinterestQuery').placeholder=v==='download'?'https://www.pinterest.com/pin/96053404547907945/':'cat';renderPinterestCode();}
+function setPinterestType(v,btn){pinterestType=v;document.querySelectorAll('[data-pinteresttype]').forEach(function(t){t.classList.toggle('on',t.getAttribute('data-pinteresttype')===v)});renderPinterestCode();}
+function setPinterestTab(v,btn){pinterestTab=v;document.querySelectorAll('[data-pinteresttab]').forEach(function(t){t.classList.toggle('on',t.getAttribute('data-pinteresttab')===v)});renderPinterestCode();}
+function copyPinterestCode(btn){copyText(pinterestCodeText(),btn,'Salin');}
+function copyPinterestEndpoint(btn){copyText(pinterestEndpointUrl(),btn,'📋 Copy Endpoint');}
+function copyPinterestJson(btn){copyText(document.getElementById('pinterestResult').textContent||'',btn,'📋 Salin Response');}
+function openPinterestSheet(){document.getElementById('pinterestOverlay').classList.add('open');document.body.style.overflow='hidden';renderPinterestCode();}
+function closePinterestSheet(){document.getElementById('pinterestOverlay').classList.remove('open');document.body.style.overflow='';}
+function resetPinterestSheet(){document.getElementById('pinterestQuery').value='';var r=document.getElementById('pinterestResult');r.classList.add('hidden');r.textContent='';renderPinterestCode();}
+function sendPinterestRequest(){var r=document.getElementById('pinterestResult');var btn=document.getElementById('pinterestSendBtn');r.classList.remove('hidden');btn.disabled=true;btn.textContent='Mengambil...';startConsoleProgress(r,'Mengambil data Pinterest...');apiFetch(pinterestEndpointUrl()).then(function(res){return parseApiJson(res)}).then(function(data){r.textContent=JSON.stringify(data,null,2);renderPinterestCode();}).catch(function(e){r.textContent=JSON.stringify({status:false,creator:'ReyCode',message:'Gagal menghubungi server, coba lagi sebentar lagi yaa.'},null,2);}).finally(function(){btn.disabled=false;btn.textContent='✈ Submit Query';});}
+document.getElementById('pinterestQuery').addEventListener('input',renderPinterestCode);
+renderPinterestCode();
+
 
 
 renderCode();
@@ -5499,6 +5544,7 @@ showPageView();
   '/search/spotify':['Spotify Search','Cari lagu / info track, album, artist','/search/spotify?query=&limit=10'],
   '/search/templateviral':['Template Viral','Cari template CapCut / preset Alight Motion','/search/templateviral?category=all&limit=30'],
   '/search/auralys':['Auralys','Cari lagu, detail audio, dan lirik','/search/auralys?mode=search&query='],
+  '/search/pinterest':['Pinterest','Cari pin + download gambar/video','/search/pinterest?action=search&query=&type=all&limit=10'],
   '/tools/amfinder':['AM Finder','Cari preset dari TikTok / YouTube','/tools/amfinder?url='],
   '/tools/tempmail':['TempMail','Email sementara + cek inbox','/tools/tempmail?action='],
   '/tools/hd':['HD Gambar','Upload gambar jadi HD 2x / 4x','POST /tools/hd'],

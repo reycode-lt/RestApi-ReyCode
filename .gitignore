@@ -4,3 +4,4 @@ package-lock.json
 database/
 .env
 scrape/posterlagu-cache/
+scrape/memehamburger-cache/

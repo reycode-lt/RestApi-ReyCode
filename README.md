@@ -54,6 +54,8 @@ Setup pemilik: buat OAuth Client ID tipe Web application di Google Cloud Console
 | GET | `/canvas/lyricdev?judul=&start=&end=` | Video lirik gaya code editor, response JSON + URL video |
 | GET | `/canvas/lyricdev/:id` | Status render lyricdev |
 | GET | `/canvas/cardisplay?text=` | Gambar teks di layar display mobil, response JSON + URL gambar PNG |
+| GET | `/canvas/camqc?text=` | Cam QC: quote di layar LCD Canon digicam retro 736x927, `text` opsional (kosong = bawaan, baris pisah `\|`/enter/`\n`, maks 12 baris), credit Napoleon-Fibonacci (font consola) + Ditzzx-vibecoder (template mentahan.png), response JSON + URL gambar PNG 24 jam |
+| GET | `/canvas/tvqc?text=` | TV QC: quote di layar TV CRT retro 736x981, `text` opsional (kosong = bawaan, baris pisah `\|`/enter/`\n`, maks 12 baris), credit google/fonts (Jersey 20), response JSON + URL gambar PNG 24 jam |
 | GET | `/canvas/fakeff?mode=&nama1=&nama2=&lobby=` | Gambar lobby Free Fire palsu (solo/duo/squad4/squad5), response JSON + URL gambar PNG |
 | POST | `/canvas/nanobanana` | NanoBanana AI (kategori AI Image): form-data `prompt`, `mode` text2img/editimg, `file` upload untuk editimg, `model`, `aspectRatio`, `quality`, response JSON + URL gambar |
 | POST | `/ai/imgtoimg` | Img to Img (kategori AI Image): form-data `file` foto upload + `prompt` wajib, edit foto pakai AI, response JSON + URL gambar, hasil 24 jam |
@@ -152,6 +154,8 @@ Buka `http://localhost:2006/docs`. Host, port, dan baseUrl diatur di `config.js`
 - `scrape/lyricdev.js` — antrean render lyricdev
 - `scrape/imgtoimg.js` — AI Image img to img (upload foto + prompt, hasil di `results/imgtoimg/`, 24 jam)
 - `scrape/cardisplay.js` — canvas car display
+- `scrape/camqc.js` — canvas Cam QC Canon digicam LCD (credit Napoleon-Fibonacci + Ditzzx-vibecoder, template/font CDN jsDelivr diunduh sekali ke `scrape/assets/`, hasil di `results/camqc/`, 24 jam)
+- `scrape/tvqc.js` — canvas TV QC CRT (credit google/fonts Jersey 20, font CDN jsDelivr diunduh sekali ke `scrape/fonts/`, hasil di `results/tvqc/`, 24 jam)
 - `scrape/fakeff.js` — canvas fake FF lobby
 - `scrape/stalkroblox.js` — stalk Roblox dari API resmi publik Roblox
 - `scrape/stalkml.js` — stalk Mobile Legends dari validasi publik GoPay Games

@@ -17,15 +17,16 @@ const plans = {
   vip: { name: "VIP", quota: 10000, maxKeys: 10, custom: true, price: 20000, period: "bulan" }
 };
 const usersFile = path.join(__dirname, "database", "users.json");
-let db = { users: [], grants: [], orders: [], limitGrants: [], ownerAudit: [], dailyStats: {} };
+let db = { users: [], grants: [], orders: [], limitGrants: [], ownerAudit: [], dailyStats: {}, coupons: [] };
 try {
-  db = JSON.parse(fs.readFileSync(usersFile, "utf8")) || { users: [], grants: [], orders: [], limitGrants: [], ownerAudit: [], dailyStats: {} };
+  db = JSON.parse(fs.readFileSync(usersFile, "utf8")) || { users: [], grants: [], orders: [], limitGrants: [], ownerAudit: [], dailyStats: {}, coupons: [] };
   if (!Array.isArray(db.users)) db.users = [];
   if (!Array.isArray(db.grants)) db.grants = [];
   if (!Array.isArray(db.orders)) db.orders = [];
   if (!Array.isArray(db.limitGrants)) db.limitGrants = [];
   if (!Array.isArray(db.ownerAudit)) db.ownerAudit = [];
   if (!db.dailyStats || typeof db.dailyStats !== "object" || Array.isArray(db.dailyStats)) db.dailyStats = {};
+  if (!Array.isArray(db.coupons)) db.coupons = [];
 } catch {}
 function saveDb() {
   fs.mkdirSync(path.dirname(usersFile), { recursive: true });
@@ -99,6 +100,99 @@ function planDaysPrice(plan, days) {
 function checkoutPricing() {
   return { limitPer1000: 50, limitStep: 50, limitMax: 5000, durationMinDays: 7, durationMaxDays: 90, premiumMonthly: plans.premium.price, vipMonthly: plans.vip.price };
 }
+
+const couponDefs = [
+  { code: "KAMI-DARI-REYCODE-MENGUCAPKAN-SELAMAT-MALAM-TAHUN-BARU", discountPercent: 100, quota: 7, planOnly: null, label: "Diskon 100% semua produk" },
+  { code: "REYCODE-DGTL-MENGUCAPKAN-SELAMAT-MALAM-TAHUN-BARU", discountPercent: 30, quota: 20, planOnly: "premium", label: "Diskon 30% khusus Premium" }
+];
+const couponCheckHits = new Map();
+function normalizeCouponCode(value) {
+  return String(value || "").trim().toUpperCase().replace(/\s+/g, "");
+}
+function releaseExpiredCoupons() {
+  if (!Array.isArray(db.coupons)) db.coupons = [];
+  const now = Date.now();
+  let changed = false;
+  for (const entry of db.coupons) {
+    if (entry.status === "reserved" && entry.expiresAt && Date.parse(entry.expiresAt) <= now) {
+      entry.status = "released";
+      entry.releasedAt = new Date().toISOString();
+      entry.releaseReason = "expired";
+      const order = (db.orders || []).find((item) => item.id === entry.orderId);
+      if (order && !order.appliedAt && order.status === "pending") order.status = "expired";
+      changed = true;
+    }
+  }
+  if (changed) saveDb();
+  return changed;
+}
+function couponUsedCount(code) {
+  return (db.coupons || []).filter((entry) => entry.code === code && (entry.status === "redeemed" || entry.status === "reserved")).length;
+}
+function couponQuote(user, rawCode, limit, plan, days, amount) {
+  const code = normalizeCouponCode(rawCode);
+  if (!code) return { coupon: null };
+  const def = couponDefs.find((item) => item.code === code);
+  if (!def) return { error: "Kode kupon tidak ditemukan. Cek lagi tulisannya yaa.", code: 400 };
+  if (def.planOnly && plan !== def.planOnly) return { error: "Kupon ini khusus buat paket Premium. Pilih paket Premium dulu yaa, kupon ini tidak bisa buat VIP atau beli limit saja.", code: 400 };
+  releaseExpiredCoupons();
+  const mine = (db.coupons || []).find((entry) => entry.code === code && entry.userId === user.id && (entry.status === "redeemed" || entry.status === "reserved"));
+  if (mine && mine.status === "redeemed") return { error: "Kupon ini sudah pernah kamu pakai. Satu akun cuma bisa pakai satu kali yaa.", code: 400 };
+  if (mine && mine.status === "reserved") return { error: "Kupon ini lagi kamu pakai di order yang belum dibayar. Selesaikan atau tunggu QRIS-nya kedaluwarsa dulu yaa.", code: 400 };
+  const used = couponUsedCount(code);
+  if (used >= def.quota) return { error: "Kuota kupon ini sudah habis, yang tercepat sudah ambil semua. Coba kupon lain atau beli harga normal yaa.", code: 400 };
+  const base = def.planOnly ? planDaysPrice(plan, days) : amount;
+  const discountAmount = Math.min(amount, Math.round(base * def.discountPercent / 100));
+  const finalAmount = Math.max(0, amount - discountAmount);
+  return { coupon: { code: def.code, label: def.label, discountPercent: def.discountPercent, quota: def.quota, quotaLeft: Math.max(0, def.quota - used), originalAmount: amount, discountAmount, finalAmount } };
+}
+function reserveCoupon(user, quote, orderId) {
+  const entry = { code: quote.code, userId: user.id, email: String(user.email || "").toLowerCase(), status: "reserved", orderId: orderId || null, discountPercent: quote.discountPercent, originalAmount: quote.originalAmount, discountAmount: quote.discountAmount, finalAmount: quote.finalAmount, reservedAt: new Date().toISOString(), expiresAt: new Date(Date.now() + 10 * 60000).toISOString(), redeemedAt: null, releasedAt: null, releaseReason: null };
+  db.coupons.push(entry);
+  saveDb();
+  return entry;
+}
+function releaseCouponEntry(entry, reason) {
+  if (!entry || entry.status !== "reserved") return false;
+  entry.status = "released";
+  entry.releasedAt = new Date().toISOString();
+  entry.releaseReason = reason || "released";
+  saveDb();
+  return true;
+}
+function redeemCouponForOrder(order) {
+  if (!order || !order.couponCode) return false;
+  const entry = (db.coupons || []).find((item) => item.code === order.couponCode && item.userId === order.userId && item.orderId === order.id && item.status !== "redeemed");
+  if (!entry) return false;
+  entry.status = "redeemed";
+  entry.redeemedAt = new Date().toISOString();
+  entry.releasedAt = null;
+  entry.releaseReason = null;
+  return true;
+}
+function checkoutSelection(user, body) {
+  const limit = Number(body.limit || 0);
+  const plan = body.plan ? String(body.plan).trim().toLowerCase() : null;
+  const days = plan ? Number(body.days || 30) : 0;
+  if (!Number.isInteger(limit) || limit < 0 || limit > 5000 || limit % 50 !== 0) return { error: "Limit harus kelipatan 50, maksimal 5.000. Rp1.000 dapat 50 limit.", code: 400 };
+  if (plan && !["premium", "vip"].includes(plan)) return { error: "Paket harus Premium atau VIP.", code: 400 };
+  if (plan && (!Number.isInteger(days) || days < 7 || days > 90)) return { error: "Durasi paket harus 7-90 hari.", code: 400 };
+  if (!limit && !plan) return { error: "Pilih tambah limit atau paket Premium/VIP dulu yaa.", code: 400 };
+  if (plan && isOwnerEmail(user.email)) return { error: "Akun owner sudah VIP selamanya, beli limit saja yaa.", code: 400 };
+  if (plan === "premium" && user.plan === "vip" && user.planExpiresAt && Date.parse(user.planExpiresAt) > Date.now()) return { error: "VIP kamu masih aktif, tidak perlu turun ke Premium. Pilih VIP buat perpanjang.", code: 400 };
+  const amount = limitPrice(limit) + planDaysPrice(plan, days);
+  if (amount < 1000) return { error: "Total pembayaran minimal Rp1.000.", code: 400 };
+  return { limit, plan, days, amount };
+}
+function couponRateLimited(user) {
+  const now = Date.now();
+  const key = String(user.id);
+  const hits = (couponCheckHits.get(key) || []).filter((time) => now - time < 60000);
+  hits.push(now);
+  couponCheckHits.set(key, hits);
+  if (couponCheckHits.size > 5000) couponCheckHits.clear();
+  return hits.length > 15;
+}
 async function meldapayRequest(endpoint, params) {
   const apikey = String(process.env.MELDAPAY_APIKEY || "").trim();
   if (!apikey) throw new Error("Pembayaran MeldaPay belum dipasang pemilik situs. Isi MELDAPAY_APIKEY di file .env server REST API lalu restart.");
@@ -111,7 +205,7 @@ async function meldapayRequest(endpoint, params) {
   return json;
 }
 function publicOrder(order) {
-  return { id: order.id, limit: order.limit, plan: order.plan, planName: order.plan ? plans[order.plan].name : null, days: order.days, amount: order.amount, fee: order.fee || 0, total: order.total || order.amount, status: order.status, invoiceId: order.invoiceId, qrisImage: order.qrisImage || "", qrString: order.qrString || "", paymentLink: order.paymentLink || "", expiredAt: order.expiredAt || null, createdAt: order.createdAt, paidAt: order.paidAt || null, appliedAt: order.appliedAt || null };
+  return { id: order.id, limit: order.limit, plan: order.plan, planName: order.plan ? plans[order.plan].name : null, days: order.days, amount: order.amount, originalAmount: order.originalAmount === undefined ? order.amount : order.originalAmount, discountAmount: order.discountAmount || 0, finalAmount: order.finalAmount === undefined ? order.amount : order.finalAmount, couponCode: order.couponCode || null, couponDiscountPercent: order.couponDiscountPercent || 0, paymentMethod: order.paymentMethod || "meldapay", fee: order.fee || 0, total: order.total === undefined || order.total === null ? order.amount : order.total, status: order.status, invoiceId: order.invoiceId || null, qrisImage: order.qrisImage || "", qrString: order.qrString || "", paymentLink: order.paymentLink || "", expiredAt: order.expiredAt || null, createdAt: order.createdAt, paidAt: order.paidAt || null, appliedAt: order.appliedAt || null };
 }
 function applyPaidOrder(order) {
   if (!order || order.appliedAt) return false;
@@ -126,7 +220,7 @@ function applyPaidOrder(order) {
     const startedAt = sameActive ? existing.startedAt : new Date().toISOString();
     const expiresAt = new Date(base.getTime() + order.days * 86400000).toISOString();
     db.grants = (db.grants || []).filter((item) => item.email !== String(user.email || "").toLowerCase());
-    db.grants.push({ email: String(user.email || "").toLowerCase(), plan: order.plan, days: order.days, startedAt, expiresAt, updatedAt: new Date().toISOString(), source: "meldapay", orderId: order.id });
+    db.grants.push({ email: String(user.email || "").toLowerCase(), plan: order.plan, days: order.days, startedAt, expiresAt, updatedAt: new Date().toISOString(), source: order.couponCode && Number(order.finalAmount || 0) === 0 ? "coupon" : order.couponCode ? "meldapay+coupon" : "meldapay", orderId: order.id });
     user.plan = order.plan;
     user.planStartedAt = startedAt;
     user.planExpiresAt = expiresAt;
@@ -134,18 +228,31 @@ function applyPaidOrder(order) {
   order.status = "paid";
   order.paidAt = order.paidAt || new Date().toISOString();
   order.appliedAt = new Date().toISOString();
+  redeemCouponForOrder(order);
   saveDb();
   return true;
 }
 async function refreshOrder(order) {
   if (!order || order.appliedAt || order.status === "paid") return order;
+  if (!order.invoiceId) return order;
   const data = await meldapayRequest("/invoice/status", { invoice_id: order.invoiceId });
   order.status = String(data.status || order.status || "pending").toLowerCase();
   if (data.total) order.total = Number(data.total);
   if (data.fee !== undefined) order.fee = Number(data.fee || 0);
   if (data.expired_at) order.expiredAt = data.expired_at;
   if (order.status === "paid") applyPaidOrder(order);
-  else saveDb();
+  else {
+    if (order.status === "pending" && order.expiredAt && Date.parse(order.expiredAt) <= Date.now()) order.status = "expired";
+    if (["expired", "failed", "cancelled", "canceled", "cancel"].includes(order.status)) {
+      const entry = (db.coupons || []).find((item) => item.orderId === order.id && item.status === "reserved");
+      if (entry) {
+        entry.status = "released";
+        entry.releasedAt = new Date().toISOString();
+        entry.releaseReason = order.status;
+      }
+    }
+    saveDb();
+  }
   return order;
 }
 function googleConfigured() {
@@ -428,31 +535,61 @@ async function handle(req, res, url, sendJSON, ok, fail) {
     return ok(res, publicUser(user));
   }
 
+  if (url.pathname === "/api/coupon/check" && req.method === "POST") {
+    const user = sessionUser(req);
+    if (!user) return fail(res, 401, "Login Google dulu yaa, biar kuponnya bisa dicek buat akun kamu.");
+    normalizeUser(user);
+    if (couponRateLimited(user)) return fail(res, 429, "Terlalu sering cek kupon, tunggu sebentar lagi yaa.");
+    const body = await readBody(req);
+    const selection = checkoutSelection(user, body);
+    if (selection.error) return fail(res, selection.code, selection.error);
+    const rawCode = body.couponCode || body.coupon || body.kodeKupon || "";
+    if (!normalizeCouponCode(rawCode)) return fail(res, 400, "Isi kode kuponnya dulu yaa.");
+    const quote = couponQuote(user, rawCode, selection.limit, selection.plan, selection.days, selection.amount);
+    if (quote.error) return fail(res, quote.code, quote.error);
+    return ok(res, { coupon: quote.coupon, message: quote.coupon.label + " berhasil dipakai. Sisa kuota kupon ini " + quote.coupon.quotaLeft + " lagi, buruan checkout yaa." });
+  }
   if (url.pathname === "/api/checkout" && req.method === "POST") {
     const user = sessionUser(req);
     if (!user) return fail(res, 401, "Login Google dulu yaa, biar limit dan paketnya masuk ke akun kamu.");
     normalizeUser(user);
     const body = await readBody(req);
-    const limit = Number(body.limit || 0);
-    const plan = body.plan ? String(body.plan).trim().toLowerCase() : null;
-    const days = plan ? Number(body.days || 30) : 0;
-    if (!Number.isInteger(limit) || limit < 0 || limit > 5000 || limit % 50 !== 0) return fail(res, 400, "Limit harus kelipatan 50, maksimal 5.000. Rp1.000 dapat 50 limit.");
-    if (plan && !["premium", "vip"].includes(plan)) return fail(res, 400, "Paket harus Premium atau VIP.");
-    if (plan && (!Number.isInteger(days) || days < 7 || days > 90)) return fail(res, 400, "Durasi paket harus 7-90 hari.");
-    if (!limit && !plan) return fail(res, 400, "Pilih tambah limit atau paket Premium/VIP dulu yaa.");
-    if (plan && isOwnerEmail(user.email)) return fail(res, 400, "Akun owner sudah VIP selamanya, beli limit saja yaa.");
-    if (plan === "premium" && user.plan === "vip" && user.planExpiresAt && Date.parse(user.planExpiresAt) > Date.now()) return fail(res, 400, "VIP kamu masih aktif, tidak perlu turun ke Premium. Pilih VIP buat perpanjang.");
-    const amount = limitPrice(limit) + planDaysPrice(plan, days);
-    if (amount < 1000) return fail(res, 400, "Total pembayaran minimal Rp1.000.");
+    const selection = checkoutSelection(user, body);
+    if (selection.error) return fail(res, selection.code, selection.error);
+    const { limit, plan, days, amount } = selection;
+    const quote = couponQuote(user, body.couponCode || body.coupon || body.kodeKupon || "", limit, plan, days, amount);
+    if (quote.error) return fail(res, quote.code, quote.error);
+    const coupon = quote.coupon;
+    const finalAmount = coupon ? coupon.finalAmount : amount;
+    if (finalAmount > 0 && finalAmount < 1000) return fail(res, 400, "Total setelah diskon di bawah Rp1.000, tambah limit atau durasinya dulu yaa.");
+    const orderId = "RC" + Date.now().toString(36).toUpperCase() + randomString(6).toUpperCase();
+    if (coupon && finalAmount === 0) {
+      const entry = reserveCoupon(user, coupon, orderId);
+      entry.status = "redeemed";
+      entry.redeemedAt = new Date().toISOString();
+      entry.expiresAt = null;
+      const order = { id: orderId, userId: user.id, email: user.email, limit, plan, days, amount, originalAmount: amount, discountAmount: coupon.discountAmount, finalAmount: 0, couponCode: coupon.code, couponDiscountPercent: coupon.discountPercent, paymentMethod: "coupon", fee: 0, total: 0, invoiceId: null, qrisImage: "", qrString: "", paymentLink: "", expiredAt: null, status: "pending", createdAt: new Date().toISOString(), paidAt: null, appliedAt: null };
+      db.orders.push(order);
+      if (db.orders.length > 1000) db.orders = db.orders.slice(-1000);
+      applyPaidOrder(order);
+      return ok(res, { order: publicOrder(order), user: publicUser(user), pricing: checkoutPricing(), message: "Kupon diskon 100% berhasil, limit/paket langsung masuk tanpa QRIS." });
+    }
+    let reservation = null;
+    if (coupon) reservation = reserveCoupon(user, coupon, orderId);
     try {
-      const invoice = await meldapayRequest("/invoice", { amount });
-      if (!invoice.success && !invoice.invoice_id) return fail(res, 502, "MeldaPay gagal membuat invoice, coba lagi sebentar lagi.");
-      const order = { id: "RC" + Date.now().toString(36).toUpperCase() + randomString(6).toUpperCase(), userId: user.id, email: user.email, limit, plan, days, amount, fee: Number(invoice.fee || 0), total: Number(invoice.total || amount), invoiceId: invoice.invoice_id, qrisImage: invoice.qris_image || "", qrString: invoice.qr_string || "", paymentLink: invoice.payment_link || "", expiredAt: invoice.expired_at || null, status: "pending", createdAt: new Date().toISOString(), paidAt: null, appliedAt: null };
+      const invoice = await meldapayRequest("/invoice", { amount: finalAmount });
+      if (!invoice.success && !invoice.invoice_id) {
+        releaseCouponEntry(reservation, "invoice-failed");
+        return fail(res, 502, "MeldaPay gagal membuat invoice, coba lagi sebentar lagi.");
+      }
+      const order = { id: orderId, userId: user.id, email: user.email, limit, plan, days, amount, originalAmount: amount, discountAmount: coupon ? coupon.discountAmount : 0, finalAmount, couponCode: coupon ? coupon.code : null, couponDiscountPercent: coupon ? coupon.discountPercent : 0, paymentMethod: "meldapay", fee: Number(invoice.fee || 0), total: Number(invoice.total || finalAmount), invoiceId: invoice.invoice_id, qrisImage: invoice.qris_image || "", qrString: invoice.qr_string || "", paymentLink: invoice.payment_link || "", expiredAt: invoice.expired_at || null, status: "pending", createdAt: new Date().toISOString(), paidAt: null, appliedAt: null };
+      if (reservation) reservation.expiresAt = invoice.expired_at && !Number.isNaN(Date.parse(invoice.expired_at)) ? new Date(invoice.expired_at).toISOString() : new Date(Date.now() + 30 * 60000).toISOString();
       db.orders.push(order);
       if (db.orders.length > 1000) db.orders = db.orders.slice(-1000);
       saveDb();
       return ok(res, { order: publicOrder(order), user: publicUser(user), pricing: checkoutPricing() });
     } catch (error) {
+      releaseCouponEntry(reservation, "invoice-failed");
       return fail(res, meldapayConfigured() ? 502 : 503, error.message || "Pembayaran MeldaPay lagi gangguan.");
     }
   }
@@ -899,4 +1036,4 @@ function getSubdomainHistory(userId) {
   if (!user || !Array.isArray(user.subdomainHistory)) return [];
   return user.subdomainHistory.slice(0, 50);
 }
-module.exports = { handle, sessionUser, addInstallHistory, getInstallHistory, addSubdomainHistory, getSubdomainHistory, requireApiKey, chargeApiKey, refundApiKey, googleConfigured, meldapayConfigured, checkoutPricing, plans, isOwnerEmail };
+module.exports = { handle, sessionUser, couponQuote, releaseExpiredCoupons, couponDefs, addInstallHistory, getInstallHistory, addSubdomainHistory, getSubdomainHistory, requireApiKey, chargeApiKey, refundApiKey, googleConfigured, meldapayConfigured, checkoutPricing, plans, isOwnerEmail };

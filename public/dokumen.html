@@ -426,6 +426,18 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 .buy-now{width:100%;border:3px solid var(--ink);border-radius:16px;background:var(--yellow);box-shadow:5px 5px 0 var(--ink);padding:15px;font:inherit;font-size:19px;font-weight:950;letter-spacing:.02em;cursor:pointer;color:var(--ink)}
 .buy-now small{display:block;font-size:11px;font-weight:850;margin-top:2px}
 .buy-now:disabled{opacity:.55;cursor:wait}
+.coupon-row{display:grid;grid-template-columns:1fr auto;gap:9px;align-items:stretch}
+.coupon-input{font:inherit;font-weight:850;text-transform:uppercase;background:#fff;border:2.5px solid var(--ink);border-radius:13px;padding:12px;min-width:0;color:var(--ink);box-shadow:3px 3px 0 var(--pink)}
+.coupon-input::placeholder{text-transform:none;color:#8a7f68;font-weight:750}
+.coupon-btn{font:inherit;font-weight:950;background:var(--yellow);border:2.5px solid var(--ink);border-radius:13px;padding:12px 16px;cursor:pointer;box-shadow:3px 3px 0 var(--ink);color:var(--ink)}
+.coupon-btn:disabled{opacity:.55;cursor:wait}
+.coupon-msg{display:none;margin-top:11px;border:2.5px solid var(--ink);border-radius:13px;padding:11px 12px;font-size:13px;font-weight:800;line-height:1.45}
+.coupon-msg.show{display:block}
+.coupon-msg.ok{background:#d9fbe7;box-shadow:3px 3px 0 var(--green)}
+.coupon-msg.err{background:#ffe1e8;box-shadow:3px 3px 0 var(--pink)}
+.coupon-msg .coupon-remove{margin-top:8px;font:inherit;font-size:12px;font-weight:950;background:#fff;border:2px solid var(--ink);border-radius:999px;padding:5px 11px;cursor:pointer}
+.buy-total .line.discount{color:#7dffb0}
+@media(max-width:560px){.coupon-row{grid-template-columns:1fr}.coupon-btn{width:100%}}
 .qrbox{display:none;text-align:center}
 .qrbox.show{display:block}
 .qrbox img{width:min(280px,82vw);aspect-ratio:1;object-fit:contain;background:#fff;border:2.5px solid var(--ink);border-radius:16px;padding:10px}
@@ -926,7 +938,11 @@ header{position:sticky;top:0;z-index:60;background:#fff3d6!important;backdrop-fi
 <div class="stepper"><button type="button" onclick="stepDays(-1)" aria-label="Kurangi hari">−</button><output><span id="daysOut">30</span> <small>HARI</small></output><button type="button" onclick="stepDays(1)" aria-label="Tambah hari">+</button></div>
 <input id="daysRange" type="range" min="7" max="90" step="1" value="30" oninput="setBuyDays(Number(this.value))" aria-label="Durasi paket">
 <div class="buy-row"><span>7</span><span>90</span></div></div></section>
-<section class="buy-total"><div class="line"><span id="sumLimit">50 Limit API</span><b id="sumLimitPrice">Rp1.000</b></div><div class="line"><span id="sumPlan">Tanpa paket</span><b id="sumPlanPrice">Rp0</b></div><div class="grand"><div><b>TOTAL BAYAR</b><div style="font-size:11px;color:#ddd">Sudah termasuk semua biaya</div></div><strong id="sumTotal">Rp1.000</strong></div></section>
+<section class="buy-card"><div class="buy-title"><div><h2>🎟️ Kode Kupon</h2><p>Punya kode promo Tahun Baru? Tempel di sini!</p></div><span class="pop" style="position:static;margin-left:auto">KUOTA TERBATAS</span></div>
+<div class="coupon-row"><input class="coupon-input" id="couponInput" placeholder="Masukkan kode kupon" maxlength="90" autocomplete="off" autocapitalize="characters" spellcheck="false" oninput="couponInputChanged()"><button class="coupon-btn" id="couponCheckBtn" type="button" onclick="checkCoupon()">CEK KUPON</button></div>
+<div class="coupon-msg" id="couponMsg" role="status"></div>
+<p class="hint">Satu akun cuma bisa pakai satu kali per kode. Kuota global terbatas buat yang tercepat, kupon terkunci selama QRIS belum dibayar dan lepas lagi kalau QRIS kedaluwarsa.</p></section>
+<section class="buy-total"><div class="line"><span id="sumLimit">50 Limit API</span><b id="sumLimitPrice">Rp1.000</b></div><div class="line"><span id="sumPlan">Tanpa paket</span><b id="sumPlanPrice">Rp0</b></div><div class="line discount" id="sumCouponRow" style="display:none"><span id="sumCoupon">Diskon kupon</span><b id="sumCouponPrice">-Rp0</b></div><div class="grand"><div><b>TOTAL BAYAR</b><div style="font-size:11px;color:#ddd">Sudah termasuk semua biaya</div></div><strong id="sumTotal">Rp1.000</strong></div></section>
 <button class="buy-now" id="buyNow" type="button" onclick="checkoutNow()">BELI SEKARANG ⚡ →<small>🔒 Pembayaran aman via MeldaPay QRIS</small></button>
 <p class="hint" style="text-align:center">Premium Rp7rb/bln • VIP Rp20rb/bln • durasi bisa diedit 7-90 hari, harga menyesuaikan otomatis.</p>
 </div>
@@ -5583,7 +5599,7 @@ renderStalkMlCode();
 
 setupApiKeyFields();
 
-var buyState={limit:50,planOn:false,plan:'premium',days:30,orderId:null,poll:null};
+var buyState={limit:50,planOn:false,plan:'premium',days:30,orderId:null,poll:null,coupon:null};
 function rupiah(n){return 'Rp'+Number(n||0).toLocaleString('id-ID');}
 function buyLimitPrice(limit){return Math.round(Number(limit||0)/50)*1000;}
 function buyPlanPrice(){if(!buyState.planOn)return 0;var monthly=buyState.plan==='vip'?20000:7000;return Math.ceil(monthly*buyState.days/30/500)*500;}
@@ -5608,13 +5624,21 @@ function renderBuy(){
  document.getElementById('sumLimitPrice').textContent=rupiah(buyLimitPrice(buyState.limit));
  document.getElementById('sumPlan').textContent=buyState.planOn?(buyState.plan==='vip'?'VIP ':'Premium ')+buyState.days+' Hari':'Tanpa paket';
  document.getElementById('sumPlanPrice').textContent=rupiah(buyPlanPrice());
- document.getElementById('sumTotal').textContent=rupiah(buyLimitPrice(buyState.limit)+buyPlanPrice());
+ var subtotal=buyLimitPrice(buyState.limit)+buyPlanPrice();
+ var discount=buyState.coupon?buyState.coupon.discountAmount:0;
+ document.getElementById('sumCouponRow').style.display=buyState.coupon?'flex':'none';
+ if(buyState.coupon){document.getElementById('sumCoupon').textContent='Kupon diskon '+buyState.coupon.discountPercent+'%';document.getElementById('sumCouponPrice').textContent='-'+rupiah(discount);}
+ document.getElementById('sumTotal').textContent=rupiah(Math.max(0,subtotal-discount));
+ var buyBtn=document.getElementById('buyNow');
+ if(buyState.coupon&&buyState.coupon.finalAmount===0){buyBtn.firstChild.textContent='AMBIL GRATIS 🎉 →';buyBtn.querySelector('small').textContent='Diskon 100% • tanpa QRIS, langsung masuk';}
+ else if(buyState.coupon){buyBtn.firstChild.textContent='BELI SEKARANG ⚡ →';buyBtn.querySelector('small').textContent='Harga sudah didiskon kupon • QRIS MeldaPay';}
+ else{buyBtn.firstChild.textContent='BELI SEKARANG ⚡ →';buyBtn.querySelector('small').textContent='🔒 Pembayaran aman via MeldaPay QRIS';}
 }
-function setBuyLimit(v){buyState.limit=Math.max(0,Math.min(5000,Math.round(Number(v||0)/50)*50));renderBuy();}
+function setBuyLimit(v){var next=Math.max(0,Math.min(5000,Math.round(Number(v||0)/50)*50));if(next!==buyState.limit)invalidateCoupon();buyState.limit=next;renderBuy();}
 function stepLimit(d){setBuyLimit(buyState.limit+d);}
-function togglePlan(){buyState.planOn=!buyState.planOn;renderBuy();}
-function setBuyPlan(p){buyState.plan=p;buyState.planOn=true;renderBuy();}
-function setBuyDays(d){buyState.days=Math.max(7,Math.min(90,Math.round(Number(d||30))));renderBuy();}
+function togglePlan(){invalidateCoupon();buyState.planOn=!buyState.planOn;renderBuy();}
+function setBuyPlan(p){if(p!==buyState.plan||!buyState.planOn)invalidateCoupon();buyState.plan=p;buyState.planOn=true;renderBuy();}
+function setBuyDays(d){var next=Math.max(7,Math.min(90,Math.round(Number(d||30))));if(next!==buyState.days)invalidateCoupon();buyState.days=next;renderBuy();}
 function stepDays(d){setBuyDays(buyState.days+d);}
 function renderBuyAccount(user){
  var dash=document.getElementById('dashExtra');
@@ -5629,25 +5653,74 @@ function renderBuyAccount(user){
  if(dash)dash.textContent='Saldo tambahan '+Number(user.extraLimit||0).toLocaleString('id-ID')+' • Rp1.000 = 50 limit';
  if(currentMe&&currentMe.meldapayConfigured===false)document.getElementById('meldaStatus').textContent='MeldaPay belum dipasang pemilik situs: isi MELDAPAY_APIKEY di .env server REST API lalu restart.';
 }
+
+function couponMessage(text,okBox){
+ var box=document.getElementById('couponMsg');
+ box.className='coupon-msg show '+(okBox?'ok':'err');
+ box.innerHTML='';
+ var span=document.createElement('span');span.textContent=text;box.appendChild(span);
+ if(okBox){var b=document.createElement('button');b.type='button';b.className='coupon-remove';b.textContent='Hapus kupon';b.onclick=function(){removeCoupon();};box.appendChild(document.createElement('br'));box.appendChild(b);}
+}
+function invalidateCoupon(){
+ if(!buyState.coupon)return;
+ buyState.coupon=null;
+ couponMessage('Pilihan limit/paket berubah, cek kuponnya lagi yaa biar diskonnya pas.',false);
+}
+function removeCoupon(){
+ buyState.coupon=null;
+ document.getElementById('couponInput').value='';
+ var box=document.getElementById('couponMsg');box.className='coupon-msg';box.innerHTML='';
+ renderBuy();
+}
+function couponInputChanged(){
+ if(buyState.coupon&&document.getElementById('couponInput').value.trim().toUpperCase()!==buyState.coupon.code)invalidateCoupon();
+}
+async function checkCoupon(){
+ if(!currentMe||!currentMe.loggedIn){toast('Login Google dulu yaa');location.href='/auth/google';return false;}
+ var code=document.getElementById('couponInput').value.trim().toUpperCase();
+ if(!code){couponMessage('Isi kode kuponnya dulu yaa.',false);return false;}
+ if(!buyState.limit&&!buyState.planOn){couponMessage('Pilih limit atau paket dulu yaa, baru cek kupon.',false);return false;}
+ var btn=document.getElementById('couponCheckBtn');btn.disabled=true;btn.textContent='MENGECEK...';
+ try{
+  var res=await fetch('/api/coupon/check',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({couponCode:code,limit:buyState.limit,plan:buyState.planOn?buyState.plan:null,days:buyState.days})});
+  var data=await res.json().catch(function(){return{};});
+  if(!res.ok||data.status===false)throw new Error(data.message||'Kupon tidak bisa dipakai');
+  buyState.coupon=data.result.coupon;
+  document.getElementById('couponInput').value=buyState.coupon.code;
+  couponMessage('🎉 '+buyState.coupon.label+' kepakai! Potongan '+rupiah(buyState.coupon.discountAmount)+', total bayar '+rupiah(buyState.coupon.finalAmount)+'. Sisa kuota kupon ini '+buyState.coupon.quotaLeft+' lagi.',true);
+  renderBuy();
+  return true;
+ }catch(e){
+  buyState.coupon=null;
+  couponMessage(e.message||'Kupon tidak bisa dipakai',false);
+  renderBuy();
+  return false;
+ }finally{btn.disabled=false;btn.textContent='CEK KUPON';}
+}
 async function checkoutNow(){
  if(!currentMe||!currentMe.loggedIn){toast('Login Google dulu yaa');location.href='/auth/google';return;}
  if(!buyState.limit&&!buyState.planOn){toast('Pilih limit atau paket dulu yaa');return;}
- var btn=document.getElementById('buyNow');btn.disabled=true;btn.firstChild.textContent='MEMBUAT QRIS... ';
+ var code=document.getElementById('couponInput').value.trim();
+ if(code&&!buyState.coupon){var couponOk=await checkCoupon();if(!couponOk)return;}
+ var btn=document.getElementById('buyNow');btn.disabled=true;btn.firstChild.textContent=buyState.coupon&&buyState.coupon.finalAmount===0?'MEMPROSES... ':'MEMBUAT QRIS... ';
  try{
-  var res=await fetch('/api/checkout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({limit:buyState.limit,plan:buyState.planOn?buyState.plan:null,days:buyState.days})});
+  var res=await fetch('/api/checkout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({limit:buyState.limit,plan:buyState.planOn?buyState.plan:null,days:buyState.days,couponCode:buyState.coupon?buyState.coupon.code:''})});
   var data=await res.json().catch(function(){return{};});
   if(!res.ok||data.status===false)throw new Error(data.message||'Gagal membuat QRIS');
-  showOrder(data.result.order);toast('QRIS siap, scan yaa');
- }catch(e){toast(e.message||'Pembayaran lagi gangguan');}
- btn.disabled=false;btn.firstChild.textContent='BELI SEKARANG ⚡ →';
+  showOrder(data.result.order);
+  if(data.result.order.status==='paid'){toast('Berhasil! Limit/paket langsung masuk 🎉');await loadMe();}
+  else toast('QRIS siap, scan yaa');
+ }catch(e){toast(e.message||'Pembayaran lagi gangguan');if(buyState.coupon)couponMessage(e.message||'Pembayaran lagi gangguan',false);}
+ btn.disabled=false;renderBuy();
 }
 function showOrder(order){
  buyState.orderId=order.id;
  var box=document.getElementById('qrBox');box.classList.add('show');
  var img=document.getElementById('qrImage');
  if(order.qrisImage){img.src=order.qrisImage;img.style.display='';}else img.style.display='none';
- document.getElementById('qrTitle').textContent='Scan QRIS '+rupiah(order.total||order.amount);
- document.getElementById('qrHint').textContent='Order '+order.id+' • status '+order.status+(order.expiredAt?' • berlaku s/d '+new Date(order.expiredAt).toLocaleString('id-ID'):'')+' • otomatis masuk setelah dibayar';
+ var freeOrder=order.status==='paid'&&!order.qrisImage;
+ document.getElementById('qrTitle').textContent=freeOrder?'🎉 Berhasil, sudah masuk!':'Scan QRIS '+rupiah(order.total===0?0:(order.total||order.amount));
+ document.getElementById('qrHint').textContent='Order '+order.id+' • status '+order.status+(order.discountAmount?' • diskon kupon -'+rupiah(order.discountAmount):'')+(order.expiredAt?' • berlaku s/d '+new Date(order.expiredAt).toLocaleString('id-ID'):'')+(freeOrder?' • limit/paket sudah masuk ke akun kamu ✓':' • otomatis masuk setelah dibayar');
  var link=document.getElementById('payLink');link.href=order.paymentLink||'#';link.style.display=order.paymentLink?'':'none';
  box.scrollIntoView({behavior:'smooth',block:'center'});
  if(buyState.poll)clearInterval(buyState.poll);
@@ -5662,6 +5735,7 @@ async function checkOrder(manual){
   var order=data.result.order;
   document.getElementById('qrHint').textContent='Order '+order.id+' • status '+order.status+(order.appliedAt?' • sudah masuk ke akun kamu ✓':' • menunggu pembayaran...');
   if(order.status==='paid'){clearInterval(buyState.poll);toast('Pembayaran berhasil, limit/paket sudah masuk ✓');await loadMe();}
+  else if(order.status==='expired'){clearInterval(buyState.poll);document.getElementById('qrHint').textContent='Order '+order.id+' • QRIS kedaluwarsa, kupon sudah dilepas dan bisa dicoba lagi.';toast('QRIS kedaluwarsa, bikin order baru yaa');}
   else if(manual)toast('Belum terbayar, scan QRIS-nya yaa');
  }catch(e){if(manual)toast(e.message||'Status belum terbaca');}
 }

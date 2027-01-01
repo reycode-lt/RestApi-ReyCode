@@ -71,15 +71,16 @@ function wrapLine(line) {
 function renderPixelText(lines) {
   loadFont();
   const count = lines.length;
-  const glyphHeights = [240, 210, 185, 122, 108, 94, 84, 76];
+  const glyphHeights = [240, 210, 185, 122, 122, 122, 122, 122];
   const targetH = glyphHeights[Math.min(count, 8) - 1];
   const lineH = Math.round(targetH * 1.21);
-  const mask = createCanvas(WIDTH, HEIGHT);
+  const totalH = lineH * count;
+  const height = count <= 4 ? HEIGHT : totalH + 758;
+  const mask = createCanvas(WIDTH, height);
   const mctx = mask.getContext("2d");
   mctx.fillStyle = "#000";
-  mctx.fillRect(0, 0, WIDTH, HEIGHT);
-  const totalH = lineH * count;
-  const yStart = Math.floor((HEIGHT - totalH) / 2);
+  mctx.fillRect(0, 0, WIDTH, height);
+  const yStart = Math.floor((height - totalH) / 2);
   const fontSize = 260;
   for (let i = 0; i < count; i++) {
     const probe = createCanvas(Math.max(1200, lines[i].length * 180 + 80), 420);
@@ -106,8 +107,7 @@ function renderPixelText(lines) {
     if (maxX < 0) continue;
     const boxW = maxX - minX + 1;
     const boxH = maxY - minY + 1;
-    const naturalW = boxW * targetH / boxH;
-    const drawW = Math.round(Math.min(TARGET_W, naturalW * 1.55));
+    const drawW = TARGET_W;
     const drawH = targetH;
     const x = Math.floor((WIDTH - drawW) / 2);
     const y = yStart + i * lineH + Math.floor((lineH - drawH) / 2);
@@ -116,17 +116,17 @@ function renderPixelText(lines) {
   const cell = 7;
   const step = 8;
   const smallW = Math.floor(WIDTH / step);
-  const smallH = Math.floor(HEIGHT / step);
+  const smallH = Math.floor(height / step);
   const small = createCanvas(smallW, smallH);
   const sctx = small.getContext("2d");
   sctx.drawImage(mask, 0, 0, smallW, smallH);
   const sdata = sctx.getImageData(0, 0, smallW, smallH).data;
   const grid = new Uint8Array(smallW * smallH);
   for (let i = 0; i < smallW * smallH; i++) grid[i] = sdata[i * 4] > 64 ? 1 : 0;
-  const out = createCanvas(WIDTH, HEIGHT);
+  const out = createCanvas(WIDTH, height);
   const octx = out.getContext("2d");
   octx.fillStyle = "#000";
-  octx.fillRect(0, 0, WIDTH, HEIGHT);
+  octx.fillRect(0, 0, WIDTH, height);
   const rand = mulberry32(20270101);
   for (let gy = 0; gy < smallH; gy++) {
     for (let gx = 0; gx < smallW; gx++) {

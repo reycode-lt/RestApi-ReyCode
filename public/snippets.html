@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Snippets — ReyCode</title>
+<meta name="description" content="Snippet Node.js dan JavaScript ReyCode, siap pakai. Cari, salin, tempel ke bot atau API kamu.">
+<link rel="icon" href="/favicon.svg">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:#fff6e3;color:#1c1c1c;padding-bottom:96px}
+header{position:sticky;top:0;z-index:20;background:#fff6e3;border-bottom:3px solid #1c1c1c;padding:14px 18px;display:flex;align-items:center;gap:12px}
+.logo{width:42px;height:42px;background:#ffd93d;border:3px solid #1c1c1c;border-radius:12px;box-shadow:3px 3px 0 #1c1c1c;display:grid;place-items:center;font-weight:900;font-size:20px;text-decoration:none;color:#1c1c1c}
+header h1{font-size:19px;line-height:1.1}
+header small{color:#6b5d43;font-weight:600}
+.burger{margin-left:auto;width:42px;height:42px;background:#fff;border:3px solid #1c1c1c;border-radius:12px;box-shadow:3px 3px 0 #1c1c1c;font-size:20px;font-weight:900;display:grid;place-items:center;text-decoration:none;color:#1c1c1c}
+main{max-width:560px;margin:0 auto;padding:18px 16px}
+.hero{background:#7ec8ff;border:3px solid #1c1c1c;border-radius:20px;box-shadow:6px 6px 0 #1c1c1c;padding:22px 20px}
+.hero .tag{display:inline-block;background:#fff;border:2.5px solid #1c1c1c;border-radius:999px;padding:3px 12px;font-weight:800;font-size:12px;box-shadow:2px 2px 0 #1c1c1c}
+.hero h2{font-size:28px;line-height:1.15;margin:12px 0 8px}
+.hero p{font-weight:600;color:#173a52}
+.hero .row{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+.btn{border:3px solid #1c1c1c;border-radius:14px;box-shadow:4px 4px 0 #1c1c1c;padding:11px 16px;font-weight:900;font-size:14px;background:#ffd93d;cursor:pointer;text-decoration:none;color:#1c1c1c;display:inline-block;text-align:center;font-family:inherit}
+.btn.white{background:#fff}.btn.pink{background:#ff9ecb}.btn:active{transform:translate(2px,2px);box-shadow:2px 2px 0 #1c1c1c}
+.stats{display:flex;gap:10px;margin:16px 0}
+.stat{flex:1;background:#fff;border:3px solid #1c1c1c;border-radius:16px;box-shadow:4px 4px 0 #1c1c1c;padding:12px;text-align:center}
+.stat b{font-size:22px;display:block}.stat span{font-size:12px;font-weight:700;color:#6b5d43}
+.search{display:flex;gap:10px;margin:6px 0 14px}
+.search input{flex:1;border:3px solid #1c1c1c;border-radius:14px;box-shadow:4px 4px 0 #1c1c1c;padding:13px 15px;font-size:15px;font-weight:600;background:#fff;outline:none;min-width:0;font-family:inherit}
+.search select{border:3px solid #1c1c1c;border-radius:14px;box-shadow:4px 4px 0 #1c1c1c;padding:0 10px;font-weight:800;background:#ffe9a8;font-family:inherit}
+.chips{display:flex;gap:9px;overflow-x:auto;padding:4px 2px 14px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:2.5px solid #1c1c1c;border-radius:999px;background:#fff;padding:8px 14px;font-weight:800;font-size:13px;box-shadow:3px 3px 0 #1c1c1c;cursor:pointer;font-family:inherit}
+.chip.on{background:#1c1c1c;color:#ffd93d}
+.chip i{font-style:normal;opacity:.65;font-weight:700}
+.card{background:#fff;border:3px solid #1c1c1c;border-radius:20px;box-shadow:6px 6px 0 #1c1c1c;padding:18px;margin-bottom:18px}
+.card .top{display:flex;align-items:flex-start;gap:10px}
+.card h3{font-size:18px;word-break:break-all}
+.badge{flex:none;border:2.5px solid #1c1c1c;border-radius:999px;padding:2px 10px;font-size:11px;font-weight:900;box-shadow:2px 2px 0 #1c1c1c}
+.b-js{background:#ffd93d}.b-cat{background:#b8f1cc}
+.card p{color:#5c5138;font-weight:600;margin:8px 0 12px;font-size:14px;line-height:1.45}
+pre{background:#1e1e2e;color:#cdd6f4;border:3px solid #1c1c1c;border-radius:14px;padding:13px 14px;font-size:12.5px;line-height:1.55;overflow:hidden;white-space:pre;font-family:ui-monospace,Menlo,Consolas,monospace}
+pre .k{color:#f38ba8}pre .s{color:#a6e3a1}pre .f{color:#89b4fa}pre .c{color:#7f849c}
+.meta{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0;font-size:12px;font-weight:800;color:#6b5d43}
+.meta span{background:#fff6e3;border:2px solid #1c1c1c;border-radius:999px;padding:3px 10px}
+.card .row{display:flex;gap:10px}
+.card .row .btn{flex:1;padding:12px}
+.empty{display:none;text-align:center;font-weight:800;color:#6b5d43;padding:30px 0}
+footer{text-align:center;font-weight:700;color:#6b5d43;padding:10px 0 4px}
+nav{position:fixed;left:12px;right:12px;bottom:14px;max-width:536px;margin:0 auto;background:#fff;border:3px solid #1c1c1c;border-radius:20px;box-shadow:5px 5px 0 #1c1c1c;display:flex;padding:8px;z-index:20}
+nav a{flex:1;text-align:center;text-decoration:none;color:#1c1c1c;font-weight:900;font-size:12px;padding:9px 2px;border-radius:13px}
+nav a.on{background:#ffd93d;border:2.5px solid #1c1c1c}
+#detail{display:none}
+.back{margin-bottom:14px}
+.dhead{background:#ff9ecb;border:3px solid #1c1c1c;border-radius:20px;box-shadow:6px 6px 0 #1c1c1c;padding:20px}
+.dhead h2{font-size:24px;word-break:break-all;margin:10px 0 6px}
+.dhead p{font-weight:600;color:#57203c}
+.dcode{margin-top:18px}
+.dcode pre{overflow-x:auto;font-size:12.5px}
+.ln{color:#585b70;user-select:none}
+#toast{position:fixed;left:50%;bottom:104px;transform:translate(-50%,20px);background:#1c1c1c;color:#ffd93d;font-weight:900;padding:12px 20px;border-radius:14px;border:3px solid #1c1c1c;box-shadow:4px 4px 0 rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:.25s;z-index:30;white-space:nowrap;max-width:92vw;text-overflow:ellipsis;overflow:hidden}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<header>
+  <a class="logo" href="/docs">R</a>
+  <div><h1>Snippets ReyCode</h1><small>restapi.reycode.loc.cc/snippets</small></div>
+  <a class="burger" href="/docs" aria-label="Ke Docs">☰</a>
+</header>
+<main>
+<section id="list">
+  <div class="hero">
+    <span class="tag">✦ SNIPPETS REYCODE</span>
+    <h2>Snippet Node.js &amp; JS, siap pakai.</h2>
+    <p>Kumpulan potongan kode ReyCode. Cari, salin, tempel ke bot atau API kamu. Semua terbuka bebas.</p>
+    <div class="row">
+      <button class="btn" onclick="document.getElementById('q').focus()">Jelajahi Snippet</button>
+      <a class="btn pink" href="/docs">Lihat API Docs</a>
+    </div>
+  </div>
+  <div class="stats">
+    <div class="stat"><b id="statTotal">…</b><span>Snippet</span></div>
+    <div class="stat"><b id="statCat">…</b><span>Kategori</span></div>
+    <div class="stat"><b>Gratis</b><span>Semua Terbuka</span></div>
+  </div>
+  <div class="search">
+    <input id="q" placeholder="Cari snippet atau tag…" oninput="filter()">
+    <select id="sort" onchange="filter()"><option value="newest">Terbaru</option><option value="oldest">Terlama</option><option value="title">Judul A-Z</option></select>
+  </div>
+  <div class="chips" id="chips"></div>
+  <div id="cards"><div class="empty" style="display:block">Memuat snippet…</div></div>
+  <div class="empty" id="empty">Snippet tidak ditemukan 🥺</div>
+  <footer>Dibuat oleh ReyCode — Leader DGTL Comunity</footer>
+</section>
+
+<section id="detail">
+  <a class="btn white back" href="/snippets">← Semua Snippet</a>
+  <div class="dhead">
+    <span class="badge b-js" id="dext">.js</span> <span class="badge b-cat" id="dcat">Canvas</span>
+    <h2 id="dtitle">Memuat…</h2>
+    <p id="ddesc"></p>
+    <div class="meta" style="margin-bottom:0" id="dmeta"></div>
+  </div>
+  <div class="row" style="display:flex;gap:10px;margin-top:16px">
+    <button class="btn" style="flex:1" id="copyBtn">Copy Code</button>
+    <a class="btn white" style="flex:1" id="downloadBtn" href="#">Download</a>
+    <a class="btn pink" style="flex:1" id="rawBtn" href="#" target="_blank" rel="noopener">Raw</a>
+  </div>
+  <div class="dcode"><pre id="dcode"></pre></div>
+  <h3 style="margin:22px 0 12px" id="relatedTitle">Snippet terkait</h3>
+  <div id="related"></div>
+</section>
+</main>
+<nav>
+  <a href="/docs">Beranda</a><a href="/snippets" class="on">Snippets</a><a href="/dashboard">API Key</a><a href="/harga">Beli</a><a href="/profile">Profil</a>
+</nav>
+<div id="toast"></div>
+<script>
+let SNIP=[],cat='Semua',detailCode='';
+function esc(t){return String(t||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function hl(code){
+  let out=esc(code);
+  out=out.replace(/(&quot;[^&]*?&quot;|'[^'\n]*'|`[^`]*`)/g,'<span class="s">$1</span>');
+  out=out.replace(/\b(const|let|var|function|return|await|async|new|if|else|for|while|throw|export|module|require)\b/g,'<span class="k">$1</span>');
+  return out;
+}
+function relTime(iso){
+  const diff=Date.now()-Date.parse(iso);
+  const min=Math.floor(diff/60000);
+  if(min<2)return'Baru saja';
+  if(min<60)return min+' menit lalu';
+  const jam=Math.floor(min/60);
+  if(jam<24)return jam+' jam lalu';
+  const hari=Math.floor(jam/24);
+  if(hari<30)return hari+' hari lalu';
+  return new Date(iso).toLocaleDateString('id-ID',{timeZone:'Asia/Jakarta',day:'numeric',month:'short',year:'numeric'});
+}
+function fmtSize(bytes){
+  if(bytes<1024)return bytes+' B';
+  return (bytes/1024).toLocaleString('id-ID',{maximumFractionDigits:1})+' KB';
+}
+function card(s){
+  return '<article class="card"><div class="top"><h3>'+esc(s.title)+'</h3>'
+  +'<span style="margin-left:auto;display:flex;gap:6px"><span class="badge b-js">'+esc(s.ext)+'</span></span></div>'
+  +'<p>'+esc(s.description)+'</p><pre>'+hl(s.preview)+'</pre>'
+  +'<div class="meta"><span>'+esc(s.category)+'</span><span>'+relTime(s.createdAt)+'</span><span>'+s.lines+' baris</span></div>'
+  +'<div class="row"><button class="btn" onclick="copySnippet(\''+s.slug+'\')">Copy</button>'
+  +'<a class="btn white" href="/snippets/'+s.slug+'">Open →</a></div></article>';
+}
+async function copyText(text){
+  try{await navigator.clipboard.writeText(text);toast('Kode tersalin ✓')}
+  catch{
+    const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);
+    ta.select();document.execCommand('copy');ta.remove();toast('Kode tersalin ✓');
+  }
+}
+async function copySnippet(slug){
+  try{
+    const json=await (await fetch('/api/snippets/'+slug)).json();
+    if(json.status)copyText(json.result.snippet.code);
+    else toast(json.message||'Gagal menyalin');
+  }catch{toast('Gagal menyalin, coba lagi yaa')}
+}
+function filter(){
+  const q=document.getElementById('q').value.toLowerCase();
+  const sort=document.getElementById('sort').value;
+  let list=SNIP.filter(s=>(cat==='Semua'||s.category===cat)&&(s.title+' '+s.description+' '+s.category+' '+(s.tags||[]).join(' ')).toLowerCase().includes(q));
+  if(sort==='oldest')list.sort((a,b)=>Date.parse(a.createdAt)-Date.parse(b.createdAt));
+  else if(sort==='title')list.sort((a,b)=>a.title.localeCompare(b.title));
+  else list.sort((a,b)=>Date.parse(b.createdAt)-Date.parse(a.createdAt));
+  document.getElementById('cards').innerHTML=list.map(card).join('');
+  document.getElementById('empty').style.display=list.length?'none':'block';
+}
+async function loadList(){
+  try{
+    const json=await (await fetch('/api/snippets')).json();
+    if(!json.status)throw new Error(json.message);
+    SNIP=json.result.snippets;
+    document.getElementById('statTotal').textContent=json.result.total;
+    document.getElementById('statCat').textContent=json.result.totalCategories;
+    const cats=['Semua',...Object.keys(json.result.categories).sort()];
+    const chips=document.getElementById('chips');
+    chips.innerHTML='';
+    cats.forEach(c=>{
+      const n=c==='Semua'?json.result.total:json.result.categories[c];
+      const b=document.createElement('button');
+      b.className='chip'+(c===cat?' on':'');
+      b.innerHTML=esc(c)+' <i>'+n+'</i>';
+      b.onclick=()=>{cat=c;[...chips.children].forEach(x=>x.classList.remove('on'));b.classList.add('on');filter()};
+      chips.appendChild(b);
+    });
+    filter();
+  }catch{
+    document.getElementById('cards').innerHTML='<div class="empty" style="display:block">Snippet belum bisa dimuat, refresh yaa 🥺</div>';
+  }
+}
+async function loadDetail(slug){
+  document.getElementById('list').style.display='none';
+  document.getElementById('detail').style.display='block';
+  try{
+    const json=await (await fetch('/api/snippets/'+slug)).json();
+    if(!json.status)throw new Error(json.message);
+    const s=json.result.snippet;
+    detailCode=s.code;
+    document.title=s.title+' — Snippets ReyCode';
+    document.getElementById('dtitle').textContent=s.title;
+    document.getElementById('ddesc').textContent=s.description;
+    document.getElementById('dcat').textContent=s.category;
+    document.getElementById('dext').textContent=s.ext;
+    document.getElementById('dmeta').innerHTML='<span>'+esc(s.language)+'</span><span>'+fmtSize(s.size)+'</span><span>'+s.lines+' baris</span><span>'+relTime(s.createdAt)+'</span>';
+    document.getElementById('downloadBtn').href='/snippets/'+slug+'/download';
+    document.getElementById('rawBtn').href='/snippets/'+slug+'/raw';
+    document.getElementById('dcode').innerHTML=s.code.split('\n').map((l,i)=>'<span class="ln">'+String(i+1).padStart(2,' ')+' </span>'+hl(l)).join('\n');
+    const related=json.result.related;
+    document.getElementById('relatedTitle').textContent='Snippet lain di '+s.category;
+    document.getElementById('related').innerHTML=related.length?related.map(card).join(''):'<div class="empty" style="display:block">Belum ada snippet lain di kategori ini.</div>';
+  }catch{
+    document.getElementById('dtitle').textContent='Snippet tidak ditemukan 🥺';
+    document.getElementById('ddesc').textContent='Mungkin sudah dihapus owner.';
+  }
+}
+document.getElementById('copyBtn').onclick=()=>copyText(detailCode);
+let tt;function toast(m){const e=document.getElementById('toast');e.textContent=m;e.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('show'),1800)}
+const slugMatch=location.pathname.match(/^\/snippets\/([a-z0-9-]+)$/);
+if(slugMatch)loadDetail(slugMatch[1]);else loadList();
+</script>
+</body>
+</html>

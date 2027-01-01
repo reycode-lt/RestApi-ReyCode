@@ -45,6 +45,7 @@ const auth = require("./auth");
 const installpaneljob = require("./scrape/installpaneljob");
 const subdomain = require("./scrape/subdomain");
 const panelfree = require("./scrape/panelfree");
+const snippets = require("./scrape/snippets");
 
 const startTime = Date.now();
 const hits = new Map();
@@ -58,6 +59,7 @@ const riwayatHTML = fs.readFileSync(path.join(__dirname, "public", "riwayat.html
 const installpanelHTML = fs.readFileSync(path.join(__dirname, "public", "installpanel.html"), "utf8");
 const subdomainHTML = fs.readFileSync(path.join(__dirname, "public", "subdomain.html"), "utf8");
 const panelfreeHTML = fs.readFileSync(path.join(__dirname, "public", "panelfree.html"), "utf8");
+const snippetsHTML = fs.readFileSync(path.join(__dirname, "public", "snippets.html"), "utf8");
 const eggDownloads = {
   "/eggs/egg-golang.json": ["public/eggs/egg-golang.json", "application/json"],
   "/eggs/egg-node.js.json": ["public/eggs/egg-node.js.json", "application/json"],
@@ -462,6 +464,17 @@ const server = http.createServer(async (req, res) => {
     }
     if (url.pathname.startsWith("/api/panelfree/")) {
       return panelfree.handle(req, res, url, auth, ok, fail);
+    }
+    if (url.pathname === "/snippets" || /^\/snippets\/[a-z0-9-]+$/.test(url.pathname)) {
+      let snippetsPage = snippetsHTML;
+      try {
+        snippetsPage = fs.readFileSync(path.join(__dirname, "public", "snippets.html"), "utf8");
+      } catch {}
+      res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache" });
+      return res.end(snippetsPage);
+    }
+    if (url.pathname.startsWith("/api/snippets") || url.pathname.startsWith("/api/owner/snippets") || /^\/snippets\/[a-z0-9-]+\/(raw|download)$/.test(url.pathname)) {
+      return snippets.handle(req, res, url, auth, ok, fail);
     }
     if (eggDownloads[url.pathname]) {
       const [rel, type] = eggDownloads[url.pathname];

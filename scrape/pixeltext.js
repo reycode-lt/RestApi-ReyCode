@@ -35,19 +35,45 @@ function parseLines(text) {
   if (!raw) return DEFAULT_LINES.slice();
   const lines = raw.split(/\\n|\r?\n|\|/).map((s) => s.trim().toUpperCase()).filter(Boolean);
   if (!lines.length) return DEFAULT_LINES.slice();
-  if (lines.length > 8 || lines.some((line) => line.length > 40) || raw.length > 240) {
+  if (lines.length > 8 || (lines.length > 1 && lines.some((line) => line.length > 40)) || raw.length > 240) {
     const err = new Error("Parameter text maksimal 8 baris, 40 karakter per baris, 240 karakter total. Pisahkan baris pakai | atau enter.");
     err.statusCode = 400;
     throw err;
   }
+  if (lines.length === 1) return wrapLine(lines[0]);
   return lines;
+}
+
+function wrapLine(line) {
+  const words = line.split(/\s+/).filter(Boolean);
+  if (words.length < 2 || line.length <= 9) return [line];
+  const perLine = line.length <= 24 ? 9 : 12;
+  const count = Math.min(8, words.length, Math.max(2, Math.ceil(line.length / perLine)));
+  const target = Math.ceil(line.length / count);
+  const wrapped = [];
+  let current = "";
+  for (let i = 0; i < words.length; i++) {
+    const word = words[i];
+    const next = current ? current + " " + word : word;
+    const remainingWords = words.length - i - 1;
+    const remainingLines = count - wrapped.length - 1;
+    if (current && next.length > target && remainingWords >= remainingLines) {
+      wrapped.push(current);
+      current = word;
+    } else {
+      current = next;
+    }
+  }
+  if (current) wrapped.push(current);
+  return wrapped.length ? wrapped : [line];
 }
 
 function renderPixelText(lines) {
   loadFont();
   const count = lines.length;
-  const lineH = count <= 4 ? 172 : Math.floor(1100 / count);
-  const targetH = lineH - 22;
+  const lineHeights = [440, 380, 330, 262, 224, 194, 172, 154];
+  const lineH = lineHeights[Math.min(count, 8) - 1];
+  const targetH = lineH - 34;
   const mask = createCanvas(WIDTH, HEIGHT);
   const mctx = mask.getContext("2d");
   mctx.fillStyle = "#000";
@@ -56,7 +82,7 @@ function renderPixelText(lines) {
   const yStart = Math.floor((HEIGHT - totalH) / 2);
   const fontSize = 260;
   for (let i = 0; i < count; i++) {
-    const probe = createCanvas(2400, 420);
+    const probe = createCanvas(Math.max(1200, lines[i].length * 180 + 80), 420);
     const pctx = probe.getContext("2d");
     pctx.font = fontSize + "px \"" + FONT_FAMILY + "\"";
     pctx.fillStyle = "#fff";
@@ -78,11 +104,17 @@ function renderPixelText(lines) {
       }
     }
     if (maxX < 0) continue;
-    const y = yStart + i * lineH + Math.floor((lineH - targetH) / 2);
-    mctx.drawImage(probe, minX, minY, maxX - minX + 1, maxY - minY + 1, SAFE_MARGIN, y, TARGET_W, targetH);
+    const boxW = maxX - minX + 1;
+    const boxH = maxY - minY + 1;
+    const naturalW = boxW * targetH / boxH;
+    const drawW = Math.round(Math.min(TARGET_W, naturalW * 1.45));
+    const drawH = targetH;
+    const x = Math.floor((WIDTH - drawW) / 2);
+    const y = yStart + i * lineH + Math.floor((lineH - drawH) / 2);
+    mctx.drawImage(probe, minX, minY, boxW, boxH, x, y, drawW, drawH);
   }
-  const cell = 7;
-  const step = 9;
+  const cell = 5;
+  const step = 6;
   const smallW = Math.floor(WIDTH / step);
   const smallH = Math.floor(HEIGHT / step);
   const small = createCanvas(smallW, smallH);
@@ -90,7 +122,7 @@ function renderPixelText(lines) {
   sctx.drawImage(mask, 0, 0, smallW, smallH);
   const sdata = sctx.getImageData(0, 0, smallW, smallH).data;
   const grid = new Uint8Array(smallW * smallH);
-  for (let i = 0; i < smallW * smallH; i++) grid[i] = sdata[i * 4] > 88 ? 1 : 0;
+  for (let i = 0; i < smallW * smallH; i++) grid[i] = sdata[i * 4] > 64 ? 1 : 0;
   const out = createCanvas(WIDTH, HEIGHT);
   const octx = out.getContext("2d");
   octx.fillStyle = "#000";

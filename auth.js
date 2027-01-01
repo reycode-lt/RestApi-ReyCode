@@ -90,21 +90,35 @@ function maskedApiKey(key) {
   const suffix = value.length >= 20 ? value.slice(-4) : value.slice(-2);
   return prefix + "••••••" + suffix;
 }
+function encryptApiKey(key) {
+  const iv = crypto.randomBytes(12);
+  const cipher = crypto.createCipheriv("aes-256-gcm", crypto.createHash("sha256").update("reycode-apikey-vault-v1:" + secret).digest(), iv);
+  const data = Buffer.concat([cipher.update(String(key), "utf8"), cipher.final()]);
+  return [iv.toString("base64url"), cipher.getAuthTag().toString("base64url"), data.toString("base64url")].join(".");
+}
+function decryptApiKey(value) {
+  try {
+    const [iv, tag, data] = String(value || "").split(".");
+    const decipher = crypto.createDecipheriv("aes-256-gcm", crypto.createHash("sha256").update("reycode-apikey-vault-v1:" + secret).digest(), Buffer.from(iv, "base64url"));
+    decipher.setAuthTag(Buffer.from(tag, "base64url"));
+    return Buffer.concat([decipher.update(Buffer.from(data, "base64url")), decipher.final()]).toString("utf8");
+  } catch { return ""; }
+}
+function storedApiKey(item) {
+  return item.key || decryptApiKey(item.keyCipher) || "";
+}
 function newKeyItem(key, name, custom, hashed) {
   const item = { id: crypto.randomBytes(8).toString("hex"), name, active: true, custom: Boolean(custom), createdAt: new Date().toISOString(), lastUsed: null };
-  if (hashed) {
-    item.keyHash = hashApiKey(key);
-    item.keyMasked = maskedApiKey(key);
-    item.migratedAt = new Date().toISOString();
-  } else {
-    item.key = key;
-    item.keyMasked = maskedApiKey(key);
-  }
+  item.keyHash = hashApiKey(key);
+  item.keyMasked = maskedApiKey(key);
+  item.keyCipher = encryptApiKey(key);
+  if (hashed) item.migratedAt = new Date().toISOString();
   return item;
 }
 function migrateKeyItem(item, key) {
   item.keyHash = hashApiKey(key);
   item.keyMasked = maskedApiKey(key);
+  item.keyCipher = encryptApiKey(key);
   item.migratedAt = new Date().toISOString();
   delete item.key;
 }
@@ -507,7 +521,7 @@ function publicUser(user, reveal) {
     customKey: plan.custom,
     keys: (user.keys || []).map((item) => {
       const revealed = reveal && reveal.id === item.id ? reveal.key : null;
-      return { id: item.id || null, key: revealed || item.key || item.keyMasked || "••••••", masked: !revealed && !item.key, legacy: Boolean(item.key), revealed: Boolean(revealed), name: item.name, active: item.active !== false, custom: Boolean(item.custom), createdAt: item.createdAt, lastUsed: item.lastUsed || null };
+      const fullKey = revealed || storedApiKey(item); return { id: item.id || null, key: fullKey || item.keyMasked || "••••••", masked: !fullKey, legacy: Boolean(item.key), revealed: Boolean(revealed), name: item.name, active: item.active !== false, custom: Boolean(item.custom), createdAt: item.createdAt, lastUsed: item.lastUsed || null };
     })
   };
 }
@@ -1036,7 +1050,7 @@ async function handle(req, res, url, sendJSON, ok, fail) {
     user.keys.push(item);
     saveDb();
     logAuth("apikey_created", { ip: clientIp(req), account: avatarHash(user).slice(0, 8), key: item.keyMasked, custom: true });
-    return ok(res, { ...publicUser(user, { id: item.id, key }), revealedKey: key, revealedKeyId: item.id, message: "Custom key berhasil dibuat. Copy dan simpan sekarang, key penuh hanya ditampilkan sekali ini." });
+    return ok(res, { ...publicUser(user, { id: item.id, key }), revealedKey: key, revealedKeyId: item.id, message: "Custom key berhasil dibuat. Key-nya tampil di profile kamu." });
   }
   if (url.pathname === "/api/keys" && req.method === "DELETE") {
     const user = sessionUser(req);
@@ -1064,7 +1078,7 @@ async function handle(req, res, url, sendJSON, ok, fail) {
     item.lastUsed = null;
     saveDb();
     logAuth("apikey_regenerated", { ip: clientIp(req), account: avatarHash(user).slice(0, 8), key: item.keyMasked });
-    return ok(res, { ...publicUser(user, { id: item.id, key }), revealedKey: key, revealedKeyId: item.id, message: "API key baru berhasil dibuat. Copy dan simpan sekarang, key penuh hanya ditampilkan sekali ini. Key lama langsung tidak bisa dipakai." });
+    return ok(res, { ...publicUser(user, { id: item.id, key }), revealedKey: key, revealedKeyId: item.id, message: "API key baru berhasil dibuat dan tampil di profile kamu. Key lama langsung tidak bisa dipakai." });
   }
   if (url.pathname === "/api/keys/check") {
     const custom = String(url.searchParams.get("custom") || "").trim().toLowerCase();
@@ -1092,7 +1106,7 @@ function requireApiKey(req, url, charge) {
     return { ok: false, code: 401, message: "API key tidak valid atau nonaktif." };
   }
   const { user, item } = found;
-  if (found.legacy) {
+  if (found.legacy || !item.keyCipher) {
     migrateKeyItem(item, key);
     saveDb();
     logAuth("apikey_migrated_to_hash", { ip: clientIp(req), account: avatarHash(user).slice(0, 8), key: item.keyMasked, source });

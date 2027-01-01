@@ -251,6 +251,8 @@ function decodeSnap(text) {
     for (let j = 0; j < n.length; j++) part = part.replace(new RegExp(n[j], "g"), j);
     result += String.fromCharCode(Number(convert(part, e, 10)) - t);
   }
+  result.kind = kind;
+  if (kind === "highlight" || kind === "story") result.type = kind;
   return result;
 }
 
@@ -315,25 +317,35 @@ async function instagram(raw) {
     err.statusCode = 400;
     throw err;
   }
-  const match = parsed.pathname.match(/\/(?:p|reel|reels|tv)\/([A-Za-z0-9_-]+)/);
-  if (!match) {
-    const err = new Error("URL harus link post, reel, atau tv Instagram.");
+  const highlightMatch = parsed.pathname.match(/\/stories\/highlights\/([0-9]+)/);
+  const storyMatch = parsed.pathname.match(/\/stories\/([A-Za-z0-9._]+)\/([0-9]+)/);
+  const match = parsed.pathname.match(/\/(p|reel|reels|tv)\/([A-Za-z0-9_-]+)/);
+  if (!match && !highlightMatch && !storyMatch) {
+    const err = new Error("URL harus link postingan, reels, sorotan, atau story Instagram.");
     err.statusCode = 400;
     throw err;
   }
-  const shortcode = match[1];
-  const pageUrl = "https://www.instagram.com/p/" + shortcode + "/";
+  const kind = highlightMatch ? "highlight" : storyMatch ? "story" : match[1] === "p" ? "post" : "reel";
+  const shortcode = highlightMatch ? highlightMatch[1] : storyMatch ? storyMatch[2] : match[2];
+  const pageUrl = highlightMatch ? "https://www.instagram.com/stories/highlights/" + shortcode + "/" : storyMatch ? "https://www.instagram.com/stories/" + storyMatch[1] + "/" + shortcode + "/" : "https://www.instagram.com/p/" + shortcode + "/";
   let result = null;
-  try {
-    result = await viaGraphql(shortcode, pageUrl);
-  } catch {}
+  if (kind === "post" || kind === "reel") {
+    try {
+      result = await viaGraphql(shortcode, pageUrl);
+    } catch {}
+  } else {
+    try {
+      const page = await request(pageUrl);
+      result = fromHtml(page.text, shortcode);
+    } catch {}
+  }
   if (!result) {
     try {
       const embed = await request("https://www.instagram.com/p/" + shortcode + "/embed/captioned/");
       result = fromHtml(embed.text, shortcode);
     } catch {}
   }
-  if (!result || !result.video) {
+  if (!result || !result.video || kind === "highlight" || kind === "story") {
     try {
       const media = await viaSnap(raw);
       if (media.length) {
@@ -351,7 +363,7 @@ async function instagram(raw) {
           stats: { likes: 0, comments: 0, views: 0 }
         };
         result = {
-          type: media.length > 1 ? "carousel" : media[0].type,
+          type: kind === "highlight" || kind === "story" ? kind : media.length > 1 ? "carousel" : media[0].type,
           shortcode,
           caption: base.caption || info.caption,
           username: base.username || info.username,
@@ -372,6 +384,8 @@ async function instagram(raw) {
     err.statusCode = 404;
     throw err;
   }
+  result.kind = kind;
+  if (kind === "highlight" || kind === "story") result.type = kind;
   return result;
 }
 

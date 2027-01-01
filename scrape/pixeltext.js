@@ -10,7 +10,7 @@ const RESULT_DIR = path.join(__dirname, "..", "results", "pixeltext");
 const KEEP_MS = 24 * 60 * 60 * 1000;
 const WIDTH = 1080;
 const HEIGHT = 1350;
-const SAFE_MARGIN = 72;
+const SAFE_MARGIN = 132;
 const TARGET_W = WIDTH - SAFE_MARGIN * 2;
 const DEFAULT_LINES = ["SELAYAKNYA", "PEMUDA SAJA", "BERDUIT DAN", "BERSENANG SENANG"];
 const GLITCH = [[0, 229, 255], [255, 0, 200], [255, 40, 40], [255, 220, 0], [40, 120, 255], [0, 255, 140], [255, 120, 0]];
@@ -71,9 +71,9 @@ function wrapLine(line) {
 function renderPixelText(lines) {
   loadFont();
   const count = lines.length;
-  const lineHeights = [440, 380, 330, 262, 224, 194, 172, 154];
+  const lineHeights = [246, 216, 188, 162, 140, 122, 108, 96];
   const lineH = lineHeights[Math.min(count, 8) - 1];
-  const targetH = lineH - 34;
+  const targetH = lineH - 26;
   const mask = createCanvas(WIDTH, HEIGHT);
   const mctx = mask.getContext("2d");
   mctx.fillStyle = "#000";
@@ -107,7 +107,7 @@ function renderPixelText(lines) {
     const boxW = maxX - minX + 1;
     const boxH = maxY - minY + 1;
     const naturalW = boxW * targetH / boxH;
-    const drawW = Math.round(Math.min(TARGET_W, naturalW * 1.45));
+    const drawW = Math.round(Math.min(TARGET_W, naturalW * 1.28));
     const drawH = targetH;
     const x = Math.floor((WIDTH - drawW) / 2);
     const y = yStart + i * lineH + Math.floor((lineH - drawH) / 2);

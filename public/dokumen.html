@@ -2779,9 +2779,9 @@ function renderAccount(){
 }
 async function copyAccountKey(key){try{await navigator.clipboard.writeText(key);toast('API key berhasil dicopy');}catch(e){toast(key);}}
 function useAccountKey(key){setApiKeyValue(key);toast('API key aktif diganti');}
-async function accountAction(url,options,message){var response=await fetch(url,options);var data=await response.json().catch(function(){return {};});if(!response.ok||data.status===false){toast(data.message||'Gagal, coba lagi yaa');return false;}if(data.result&&data.result.revealedKey){revealedApiKey=data.result.revealedKey;currentApiKey=revealedApiKey;}toast((data.result&&data.result.message)||message);await loadMe();return true;}
-async function deleteAccountKey(id,label){if(!confirm('Hapus API key '+label+'?'))return;await accountAction('/api/keys?id='+encodeURIComponent(id),{method:'DELETE'},'API key berhasil dihapus');}
-async function regenerateAccountKey(id){if(!confirm('Ganti API key lama? Key lama langsung tidak bisa dipakai, dan key baru hanya ditampilkan sekali.'))return;await accountAction('/api/keys/regenerate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:id})},'API key berhasil diganti');}
+async function accountAction(url,options,message){var response=await fetch(url,options);var data=await response.json().catch(function(){return {};});if(!response.ok||data.status===false){toast(data.message||'Gagal, coba lagi yaa');return false;}if(data.result&&data.result.revealedKey){revealedApiKey=data.result.revealedKey;currentApiKey=revealedApiKey;}toast((data.result&&data.result.message)||message);await loadMe();if(data.result&&data.result.revealedKey)rcShowKey(data.result.revealedKey);return true;}
+async function deleteAccountKey(id,label){if(!await rcConfirm({title:'Hapus API Key?',text:'API key '+label+' dihapus permanen dan langsung tidak bisa dipakai lagi.',ok:'Ya, Hapus',danger:true}))return;await accountAction('/api/keys?id='+encodeURIComponent(id),{method:'DELETE'},'API key berhasil dihapus');}
+async function regenerateAccountKey(id){if(!await rcConfirm({title:'Ganti API Key Lama?',text:'Key lama langsung tidak bisa dipakai, dan key baru hanya ditampilkan sekali.',ok:'Ya, Ganti Key'}))return;await accountAction('/api/keys/regenerate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:id})},'API key berhasil diganti');}
 async function checkCustomKey(){var custom=document.getElementById('customName').value.trim().toLowerCase();try{var data=(await (await fetch('/api/keys/check?custom='+encodeURIComponent(custom))).json()).result;document.getElementById('customStatus').textContent=data.available?data.key+' tersedia':(data.message||'Sudah dipakai, pilih kata lain.');}catch(e){document.getElementById('customStatus').textContent='Gagal cek, coba lagi yaa.';}}
 async function createCustomKey(){await accountAction('/api/keys',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({custom:document.getElementById('customName').value.trim(),name:'Custom'})},'Custom key berhasil dibuat');}
 function setupApiKeyFields(){
@@ -5932,6 +5932,9 @@ async function checkoutNow(){
  if(!buyState.limit&&!buyState.planOn){toast('Pilih limit atau paket dulu yaa');return;}
  var code=document.getElementById('couponInput').value.trim();
  if(code&&!buyState.coupon){var couponOk=await checkCoupon();if(!couponOk)return;}
+ var totalText=document.getElementById('sumTotal').textContent;
+ var gratis=buyState.coupon&&buyState.coupon.finalAmount===0;
+ if(!await rcConfirm({title:gratis?'Ambil Gratis?':'Buat QRIS Pembayaran?',text:(buyState.limit?buyState.limit.toLocaleString('id-ID')+' Limit API':'')+(buyState.limit&&buyState.planOn?' + ':'')+(buyState.planOn?(buyState.plan==='vip'?'VIP ':'Premium ')+buyState.days+' Hari':'')+(buyState.coupon?' • kupon diskon '+buyState.coupon.discountPercent+'%':'')+' • total bayar '+totalText+(gratis?'. Tanpa QRIS, langsung masuk ke akun kamu.':'. QRIS dibuat setelah ini, limit/paket masuk otomatis setelah dibayar.'),ok:gratis?'Ya, Ambil Gratis':'Ya, Buat QRIS'}))return;
  var btn=document.getElementById('buyNow');btn.disabled=true;btn.firstChild.textContent=buyState.coupon&&buyState.coupon.finalAmount===0?'MEMPROSES... ':'MEMBUAT QRIS... ';
  try{
   var res=await fetch('/api/checkout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({limit:buyState.limit,plan:buyState.planOn?buyState.plan:null,days:buyState.days,couponCode:buyState.coupon?buyState.coupon.code:''})});
@@ -6057,6 +6060,76 @@ showPageView();
   });
  }
 })();
+</script>
+
+<style>
+.rcd-wrap{position:fixed;inset:0;background:rgba(20,16,8,.62);z-index:300;display:none;place-items:end center;padding:14px;padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+.rcd-wrap.show{display:grid}
+.rcd{background:#fffdf4;color:#17130c;border:3px solid #17130c;border-radius:20px;box-shadow:6px 6px 0 #ffd21f,6px 6px 0 3px #17130c;padding:20px;width:100%;max-width:430px;text-align:center;animation:rcdUp .22s ease}
+@keyframes rcdUp{from{transform:translateY(26px);opacity:.4}to{transform:none;opacity:1}}
+.rcd-icon{width:58px;height:58px;margin:0 auto 10px;border:3px solid #17130c;border-radius:50%;background:#ffd21f;display:grid;place-items:center;font-size:27px;font-weight:950;box-shadow:3px 3px 0 #17130c}
+.rcd-icon.danger{background:#ff5d8f;color:#fff}
+.rcd h2{margin:0 0 8px;font-size:23px;line-height:1.2}
+.rcd p{margin:0;color:#554c3a;font-weight:700;line-height:1.55;word-break:break-word}
+.rcd-key{background:#17130c;color:#ffd21f;border:3px solid #17130c;border-radius:14px;padding:13px;font-family:"JetBrains Mono",monospace;font-weight:700;word-break:break-all;margin:14px 0 4px;text-align:left}
+.rcd-row{display:flex;gap:10px;margin-top:18px}
+.rcd-row button{flex:1;border:3px solid #17130c;border-radius:999px;padding:12px 10px;font:inherit;font-weight:950;cursor:pointer;box-shadow:3px 3px 0 #17130c;background:#fff;color:#17130c}
+.rcd-row button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #17130c}
+.rcd-row .rcd-ok{background:#ffd21f}
+.rcd-row .rcd-ok.danger{background:#ff5d8f;color:#fff}
+.rcd-row button:disabled{opacity:.55}
+@media(min-width:640px){.rcd-wrap{place-items:center}}
+</style>
+<script>
+function rcdBuild(){
+ var wrap=document.createElement("div");
+ wrap.className="rcd-wrap";
+ wrap.innerHTML='<div class="rcd" role="dialog" aria-modal="true"><div class="rcd-icon">!</div><h2></h2><p></p><div class="rcd-key" style="display:none"></div><div class="rcd-row"><button type="button" class="rcd-cancel">Batal</button><button type="button" class="rcd-ok">Ya</button></div></div>';
+ document.body.appendChild(wrap);
+ return wrap;
+}
+function rcConfirm(opts){
+ return new Promise(function(resolve){
+  var wrap=rcdBuild();
+  var icon=wrap.querySelector(".rcd-icon");
+  icon.textContent=opts.danger?"✕":"?";
+  if(opts.danger)icon.classList.add("danger");
+  wrap.querySelector("h2").textContent=opts.title||"Yakin?";
+  wrap.querySelector("p").textContent=opts.text||"";
+  var ok=wrap.querySelector(".rcd-ok");
+  ok.textContent=opts.ok||"Ya, Lanjut";
+  if(opts.danger)ok.classList.add("danger");
+  function done(v){wrap.remove();document.removeEventListener("keydown",key);resolve(v);}
+  function key(e){if(e.key==="Escape")done(false);if(e.key==="Enter")done(true);}
+  document.addEventListener("keydown",key);
+  wrap.querySelector(".rcd-cancel").onclick=function(){done(false);};
+  ok.onclick=function(){done(true);};
+  wrap.onclick=function(e){if(e.target===wrap)done(false);};
+  wrap.classList.add("show");
+  ok.focus();
+ });
+}
+function rcShowKey(key,title){
+ return new Promise(function(resolve){
+  var wrap=rcdBuild();
+  wrap.querySelector(".rcd-icon").textContent="✓";
+  wrap.querySelector("h2").textContent=title||"API Key Baru Kamu";
+  wrap.querySelector("p").textContent="Copy dan simpan sekarang yaa. Key penuh hanya ditampilkan sekali ini, setelah ditutup yang tampil hanya versi tersembunyi.";
+  var box=wrap.querySelector(".rcd-key");
+  box.style.display="";box.textContent=key;
+  var cancel=wrap.querySelector(".rcd-cancel");
+  cancel.textContent="Copy Key";
+  var ok=wrap.querySelector(".rcd-ok");
+  ok.textContent="Saya Sudah Simpan";
+  cancel.onclick=async function(){
+   try{await navigator.clipboard.writeText(key);cancel.textContent="Tersalin ✓";}
+   catch(e){var r=document.createRange();r.selectNodeContents(box);var s=getSelection();s.removeAllRanges();s.addRange(r);document.execCommand("copy");cancel.textContent="Tersalin ✓";}
+   if(typeof toast==="function")toast("API key berhasil dicopy");
+  };
+  ok.onclick=function(){wrap.remove();resolve(true);};
+  wrap.classList.add("show");
+ });
+}
 </script>
 </body>
 </html>

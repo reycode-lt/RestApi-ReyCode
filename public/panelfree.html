@@ -209,7 +209,7 @@ async function watchAd(){
 }
 async function extendPanel(){
  const t=state.token||{};
- if(!confirm("Perpanjang Panel Free "+t.extendDays+" hari pakai "+t.extendCost+" Token?"))return;
+ if(!await rcConfirm({title:"Perpanjang Panel Free?",text:"Panel Free diperpanjang "+t.extendDays+" hari pakai "+t.extendCost+" Token.",ok:"Ya, Perpanjang"}))return;
  try{
   const r=await api("/api/panelfree/extend",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"});
   toast(r.message);await load();
@@ -275,7 +275,7 @@ async function power(signal){
  catch(err){toast(err.message)}
 }
 async function resetPassword(){
- if(!confirm("Reset password panel? Password lama tidak bisa dipakai lagi."))return;
+ if(!await rcConfirm({title:"Reset Password Panel?",text:"Password lama langsung tidak bisa dipakai lagi. Password baru ditampilkan sekali, simpan baik-baik yaa.",ok:"Ya, Reset Password"}))return;
  try{
   const r=await api("/api/panelfree/reset-password",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"});
   if(!r.password)throw new Error("Password sudah diganti, tapi tidak terkirim. Reset sekali lagi ya.");
@@ -284,7 +284,7 @@ async function resetPassword(){
  }catch(err){toast(err.message)}
 }
 async function deletePanel(){
- if(!confirm("Hapus Panel Free ini? Server dan file di dalamnya ikut terhapus."))return;
+ if(!await rcConfirm({title:"Hapus Panel Free?",text:"Server dan semua file di dalamnya ikut terhapus permanen dan tidak bisa dikembalikan.",ok:"Ya, Hapus Panel",danger:true}))return;
  try{const r=await api("/api/panelfree/delete",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"});toast(r.message);hideSecret();await load()}
  catch(err){toast(err.message)}
 }
@@ -304,6 +304,76 @@ async function claimReferral(){
  if(params.get("ref"))history.replaceState(null,"","/panelfree");
 }
 (async()=>{await claimReferral();await load()})();
+</script>
+
+<style>
+.rcd-wrap{position:fixed;inset:0;background:rgba(20,16,8,.62);z-index:300;display:none;place-items:end center;padding:14px;padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+.rcd-wrap.show{display:grid}
+.rcd{background:#fffdf4;color:#17130c;border:3px solid #17130c;border-radius:20px;box-shadow:6px 6px 0 #ffd21f,6px 6px 0 3px #17130c;padding:20px;width:100%;max-width:430px;text-align:center;animation:rcdUp .22s ease}
+@keyframes rcdUp{from{transform:translateY(26px);opacity:.4}to{transform:none;opacity:1}}
+.rcd-icon{width:58px;height:58px;margin:0 auto 10px;border:3px solid #17130c;border-radius:50%;background:#ffd21f;display:grid;place-items:center;font-size:27px;font-weight:950;box-shadow:3px 3px 0 #17130c}
+.rcd-icon.danger{background:#ff5d8f;color:#fff}
+.rcd h2{margin:0 0 8px;font-size:23px;line-height:1.2}
+.rcd p{margin:0;color:#554c3a;font-weight:700;line-height:1.55;word-break:break-word}
+.rcd-key{background:#17130c;color:#ffd21f;border:3px solid #17130c;border-radius:14px;padding:13px;font-family:"JetBrains Mono",monospace;font-weight:700;word-break:break-all;margin:14px 0 4px;text-align:left}
+.rcd-row{display:flex;gap:10px;margin-top:18px}
+.rcd-row button{flex:1;border:3px solid #17130c;border-radius:999px;padding:12px 10px;font:inherit;font-weight:950;cursor:pointer;box-shadow:3px 3px 0 #17130c;background:#fff;color:#17130c}
+.rcd-row button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #17130c}
+.rcd-row .rcd-ok{background:#ffd21f}
+.rcd-row .rcd-ok.danger{background:#ff5d8f;color:#fff}
+.rcd-row button:disabled{opacity:.55}
+@media(min-width:640px){.rcd-wrap{place-items:center}}
+</style>
+<script>
+function rcdBuild(){
+ var wrap=document.createElement("div");
+ wrap.className="rcd-wrap";
+ wrap.innerHTML='<div class="rcd" role="dialog" aria-modal="true"><div class="rcd-icon">!</div><h2></h2><p></p><div class="rcd-key" style="display:none"></div><div class="rcd-row"><button type="button" class="rcd-cancel">Batal</button><button type="button" class="rcd-ok">Ya</button></div></div>';
+ document.body.appendChild(wrap);
+ return wrap;
+}
+function rcConfirm(opts){
+ return new Promise(function(resolve){
+  var wrap=rcdBuild();
+  var icon=wrap.querySelector(".rcd-icon");
+  icon.textContent=opts.danger?"✕":"?";
+  if(opts.danger)icon.classList.add("danger");
+  wrap.querySelector("h2").textContent=opts.title||"Yakin?";
+  wrap.querySelector("p").textContent=opts.text||"";
+  var ok=wrap.querySelector(".rcd-ok");
+  ok.textContent=opts.ok||"Ya, Lanjut";
+  if(opts.danger)ok.classList.add("danger");
+  function done(v){wrap.remove();document.removeEventListener("keydown",key);resolve(v);}
+  function key(e){if(e.key==="Escape")done(false);if(e.key==="Enter")done(true);}
+  document.addEventListener("keydown",key);
+  wrap.querySelector(".rcd-cancel").onclick=function(){done(false);};
+  ok.onclick=function(){done(true);};
+  wrap.onclick=function(e){if(e.target===wrap)done(false);};
+  wrap.classList.add("show");
+  ok.focus();
+ });
+}
+function rcShowKey(key,title){
+ return new Promise(function(resolve){
+  var wrap=rcdBuild();
+  wrap.querySelector(".rcd-icon").textContent="✓";
+  wrap.querySelector("h2").textContent=title||"API Key Baru Kamu";
+  wrap.querySelector("p").textContent="Copy dan simpan sekarang yaa. Key penuh hanya ditampilkan sekali ini, setelah ditutup yang tampil hanya versi tersembunyi.";
+  var box=wrap.querySelector(".rcd-key");
+  box.style.display="";box.textContent=key;
+  var cancel=wrap.querySelector(".rcd-cancel");
+  cancel.textContent="Copy Key";
+  var ok=wrap.querySelector(".rcd-ok");
+  ok.textContent="Saya Sudah Simpan";
+  cancel.onclick=async function(){
+   try{await navigator.clipboard.writeText(key);cancel.textContent="Tersalin ✓";}
+   catch(e){var r=document.createRange();r.selectNodeContents(box);var s=getSelection();s.removeAllRanges();s.addRange(r);document.execCommand("copy");cancel.textContent="Tersalin ✓";}
+   if(typeof toast==="function")toast("API key berhasil dicopy");
+  };
+  ok.onclick=function(){wrap.remove();resolve(true);};
+  wrap.classList.add("show");
+ });
+}
 </script>
 </body>
 </html>

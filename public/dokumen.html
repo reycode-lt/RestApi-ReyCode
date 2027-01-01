@@ -740,7 +740,7 @@ header{position:sticky;top:0;z-index:60;background:#fff3d6!important;backdrop-fi
 </nav>
 
 <div id="cards">
-<div class="cat-sec" id="cat-download" data-cathead="download"><span class="ic">◆</span><h2>Download</h2><span class="count">4 endpoint</span></div>
+<div class="cat-sec" id="cat-download" data-cathead="download"><span class="ic">◆</span><h2>Download</h2><span class="count">5 endpoint</span></div>
 <article class="card" data-cat="download" data-name="tiktok download video foto audio">
 <h3>Download TikTok</h3><p class="desc">Video, audio, cover + stats</p><div class="endpoint-row"><code>/download/tiktok?url=</code><span class="method">GET</span><button class="try" onclick="openSheet()">▶ TRY</button></div><button class="copyendpoint" onclick="copyCardEndpoint(this,'/download/tiktok?url=')">📋 Copy Endpoint</button>
 </article>
@@ -756,6 +756,10 @@ header{position:sticky;top:0;z-index:60;background:#fff3d6!important;backdrop-fi
 
 <article class="card" data-cat="download" data-name="youtube musik ytmusik yt audio mp3 lagu download">
 <h3>YouTube Musik</h3><p class="desc">Audio MP3 128kbps</p><div class="endpoint-row"><code>/download/ytmusik?url=</code><span class="method">GET</span><button class="try" onclick="openYtMusSheet()">▶ TRY</button></div><button class="copyendpoint" onclick="copyCardEndpoint(this,'/download/ytmusik?url=')">📋 Copy Endpoint</button>
+</article>
+
+<article class="card" data-cat="download" data-name="lirikvid lirik video lagu mp4 romanisasi">
+<h3>Lirikvid</h3><p class="desc">Video lirik MP4 720x1280 dari judul lagu, credit Revinza</p><div class="endpoint-row"><code>/downloader/lirikvid?query=</code><span class="method">GET</span><button class="try" onclick="openLirikvidSheet()">▶ TRY</button></div><button class="copyendpoint" onclick="copyCardEndpoint(this,'/downloader/lirikvid?query=')">📋 Copy Endpoint</button>
 </article>
 
 <div class="cat-sec blue" id="cat-search" data-cathead="search"><span class="ic">◆</span><h2>Search</h2><span class="count">5 endpoint</span></div>
@@ -1005,7 +1009,7 @@ header{position:sticky;top:0;z-index:60;background:#fff3d6!important;backdrop-fi
 <button class="refreshbtn" onclick="loadSystemInfo(true)">🔄 Refresh Info Server</button>
 </section>
 <h4>Kategori</h4>
-<a class="menu-item" href="#cat-download" onclick="closeDrawer()"><span class="ic">📁</span><b>Download</b><span class="count">4 endpoint</span></a>
+<a class="menu-item" href="#cat-download" onclick="closeDrawer()"><span class="ic">📁</span><b>Download</b><span class="count">5 endpoint</span></a>
 <a class="menu-item" href="#cat-search" onclick="closeDrawer()"><span class="ic">🔎</span><b>Search</b><span class="count">5 endpoint</span></a>
 <a class="menu-item" href="#cat-tools" onclick="closeDrawer()"><span class="ic">🧰</span><b>Tools</b><span class="count">5 endpoint</span></a>
 <a class="menu-item" href="#cat-aiimage" onclick="closeDrawer()"><span class="ic">✨</span><b>AI Image</b><span class="count">2 endpoint</span></a>
@@ -1455,6 +1459,42 @@ header{position:sticky;top:0;z-index:60;background:#fff3d6!important;backdrop-fi
 <button class="copybtn" onclick="copyPixelCode(this)">Salin</button>
 </div>
 <pre id="pixelCodeOut"></pre>
+</div>
+</div>
+
+
+<div class="overlay" id="lirikvidOverlay" onclick="if(event.target===this)closeLirikvidSheet()">
+<div class="sheet">
+<div class="grab"></div>
+<div class="sheet-head"><span class="method pink">GET</span><span class="path">/downloader/<em>lirikvid</em></span><button class="close" onclick="closeLirikvidSheet()">✕</button></div>
+<h3><u>Parameter</u> Request</h3>
+<table>
+<tr><th class="y">Parameter</th><th class="b">Contoh</th><th class="p">Wajib</th></tr>
+<tr><td><code>query</code></td><td>perfect ed sheeran</td><td><span class="req">Wajib</span></td></tr>
+<tr><td><code>wait</code></td><td>1</td><td><span class="opt">Opsional</span></td></tr>
+</table>
+<label class="flabel" for="lirikvidQuery">Query</label>
+<input class="field" id="lirikvidQuery" placeholder="perfect ed sheeran">
+<p class="hint">Judul lagu + nama artis. Render video bisa 3-7 menit, status job dicek otomatis di sini. Lirik aksara asing ditulis cara bacanya pakai huruf Latin. Credit Revinza.</p>
+<div class="sheet-actions">
+<button class="reset" onclick="resetLirikvidSheet()">↻ Reset</button>
+<button class="send" id="lirikvidSendBtn" onclick="sendLirikvidRequest()">✈ Submit Query</button>
+</div>
+<div class="copyrow">
+<button onclick="copyLirikvidEndpoint(this)">📋 Copy Endpoint</button>
+<button onclick="copyLirikvidJson(this)">📋 Salin Response</button>
+</div>
+<p class="resp-note">⚡ Response JSON + Video MP4 • Pakai API Key</p>
+<video class="carimage hidden" id="lirikvidVideo" controls playsinline></video>
+<pre class="hidden" id="lirikvidResult"></pre>
+<div class="tabs">
+<button class="tab on" data-lirikvidtab="curl" onclick="setLirikvidTab('curl',this)">cURL</button>
+<button class="tab" data-lirikvidtab="node" onclick="setLirikvidTab('node',this)">Node.js</button>
+<button class="tab" data-lirikvidtab="fetch" onclick="setLirikvidTab('fetch',this)">JavaScript</button>
+<button class="tab" data-lirikvidtab="python" onclick="setLirikvidTab('python',this)">Python</button>
+<button class="copybtn" onclick="copyLirikvidCode(this)">Salin</button>
+</div>
+<pre id="lirikvidCodeOut"></pre>
 </div>
 </div>
 
@@ -3351,6 +3391,113 @@ document.getElementById('pixelText').addEventListener('input',renderPixelCode);
 if(location.hash==='#pixeltext')openPixelSheet();
 renderPixelCode();
 
+
+
+var lirikvidTab='curl';
+var lirikvidLastJson=null;
+var lirikvidPollTimer=null;
+function lirikvidEndpointUrl(){
+  var query=document.getElementById('lirikvidQuery').value.trim();
+  return withApiKey(location.origin+'/downloader/lirikvid'+(query?'?query='+encodeURIComponent(query):''));
+}
+function lirikvidCodeText(){
+  var url=lirikvidEndpointUrl();
+  if(lirikvidTab==='curl')return 'curl "'+url+'"';
+  if(lirikvidTab==='node')return 'const axios = require("axios");\n\nconst { data } = await axios.get("'+url+'");\nconsole.log(data.result.statusUrl);';
+  if(lirikvidTab==='python')return 'import requests\n\ndata = requests.get("'+url+'").json()\nprint(data["result"])';
+  return 'const res = await fetch("'+url+'");\nconst data = await res.json();\nconsole.log(data.result.statusUrl);';
+}
+function renderLirikvidCode(){document.getElementById('lirikvidCodeOut').textContent=lirikvidCodeText();}
+function setLirikvidTab(name,btn){
+  lirikvidTab=name;
+  document.querySelectorAll('[data-lirikvidtab]').forEach(function(t){t.classList.remove('on')});
+  btn.classList.add('on');
+  renderLirikvidCode();
+}
+function copyLirikvidCode(btn){copyText(lirikvidCodeText(),btn,'Salin');}
+function copyLirikvidEndpoint(btn){copyText(lirikvidEndpointUrl(),btn,'📋 Copy Endpoint');}
+function copyLirikvidJson(btn){
+  var text=lirikvidLastJson?JSON.stringify(lirikvidLastJson,null,2):document.getElementById('lirikvidResult').textContent;
+  if(!text){text=JSON.stringify({status:true,creator:'ReyCode',result:{credit:'Revinza',status:'done',video:location.origin+'/downloader/lirikvid/file/xxxx.mp4'}},null,2);}
+  copyText(text,btn,'📋 Salin Response');
+}
+function openLirikvidSheet(){
+  document.getElementById('lirikvidOverlay').classList.add('open');
+  document.body.style.overflow='hidden';
+  renderLirikvidCode();
+}
+function closeLirikvidSheet(){
+  document.getElementById('lirikvidOverlay').classList.remove('open');
+  document.body.style.overflow='';
+}
+function resetLirikvidSheet(){
+  document.getElementById('lirikvidQuery').value='';
+  lirikvidLastJson=null;
+  if(lirikvidPollTimer){clearTimeout(lirikvidPollTimer);lirikvidPollTimer=null;}
+  var r=document.getElementById('lirikvidResult');
+  r.classList.add('hidden');r.textContent='';
+  var v=document.getElementById('lirikvidVideo');
+  v.classList.add('hidden');v.removeAttribute('src');
+  renderLirikvidCode();
+}
+function showLirikvidData(data){
+  lirikvidLastJson=data;
+  var r=document.getElementById('lirikvidResult');
+  r.classList.remove('hidden');
+  r.textContent=JSON.stringify(data,null,2);
+  var video=data&&data.result&&data.result.video;
+  var v=document.getElementById('lirikvidVideo');
+  if(video){
+    if(v.getAttribute('src')!==video)v.src=video;
+    v.classList.remove('hidden');
+  }
+  renderLirikvidCode();
+}
+function pollLirikvid(statusUrl,btn){
+  apiFetch(statusUrl)
+    .then(function(res){return parseApiJson(res)})
+    .then(function(data){
+      showLirikvidData(data);
+      var st=data&&data.result&&data.result.status;
+      if(st==='done'||st==='error'||!data.status){
+        btn.disabled=false;btn.textContent='✈ Submit Query';
+        return;
+      }
+      btn.textContent='Render lirikvid... ('+st+')';
+      lirikvidPollTimer=setTimeout(function(){pollLirikvid(statusUrl,btn);},5000);
+    })
+    .catch(function(e){
+      showLirikvidData({status:false,creator:'ReyCode',message:String(e)});
+      btn.disabled=false;btn.textContent='✈ Submit Query';
+    });
+}
+function sendLirikvidRequest(){
+  var btn=document.getElementById('lirikvidSendBtn');
+  var r=document.getElementById('lirikvidResult');
+  r.classList.remove('hidden');
+  btn.disabled=true;btn.textContent='Membuat job lirikvid...';
+  startConsoleProgress(r,'Memproses request...');
+  apiFetch(lirikvidEndpointUrl())
+    .then(function(res){return parseApiJson(res)})
+    .then(function(data){
+      showLirikvidData(data);
+      var statusUrl=data&&data.result&&data.result.statusUrl;
+      var st=data&&data.result&&data.result.status;
+      if(statusUrl&&st!=='done'&&st!=='error'){
+        btn.textContent='Render lirikvid... ('+st+')';
+        lirikvidPollTimer=setTimeout(function(){pollLirikvid(statusUrl,btn);},5000);
+      }else{
+        btn.disabled=false;btn.textContent='✈ Submit Query';
+      }
+    })
+    .catch(function(e){
+      showLirikvidData({status:false,creator:'ReyCode',message:String(e)});
+      btn.disabled=false;btn.textContent='✈ Submit Query';
+    });
+}
+document.getElementById('lirikvidQuery').addEventListener('input',renderLirikvidCode);
+if(location.hash==='#lirikvid')openLirikvidSheet();
+renderLirikvidCode();
 
 var ffTab='curl';
 var ffLastJson=null;

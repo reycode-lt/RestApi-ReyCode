@@ -383,21 +383,7 @@ async function loadSnippets(){
  }catch{snips=null}
 }
 function snippetsHtml(){
- const editing=snipEdit?(snips||[]).find(item=>item.slug===snipEdit):null;
- const list=(snips||[]).map(item=>'<div class="audit"><b>#'+item.no+' · '+esc(item.shareCode||"")+' — '+esc(item.title)+'</b> — '+esc(item.category)+' • '+item.lines+' baris<br>'+esc(item.description)+'<div class="row" style="margin-top:8px"><a class="btn white" href="/snippets/'+(item.id||item.slug)+'" target="_blank" rel="noopener">Lihat</a><button class="btn white" type="button" onclick="editSnippet(\''+item.slug+'\')">Edit</button><button class="btn pink" type="button" onclick="deleteSnippet(\''+item.slug+'\')">Hapus</button></div></div>').join("");
- return '<section class="card"><h2>Snippets — /snippets</h2>'
- +'<p class="muted">Semua snippet terbuka bebas tanpa login/key. Tambah, edit, atau hapus dari sini, langsung tampil di halaman snippets.</p>'
- +'<label>Judul file</label><input class="field" id="snipTitle" placeholder="contoh.js" value="'+esc(editing?editing.title:"")+'" autocomplete="off">'
- +'<label>Deskripsi</label><input class="field" id="snipDesc" placeholder="Penjelasan singkat snippet" value="'+esc(editing?editing.description:"")+'" autocomplete="off">'
- +'<div class="pfgrid"><div><label>Kategori</label><input class="field" id="snipCat" placeholder="Canvas / Tools / Downloader" value="'+esc(editing?editing.category:"Tools")+'" autocomplete="off"></div>'
- +'<div><label>Tag (pisah koma)</label><input class="field" id="snipTags" placeholder="canvas, teks" value="'+esc(editing?(editing.tags||[]).join(", "):"")+'" autocomplete="off"></div></div>'
- +'<label>Kode</label><textarea class="field" id="snipCode" rows="10" placeholder="Tempel kode snippet di sini, jangan ada secret/apikey asli" style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px">'+esc(editing?editing.code:"")+'</textarea>'
- +'<div class="row"><button class="btn" id="snipSave" type="button" onclick="saveSnippet()">'+(editing?"Simpan Perubahan":"Tambah Snippet")+'</button>'
- +(editing?'<button class="btn white" type="button" onclick="cancelEditSnippet()">Batal Edit</button>':"")
- +'<a class="btn white" href="/snippets" target="_blank" rel="noopener">Buka /snippets</a></div>'
- +'<label>Daftar Snippet ('+(snips?snips.length:0)+')</label>'
- +(snips===null?'<p class="muted">Daftar snippet belum terbaca, coba refresh yaa.</p>':list||'<p class="muted">Belum ada snippet.</p>')
- +'</section>';
+ return '<section class="card"><h2>Snippets</h2><p class="muted">Snippets sekarang web terpisah di snippets.reycode.loc.cc. Tambah, edit, hapus dari panel admin di sana.</p><div class="row"><a class="btn" href="https://snippets.reycode.loc.cc" target="_blank" rel="noopener">Buka Snippets</a><a class="btn white" href="https://snippets.reycode.loc.cc/admin" target="_blank" rel="noopener">Admin Snippets</a></div></section>';
 }
 function editSnippet(slug){snipEdit=slug;render();const el=$("snipTitle");if(el){el.scrollIntoView({behavior:"smooth",block:"center"});el.focus();}}
 function cancelEditSnippet(){snipEdit=null;render();}

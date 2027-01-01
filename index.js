@@ -465,24 +465,10 @@ const server = http.createServer(async (req, res) => {
     if (url.pathname.startsWith("/api/panelfree/")) {
       return panelfree.handle(req, res, url, auth, ok, fail);
     }
-    const snippetPageMatch = url.pathname.match(/^\/snippets\/([a-z0-9-]+)$/);
-    if (snippetPageMatch) {
-      const found = snippets.findItem(snippetPageMatch[1]);
-      if (found && found.id !== snippetPageMatch[1]) {
-        res.writeHead(302, { Location: "/snippets/" + found.id, "Cache-Control": "no-cache" });
-        return res.end();
-      }
-    }
-    if (url.pathname === "/snippets" || snippetPageMatch) {
-      let snippetsPage = snippetsHTML;
-      try {
-        snippetsPage = fs.readFileSync(path.join(__dirname, "public", "snippets.html"), "utf8");
-      } catch {}
-      res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache" });
-      return res.end(snippetsPage);
-    }
-    if (url.pathname.startsWith("/api/snippets") || url.pathname.startsWith("/api/owner/snippets") || /^\/snippets\/[a-z0-9-]+\/(raw|download)$/.test(url.pathname)) {
-      return snippets.handle(req, res, url, auth, ok, fail);
+    if (url.pathname === "/snippets" || url.pathname.startsWith("/snippets/")) {
+      const rest = url.pathname.replace(/^\/snippets\/?/, "");
+      res.writeHead(302, { Location: "https://snippets.reycode.loc.cc/" + rest, "Cache-Control": "no-cache" });
+      return res.end();
     }
     if (eggDownloads[url.pathname]) {
       const [rel, type] = eggDownloads[url.pathname];

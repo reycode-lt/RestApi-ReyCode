@@ -919,7 +919,7 @@ header{position:sticky;top:0;z-index:60;background:#fff3d6!important;backdrop-fi
 <div class="custombox" id="customBox">
 <h3>Custom API Key</h3>
 <p class="hint" id="customStatus">Premium/VIP bisa bikin key pakai nama sendiri: reycode_ + kata bebas.</p>
-<div class="prefix"><span>reycode_</span><input id="customName" placeholder="sayang123" maxlength="24"></div>
+<div class="prefix"><span>reycode_</span><input id="customName" placeholder="sayang123" maxlength="32"></div>
 <div class="account-actions"><button class="comicbtn white" onclick="checkCustomKey()">Cek Tersedia</button><button class="comicbtn" id="createCustomBtn" onclick="createCustomKey()">Buat Key</button></div>
 </div>
 </section>
@@ -2699,11 +2699,12 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')closeDrawer(
 
 var currentMe=null;
 var currentApiKey='';
+var revealedApiKey='';
 var activeCategory='all';
 function escAccount(text){return String(text||'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function toast(text){var el=document.getElementById('toast');if(!el){el=document.createElement('div');el.id='toast';el.className='toast';document.body.appendChild(el);}el.textContent=text;el.classList.add('show');setTimeout(function(){el.classList.remove('show');},2600);}
 function withApiKey(url){var key=currentApiKey||'reycode_keyxxxxxxxx';return url+(url.indexOf('?')>-1?'&':'?')+'apikey='+encodeURIComponent(key);}
-function apiFetch(url,options){return fetch(url,options).then(function(res){if(res.headers.get('x-quota-left')!==null)loadMe();return res;});}
+function apiFetch(url,options){options=options||{};try{var parsed=new URL(url,location.origin);var headerKey=parsed.searchParams.get('apikey')||currentApiKey;parsed.searchParams.delete('apikey');url=parsed.toString();if(headerKey&&headerKey!=='reycode_keyxxxxxxxx'){options.headers=Object.assign({},options.headers||{},{'x-api-key':headerKey});}}catch(e){}return fetch(url,options).then(function(res){if(res.headers.get('x-quota-left')!==null)loadMe();return res;});}
 function parseApiJson(res){
   return res.text().then(function(text){
     try{return JSON.parse(text);}catch(e){
@@ -2758,29 +2759,29 @@ function renderAccount(){
     document.getElementById('quotaLeft').textContent='250';if(window.renderBuyAccount)renderBuyAccount(null);
     document.getElementById('quotaPlan').textContent='Free';
     account.href='/auth/google';account.innerHTML='<span class="avatar">R</span><span>Login Google</span>';
-    area.innerHTML='<button class="googlebtn" onclick="location.href=\'/auth/google\'"><span class="glogo"><i>G</i><i>o</i><i>o</i><i>g</i><i>l</i><i>e</i></span> Lanjut dengan Google</button><p class="hint">'+(currentMe&&!currentMe.googleConfigured?'Login Google lagi disiapkan pemilik situs.':'Habis login langsung dapat key <b>reycode_key + 8 karakter</b>, kuota 250/hari.')+'</p>';
-    customBtn.disabled=true;customStatus.textContent='Login Google dulu. Custom key khusus Premium/VIP, paket Free key-nya otomatis.';
+    area.innerHTML='<button class="googlebtn" onclick="location.href=\'/auth/google\'"><span class="glogo"><i>G</i><i>o</i><i>o</i><i>g</i><i>l</i><i>e</i></span> Lanjut dengan Google</button><p class="hint">'+(currentMe&&!currentMe.googleConfigured?'Login Google lagi disiapkan pemilik situs.':'Habis login langsung dapat key <b>reycode_key + 24 karakter</b>, kuota 250/hari. Copy dan simpan key kamu, setelah dipakai key ditampilkan tersembunyi demi keamanan.')+'</p>';
+    customBtn.disabled=true;customStatus.textContent='Login Google dulu. Custom key khusus Premium/VIP (8-32 karakter, wajib huruf + angka), paket Free key-nya otomatis.';
     document.querySelectorAll('[data-plan]').forEach(function(plan){plan.classList.toggle('selected',plan.getAttribute('data-plan')==='free');});
     return;
   }
   var user=currentMe.user;
   document.getElementById('ownerMenu').style.display=user.isOwner?'':'none';
-  currentApiKey=(user.keys[0]&&user.keys[0].key)||'';
+  currentApiKey=revealedApiKey||((user.keys[0]&&!user.keys[0].masked)?user.keys[0].key:'');
   document.getElementById('planBadge').textContent=user.planName.toUpperCase();
   document.getElementById('quotaLeft').textContent=Number(user.totalQuotaLeft??user.quotaLeft).toLocaleString('id-ID');if(window.renderBuyAccount)renderBuyAccount(user);
   document.getElementById('quotaPlan').textContent=user.planName;
   account.href='/profile';account.innerHTML=(user.picture?'<img src="'+escAccount(user.picture)+'" alt="Foto profile">':'<span class="avatar">'+escAccount(user.name.slice(0,1).toUpperCase())+'</span>')+'<span>'+escAccount(user.name)+'</span>';
-  area.innerHTML=user.keys.map(function(item){return '<div class="keybox">'+escAccount(item.key)+'<small>'+escAccount(item.name)+' • '+(item.active?'Aktif':'Nonaktif')+(item.lastUsed?' • terakhir '+new Date(item.lastUsed).toLocaleString('id-ID'):'')+'</small></div><div class="account-actions"><button class="comicbtn" onclick="copyAccountKey(\''+escAccount(item.key)+'\')">Copy Key</button><button class="comicbtn white" onclick="useAccountKey(\''+escAccount(item.key)+'\')">Pakai Key Ini</button>'+(item.custom?'<button class="comicbtn pink" onclick="deleteAccountKey(\''+escAccount(item.key)+'\')">Hapus</button>':'<button class="comicbtn white" onclick="regenerateAccountKey(\''+escAccount(item.key)+'\')">Ganti</button>')+'</div>';}).join('')+'<div class="account-actions"><a class="comicbtn blue" href="/profile">Profile & Masa Aktif</a><a class="comicbtn dark" href="/auth/logout">Keluar</a></div>';
+  area.innerHTML=(revealedApiKey?'<div class="keybox">'+escAccount(revealedApiKey)+'<small>Key baru kamu. Copy dan simpan sekarang, key penuh hanya ditampilkan sekali ini. Setelah halaman dimuat ulang yang tampil hanya versi tersembunyi.</small></div><div class="account-actions"><button class="comicbtn" onclick="copyAccountKey(revealedApiKey)">Copy Key Baru</button></div>':'')+user.keys.map(function(item){return '<div class="keybox">'+escAccount(item.key)+'<small>'+escAccount(item.name)+' • '+(item.active?'Aktif':'Nonaktif')+(item.masked?' • tersembunyi demi keamanan, tempel key aslimu di kolom API Key buat TRY':item.legacy?' • copy dan simpan sekarang, setelah pertama dipakai key akan ditampilkan tersembunyi':'')+(item.lastUsed?' • terakhir '+new Date(item.lastUsed).toLocaleString('id-ID'):'')+'</small></div><div class="account-actions">'+(item.masked?'':'<button class="comicbtn" onclick="copyAccountKey(\''+escAccount(item.key)+'\')">Copy Key</button><button class="comicbtn white" onclick="useAccountKey(\''+escAccount(item.key)+'\')">Pakai Key Ini</button>')+(item.custom?'<button class="comicbtn pink" onclick="deleteAccountKey(\''+escAccount(item.id)+'\',\''+escAccount(item.key)+'\')">Hapus</button>':'<button class="comicbtn white" onclick="regenerateAccountKey(\''+escAccount(item.id)+'\')">Ganti</button>')+'</div>';}).join('')+'<p class="hint">Kirim API key lewat header <b>x-api-key</b> yaa, itu cara paling aman. Cara lama <b>?apikey=KEY_KAMU</b> di URL masih jalan buat bot lama, tapi bisa tercatat di log dan history browser.</p><div class="account-actions"><a class="comicbtn blue" href="/profile">Profile & Masa Aktif</a><a class="comicbtn dark" href="/auth/logout">Keluar</a></div>';
   customBtn.disabled=!user.customKey;
-  customStatus.textContent=user.customKey?'4–24 karakter huruf kecil, angka, atau _. Key kamu jadi reycode_ + kata pilihanmu.':'Custom key khusus Premium/VIP. Paket Free key-nya otomatis reycode_key + 8 karakter.';
+  customStatus.textContent=user.customKey?'8–32 karakter huruf kecil, angka, atau _, wajib ada huruf + angka. Key kamu jadi reycode_ + kata pilihanmu, ditampilkan penuh hanya sekali saat dibuat.':'Custom key khusus Premium/VIP. Paket Free key-nya otomatis reycode_key + 24 karakter.';
   document.querySelectorAll('[data-plan]').forEach(function(plan){plan.classList.toggle('selected',plan.getAttribute('data-plan')===user.plan);});
   syncApiKeyFields();renderAllCode();
 }
 async function copyAccountKey(key){try{await navigator.clipboard.writeText(key);toast('API key berhasil dicopy');}catch(e){toast(key);}}
 function useAccountKey(key){setApiKeyValue(key);toast('API key aktif diganti');}
-async function accountAction(url,options,message){var response=await fetch(url,options);var data=await response.json().catch(function(){return {};});if(!response.ok||data.status===false){toast(data.message||'Gagal, coba lagi yaa');return false;}toast(message);await loadMe();return true;}
-async function deleteAccountKey(key){if(!confirm('Hapus API key '+key+'?'))return;await accountAction('/api/keys?key='+encodeURIComponent(key),{method:'DELETE'},'API key berhasil dihapus');}
-async function regenerateAccountKey(key){if(!confirm('Ganti API key lama? Key lama langsung tidak bisa dipakai.'))return;await accountAction('/api/keys/regenerate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key:key})},'API key berhasil diganti');}
+async function accountAction(url,options,message){var response=await fetch(url,options);var data=await response.json().catch(function(){return {};});if(!response.ok||data.status===false){toast(data.message||'Gagal, coba lagi yaa');return false;}if(data.result&&data.result.revealedKey){revealedApiKey=data.result.revealedKey;currentApiKey=revealedApiKey;}toast((data.result&&data.result.message)||message);await loadMe();return true;}
+async function deleteAccountKey(id,label){if(!confirm('Hapus API key '+label+'?'))return;await accountAction('/api/keys?id='+encodeURIComponent(id),{method:'DELETE'},'API key berhasil dihapus');}
+async function regenerateAccountKey(id){if(!confirm('Ganti API key lama? Key lama langsung tidak bisa dipakai, dan key baru hanya ditampilkan sekali.'))return;await accountAction('/api/keys/regenerate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:id})},'API key berhasil diganti');}
 async function checkCustomKey(){var custom=document.getElementById('customName').value.trim().toLowerCase();try{var data=(await (await fetch('/api/keys/check?custom='+encodeURIComponent(custom))).json()).result;document.getElementById('customStatus').textContent=data.available?data.key+' tersedia':(data.message||'Sudah dipakai, pilih kata lain.');}catch(e){document.getElementById('customStatus').textContent='Gagal cek, coba lagi yaa.';}}
 async function createCustomKey(){await accountAction('/api/keys',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({custom:document.getElementById('customName').value.trim(),name:'Custom'})},'Custom key berhasil dibuat');}
 function setupApiKeyFields(){
@@ -2789,12 +2790,12 @@ function setupApiKeyFields(){
     var actions=sheet.querySelector('.sheet-actions');
     if(!actions)return;
     var label=document.createElement('label');label.className='flabel';label.innerHTML='API Key <i>*</i>';
-    var input=document.createElement('input');input.className='field apikey-field';input.placeholder='reycode_keyxxxxxxxx';input.autocomplete='off';
+    var input=document.createElement('input');input.className='field apikey-field';input.placeholder='reycode_key + 24 karakter';input.autocomplete='off';
     input.addEventListener('input',function(){setApiKeyValue(input.value);});
-    var hint=document.createElement('p');hint.className='hint';hint.textContent='Otomatis terisi setelah login Google. Bisa juga tempel API key kamu sendiri.';
+    var hint=document.createElement('p');hint.className='hint';hint.textContent='Dikirim lewat header x-api-key, bukan di URL. Tempel API key aslimu di sini kalau kolomnya kosong (key tersembunyi di dashboard tidak bisa dipakai).';
     sheet.insertBefore(label,actions);sheet.insertBefore(input,actions);sheet.insertBefore(hint,actions);
     var table=sheet.querySelector('table');
-    if(table){var row=document.createElement('tr');row.innerHTML='<td><code>apikey</code></td><td>reycode_keyxxxxxxxx</td><td><span class="req">Wajib*</span></td>';table.appendChild(row);}
+    if(table){var row=document.createElement('tr');row.innerHTML='<td><code>x-api-key</code> (header)</td><td>reycode_key + 24 karakter</td><td><span class="req">Wajib*</span></td>';table.appendChild(row);}
   });
 }
 
@@ -2806,11 +2807,13 @@ function endpointUrl(){
 }
 function codeText(){
   var url=endpointUrl();
-  if(currentTab==='curl')return 'curl "'+url+'"';
-  if(currentTab==='node')return 'const axios = require("axios");\\n\\nconst { data } = await axios.get("'+url+'");\\nconsole.log(data.result);';
-  if(currentTab==='python')return 'import requests\n\ndata = requests.get(\"'+url+'\").json()\nprint(data[\"result\"])';
-
-  if(currentTab==='php')return '<?php\n$data = json_decode(file_get_contents("'+url+'"), true);\nprint_r($data["result"]);';  return 'const res = await fetch("'+url+'");\\nconst data = await res.json();\\nconsole.log(data.result);';
+  var clean=url.replace(/([?&])apikey=[^&]*/,'$1').replace(/[?&]$/,'');
+  var key=currentApiKey||'reycode_keyxxxxxxxxxxxxxxxxxxxxxxxx';
+  if(currentTab==='curl')return 'curl -H "x-api-key: '+key+'" "'+clean+'"';
+  if(currentTab==='node')return 'const axios = require("axios");\n\nconst { data } = await axios.get("'+clean+'", { headers: { "x-api-key": "'+key+'" } });\nconsole.log(data.result);';
+  if(currentTab==='python')return 'import requests\n\nres = requests.get("'+clean+'", headers={"x-api-key": "'+key+'"})\nprint(res.json())';
+  if(currentTab==='php')return '<?php\n$ch = curl_init("'+clean+'");\ncurl_setopt($ch, CURLOPT_HTTPHEADER, ["x-api-key: '+key+'"]);\ncurl_setopt($ch, CURLOPT_RETURNTRANSFER, true);\nprint_r(json_decode(curl_exec($ch), true)["result"]);';
+  return 'const res = await fetch("'+clean+'", { headers: { "x-api-key": "'+key+'" } });\nconst data = await res.json();\nconsole.log(data.result);';
 }
 function renderCode(){document.getElementById('codeOut').textContent=codeText();}
 function setTab(name,btn){
@@ -5870,8 +5873,8 @@ function stepDays(d){setBuyDays(buyState.days+d);}
 function renderBuyAccount(user){
  var dash=document.getElementById('dashExtra');
  if(!user){document.getElementById('buyKey').textContent='Login Google dulu yaa';document.getElementById('buyLimit').textContent='0';document.getElementById('buyLimitMax').textContent='/ 250 hari ini';document.getElementById('buyProgress').style.width='0%';if(dash)dash.textContent='Rp1.000 dapat 50 limit • bayar QRIS MeldaPay';return;}
- var key=user.keys&&user.keys[0]?user.keys[0].key:'';
- document.getElementById('buyKey').textContent=key?key.slice(0,18)+'••••'+key.slice(-4):'Belum ada API key';
+ var firstKey=user.keys&&user.keys[0]?user.keys[0]:null;
+ document.getElementById('buyKey').textContent=firstKey?(firstKey.masked?firstKey.key:firstKey.key.slice(0,18)+'••••'+firstKey.key.slice(-4)):'Belum ada API key';
  document.getElementById('buyLimit').textContent=Number(user.totalQuotaLeft??user.quotaLeft).toLocaleString('id-ID');
  document.getElementById('buyLimitMax').textContent='/ '+Number(user.quota).toLocaleString('id-ID')+' hari ini';
  document.getElementById('buyProgress').style.width=Math.min(100,Number(user.quotaUsed||0)/Number(user.quota||1)*100)+'%';

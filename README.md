@@ -11,21 +11,21 @@ Login pakai akun Google, API key langsung dibuat otomatis. Dashboard API Key dib
 
 | Paket | Harga | Kuota | API Key |
 | --- | --- | --- | --- |
-| Free | Rp0 | 250 request/hari | Otomatis `reycode_key` + 8 karakter |
-| Premium | Rp7rb/bulan | 1.000 request/hari | 3 key, bisa custom `reycode_kata_bebas` |
-| VIP | Rp20rb/bulan | 10.000 request/hari | 10 key, bisa custom `reycode_kata_bebas` |
+| Free | Rp0 | 250 request/hari | Otomatis `reycode_key` + 24 karakter |
+| Premium | Rp7rb/bulan | 1.000 request/hari | 3 key, bisa custom `reycode_kata123` (8-32 karakter, wajib huruf + angka) |
+| VIP | Rp20rb/bulan | 10.000 request/hari | 10 key, bisa custom `reycode_kata123` (8-32 karakter, wajib huruf + angka) |
 
 Panel owner di `/owner` (khusus email di `OWNER_EMAILS`): statistik user (`GET /api/owner/stats` — total user, user baru/login/aktif hari ini WIB, request hari ini dan total, pembagian paket Free/Premium/VIP + pending, saldo limit beredar, endpoint paling laris top 5, grafik request 7 hari terakhir; pencatatan harian mulai saat fitur ini dipasang, hari sebelumnya tidak dikarang), atur paket pembeli per bulan (1-36 bulan, perpanjang dari tanggal berakhir kalau masih aktif), cabut ke Free, tambah saldo limit manual (`POST /api/owner/limit`, 1-100.000 per aksi, chips 50/250/500/1.000/5.000 + custom, dialog konfirmasi, audit aktivitas terakhir), dan lihat daftar user + masa aktif + saldo limitnya. Email yang belum pernah login juga bisa dikasih paket/limit dulu, aktif pas dia login Google. Paket berbayar otomatis turun ke Free pas masa aktifnya habis.
 
 Beli limit otomatis pakai MeldaPay QRIS: **Rp1.000 = 50 limit** (kelipatan 50, maksimal 5.000, saldo tambahan tidak hangus harian dan dipakai setelah kuota harian habis). Premium/VIP bisa dibeli sekalian dengan durasi yang bisa diedit **7-90 hari** (Premium Rp7rb/30 hari, VIP Rp20rb/30 hari, harga menyesuaikan otomatis dibulatkan ke Rp500 terdekat). Checkout `POST /api/checkout`, cek kupon `POST /api/coupon/check` (login Google, rate-limit), status `GET /api/checkout/:id`, riwayat `GET /api/orders`; pembayaran terdeteksi paid langsung menambah limit/masa aktif tanpa campur tangan owner. Di halaman `/harga` ada input kode kupon promo: diskon dihitung server-side, kuota global terbatas, satu akun satu kali per kode. Kupon di bawah 100% membuat QRIS sebesar harga setelah diskon dan kuotanya terkunci selama invoice belum dibayar, lalu lepas lagi kalau invoice kedaluwarsa/gagal dan final setelah pembayaran sukses. Kupon 100% langsung memberi limit/paket tanpa QRIS dan tercatat sebagai order. Isi `MELDAPAY_APIKEY` di `.env` server REST API (jangan commit) lalu restart.
 
-Kuota reset jam 00:00 WIB dan berkurang tiap hit API yang berhasil, termasuk owner/VIP (request gagal tidak mengurangi kuota). Response endpoint berapikey membawa header `X-Quota-Limit`, `X-Quota-Used`, dan `X-Quota-Left`. Key salah/kosong balas `401`, kuota habis balas `429`. `/status` dan data riwayat tetap publik. Halaman Riwayat ada di `/riwayat`; data JSON bisa diambil dari `/api/riwayat` atau `/riwayat` dengan header `Accept: application/json`. Navbar bawah berisi Home, API Key, Beli, Riwayat, dan Profil dengan ikon SVG.
+Kuota reset jam 00:00 WIB dan berkurang tiap hit API yang berhasil, termasuk owner/VIP (request gagal tidak mengurangi kuota). Response endpoint berapikey membawa header `X-Quota-Limit`, `X-Quota-Used`, dan `X-Quota-Left`. Key salah/kosong balas `401`, kuota habis balas `429`, tebakan key salah beruntun dari satu IP dibatasi `429` selama 10 menit. API key disimpan sebagai hash HMAC-SHA256 di server, bukan teks polos: key lama tetap jalan dan otomatis berubah jadi hash saat pertama dipakai setelah update ini, sesudah itu dashboard hanya menampilkan versi tersembunyi. Key baru hasil buat/ganti hanya ditampilkan penuh sekali, jadi copy dan simpan baik-baik; kalau hilang, pakai Ganti Key. Login Google hanya diterima kalau email Google terverifikasi, percobaan login dibatasi per IP, dan logout membatalkan sesi itu di server (cookie salinan tidak bisa dipakai lagi). `/status` dan data riwayat tetap publik. Halaman Riwayat ada di `/riwayat`; data JSON bisa diambil dari `/api/riwayat` atau `/riwayat` dengan header `Accept: application/json`. Navbar bawah berisi Home, API Key, Beli, Riwayat, dan Profil dengan ikon SVG.
 
-Pakai key di URL atau header:
+Kirim key lewat header `x-api-key` (paling aman, disarankan). Cara lama `?apikey=KEY_KAMU` di URL masih jalan buat bot/integrasi lama, tapi tidak disarankan karena bisa tercatat di log server dan history browser:
 
 ```bash
-curl "https://restapi.reycode.loc.cc/download/tiktok?url=https://vt.tiktok.com/xxxx&apikey=reycode_keyxxxxxxxx"
-curl -H "x-api-key: reycode_keyxxxxxxxx" "https://restapi.reycode.loc.cc/download/tiktok?url=https://vt.tiktok.com/xxxx"
+curl -H "x-api-key: reycode_keyxxxxxxxxxxxxxxxxxxxxxxxx" "https://restapi.reycode.loc.cc/download/tiktok?url=https://vt.tiktok.com/xxxx"
+curl "https://restapi.reycode.loc.cc/download/tiktok?url=https://vt.tiktok.com/xxxx&apikey=reycode_keyxxxxxxxxxxxxxxxxxxxxxxxx"
 ```
 
 Klik foto/nama di kanan atas atau buka `/profile` buat ubah foto profile (dipotong kotak + diperkecil otomatis, bisa balik ke foto Google), ubah nama tampilan, cek masa aktif paket (Free aktif selamanya; Premium/VIP tampil tanggal berakhir + sisa hari kalau ada masa aktifnya), sisa kuota + hitung mundur reset, total request, member sejak, login terakhir, sesi login, dan kelola API key. Foto custom dan nama custom tidak tertimpa saat login Google lagi.

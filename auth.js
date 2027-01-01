@@ -17,9 +17,9 @@ const plans = {
   vip: { name: "VIP", quota: 10000, maxKeys: 10, custom: true, price: 20000, period: "bulan" }
 };
 const usersFile = path.join(__dirname, "database", "users.json");
-let db = { users: [], grants: [], orders: [], limitGrants: [], ownerAudit: [], dailyStats: {}, coupons: [] };
+let db = { users: [], grants: [], orders: [], limitGrants: [], ownerAudit: [], dailyStats: {}, coupons: [], revokedSessions: [] };
 try {
-  db = JSON.parse(fs.readFileSync(usersFile, "utf8")) || { users: [], grants: [], orders: [], limitGrants: [], ownerAudit: [], dailyStats: {}, coupons: [] };
+  db = JSON.parse(fs.readFileSync(usersFile, "utf8")) || { users: [], grants: [], orders: [], limitGrants: [], ownerAudit: [], dailyStats: {}, coupons: [], revokedSessions: [] };
   if (!Array.isArray(db.users)) db.users = [];
   if (!Array.isArray(db.grants)) db.grants = [];
   if (!Array.isArray(db.orders)) db.orders = [];
@@ -27,6 +27,7 @@ try {
   if (!Array.isArray(db.ownerAudit)) db.ownerAudit = [];
   if (!db.dailyStats || typeof db.dailyStats !== "object" || Array.isArray(db.dailyStats)) db.dailyStats = {};
   if (!Array.isArray(db.coupons)) db.coupons = [];
+  if (!Array.isArray(db.revokedSessions)) db.revokedSessions = [];
 } catch {}
 function saveDb() {
   fs.mkdirSync(path.dirname(usersFile), { recursive: true });
@@ -49,6 +50,99 @@ function sessionSecret() {
   return created;
 }
 const secret = sessionSecret();
+function clientIp(req) {
+  const cf = req && req.headers && req.headers["cf-connecting-ip"];
+  if (cf) return String(cf).split(",")[0].trim();
+  const xff = req && req.headers && req.headers["x-forwarded-for"];
+  if (xff) return String(xff).split(",")[0].trim();
+  return String((req && req.socket && req.socket.remoteAddress) || "");
+}
+function logAuth(event, fields) {
+  try { console.log("[auth] " + JSON.stringify({ event, at: new Date().toISOString(), ...(fields || {}) })); } catch {}
+}
+const failBuckets = new Map();
+function bucketPrune(key, windowMs) {
+  const now = Date.now();
+  const kept = (failBuckets.get(key) || []).filter((time) => now - time < windowMs);
+  if (kept.length) failBuckets.set(key, kept);
+  else failBuckets.delete(key);
+  return kept;
+}
+function bucketCount(key, windowMs) {
+  return bucketPrune(key, windowMs).length;
+}
+function bucketHit(key, windowMs) {
+  const kept = bucketPrune(key, windowMs);
+  kept.push(Date.now());
+  failBuckets.set(key, kept);
+  if (failBuckets.size > 10000) {
+    for (const [name] of failBuckets) bucketPrune(name, windowMs);
+    if (failBuckets.size > 10000) failBuckets.clear();
+  }
+  return kept.length;
+}
+function hashApiKey(key) {
+  return crypto.createHmac("sha256", secret).update("reycode-apikey-v1:" + String(key)).digest("hex");
+}
+function maskedApiKey(key) {
+  const value = String(key || "");
+  const prefix = value.startsWith("reycode_key") ? "reycode_key" : value.startsWith("reycode_") ? "reycode_" : value.slice(0, 4);
+  const suffix = value.length >= 20 ? value.slice(-4) : value.slice(-2);
+  return prefix + "••••••" + suffix;
+}
+function newKeyItem(key, name, custom, hashed) {
+  const item = { id: crypto.randomBytes(8).toString("hex"), name, active: true, custom: Boolean(custom), createdAt: new Date().toISOString(), lastUsed: null };
+  if (hashed) {
+    item.keyHash = hashApiKey(key);
+    item.keyMasked = maskedApiKey(key);
+    item.migratedAt = new Date().toISOString();
+  } else {
+    item.key = key;
+    item.keyMasked = maskedApiKey(key);
+  }
+  return item;
+}
+function migrateKeyItem(item, key) {
+  item.keyHash = hashApiKey(key);
+  item.keyMasked = maskedApiKey(key);
+  item.migratedAt = new Date().toISOString();
+  delete item.key;
+}
+function safeEqualText(a, b) {
+  const left = Buffer.from(String(a || ""));
+  const right = Buffer.from(String(b || ""));
+  return left.length === right.length && crypto.timingSafeEqual(left, right);
+}
+function findApiKey(key) {
+  const hashed = hashApiKey(key);
+  for (const user of db.users) {
+    for (const item of (user.keys || [])) {
+      if (item.keyHash && safeEqualText(item.keyHash, hashed)) return { user, item, legacy: false };
+      if (item.key && safeEqualText(item.key, key)) return { user, item, legacy: true };
+    }
+  }
+  return null;
+}
+function ensureKeyIds() {
+  let changed = false;
+  for (const user of db.users) {
+    for (const item of (user.keys || [])) {
+      if (!item.id) {
+        item.id = crypto.randomBytes(8).toString("hex");
+        changed = true;
+      }
+      if (!item.keyMasked && item.key) {
+        item.keyMasked = maskedApiKey(item.key);
+        changed = true;
+      }
+    }
+  }
+  const before = (db.revokedSessions || []).length;
+  db.revokedSessions = (db.revokedSessions || []).filter((entry) => entry && entry.jtiHash && Number(entry.exp) > Date.now());
+  if (db.revokedSessions.length !== before) changed = true;
+  if (changed) saveDb();
+}
+ensureKeyIds();
 function todayWIB() {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
 }
@@ -76,17 +170,24 @@ function resetQuota(user) {
 }
 function randomString(length) {
   const chars = "abcdefghijklmnopqrstuvwxyz0123456789";
-  const bytes = crypto.randomBytes(length);
-  return Array.from(bytes, (byte) => chars[byte % chars.length]).join("");
+  let result = "";
+  while (result.length < length) {
+    for (const byte of crypto.randomBytes(length)) {
+      if (byte < 252 && result.length < length) result += chars[byte % chars.length];
+    }
+  }
+  return result;
 }
 function keyTaken(key) {
-  return db.users.some((user) => (user.keys || []).some((item) => item.key === key));
+  return Boolean(findApiKey(key));
 }
 function freeKey() {
-  let key = "reycode_key" + randomString(8);
-  while (keyTaken(key)) key = "reycode_key" + randomString(8);
+  let key = "reycode_key" + randomString(24);
+  while (keyTaken(key)) key = "reycode_key" + randomString(24);
   return key;
 }
+const customKeyPattern = /^(?=.*[a-z])(?=.*\d)[a-z0-9_]{8,32}$/;
+const customKeyMessage = "Custom key harus 8-32 karakter huruf kecil, angka, atau underscore, dan wajib ada huruf + angka. Contoh: sayang123.";
 function meldapayConfigured() {
   return Boolean(String(process.env.MELDAPAY_APIKEY || "").trim());
 }
@@ -367,7 +468,7 @@ function pictureFor(user) {
   }
   return user.googlePicture || user.picture || "";
 }
-function publicUser(user) {
+function publicUser(user, reveal) {
   normalizeUser(user);
   resetQuota(user);
   const plan = plans[user.plan] || plans.free;
@@ -404,11 +505,14 @@ function publicUser(user) {
     quotaResetAt: quotaResetAt(),
     maxKeys: plan.maxKeys,
     customKey: plan.custom,
-    keys: (user.keys || []).map((item) => ({ key: item.key, name: item.name, active: item.active !== false, custom: Boolean(item.custom), createdAt: item.createdAt, lastUsed: item.lastUsed || null }))
+    keys: (user.keys || []).map((item) => {
+      const revealed = reveal && reveal.id === item.id ? reveal.key : null;
+      return { id: item.id || null, key: revealed || item.key || item.keyMasked || "••••••", masked: !revealed && !item.key, legacy: Boolean(item.key), revealed: Boolean(revealed), name: item.name, active: item.active !== false, custom: Boolean(item.custom), createdAt: item.createdAt, lastUsed: item.lastUsed || null };
+    })
   };
 }
 function signSession(user) {
-  const payload = Buffer.from(JSON.stringify({ sub: user.id, exp: Date.now() + 30 * 24 * 60 * 60 * 1000 })).toString("base64url");
+  const payload = Buffer.from(JSON.stringify({ sub: user.id, exp: Date.now() + 30 * 24 * 60 * 60 * 1000, jti: crypto.randomBytes(12).toString("hex"), sv: Number(user.sessionVersion || 0) })).toString("base64url");
   const signature = crypto.createHmac("sha256", secret).update(payload).digest("base64url");
   return payload + "." + signature;
 }
@@ -429,7 +533,14 @@ function sessionUser(req) {
   try {
     const data = JSON.parse(Buffer.from(payload, "base64url").toString("utf8"));
     if (!data.sub || data.exp < Date.now()) return null;
-    return db.users.find((user) => user.id === data.sub) || null;
+    const user = db.users.find((item) => item.id === data.sub) || null;
+    if (!user) return null;
+    if (Number(data.sv || 0) !== Number(user.sessionVersion || 0)) return null;
+    if (data.jti) {
+      const jtiHash = crypto.createHash("sha256").update(String(data.jti)).digest("hex");
+      if ((db.revokedSessions || []).some((entry) => entry.jtiHash === jtiHash && Number(entry.exp) > Date.now())) return null;
+    }
+    return user;
   } catch {
     return null;
   }
@@ -794,6 +905,10 @@ async function handle(req, res, url, sendJSON, ok, fail) {
   }
   if (url.pathname === "/auth/google") {
     if (!googleConfigured()) return fail(res, 503, "Login Google belum dipasang pemilik situs. Isi GOOGLE_CLIENT_ID dan GOOGLE_CLIENT_SECRET di file .env lalu restart.");
+    if (bucketHit("google-start:" + clientIp(req), 10 * 60000) > 30) {
+      logAuth("google_login_rate_limited", { ip: clientIp(req), stage: "start" });
+      return fail(res, 429, "Terlalu sering mencoba login Google, tunggu 10 menit lalu coba lagi yaa.");
+    }
     const state = crypto.randomBytes(18).toString("hex");
     const params = new URLSearchParams({
       client_id: process.env.GOOGLE_CLIENT_ID,
@@ -807,9 +922,18 @@ async function handle(req, res, url, sendJSON, ok, fail) {
   }
   if (url.pathname === "/auth/google/callback") {
     if (!googleConfigured()) return fail(res, 503, "Login Google belum dipasang pemilik situs.");
+    const googleFail = (codeStatus, message, reason) => {
+      bucketHit("google-fail:" + clientIp(req), 10 * 60000);
+      logAuth("google_login_failed", { ip: clientIp(req), reason });
+      return fail(res, codeStatus, message);
+    };
+    if (bucketCount("google-fail:" + clientIp(req), 10 * 60000) >= 15) {
+      logAuth("google_login_rate_limited", { ip: clientIp(req), stage: "callback" });
+      return fail(res, 429, "Terlalu banyak login Google yang gagal, tunggu 10 menit lalu coba lagi yaa.");
+    }
     const code = url.searchParams.get("code") || "";
     const state = url.searchParams.get("state") || "";
-    if (!code || !state || state !== parseCookies(req).rc_oauth_state) return fail(res, 400, "Login Google gagal, state tidak cocok. Coba login lagi.");
+    if (!code || !state || state !== parseCookies(req).rc_oauth_state) return googleFail(400, "Login Google gagal, state tidak cocok. Coba login lagi.", "state_mismatch");
     try {
       const tokenResponse = await fetch("https://oauth2.googleapis.com/token", {
         method: "POST",
@@ -823,10 +947,12 @@ async function handle(req, res, url, sendJSON, ok, fail) {
         })
       });
       const token = await tokenResponse.json();
-      if (!token.access_token) return fail(res, 401, "Login Google gagal ditukar token.");
+      if (!token.access_token) return googleFail(401, "Login Google gagal ditukar token.", "token_exchange");
       const profileResponse = await fetch("https://openidconnect.googleapis.com/v1/userinfo", { headers: { Authorization: "Bearer " + token.access_token } });
       const profile = await profileResponse.json();
-      if (!profile.sub || !profile.email) return fail(res, 401, "Profil Google tidak terbaca.");
+      if (!profile.sub || !profile.email) return googleFail(401, "Profil Google tidak terbaca.", "profile_missing");
+      if (profile.email_verified !== true && profile.email_verified !== "true") return googleFail(403, "Email Google kamu belum terverifikasi, jadi login ditolak demi keamanan akun. Verifikasi email di akun Google kamu dulu yaa, lalu login lagi.", "email_unverified");
+      profile.email = String(profile.email).trim().toLowerCase();
       let user = db.users.find((item) => item.id === profile.sub);
       if (!user) {
         user = {
@@ -845,7 +971,7 @@ async function handle(req, res, url, sendJSON, ok, fail) {
           totalRequests: 0,
           quotaDate: todayWIB(),
           quotaUsed: 0,
-          keys: [{ key: freeKey(), name: "Default", active: true, custom: false, createdAt: new Date().toISOString(), lastUsed: null }],
+          keys: [newKeyItem(freeKey(), "Default", false, false)],
           createdAt: new Date().toISOString()
         };
         db.users.push(user);
@@ -863,20 +989,35 @@ async function handle(req, res, url, sendJSON, ok, fail) {
           user.planStartedAt = new Date().toISOString();
           user.planExpiresAt = null;
         }
-        if (!user.keys || !user.keys.length) user.keys = [{ key: freeKey(), name: "Default", active: true, custom: false, createdAt: new Date().toISOString(), lastUsed: null }];
+        if (!user.keys || !user.keys.length) user.keys = [newKeyItem(freeKey(), "Default", false, false)];
       }
       normalizeUser(user);
       resetQuota(user);
       saveDb();
+      logAuth("google_login_success", { ip: clientIp(req), account: avatarHash(user).slice(0, 8), plan: user.plan, owner: isOwnerEmail(user.email) });
       return redirect(res, "/dashboard", [
         "rc_session=" + signSession(user) + "; HttpOnly; Path=/; Max-Age=" + 30 * 24 * 60 * 60 + "; SameSite=Lax; Secure",
         "rc_oauth_state=; HttpOnly; Path=/; Max-Age=0; SameSite=Lax; Secure"
       ]);
     } catch {
-      return fail(res, 502, "Login Google lagi gangguan, coba lagi sebentar lagi.");
+      return googleFail(502, "Login Google lagi gangguan, coba lagi sebentar lagi.", "upstream_error");
     }
   }
   if (url.pathname === "/auth/logout") {
+    const user = sessionUser(req);
+    if (user) {
+      let data = null;
+      try { data = JSON.parse(Buffer.from((parseCookies(req).rc_session || "").split(".")[0], "base64url").toString("utf8")); } catch {}
+      if (data && data.jti) {
+        if (!Array.isArray(db.revokedSessions)) db.revokedSessions = [];
+        db.revokedSessions = db.revokedSessions.filter((entry) => entry && Number(entry.exp) > Date.now());
+        db.revokedSessions.push({ jtiHash: crypto.createHash("sha256").update(String(data.jti)).digest("hex"), exp: Number(data.exp) || Date.now() + 30 * 24 * 60 * 60 * 1000 });
+      } else {
+        user.sessionVersion = Number(user.sessionVersion || 0) + 1;
+      }
+      saveDb();
+      logAuth("logout", { ip: clientIp(req), account: avatarHash(user).slice(0, 8), revoked: data && data.jti ? "session" : "all_sessions" });
+    }
     return redirect(res, "/docs", "rc_session=; HttpOnly; Path=/; Max-Age=0; SameSite=Lax; Secure");
   }
   if (url.pathname === "/api/keys" && req.method === "POST") {
@@ -884,24 +1025,29 @@ async function handle(req, res, url, sendJSON, ok, fail) {
     if (!user) return fail(res, 401, "Login Google dulu yaa.");
     normalizeUser(user);
     const plan = plans[user.plan] || plans.free;
-    if (!plan.custom) return fail(res, 403, "Custom API key khusus Premium/VIP. Paket Free dapat key otomatis reycode_key + 8 karakter.");
+    if (!plan.custom) return fail(res, 403, "Custom API key khusus Premium/VIP. Paket Free dapat key otomatis reycode_key + 24 karakter.");
     if ((user.keys || []).length >= plan.maxKeys) return fail(res, 400, "Batas API key paket " + plan.name + " sudah penuh (" + plan.maxKeys + ").");
     const body = await readBody(req);
     const custom = String(body.custom || "").trim().toLowerCase();
-    if (!/^[a-z0-9_]{4,24}$/.test(custom)) return fail(res, 400, "Custom key harus 4-24 karakter huruf kecil, angka, atau underscore.");
+    if (!customKeyPattern.test(custom)) return fail(res, 400, customKeyMessage);
     const key = "reycode_" + custom;
-    if (keyTaken(key)) return fail(res, 409, "API key " + key + " sudah dipakai, pilih kata lain.");
-    user.keys.push({ key, name: String(body.name || "Custom").slice(0, 40), active: true, custom: true, createdAt: new Date().toISOString(), lastUsed: null });
+    if (keyTaken(key)) return fail(res, 409, "Custom key itu sudah dipakai, pilih kata lain.");
+    const item = newKeyItem(key, String(body.name || "Custom").slice(0, 40), true, true);
+    user.keys.push(item);
     saveDb();
-    return ok(res, publicUser(user));
+    logAuth("apikey_created", { ip: clientIp(req), account: avatarHash(user).slice(0, 8), key: item.keyMasked, custom: true });
+    return ok(res, { ...publicUser(user, { id: item.id, key }), revealedKey: key, revealedKeyId: item.id, message: "Custom key berhasil dibuat. Copy dan simpan sekarang, key penuh hanya ditampilkan sekali ini." });
   }
   if (url.pathname === "/api/keys" && req.method === "DELETE") {
     const user = sessionUser(req);
     if (!user) return fail(res, 401, "Login Google dulu yaa.");
+    const id = url.searchParams.get("id") || "";
     const key = url.searchParams.get("key") || "";
-    if (!(user.keys || []).some((item) => item.key === key)) return fail(res, 404, "API key tidak ditemukan.");
+    const target = (user.keys || []).find((item) => (id && item.id === id) || (key && ((item.key && safeEqualText(item.key, key)) || (item.keyHash && safeEqualText(item.keyHash, hashApiKey(key))))));
+    if (!target) return fail(res, 404, "API key tidak ditemukan.");
     if ((user.keys || []).length <= 1) return fail(res, 400, "Minimal harus ada 1 API key aktif.");
-    user.keys = user.keys.filter((item) => item.key !== key);
+    user.keys = user.keys.filter((item) => item !== target);
+    logAuth("apikey_deleted", { ip: clientIp(req), account: avatarHash(user).slice(0, 8), key: target.keyMasked || "••••••" });
     saveDb();
     return ok(res, publicUser(user));
   }
@@ -909,45 +1055,69 @@ async function handle(req, res, url, sendJSON, ok, fail) {
     const user = sessionUser(req);
     if (!user) return fail(res, 401, "Login Google dulu yaa.");
     const body = await readBody(req);
-    const item = (user.keys || []).find((entry) => entry.key === body.key);
+    const item = (user.keys || []).find((entry) => (body.id && entry.id === body.id) || (body.key && ((entry.key && safeEqualText(entry.key, body.key)) || (entry.keyHash && safeEqualText(entry.keyHash, hashApiKey(body.key))))));
     if (!item) return fail(res, 404, "API key tidak ditemukan.");
     if (item.custom) return fail(res, 400, "Custom key tidak bisa diacak ulang, hapus lalu buat baru.");
-    item.key = freeKey();
+    const key = freeKey();
+    item.id = crypto.randomBytes(8).toString("hex");
+    migrateKeyItem(item, key);
     item.lastUsed = null;
     saveDb();
-    return ok(res, publicUser(user));
+    logAuth("apikey_regenerated", { ip: clientIp(req), account: avatarHash(user).slice(0, 8), key: item.keyMasked });
+    return ok(res, { ...publicUser(user, { id: item.id, key }), revealedKey: key, revealedKeyId: item.id, message: "API key baru berhasil dibuat. Copy dan simpan sekarang, key penuh hanya ditampilkan sekali ini. Key lama langsung tidak bisa dipakai." });
   }
   if (url.pathname === "/api/keys/check") {
     const custom = String(url.searchParams.get("custom") || "").trim().toLowerCase();
-    if (!/^[a-z0-9_]{4,24}$/.test(custom)) return ok(res, { available: false, message: "4-24 karakter huruf kecil, angka, atau underscore." });
+    if (!customKeyPattern.test(custom)) return ok(res, { available: false, message: customKeyMessage });
     const key = "reycode_" + custom;
     return ok(res, { available: !keyTaken(key), key });
   }
   return null;
 }
+const apikeySuccessLogAt = new Map();
 function requireApiKey(req, url, charge) {
-  const key = String(url.searchParams.get("apikey") || req.headers["x-api-key"] || "").trim();
-  if (!key) return { ok: false, code: 401, message: "API key wajib diisi. Login Google di " + config.baseUrl + " buat dapat key gratis, lalu pakai ?apikey=KEY_KAMU atau header x-api-key." };
-  for (const user of db.users) {
-    const item = (user.keys || []).find((entry) => entry.key === key && entry.active !== false);
-    if (!item) continue;
-    normalizeUser(user);
-    resetQuota(user);
-    const plan = plans[user.plan] || plans.free;
-    const dailyLeft = Math.max(0, plan.quota - (user.quotaUsed || 0));
-    const extraLimit = Math.max(0, Number(user.extraLimit || 0));
-    if (dailyLeft + extraLimit <= 0) {
-      saveDb();
-      return { ok: false, code: 429, message: "Limit " + plan.name + " hari ini habis (" + plan.quota + "/hari) dan saldo limit tambahan kosong. Reset jam 00:00 WIB atau beli limit di /harga." };
-    }
-    const check = { ok: true, user, item, plan: user.plan, quota: plan.quota, quotaUsed: user.quotaUsed || 0, quotaLeft: dailyLeft + extraLimit, extraLimit };
-    if (charge !== false) {
-      const charged = chargeApiKey(check);
-      if (!charged.ok) return charged;
-    }
-    return check;
+  const headerKey = String((req.headers && req.headers["x-api-key"]) || "").trim();
+  const queryKey = String(url.searchParams.get("apikey") || "").trim();
+  const key = headerKey || queryKey;
+  const source = headerKey ? "header" : queryKey ? "query" : "none";
+  if (!key) return { ok: false, code: 401, message: "API key wajib diisi. Login Google di " + config.baseUrl + " buat dapat key gratis, lalu kirim lewat header x-api-key. Cara lama ?apikey=KEY_KAMU masih jalan, tapi tidak disarankan karena bisa tercatat di log dan history." };
+  const found = findApiKey(key);
+  if (!found || found.item.active === false) {
+    const ip = clientIp(req);
+    const presentedHash = crypto.createHash("sha256").update(key).digest("hex").slice(0, 16);
+    const ipFails = bucketHit("apikey-fail-ip:" + ip, 10 * 60000);
+    const pairFails = bucketHit("apikey-fail-pair:" + ip + ":" + presentedHash, 10 * 60000);
+    logAuth("apikey_failed", { ip, source, path: url.pathname, keyKind: key.startsWith("reycode_key") ? "reycode_key" : key.startsWith("reycode_") ? "reycode_custom" : "other", keyLength: key.length, ipFails });
+    if (ipFails > 20 || pairFails > 10) return { ok: false, code: 429, message: "Terlalu banyak API key salah dari koneksi ini, tunggu 10 menit lalu coba lagi yaa. Cek lagi key kamu di dashboard, jangan menebak-nebak key." };
+    return { ok: false, code: 401, message: "API key tidak valid atau nonaktif." };
   }
-  return { ok: false, code: 401, message: "API key tidak valid atau nonaktif." };
+  const { user, item } = found;
+  if (found.legacy) {
+    migrateKeyItem(item, key);
+    saveDb();
+    logAuth("apikey_migrated_to_hash", { ip: clientIp(req), account: avatarHash(user).slice(0, 8), key: item.keyMasked, source });
+  }
+  normalizeUser(user);
+  resetQuota(user);
+  const plan = plans[user.plan] || plans.free;
+  const dailyLeft = Math.max(0, plan.quota - (user.quotaUsed || 0));
+  const extraLimit = Math.max(0, Number(user.extraLimit || 0));
+  if (dailyLeft + extraLimit <= 0) {
+    saveDb();
+    return { ok: false, code: 429, message: "Limit " + plan.name + " hari ini habis (" + plan.quota + "/hari) dan saldo limit tambahan kosong. Reset jam 00:00 WIB atau beli limit di /harga." };
+  }
+  const lastLog = apikeySuccessLogAt.get(item.id) || 0;
+  if (Date.now() - lastLog > 60 * 60000) {
+    apikeySuccessLogAt.set(item.id, Date.now());
+    if (apikeySuccessLogAt.size > 10000) apikeySuccessLogAt.clear();
+    logAuth("apikey_success", { ip: clientIp(req), account: avatarHash(user).slice(0, 8), key: item.keyMasked || "••••••", source, plan: user.plan });
+  }
+  const check = { ok: true, user, item, plan: user.plan, quota: plan.quota, quotaUsed: user.quotaUsed || 0, quotaLeft: dailyLeft + extraLimit, extraLimit, keySource: source };
+  if (charge !== false) {
+    const charged = chargeApiKey(check);
+    if (!charged.ok) return charged;
+  }
+  return check;
 }
 function chargeApiKey(check) {
   if (!check || !check.ok || !check.user) return { ok: false, code: 401, message: "API key tidak valid atau nonaktif." };
@@ -1036,4 +1206,4 @@ function getSubdomainHistory(userId) {
   if (!user || !Array.isArray(user.subdomainHistory)) return [];
   return user.subdomainHistory.slice(0, 50);
 }
-module.exports = { handle, sessionUser, couponQuote, releaseExpiredCoupons, couponDefs, addInstallHistory, getInstallHistory, addSubdomainHistory, getSubdomainHistory, requireApiKey, chargeApiKey, refundApiKey, googleConfigured, meldapayConfigured, checkoutPricing, plans, isOwnerEmail };
+module.exports = { handle, sessionUser, publicUser, couponQuote, releaseExpiredCoupons, couponDefs, addInstallHistory, getInstallHistory, addSubdomainHistory, getSubdomainHistory, requireApiKey, chargeApiKey, refundApiKey, googleConfigured, meldapayConfigured, checkoutPricing, plans, isOwnerEmail };

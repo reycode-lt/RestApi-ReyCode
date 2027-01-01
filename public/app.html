@@ -81,14 +81,14 @@ footer{text-align:center;color:#555;font-weight:700;padding:18px}
 <div id="categories"></div>
 <h2 style="margin-top:24px">API Key Kamu</h2>
 <div id="keyArea"></div>
-<div class="note"><b>Tanpa ribet</b><br><span>apikey di URL / header x-api-key</span></div>
+<div class="note"><b>Tanpa ribet</b><br><span>kirim lewat header x-api-key (cara lama ?apikey= di URL masih jalan, tapi bisa tercatat di log/history)</span></div>
 </section>
 <section class="card" id="customCard">
 <h2>Custom API Key</h2>
 <p><b>Premium/VIP</b> bisa bikin key pakai nama sendiri.</p>
 <label>Nama key</label>
-<div class="prefix"><span>reycode_</span><input id="customName" placeholder="sayang123" maxlength="24"></div>
-<p id="customStatus">4–24 karakter huruf kecil, angka, atau _</p>
+<div class="prefix"><span>reycode_</span><input id="customName" placeholder="sayang123" maxlength="32"></div>
+<p id="customStatus">8–32 karakter huruf kecil, angka, atau _, wajib ada huruf + angka</p>
 <div class="row"><button class="btn white" id="checkCustomBtn" onclick="checkCustom()">Cek Tersedia</button><button class="btn" id="createCustomBtn" onclick="createCustom()">Buat Key</button></div>
 </section>
 </div>
@@ -108,7 +108,7 @@ footer{text-align:center;color:#555;font-weight:700;padding:18px}
 <div class="cardHead"><h2>Coba Endpoint</h2><span class="get" id="tryStatus">Siap</span></div>
 <div id="tryForm"></div>
 <label>API Key</label>
-<input class="field" id="tryKey" placeholder="reycode_keyxxxxxxxx">
+<input class="field" id="tryKey" placeholder="reycode_key + 24 karakter">
 <div class="row"><button class="btn" id="sendBtn" onclick="sendTry()">Kirim Request</button></div>
 <div class="copyRow"><button class="miniBtn" onclick="copyEndpoint()">Copy Endpoint</button><button class="miniBtn" onclick="copyCurl()">Copy cURL</button><button class="miniBtn" onclick="copyNode()">Copy Node.js</button><button class="miniBtn" onclick="copyFetch()">Copy Fetch</button><button class="miniBtn" onclick="copyPython()">Copy Python</button></div>
 <div class="quotaInfo" id="quotaInfo">Limit berkurang tiap hit API, termasuk owner.</div>
@@ -117,7 +117,7 @@ footer{text-align:center;color:#555;font-weight:700;padding:18px}
 </section>
 <section class="card" id="harga">
 <h2>Pilih Paket</h2>
-<div class="plan selected" data-plan="free"><i style="background:#6db9ff"></i><span><b>Free</b><small>250/hari • key reycode_key + 8</small></span><strong>Rp0</strong></div>
+<div class="plan selected" data-plan="free"><i style="background:#6db9ff"></i><span><b>Free</b><small>250/hari • key reycode_key + 24</small></span><strong>Rp0</strong></div>
 <div class="plan" data-plan="premium"><i style="background:#ffd21f"></i><span><b>Premium</b><small>1.000/hari • 3 custom key</small></span><strong>Rp7rb/bln</strong></div>
 <div class="plan" data-plan="vip"><i style="background:#ff8fc7"></i><span><b>VIP</b><small>10.000/hari • 10 custom key</small></span><strong>Rp20rb/bln</strong></div>
 <div class="row"><a class="btn" href="https://wa.me/6281260512743?text=Halo%20ReyCode%2C%20mau%20upgrade%20REST%20API" target="_blank" rel="noopener">Upgrade via WhatsApp</a></div>
@@ -179,10 +179,10 @@ function renderTry(){
  }).join("");
 }
 function setChoice(name,value){choiceValues[name]=value;renderTry()}
-function tryUrl(){
+function tryUrl(withKey=true){
  const params=new URLSearchParams();
  for(const p of visibleParams()){const value=p[3]?choiceValues[p[0]]:(paramValues[p[0]]||"").trim();if(value)params.set(p[0],value)}
- const key=$("tryKey").value.trim();if(key&&current.id!=="status")params.set("apikey",key);
+ const key=$("tryKey").value.trim();if(withKey&&key&&current.id!=="status")params.set("apikey",key);
  return location.origin+current.path+(params.toString()?"?"+params.toString():"");
 }
 function showResponse(text){
@@ -222,7 +222,8 @@ async function sendTry(){
  clearTimeout(pollTimer);
  $("sendBtn").disabled=true;$("tryStatus").textContent="Loading";$("tryPreview").innerHTML="";
  try{
-  const response=await fetch(tryUrl());
+  const tryHeaders={};if(current.id!=="status"&&$("tryKey").value.trim())tryHeaders["x-api-key"]=$("tryKey").value.trim();
+  const response=await fetch(tryUrl(false),{headers:tryHeaders});
   const text=await response.text();
   let data=null,shown=text;try{data=JSON.parse(text);shown=JSON.stringify(data,null,2)}catch{}
   showResponse(shown);
@@ -250,7 +251,7 @@ function endpointUrl(e){
 }
 function copyEndpointById(id){copyText(endpointUrl(endpoints.find(e=>e.id===id)))}
 function copyEndpoint(){copyText(tryUrl())}
-function copyCurl(){copyText('curl "'+tryUrl()+'"')}
+function copyCurl(){copyText('curl -H "x-api-key: '+($("tryKey").value.trim()||"KEY_KAMU")+'" "'+tryUrl(false)+'"')}
 function copyNode(){copyText('const axios = require("axios");\n\naxios.get("'+tryUrl()+'")\n  .then(res => console.log(res.data))\n  .catch(err => console.error(err.response?.data || err.message));')}
 function copyFetch(){copyText('fetch("'+tryUrl()+'")\n  .then(res => res.json())\n  .then(data => console.log(data))\n  .catch(console.error);')}
 function copyPython(){copyText('import requests\n\nres = requests.get("'+tryUrl()+'")\nprint(res.json())')}
@@ -271,15 +272,15 @@ function renderMe(){
   $("profileBox").innerHTML='<span class="avatar">R</span><span>Tamu<small>FREE 250/hari</small></span>';
   $("bannerText").textContent=me&&!me.googleConfigured?"Login Google lagi disiapkan pemilik situs.":"Login Google sekali, API key gratis langsung jadi.";
   $("planBadge").textContent="FREE";$("quotaStat").textContent="250";$("quotaInfo").textContent="Limit berkurang tiap hit API yang berhasil, termasuk owner. Request gagal tidak mengurangi limit.";
-  area.innerHTML='<button class="googleBtn" onclick="location.href=\'/auth/google\'"><span class="gLogo"><span>G</span><span>o</span><span>o</span><span>g</span><span>l</span><span>e</span></span> Lanjut dengan Google</button><p>Habis login langsung dapat key <b>reycode_key + 8 karakter</b>, kuota 250/hari.</p>';
+  area.innerHTML='<button class="googleBtn" onclick="location.href=\'/auth/google\'"><span class="gLogo"><span>G</span><span>o</span><span>o</span><span>g</span><span>l</span><span>e</span></span> Lanjut dengan Google</button><p>Habis login langsung dapat key <b>reycode_key + 24 karakter</b>, kuota 250/hari. Copy dan simpan, setelah dipakai key ditampilkan tersembunyi.</p>';
   return;
  }
  const user=me.user;
  $("profileBox").innerHTML='<span class="avatar">'+(user.picture?'<img src="'+esc(user.picture)+'" alt="">':esc(user.name.slice(0,1).toUpperCase()))+'</span><span>'+esc(user.name)+'<small>'+esc(user.planName.toUpperCase())+'</small></span>';
  $("bannerText").textContent="Halo "+user.name+" • Paket "+user.planName+" aktif • Sisa limit "+user.quotaLeft.toLocaleString("id-ID")+" dari "+user.quota.toLocaleString("id-ID")+" • terpakai "+user.quotaUsed.toLocaleString("id-ID");
  $("planBadge").textContent=user.planName.toUpperCase();$("quotaStat").textContent=user.quotaLeft.toLocaleString("id-ID");$("quotaInfo").textContent="Sisa limit: "+user.quotaLeft.toLocaleString("id-ID")+" dari "+user.quota.toLocaleString("id-ID")+" • terpakai "+user.quotaUsed.toLocaleString("id-ID")+" • berkurang tiap hit berhasil, termasuk owner.";
- area.innerHTML=user.keys.map(k=>'<div class="keyBox">'+esc(k.key)+'<small>'+esc(k.name)+' • '+(k.active?"Aktif":"Nonaktif")+(k.lastUsed?" • terakhir "+new Date(k.lastUsed).toLocaleString("id-ID"):"")+'</small></div><div class="row"><button class="btn" onclick="copyText(\''+esc(k.key)+'\')">Copy Key</button>'+(k.custom?'<button class="btn white" onclick="deleteKey(\''+esc(k.key)+'\')">Hapus</button>':'<button class="btn white" onclick="regenerateKey(\''+esc(k.key)+'\')">Ganti</button>')+"</div>").join("")+'<div class="row"><a class="btn dark" href="/auth/logout">Keluar</a></div>';
- if(user.keys[0]&&(!$("tryKey").value.trim()||$("tryKey").value.trim()===autoKey)){$("tryKey").value=user.keys[0].key;autoKey=user.keys[0].key}
+ area.innerHTML=(window.revealedApiKey?'<div class="keyBox">'+esc(window.revealedApiKey)+'<small>Key baru, copy dan simpan sekarang. Hanya ditampilkan sekali ini.</small></div><div class="row"><button class="btn" onclick="copyText(window.revealedApiKey)">Copy Key Baru</button></div>':"")+user.keys.map(k=>'<div class="keyBox">'+esc(k.key)+'<small>'+esc(k.name)+' • '+(k.active?"Aktif":"Nonaktif")+(k.masked?" • tersembunyi demi keamanan":k.legacy?" • copy sekarang, setelah pertama dipakai ditampilkan tersembunyi":"")+(k.lastUsed?" • terakhir "+new Date(k.lastUsed).toLocaleString("id-ID"):"")+'</small></div><div class="row">'+(k.masked?"":'<button class="btn" onclick="copyText(\''+esc(k.key)+'\')">Copy Key</button>')+(k.custom?'<button class="btn white" onclick="deleteKey(\''+esc(k.id)+'\',\''+esc(k.key)+'\')">Hapus</button>':'<button class="btn white" onclick="regenerateKey(\''+esc(k.id)+'\')">Ganti</button>')+"</div>").join("")+'<div class="row"><a class="btn dark" href="/auth/logout">Keluar</a></div>';
+ if(window.revealedApiKey){$("tryKey").value=window.revealedApiKey;autoKey=window.revealedApiKey}else if(user.keys[0]&&!user.keys[0].masked&&(!$("tryKey").value.trim()||$("tryKey").value.trim()===autoKey)){$("tryKey").value=user.keys[0].key;autoKey=user.keys[0].key}
 }
 async function loadMe(){try{me=(await (await fetch("/api/me")).json()).result}catch{me=null}renderMe()}
 async function apiAction(url,options,successText){
@@ -287,7 +288,8 @@ async function apiAction(url,options,successText){
   const response=await fetch(url,options);
   const data=await response.json().catch(()=>({}));
   if(!response.ok||data.status===false){toast(data.message||"Gagal, coba lagi yaa");return false}
-  toast(successText);await loadMe();return true;
+  if(data.result&&data.result.revealedKey)window.revealedApiKey=data.result.revealedKey;
+  toast((data.result&&data.result.message)||successText);await loadMe();return true;
  }catch{toast("Gagal terhubung ke server");return false}
 }
 async function checkCustom(){
@@ -300,8 +302,8 @@ async function checkCustom(){
 async function createCustom(){
  await apiAction("/api/keys",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({custom:$("customName").value.trim(),name:"Custom"})},"Custom key berhasil dibuat");
 }
-async function deleteKey(key){if(!confirm("Hapus API key "+key+"?"))return;await apiAction("/api/keys?key="+encodeURIComponent(key),{method:"DELETE"},"API key berhasil dihapus")}
-async function regenerateKey(key){if(!confirm("Ganti API key lama? Key lama langsung tidak bisa dipakai."))return;if(await apiAction("/api/keys/regenerate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({key})},"API key berhasil diganti"))autoKey=""}
+async function deleteKey(id,label){if(!confirm("Hapus API key "+label+"?"))return;await apiAction("/api/keys?id="+encodeURIComponent(id),{method:"DELETE"},"API key berhasil dihapus")}
+async function regenerateKey(id){if(!confirm("Ganti API key lama? Key lama langsung tidak bisa dipakai, key baru hanya ditampilkan sekali."))return;if(await apiAction("/api/keys/regenerate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id})},"API key berhasil diganti"))autoKey=""}
 function syncNav(){
  const hash=location.hash.replace("#","");
  document.querySelectorAll("[data-nav]").forEach(el=>el.classList.toggle("active",el.dataset.nav===hash||(!hash&&el.dataset.nav==="dashboard")));

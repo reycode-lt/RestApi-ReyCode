@@ -2,78 +2,82 @@ const fs = require("fs");
 const path = require("path");
 
 const dataFile = path.join(__dirname, "..", "database", "snippets.json");
+const seedDir = path.join(__dirname, "snippets-seed");
+function seedCode(file) {
+  return fs.readFileSync(path.join(seedDir, file), "utf8");
+}
 const seed = [
   {
     slug: "pixeltext",
     title: "pixeltext.js",
-    description: "Render teks pixel mosaic LED glitch RGB, auto-wrap dan margin aman. Pakai endpoint ReyCode, tinggal ganti teksnya.",
+    description: "Source renderer teks pixel mosaic LED glitch RGB. Auto-wrap, margin aman, font Anton auto-download. Install @napi-rs/canvas, langsung jalan.",
     category: "Canvas",
     language: "JavaScript",
     ext: ".js",
-    tags: ["canvas", "pixel", "teks", "led"],
-    code: "const APIKEY = \"ISI_APIKEY_KAMU\";\n\nasync function pixeltext(text) {\n  const url = \"https://restapi.reycode.loc.cc/canvas/pixeltext?text=\" + encodeURIComponent(text);\n  const res = await fetch(url, { headers: { \"x-api-key\": APIKEY } });\n  const json = await res.json();\n  if (!json.status) throw new Error(json.message);\n  return json.result;\n}\n\npixeltext(\"SELAYAKNYA|PEMUDA SAJA|BERDUIT DAN|BERSENANG SENANG\")\n  .then(console.log)\n  .catch(console.error);",
+    tags: ["canvas", "pixel", "teks", "led", "renderer"],
+    code: seedCode("pixeltext.js"),
     createdAt: "2027-01-01T11:25:00.000Z",
-    updatedAt: "2027-01-01T11:25:00.000Z"
+    updatedAt: "2027-01-01T14:36:00.000Z"
   },
   {
     slug: "lirikvid",
     title: "lirikvid.js",
-    description: "Video lirik sinkron dari judul lagu, romanisasi aksara asing ke Latin. Job async, polling sampai done.",
+    description: "Source lengkap video lirik sinkron: audio YouTube/SoundCloud, lirik LRCLIB, romanisasi aksara asing, render ffmpeg. Credit Revinza.",
     category: "Downloader",
     language: "JavaScript",
     ext: ".js",
-    tags: ["lirik", "video", "lagu", "downloader"],
-    code: "const APIKEY = \"ISI_APIKEY_KAMU\";\nconst BASE = \"https://restapi.reycode.loc.cc\";\n\nasync function lirikvid(query) {\n  const start = await fetch(BASE + \"/downloader/lirikvid?query=\" + encodeURIComponent(query), {\n    headers: { \"x-api-key\": APIKEY }\n  });\n  const job = await start.json();\n  if (!job.status) throw new Error(job.message);\n  while (true) {\n    const check = await fetch(BASE + job.result.statusUrl, { headers: { \"x-api-key\": APIKEY } });\n    const status = await check.json();\n    if (status.result.status === \"done\") return status.result;\n    if (status.result.status === \"error\") throw new Error(status.result.message || \"Render gagal\");\n    await new Promise((resolve) => setTimeout(resolve, 5000));\n  }\n}\n\nlirikvid(\"perfect ed sheeran\").then(console.log).catch(console.error);",
+    tags: ["lirik", "video", "lagu", "downloader", "ffmpeg"],
+    code: seedCode("lirikvid.js"),
     createdAt: "2027-01-01T11:20:00.000Z",
-    updatedAt: "2027-01-01T11:20:00.000Z"
+    updatedAt: "2027-01-01T14:36:00.000Z"
   },
   {
     slug: "camqc",
     title: "camqc.js",
-    description: "Canvas quote ala kamera HP, teks multi-baris pakai pemisah |.",
+    description: "Source renderer quote ala LCD kamera digicam retro 736x927. Font dan template auto-download. Credit Napoleon-Fibonacci + Ditzzx-vibecoder.",
     category: "Canvas",
     language: "JavaScript",
     ext: ".js",
-    tags: ["canvas", "quote", "kamera"],
-    code: "const APIKEY = \"ISI_APIKEY_KAMU\";\n\nasync function camqc(text) {\n  const url = \"https://restapi.reycode.loc.cc/canvas/camqc?text=\" + encodeURIComponent(text);\n  const res = await fetch(url, { headers: { \"x-api-key\": APIKEY } });\n  const json = await res.json();\n  if (!json.status) throw new Error(json.message);\n  return json.result;\n}\n\ncamqc(\"halo dunia|dari ReyCode\").then(console.log).catch(console.error);",
+    tags: ["canvas", "quote", "kamera", "renderer"],
+    code: seedCode("camqc.js"),
     createdAt: "2026-12-31T16:00:00.000Z",
-    updatedAt: "2026-12-31T16:00:00.000Z"
+    updatedAt: "2027-01-01T14:36:00.000Z"
+  },
+  {
+    slug: "tvqc",
+    title: "tvqc.js",
+    description: "Source renderer quote ala TV CRT retro 736x981, font Jersey 20 auto-download. Credit google/fonts.",
+    category: "Canvas",
+    language: "JavaScript",
+    ext: ".js",
+    tags: ["canvas", "quote", "tv", "retro", "renderer"],
+    code: seedCode("tvqc.js"),
+    createdAt: "2026-12-31T16:05:00.000Z",
+    updatedAt: "2027-01-01T14:36:00.000Z"
   },
   {
     slug: "tempmail",
     title: "tempmail.js",
-    description: "Buat email sementara dan cek inbox masuk dari bot atau script.",
+    description: "Source email sementara: buat alamat, cek inbox, baca mail, daftar domain. Tanpa dependency, Node.js 18+.",
     category: "Tools",
     language: "JavaScript",
     ext: ".js",
     tags: ["email", "tempmail", "inbox", "tools"],
-    code: "const APIKEY = \"ISI_APIKEY_KAMU\";\nconst BASE = \"https://restapi.reycode.loc.cc/tools/tempmail\";\n\nasync function tempmail(action, extra) {\n  const params = new URLSearchParams({ action, ...(extra || {}) });\n  const res = await fetch(BASE + \"?\" + params, { headers: { \"x-api-key\": APIKEY } });\n  const json = await res.json();\n  if (!json.status) throw new Error(json.message);\n  return json.result;\n}\n\nconst mail = await tempmail(\"create\");\nconsole.log(mail);\nconst inbox = await tempmail(\"inbox\", { email: mail.email });\nconsole.log(inbox);",
+    code: seedCode("tempmail.js"),
     createdAt: "2026-12-30T10:00:00.000Z",
-    updatedAt: "2026-12-30T10:00:00.000Z"
+    updatedAt: "2027-01-01T14:36:00.000Z"
   },
   {
     slug: "shortlink",
-    title: "shortlink.mjs",
-    description: "Pemendek link dengan statistik klik per tautan.",
-    category: "Tools",
-    language: "JavaScript",
-    ext: ".mjs",
-    tags: ["shortlink", "link", "tools"],
-    code: "const APIKEY = \"ISI_APIKEY_KAMU\";\nconst BASE = \"https://restapi.reycode.loc.cc/tools/shortlink\";\n\nexport async function shorten(url, custom) {\n  const res = await fetch(BASE, {\n    method: \"POST\",\n    headers: { \"Content-Type\": \"application/json\", \"x-api-key\": APIKEY },\n    body: JSON.stringify({ url, custom })\n  });\n  const json = await res.json();\n  if (!json.status) throw new Error(json.message);\n  return json.result;\n}\n\nexport async function stats(code) {\n  const res = await fetch(BASE + \"?code=\" + encodeURIComponent(code), {\n    headers: { \"x-api-key\": APIKEY }\n  });\n  const json = await res.json();\n  if (!json.status) throw new Error(json.message);\n  return json.result;\n}",
-    createdAt: "2026-12-28T10:00:00.000Z",
-    updatedAt: "2026-12-28T10:00:00.000Z"
-  },
-  {
-    slug: "nokos-order",
-    title: "nokos-order.js",
-    description: "Contoh alur order nomor virtual + polling OTP. Isi apikey provider kamu sendiri di .env, jangan taruh di kode publik.",
+    title: "shortlink.js",
+    description: "Source pemendek link lengkap: validasi URL anti SSRF, custom code, statistik klik, simpan JSON. Ganti BASE_URL dengan domain kamu.",
     category: "Tools",
     language: "JavaScript",
     ext: ".js",
-    tags: ["nokos", "otp", "nomor virtual"],
-    code: "const APIKEY = process.env.NOKOS_APIKEY;\nconst BASE = \"https://ISI_DOMAIN_PROVIDER_KAMU\";\n\nasync function order(service, country) {\n  const res = await fetch(BASE + \"/order?service=\" + service + \"&country=\" + country, {\n    headers: { Authorization: \"Bearer \" + APIKEY }\n  });\n  const json = await res.json();\n  if (!json.status) throw new Error(json.message || \"Order gagal\");\n  return json.result;\n}\n\nasync function pollOtp(id, timeoutMs) {\n  const start = Date.now();\n  while (Date.now() - start < (timeoutMs || 300000)) {\n    const res = await fetch(BASE + \"/status?id=\" + id, {\n      headers: { Authorization: \"Bearer \" + APIKEY }\n    });\n    const json = await res.json();\n    if (json.result && json.result.otp) return json.result.otp;\n    await new Promise((resolve) => setTimeout(resolve, 8000));\n  }\n  throw new Error(\"OTP tidak masuk, batalkan order biar saldo balik\");\n}",
-    createdAt: "2026-12-29T10:00:00.000Z",
-    updatedAt: "2026-12-29T10:00:00.000Z"
+    tags: ["shortlink", "link", "tools"],
+    code: seedCode("shortlink.js"),
+    createdAt: "2026-12-28T10:00:00.000Z",
+    updatedAt: "2027-01-01T14:36:00.000Z"
   }
 ];
 
@@ -83,6 +87,24 @@ function load() {
   try {
     const parsed = JSON.parse(fs.readFileSync(dataFile, "utf8"));
     items = Array.isArray(parsed) ? parsed : Array.isArray(parsed.snippets) ? parsed.snippets : [];
+    let migrated = false;
+    const oldSeedSet = items.some((item) => String(item.code || "").includes("ISI_APIKEY_KAMU") || String(item.code || "").includes("ISI_DOMAIN_PROVIDER_KAMU"));
+    for (const fresh of seed) {
+      const index = items.findIndex((item) => item.slug === fresh.slug);
+      if (index === -1 && oldSeedSet) {
+        items.push({ ...fresh });
+        migrated = true;
+      } else if (index !== -1 && String(items[index].code || "").includes("ISI_APIKEY_KAMU")) {
+        items[index] = { ...fresh, createdAt: items[index].createdAt || fresh.createdAt };
+        migrated = true;
+      }
+    }
+    const nokosIndex = items.findIndex((item) => item.slug === "nokos-order" && String(item.code || "").includes("ISI_DOMAIN_PROVIDER_KAMU"));
+    if (nokosIndex !== -1) {
+      items.splice(nokosIndex, 1);
+      migrated = true;
+    }
+    if (migrated) save();
   } catch {
     items = seed.map((item) => ({ ...item }));
     save();

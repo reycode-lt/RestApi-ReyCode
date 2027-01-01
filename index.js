@@ -465,7 +465,15 @@ const server = http.createServer(async (req, res) => {
     if (url.pathname.startsWith("/api/panelfree/")) {
       return panelfree.handle(req, res, url, auth, ok, fail);
     }
-    if (url.pathname === "/snippets" || /^\/snippets\/[a-z0-9-]+$/.test(url.pathname)) {
+    const snippetPageMatch = url.pathname.match(/^\/snippets\/([a-z0-9-]+)$/);
+    if (snippetPageMatch) {
+      const found = snippets.findItem(snippetPageMatch[1]);
+      if (found && found.id !== snippetPageMatch[1]) {
+        res.writeHead(302, { Location: "/snippets/" + found.id, "Cache-Control": "no-cache" });
+        return res.end();
+      }
+    }
+    if (url.pathname === "/snippets" || snippetPageMatch) {
       let snippetsPage = snippetsHTML;
       try {
         snippetsPage = fs.readFileSync(path.join(__dirname, "public", "snippets.html"), "utf8");

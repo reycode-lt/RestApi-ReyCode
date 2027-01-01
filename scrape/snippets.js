@@ -1,4 +1,5 @@
 const fs = require("fs");
+const crypto = require("crypto");
 const path = require("path");
 
 const dataFile = path.join(__dirname, "..", "database", "snippets.json");
@@ -104,13 +105,45 @@ function load() {
       items.splice(nokosIndex, 1);
       migrated = true;
     }
+    if (ensureIds()) migrated = true;
     if (migrated) save();
   } catch {
     items = seed.map((item) => ({ ...item }));
+    ensureIds();
     save();
   }
   return items;
 }
+function randomCode() {
+  const chars = "abcdefghjkmnpqrstuvwxyz23456789";
+  let out = "";
+  for (const byte of crypto.randomBytes(6)) out += chars[byte % chars.length];
+  return out;
+}
+function ensureIds() {
+  let changed = false;
+  const usedCodes = new Set(items.map((item) => item.shareCode).filter(Boolean));
+  let maxNo = items.reduce((max, item) => Math.max(max, Number(item.no) || 0), 0);
+  const ordered = [...items].sort((a, b) => Date.parse(a.createdAt || 0) - Date.parse(b.createdAt || 0));
+  for (const item of ordered) {
+    if (!Number(item.no)) { item.no = ++maxNo; changed = true; }
+    if (!item.shareCode || [...items].filter((entry) => entry.shareCode === item.shareCode).length > 1 && items.find((entry) => entry.shareCode === item.shareCode) !== item) {
+      let code = randomCode();
+      while (usedCodes.has(code)) code = randomCode();
+      item.shareCode = code;
+      usedCodes.add(code);
+      changed = true;
+    }
+    const id = item.no + "-" + item.shareCode;
+    if (item.id !== id) { item.id = id; changed = true; }
+  }
+  return changed;
+}
+function findItem(key) {
+  return list0().find((entry) => entry.id === key || entry.slug === key);
+}
+function list0() { return load(); }
+
 function save() {
   fs.mkdirSync(path.dirname(dataFile), { recursive: true });
   const tmp = dataFile + ".tmp";
@@ -123,6 +156,10 @@ function slugify(value) {
 function publicItem(item, full) {
   const code = String(item.code || "");
   const result = {
+    id: item.id,
+    no: item.no,
+    shareCode: item.shareCode,
+    url: "/snippets/" + item.id,
     slug: item.slug,
     title: item.title,
     description: item.description || "",
@@ -172,6 +209,9 @@ function cleanInput(body, existing) {
   const tags = Array.isArray(body.tags) ? body.tags : String(body.tags || "").split(",");
   return {
     item: {
+      id: existing ? existing.id : undefined,
+      no: existing ? existing.no : undefined,
+      shareCode: existing ? existing.shareCode : undefined,
       slug: existing ? existing.slug : slugify(body.slug || title),
       title,
       description: String(body.description || "").trim().slice(0, 300),
@@ -193,7 +233,7 @@ async function handle(req, res, url, auth, ok, fail) {
     const cat = String(url.searchParams.get("cat") || "Semua");
     const sort = String(url.searchParams.get("sort") || "newest");
     let result = list.filter((item) => {
-      const haystack = (item.title + " " + item.description + " " + item.category + " " + (item.tags || []).join(" ")).toLowerCase();
+      const haystack = ((item.id || "") + " " + (item.no || "") + " " + item.title + " " + item.description + " " + item.category + " " + (item.tags || []).join(" ")).toLowerCase();
       return (cat === "Semua" || item.category === cat) && (!q || haystack.includes(q));
     });
     if (sort === "oldest") result.sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt));
@@ -210,21 +250,21 @@ async function handle(req, res, url, auth, ok, fail) {
   }
   const detailMatch = url.pathname.match(/^\/api\/snippets\/([a-z0-9-]+)$/);
   if (detailMatch && req.method === "GET") {
-    const item = list.find((entry) => entry.slug === detailMatch[1]);
+    const item = list.find((entry) => entry.id === detailMatch[1] || entry.slug === detailMatch[1]);
     if (!item) return fail(res, 404, "Snippet tidak ditemukan.");
-    const related = list.filter((entry) => entry.category === item.category && entry.slug !== item.slug).slice(0, 3).map((entry) => publicItem(entry, false));
+    const related = list.filter((entry) => entry.category === item.category && entry.id !== item.id).slice(0, 3).map((entry) => publicItem(entry, false));
     return ok(res, { snippet: publicItem(item, true), related });
   }
   const rawMatch = url.pathname.match(/^\/snippets\/([a-z0-9-]+)\/raw$/);
   if (rawMatch && req.method === "GET") {
-    const item = list.find((entry) => entry.slug === rawMatch[1]);
+    const item = list.find((entry) => entry.id === rawMatch[1] || entry.slug === rawMatch[1]);
     if (!item) return fail(res, 404, "Snippet tidak ditemukan.");
     res.writeHead(200, { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-cache" });
     return res.end(String(item.code || ""));
   }
   const downloadMatch = url.pathname.match(/^\/snippets\/([a-z0-9-]+)\/download$/);
   if (downloadMatch && req.method === "GET") {
-    const item = list.find((entry) => entry.slug === downloadMatch[1]);
+    const item = list.find((entry) => entry.id === downloadMatch[1] || entry.slug === downloadMatch[1]);
     if (!item) return fail(res, 404, "Snippet tidak ditemukan.");
     const filename = item.title.replace(/[^a-zA-Z0-9._-]/g, "-");
     res.writeHead(200, {
@@ -251,6 +291,7 @@ async function handle(req, res, url, auth, ok, fail) {
       while (list.some((entry) => entry.slug === slug)) slug = cleaned.item.slug + "-" + counter++;
       cleaned.item.slug = slug;
       list.unshift(cleaned.item);
+      ensureIds();
       save();
       return ok(res, { snippet: publicItem(cleaned.item, true), message: "Snippet ditambahkan." });
     }
@@ -268,6 +309,7 @@ async function handle(req, res, url, auth, ok, fail) {
       const cleaned = cleanInput(body, list[index]);
       if (cleaned.error) return fail(res, 400, cleaned.error);
       list[index] = cleaned.item;
+      ensureIds();
       save();
       return ok(res, { snippet: publicItem(cleaned.item, true), message: "Snippet diperbarui." });
     }
@@ -276,4 +318,4 @@ async function handle(req, res, url, auth, ok, fail) {
   return fail(res, 404, "Snippet tidak ditemukan.");
 }
 
-module.exports = { handle, load };
+module.exports = { handle, load, findItem };

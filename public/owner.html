@@ -384,7 +384,7 @@ async function loadSnippets(){
 }
 function snippetsHtml(){
  const editing=snipEdit?(snips||[]).find(item=>item.slug===snipEdit):null;
- const list=(snips||[]).map(item=>'<div class="audit"><b>'+esc(item.title)+'</b> — '+esc(item.category)+' • '+item.lines+' baris<br>'+esc(item.description)+'<div class="row" style="margin-top:8px"><a class="btn white" href="/snippets/'+item.slug+'" target="_blank" rel="noopener">Lihat</a><button class="btn white" type="button" onclick="editSnippet(\''+item.slug+'\')">Edit</button><button class="btn pink" type="button" onclick="deleteSnippet(\''+item.slug+'\')">Hapus</button></div></div>').join("");
+ const list=(snips||[]).map(item=>'<div class="audit"><b>#'+item.no+' · '+esc(item.shareCode||"")+' — '+esc(item.title)+'</b> — '+esc(item.category)+' • '+item.lines+' baris<br>'+esc(item.description)+'<div class="row" style="margin-top:8px"><a class="btn white" href="/snippets/'+(item.id||item.slug)+'" target="_blank" rel="noopener">Lihat</a><button class="btn white" type="button" onclick="editSnippet(\''+item.slug+'\')">Edit</button><button class="btn pink" type="button" onclick="deleteSnippet(\''+item.slug+'\')">Hapus</button></div></div>').join("");
  return '<section class="card"><h2>Snippets — /snippets</h2>'
  +'<p class="muted">Semua snippet terbuka bebas tanpa login/key. Tambah, edit, atau hapus dari sini, langsung tampil di halaman snippets.</p>'
  +'<label>Judul file</label><input class="field" id="snipTitle" placeholder="contoh.js" value="'+esc(editing?editing.title:"")+'" autocomplete="off">'

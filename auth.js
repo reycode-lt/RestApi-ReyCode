@@ -10,6 +10,7 @@ try {
     if (match && match[2] && !process.env[match[1]]) process.env[match[1]] = match[2].replace(/^["']|["']$/g, "");
   }
 } catch {}
+const telegram = require("./telegram");
 
 const plans = {
   free: { name: "Free", quota: 250, maxKeys: 1, custom: false, price: 0, period: "selamanya" },
@@ -343,8 +344,18 @@ function applyPaidOrder(order) {
   order.status = "paid";
   order.paidAt = order.paidAt || new Date().toISOString();
   order.appliedAt = new Date().toISOString();
-  redeemCouponForOrder(order);
+  const couponRedeemed = redeemCouponForOrder(order);
   saveDb();
+  const nominal = order.finalAmount === undefined || order.finalAmount === null ? order.amount : order.finalAmount;
+  const pembeli = "User: " + (user.name || "-") + " (" + (user.email || order.email || "-") + ")";
+  if (order.plan && plans[order.plan]) {
+    telegram.logTelegram("Beli paket " + plans[order.plan].name + " sukses", [pembeli, "Paket: " + plans[order.plan].name + " " + order.days + " hari", order.limit > 0 ? "Tambah limit: +" + Number(order.limit).toLocaleString("id-ID") : "", "Nominal: " + telegram.rupiah(nominal), "Order: " + order.id]);
+  } else if (order.limit > 0) {
+    telegram.logTelegram("Topup limit sukses", [pembeli, "Tambah limit: +" + Number(order.limit).toLocaleString("id-ID"), "Nominal: " + telegram.rupiah(nominal), "Order: " + order.id]);
+  }
+  if (couponRedeemed) {
+    telegram.logTelegram("Kupon redeem sukses", [pembeli, "Kupon: " + order.couponCode, "Diskon: " + Number(order.couponDiscountPercent || 0) + "% (" + telegram.rupiah(order.discountAmount || 0) + ")", order.plan && plans[order.plan] ? "Paket: " + plans[order.plan].name + " " + order.days + " hari" : "", order.limit > 0 ? "Tambah limit: +" + Number(order.limit).toLocaleString("id-ID") : "", "Nominal dibayar: " + telegram.rupiah(nominal), "Order: " + order.id]);
+  }
   return true;
 }
 async function refreshOrder(order) {
@@ -866,6 +877,7 @@ async function handle(req, res, url, sendJSON, ok, fail) {
         target.planExpiresAt = null;
       }
       saveDb();
+      telegram.logTelegram("Owner revoke paket", ["User: " + (target && target.name ? target.name + " (" + email + ")" : email), "Paket sekarang: Free", "Oleh owner: " + String(user.email || "").toLowerCase()]);
       return ok(res, { email, plan: target ? target.plan : "free", planName: plans[target ? target.plan : "free"].name, planExpiresAt: null, pending: !target, message: "Paket " + email + " dicabut, sekarang Free." });
     }
     if (!Number.isInteger(months) || months < 1 || months > 36) return fail(res, 400, "Masa aktif harus 1-36 bulan.");
@@ -882,6 +894,7 @@ async function handle(req, res, url, sendJSON, ok, fail) {
       target.planExpiresAt = expiresAt;
     }
     saveDb();
+    telegram.logTelegram("Owner grant paket", ["User: " + (target && target.name ? target.name + " (" + email + ")" : email), "Paket: " + plans[plan].name + " " + months + " bulan", "Aktif sampai: " + expiresAt, target ? "" : "Status: pending, berlaku pas login Google", "Oleh owner: " + String(user.email || "").toLowerCase()]);
     return ok(res, { email, plan, planName: plans[plan].name, months, price: plans[plan].price, totalPrice: plans[plan].price * months, planStartedAt: startedAt, planExpiresAt: expiresAt, pending: !target, message: plans[plan].name + " " + months + " bulan aktif buat " + email + (target ? "." : ", berlaku pas dia login Google.") });
   }
   if (url.pathname === "/api/owner/limit" && req.method === "POST") {
@@ -968,6 +981,7 @@ async function handle(req, res, url, sendJSON, ok, fail) {
       if (profile.email_verified !== true && profile.email_verified !== "true") return googleFail(403, "Email Google kamu belum terverifikasi, jadi login ditolak demi keamanan akun. Verifikasi email di akun Google kamu dulu yaa, lalu login lagi.", "email_unverified");
       profile.email = String(profile.email).trim().toLowerCase();
       let user = db.users.find((item) => item.id === profile.sub);
+      const isNewUser = !user;
       if (!user) {
         user = {
           id: profile.sub,
@@ -1008,6 +1022,7 @@ async function handle(req, res, url, sendJSON, ok, fail) {
       normalizeUser(user);
       resetQuota(user);
       saveDb();
+      if (isNewUser) telegram.logTelegram("User baru register/login Google", ["User: " + (user.name || "-") + " (" + user.email + ")", "Paket: " + (plans[user.plan] ? plans[user.plan].name : user.plan)]);
       logAuth("google_login_success", { ip: clientIp(req), account: avatarHash(user).slice(0, 8), plan: user.plan, owner: isOwnerEmail(user.email) });
       return redirect(res, "/dashboard", [
         "rc_session=" + signSession(user) + "; HttpOnly; Path=/; Max-Age=" + 30 * 24 * 60 * 60 + "; SameSite=Lax; Secure",

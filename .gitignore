@@ -5,3 +5,4 @@ database/
 .env
 scrape/posterlagu-cache/
 scrape/memehamburger-cache/
+telegram.json

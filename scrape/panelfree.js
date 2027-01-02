@@ -1,6 +1,7 @@
 const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
+const telegram = require("../telegram");
 
 const dataFile = process.env.PANELFREE_FILE || path.join(__dirname, "..", "database", "panelfree.json");
 const DEFAULT_EGGS = [
@@ -632,12 +633,15 @@ async function handle(req, res, url, auth, ok, fail) {
       }
     }
     const after = load();
+    telegram.logTelegram("Panel Free extend sukses", ["User: " + (user.name || "-") + " (" + (user.email || "-") + ")", "Server: " + panel.name, "Perpanjang: +" + days + " hari" + (cost ? " (" + cost + " Token)" : ""), "Aktif sampai: " + panel.expiresAt]);
     return ok(res, { panel: publicPanel(after.panels[user.id], after.settings), tokenBalance: tokenBalance(after, user.id), message: "Panel Free diperpanjang " + days + " hari" + (cost ? " (" + cost + " Token)" : "") + "." });
   }
   if (url.pathname === "/api/panelfree/create" && req.method === "POST") {
     const body = await readBody(req);
     const created = await createPanel(user, body);
     if (created.error) return fail(res, created.code, created.error);
+    const panelBaru = created.result && created.result.panel ? created.result.panel : {};
+    telegram.logTelegram("Panel Free create sukses", ["User: " + (user.name || "-") + " (" + (user.email || "-") + ")", "Server: " + (panelBaru.name || body.name || "-"), panelBaru.eggName ? "Egg: " + panelBaru.eggName : "", panelBaru.tokenCost ? "Token: " + panelBaru.tokenCost : "", panelBaru.expiresAt ? "Aktif sampai: " + panelBaru.expiresAt : ""]);
     return ok(res, created.result);
   }
   if (url.pathname === "/api/panelfree/power" && req.method === "POST") {
@@ -690,6 +694,7 @@ async function handle(req, res, url, auth, ok, fail) {
         if (validServerName(desired)) fresh.panels[user.id].name = desired;
         save(fresh);
       }
+      telegram.logTelegram("Panel Free reset password sukses", ["User: " + (user.name || "-") + " (" + (user.email || "-") + ")", "Server: " + panel.name, "Username panel: " + username]);
       return ok(res, { password, username, panel: publicPanel(load().panels[user.id], settings), message: "Password panel diganti. Simpan password ini, tidak ditampilkan lagi." });
     } catch (err) {
       return fail(res, err.statusCode || 502, err.message);
@@ -706,6 +711,7 @@ async function handle(req, res, url, auth, ok, fail) {
     const fresh = load();
     delete fresh.panels[user.id];
     save(fresh);
+    telegram.logTelegram("Panel Free delete sukses", ["User: " + (user.name || "-") + " (" + (user.email || "-") + ")", "Server: " + panel.name]);
     return ok(res, { deleted: true, message: "Panel Free dihapus. Kamu bisa buat panel baru." });
   }
   if (url.pathname === "/api/panelfree/owner" && req.method === "GET") {
